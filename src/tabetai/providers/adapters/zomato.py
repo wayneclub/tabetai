@@ -304,11 +304,9 @@ class ZomatoCatalog(ReviewList):
         )
         if not menu_ok:
             failed.append("menu")
+            info.update(menu_status="unavailable",menu_scope="menu_link",_menu_failed=True)
         elif menu_data:
-            parsed_menu = client.parse_menu(menu_data)
-            info["menu"] = parsed_menu["menu"]
-            info["menu_sections"] = parsed_menu["menu_sections"]
-            info["menu_board_urls"] = parsed_menu["menu_board_urls"]
+            info.update(client.parse_menu(menu_data))
 
         if failed:
             info["read_failed"] = failed
@@ -325,13 +323,13 @@ class ZomatoCatalog(ReviewList):
         target = (row.get("url") or row.get("slug") or row.get("id") or "") if isinstance(row, dict) else str(row or "")
         slug = client.slug_of(target)
         if not slug:
-            return {"menu": [], "menu_sections": [], "menu_board_urls": []}
+            return {"menu": [], "menu_sections": [], "menu_board_urls": [],"menu_status":"unavailable","menu_scope":"unavailable"}
         data, ok = optional(
             lambda: self._client.get_page(f"/{slug}/menu", locale=locale, cache_s=reading.PAGE_S),
             None,
         )
         if not ok or not data:
-            return {"menu": [], "menu_sections": [], "menu_board_urls": []}
+            return {"menu": [], "menu_sections": [], "menu_board_urls": [],"menu_status":"unavailable","menu_scope":"menu_link","_menu_failed":not ok}
         return client.parse_menu(data)
 
     def enrich(

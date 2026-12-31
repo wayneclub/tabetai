@@ -17,7 +17,7 @@ LIMIT = 128 * 1024
 def read(options):
     market = getattr(options, "market", None)
     term = getattr(options, "keyword", None) or getattr(options, "genre", None)
-    if (market not in {"TW", "US", "KR", "CA"} or not term or getattr(options, "dish", None)
+    if (market not in BUNDLED.markets or not term or getattr(options, "dish", None)
             or (getattr(options, "keyword", None) and getattr(options, "genre", None))
             or os.environ.get("TABETAI_MENU_RELEASE") == "0" or BUNDLED.identify(term, market) not in RULES):
         return {}

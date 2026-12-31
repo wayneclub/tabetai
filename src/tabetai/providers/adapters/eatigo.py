@@ -131,34 +131,59 @@ def _normalize_review(item: dict[str, Any]) -> dict[str, Any]:
 def _extract_menu(menu_block: dict[str, Any]) -> dict[str, Any]:
     dishes: list[dict[str, Any]] = []
     photos: list[str] = []
-    seen: set[str] = set()
+    seen: dict[tuple, dict[str, Any]] = {}
 
     def add_entry(entry: dict[str, Any], discount: int | None = None) -> None:
         name = entry.get("item") or entry.get("name") or entry.get("title")
         if not isinstance(name, str) or not name.strip():
             return
         label = name.strip()
-        key = label.casefold()
-        if key in seen:
-            return
-        seen.add(key)
-        dish: dict[str, Any] = {"name": label}
-        price_text = entry.get("original_price") or entry.get("discount_price")
-        if isinstance(price_text, str) and price_text.strip():
-            dish["price_text"] = price_text.strip()
+        original_text = entry.get("original_price")
         discount_text = entry.get("discount_price")
-        if isinstance(discount_text, str) and discount_text.strip() and discount is not None:
-            dish["discount_price_text"] = discount_text.strip()
-            dish["discount_percent"] = discount
-        price = entry.get("price")
-        if isinstance(price, (int, float)) and price > 0:
-            dish["price"] = price
+        metadata = {key: entry[key].strip() for key in ("description", "category", "section", "name_original", "currency", "variant")
+                    if isinstance(entry.get(key), str) and entry[key].strip()}
+        if "category" in metadata and "section" not in metadata:
+            metadata["section"] = metadata["category"]
+        # The same item can be offered at several discount tiers; a distinct
+        # source category, variant, or base price is not the same item.
+        key = (label.casefold(), str(original_text), str(entry.get("price")), str(entry.get("variant")),
+               metadata.get("section"), metadata.get("description"))
+        if key in seen:
+            dish = seen[key]
+        else:
+            dish = {"name": label, **metadata}
+            if isinstance(original_text, str) and original_text.strip():
+                dish["price_original"] = original_text.strip()
+            price_text = original_text or discount_text
+            if isinstance(price_text, str) and price_text.strip():
+                dish["price_text"] = price_text.strip()
+                if match := re.fullmatch(r"([A-Z]{3})\s+[0-9,.]+", price_text.strip()):
+                    dish.setdefault("currency", match.group(1))
+            price = entry.get("price")
+            if isinstance(price, (int, float)) and not isinstance(price, bool) and price >= 0:
+                dish["price"] = price
+            for field in ("notes", "dietary_labels", "variants", "options"):
+                if isinstance(entry.get(field), list):
+                    dish["variations" if field == "variants" else field] = entry[field]
+            seen[key] = dish
+            dishes.append(dish)
+        if isinstance(discount_text, str) and discount_text.strip():
+            offer = {"name": f"{discount}% discount" if discount is not None else "Discount price",
+                     "price_text": discount_text.strip()}
+            if dish.get("currency"):
+                offer["currency"] = dish["currency"]
+            if offer not in dish.setdefault("variations", []):
+                dish["variations"].append(offer)
+            if "discount_price_text" not in dish:
+                dish["discount_price_text"] = discount_text.strip()
+                dish["discounted_price_text"] = discount_text.strip()
+                if discount is not None:
+                    dish["discount_percent"] = discount
         photo = client.photo_url(entry.get("image") or entry.get("photo"))
         if photo:
-            dish["photo_url"] = photo
+            dish.setdefault("photo_url", photo)
             if photo not in photos:
                 photos.append(photo)
-        dishes.append(dish)
 
     if isinstance(menu_block, dict):
         # Eatigo menu-items is keyed by discount percentage ("10", "20", "50", ...).
@@ -183,8 +208,10 @@ def _extract_menu(menu_block: dict[str, Any]) -> dict[str, Any]:
     return {
         "dishes": dishes,
         "menu": dishes,
-        "menu_photos": photos,
-        "menu_status": "loaded" if (dishes or photos) else "unavailable",
+        "menu_photos": [],
+        "food_photo_urls": photos,
+        "menu_status": "partial" if (dishes or photos) else "unavailable",
+        "menu_scope": "discount_menu" if dishes else "unavailable",
     }
 
 

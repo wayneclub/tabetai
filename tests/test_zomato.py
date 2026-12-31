@@ -137,6 +137,18 @@ class TestZomatoParsing(unittest.TestCase):
         self.assertIn("opening_hours", detail)
         self.assertIn("accepted_payments", detail)
 
+    def test_menu_text_sections_price_notes_and_image_only_state(self):
+        data={"page_data":{"sections":{"SECTION_TEXT_MENU":{"menuItems":[{"name":"Rice","items":[{"name":"Spicy bowl","display_price":"AED 42","notes":["spicy"],"options":[{"name":"large","price":"AED 50"}]}]}]},"SECTION_IMAGE_MENU":{"menuItems":[{"pages":[{"url":"https://b.zmtcdn.com/data/review/abc.jpg"}]}]}}}}
+        result=client.parse_menu(data)
+        self.assertEqual(result["menu"][0]["section"],"Rice")
+        self.assertEqual(result["menu"][0]["price_text"],"AED 42")
+        self.assertEqual(result["menu"][0]["notes"],["spicy"])
+        self.assertEqual(result["menu_status"],"partial")
+        del data["page_data"]["sections"]["SECTION_TEXT_MENU"]
+        result=client.parse_menu(data)
+        self.assertEqual(result["menu_status"],"image_only")
+        self.assertEqual(result["menu_photos"],result["menu_board_urls"])
+
     def test_parse_search_response_reads_top_level_location(self):
         payload = _load("search_dubai.json")
         payload["location"] = {"cityId": 52, "entityId": 52, "cityName": "Abu Dhabi"}

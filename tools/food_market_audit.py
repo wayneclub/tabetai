@@ -30,10 +30,14 @@ CASES = {
 
 
 EXPANSION = {
+    "JP": [("銀座", "ラーメン", "ラーメン|らーめん|ramen"),
+           ("銀座", "焼鳥", "焼[き]?鳥|やきとり|yakitori")],
     "TW": [("Taipei", "珍珠奶茶", "珍珠(?:奶茶|茶拿鐵|鮮奶茶)|奶茶.*珍珠|珍奶|bubble tea|(?:boba|pearl) milk tea"),
-           ("Taipei", "鹽酥雞", "[鹽鹹盐咸]酥[雞鸡]|popcorn chicken")],
+           ("Taipei", "鹽酥雞", "[鹽鹹盐咸]酥[雞鸡]|popcorn chicken"),
+           ("Taipei", "滷肉飯", "[滷魯卤鲁]肉[飯饭]|braised pork rice")],
     "US": [("New York", "milkshake", "milk ?shake|vanilla shake"),
-           ("New York", "Buffalo wings", "buffalo (?:chicken )?wings")],
+           ("New York", "Buffalo wings", "buffalo (?:chicken )?wings"),
+           ("New York", "burger", r"\b(?:hamburger|cheeseburger|burger)\b")],
     "KR": [("서울", "떡볶이", "떡볶이|炒年糕|tteokbokki"),
            ("서울", "아이스 아메리카노", "아이스 *아메리카노|iced americano|冰美式"),
            ("서울", "아이스 카페라떼", "아이스 *(?:카페 *)?라떼|(?:카페 *)?라떼 *[(/]? *(?:ice|아이스)|iced? latte|冰拿[鐵铁]"),

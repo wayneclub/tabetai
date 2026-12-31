@@ -136,11 +136,11 @@ class ReztoranCatalog(ReviewList):
     def menu(self, url: str, locale: str = "en") -> dict[str, Any]:
         slug = client.slug_of(url)
         if not slug:
-            return {"dishes": [], "menu": [], "menu_status": "unavailable"}
+            return {"dishes": [], "menu": [], "menu_status": "unavailable", "menu_scope":"unavailable"}
         info = self._detail_cache.get(slug) or self.detail(slug, locale=locale)
         menu_url = info.get("menu_url")
         if not menu_url:
-            return {"dishes": [], "menu": [], "menu_status": "unavailable"}
+            return {"dishes": [], "menu": [], "menu_status": "unavailable", "menu_scope":"unavailable"}
         html = self._client.fetch_menu_page(menu_url, locale=locale)
         items = client.parse_menu_page(html)
         if not items and "restoran=" not in menu_url and any(
@@ -153,9 +153,11 @@ class ReztoranCatalog(ReviewList):
                 menu_url = branch_url
         return {
             "dishes": items,
-            "menu": items,
+            "menu": [{**item,"source_url":client.with_query_param(menu_url,"lang",client.widget_locale(locale))} for item in items],
             "menu_url": client.with_query_param(menu_url, "lang", client.widget_locale(locale)),
-            "menu_status": "loaded" if items else "unavailable",
+            "menu_status": "loaded" if items else "link_only",
+            "menu_scope": "ordering_items" if items else "menu_link",
+            "menu_source": "ordering_menu",
         }
 
     def menus(self, row: dict[str, Any] | str, locale: str = "en", info: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -177,9 +179,9 @@ class ReztoranCatalog(ReviewList):
         if menu_mode != "never" and merged.get("menu_url"):
             loaded, ok = optional(lambda: self.menu(str(target), locale=locale), None)
             if ok and isinstance(loaded, dict):
-                merged["menu"] = loaded.get("menu") or []
-                merged["dishes"] = loaded.get("dishes") or []
-                merged["menu_status"] = loaded.get("menu_status", "unavailable")
+                merged.update(loaded)
+            else:
+                merged.update(menu_status="partial" if merged.get("menu") else "link_only",menu_scope="menu_link",_menu_failed=True)
         if include_gallery and not merged.get("hero_photo_urls"):
             merged["hero_photo_urls"] = self.gallery(merged, locale=locale)
         return merged

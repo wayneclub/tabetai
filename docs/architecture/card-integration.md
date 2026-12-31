@@ -33,7 +33,7 @@ field in its adapter or the shared owner, never the HTML for that platform.
 
 | Topic | Owner | Rule |
 | --- | --- | --- |
-| Money | `money_label` in `presentation/muse/common.py` | Every card uses the sign of the destination, such as `NT$`, `HK$`, `S$`, `฿`, `₩` or `¥`. No conversion. `$$` is a price level, not an amount. |
+| Money | `money_label` in `presentation/muse/common.py` | Every card uses the sign of the destination, such as `NT$`, `HK$`, `S$`, `฿`, `₩` or `¥`. No conversion. A menu item whose source explicitly leaves currency unknown retains the amount as displayed. `$$` is a price level, not an amount. |
 | Currency of a country | `MARKET_DIRECTORY` in `domain/market_directory.py` | Add the country there, not in an adapter. |
 | Time zone | `time_zone` in `domain/destination.py` | Dates, "today" and opening hours follow the restaurant's clock, never the device's. A country with several zones needs the city. |
 | Address | `venue_address` in `domain/values.py` | The one place that picks the line shown. The recommendation card, summary, itinerary and booking card all follow it. |
@@ -398,3 +398,7 @@ Before marking a new provider complete, verify each item below directly against 
 - For different middle descriptors or joint-brand separators, require the same phone, the same numbered door, compatible units and a pin within 20 meters. Never promote a name alias by itself. Do not transfer menu or photography between possible matches.
 - Check every slide, including covers and fallback URLs. Use explicit menu_board_urls when menu_photos also includes food. Compare original and resized keys, exclude logos, check source IDs and look at a contact sheet. A header size variant is not another photo. Keep the largest supported derivative.
 - Reject non-venue media by provenance, normalized menu board keys, repeated panels and high-contrast graphic features. Never maintain individual asset hashes. Include a food negative control and invalidate stale derivatives when changing detection. Check both a direct URL and its image proxy. The inline repeated-panel check cannot identify arbitrary artwork. Inspect new uploads for artwork, menu boards, advertisements, portraits, and unrelated landmarks before accepting a provider.
+
+## Menu source rows
+
+Adapters keep the original dish name, category/section, displayed amount and explicit currency when known, descriptions, size/price variants, channel and source annotations. Unknown amounts and currencies stay unknown. A note about spice, an allergen or diet belongs to its source text, not an independently inferred guarantee. Sold-out or explicitly non-serving items may appear as source rows but are not positive current food evidence. Full retrieved rows use the shared contract in domain/values.py and appear in the recommendation summary and source-grouped collapsible card list; the short preview retains its display budget. Official-branch supplemental rows preserve the source page and do not replace a different marketplace's prices. Images, PDFs and link-only sources remain distinct; local image/PDF extraction emits review candidates, not automatically verified menu rows.

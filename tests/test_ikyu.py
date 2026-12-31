@@ -493,5 +493,5 @@ class IkyuCliTest(unittest.TestCase):
         ])
         parsed = ikyu.parse_route_data(turbo, "https://restaurant.ikyu.com/123456/")
         self.assertEqual(parsed["menu"], [
-            {"name": "Wagyu Steak", "price_jpy": 4900, "desc": "200g", "category": "Main"}
+            {"name": "Wagyu Steak", "price_jpy": 4900, "currency": "JPY", "price_text": "4,900円", "desc": "200g", "category": "Main", "section": "Main", "source_url": "https://restaurant.ikyu.com/123456/"}
         ])

@@ -18,6 +18,7 @@ from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import LIST_S, reader, reject_html, send
+from tabetai.providers.transport.cooldown import refusal
 
 WEB_BASE = "https://ifoodie.tw"
 API_BASE = "https://ifoodie.tw/api"
@@ -233,6 +234,10 @@ def photos(ident: str, *, limit: int = 24, opener: Callable | None = None) -> li
     return [row for row in rows if isinstance(row, dict)]
 
 
+class _PagedRows(list):
+    partial = False
+
+
 def _paged_rows(
     path: str,
     params: dict[str, Any] | None = None,
@@ -242,16 +247,26 @@ def _paged_rows(
     opener: Callable | None = None,
 ) -> list[dict[str, Any]]:
     """Read every page of a restaurant list until iFoodie stops returning new ids."""
-    rows: list[dict[str, Any]] = []
+    rows = _PagedRows()
     seen: set[str] = set()
     offset = 0
     size = max(1, int(page_size))
     for _ in range(max(1, int(max_pages))):
-        payload = api_get(path, {**(params or {}), "limit": size, "offset": offset}, opener=opener)
-        batch = payload.get("response") if isinstance(payload.get("response"), list) else []
+        try:
+            payload = api_get(path, {**(params or {}), "limit": size, "offset": offset}, opener=opener)
+        except (OSError, RuntimeError, ValueError) as error:
+            if not rows or refusal(error)[0]:
+                raise
+            rows.partial = True
+            return rows
+        batch = payload.get("response")
+        if not isinstance(batch, list):
+            rows.partial = True
+            return rows
         added = 0
         for row in batch:
             if not isinstance(row, dict):
+                rows.partial = True
                 continue
             key = str(row.get("id") or "")
             if key and key in seen:
@@ -260,9 +275,13 @@ def _paged_rows(
                 seen.add(key)
             rows.append(row)
             added += 1
-        if not batch or added == 0:
-            break
+        if not batch:
+            return rows
+        if added == 0:
+            rows.partial = True
+            return rows
         offset += len(batch)
+    rows.partial = True
     return rows
 
 

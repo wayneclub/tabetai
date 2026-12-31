@@ -428,3 +428,35 @@ class TheForkAdapterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SelectedMenuCoverageTests(unittest.TestCase):
+    def test_selected_menu_paginates_restaurant_assets_without_guest_photos(self):
+        from unittest.mock import Mock
+        from tabetai.providers.adapters import thefork as adapter
+        picked = {"id": "4712", "url": "https://www.thefork.com/restaurant/le-train-bleu-r4712",
+                  "menu": [{"name": "Dish"}], "menu_status": "partial", "menu_scope": "provider_menu",
+                  "menu_photos": ["https://cdn.thefork.com/menu/1.jpg"], "menu_photo_total": 4,
+                  "menu_photo_offset": 1, "pdf_menu_pages": 6}
+        fake = Mock()
+        def next_page(_rid, locale, offset):
+            self.assertIn(offset, (1, 3))
+            rows = ([{"__typename": "CustomerPhoto", "imageUrl": "https://cdn.thefork.com/menu/guest.jpg"},
+                     {"__typename": "RestaurantPhoto", "imageUrl": "https://cdn.thefork.com/menu/2.jpg"}] if offset == 1
+                    else [{"__typename": "RestaurantPhoto", "imageUrl": "https://cdn.thefork.com/menu/3.jpg"}])
+            return {"SelectedMenuPhotos": {"restaurant": {"legacyId": 4712, "menu": {"menuPhotos": {"list": rows}}}}}
+        fake.fetch_menu_photos.side_effect = next_page
+        got = adapter.create_catalog(fake).selected_menu(picked, "en", picked)
+        self.assertEqual(got["menu_photos"], [f"https://cdn.thefork.com/menu/{n}.jpg" for n in (1, 2, 3)])
+        self.assertEqual(got["menu_photo_offset"], 4)
+        self.assertEqual(got["menu_status"], "partial")  # PDF pages exist but no source URL is published.
+        self.assertTrue(got["menu_assets_partial"])
+        self.assertEqual(fake.fetch_menu_photos.call_count, 2)
+        fake.fetch_detail_bundle.assert_not_called()
+
+    def test_minor_unit_price_and_unknown_scale(self):
+        from tabetai.providers.adapters.thefork import _menu_money
+        self.assertEqual(_menu_money({"value": 12345, "currency": {"isoCurrency": "KWD", "decimalPosition": 3}}),
+                         (12.345, "KWD", "KWD 12.345"))
+        self.assertEqual(_menu_money({"value": 123, "currency": {"isoCurrency": "JPY"}}),
+                         (None, "JPY", None))

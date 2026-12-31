@@ -167,7 +167,20 @@ class CatchtableCatalogTest(unittest.TestCase):
         parsed = adapter.CatchtableCatalog(opener=_fake_opener()).menus({"url": SAMPLE_URL}, "en")
         self.assertEqual(parsed["menu_status"], "loaded")
         self.assertEqual([item["name"] for item in parsed["menu"]], ["Shoyu ramen", "Miso ramen", "Gyoza"])
-        self.assertIn("https://ugc-images.catchtable.co.kr/shop/manager/images/menu-board.jpg", parsed["menu_photos"])
+        self.assertEqual(parsed["menu_photos"], ["https://ugc-images.catchtable.co.kr/shop/manager/images/menu-board.jpg"])
+        self.assertEqual(parsed["dish_photos"], ["https://ugc-images.catchtable.co.kr/shop/manager/images/menu-item.jpg"])
+        self.assertEqual(parsed["menu"][0]["source_item_id"],"11")
+        self.assertEqual(parsed["menu_scope"],"provider_menu")
+
+    def test_menu_range_and_invalid_price(self):
+        parsed=adapter.parse_menu({"noCategoryMenuList":[{"menuName":"Test dish","minPrice":True,"maxPrice":float("inf")}],
+                                   "menuImageList":[{"imageUrl":"https://ugc-images.catchtable.co.kr/shop/manager/images/board.jpg"}]})
+        self.assertNotIn("price",parsed["menu"][0])
+        self.assertEqual(adapter._menu_item({"menuName":"라면","price":"₩10,000"})["currency"],"KRW")
+        self.assertEqual(adapter._menu_item({"menuName":"라면","price":"₩10,000"})["price_text"],"₩10,000")
+        self.assertEqual(parsed["menu_photos"],["https://ugc-images.catchtable.co.kr/shop/manager/images/board.jpg"])
+        board=adapter.parse_menu({"menuImageList":[{"imageUrl":"https://ugc-images.catchtable.co.kr/shop/manager/images/board.jpg"}]})
+        self.assertEqual(board["menu_scope"],"menu_photos")
 
     def test_seats_keep_only_open_times(self):
         times = adapter.CatchtableCatalog(opener=_fake_opener()).seats(

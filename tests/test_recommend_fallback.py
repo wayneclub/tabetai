@@ -73,6 +73,10 @@ class KoreaRecommendFallbackTest(TestCase):
         env = patch.dict(os.environ, {"TABETAI_CACHE_DIR": self.cache, "TABETAI_GOOGLE": "0"})
         env.start()
         self.addCleanup(env.stop)
+        # The fallback fixture supplies its own results, not public learned evidence.
+        overlay = patch("tabetai.providers.learned_menu.read", return_value={})
+        overlay.start()
+        self.addCleanup(overlay.stop)
 
     def command(self, *argv):
         out = io.StringIO()

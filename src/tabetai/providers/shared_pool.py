@@ -15,6 +15,7 @@ from tabetai.providers.venue_index import urlopen
 
 # Only canonical public areas. Never encode an arbitrary destination or keyword.
 _PUBLIC = {
+    "CA": ("toronto",),
     "US": ("nyc", "la"), "KR": ("seoul",),
     "TW": ("taipei", "new_taipei", "taichung", "tainan", "kaohsiung", "hsinchu", "taoyuan", "chiayi"),
     "JP": ("ginza", "umeda", "kyoto", "shinjuku"), "GB": ("london",), "FR": ("paris",),

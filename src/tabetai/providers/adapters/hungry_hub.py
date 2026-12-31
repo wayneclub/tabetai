@@ -192,31 +192,47 @@ def _normalize_review(item: dict[str, Any]) -> dict[str, Any]:
 def _extract_menu(packages: list[dict[str, Any]]) -> dict[str, Any]:
     dishes: list[dict[str, Any]] = []
     photos: list[str] = []
-    seen_dishes: set[str] = set()
+    food_photos: list[str] = []
+    seen: set[tuple] = set()
 
-    def add_photo(value: Any) -> str | None:
+    def add_photo(value: Any, target: list[str]) -> str | None:
         cleaned = client.photo_url(value)
-        if cleaned and cleaned not in photos:
-            photos.append(cleaned)
+        if cleaned and cleaned not in target:
+            target.append(cleaned)
         return cleaned
 
-    def add_dish(name: Any, *, price_text: str | None = None, price: float | None = None,
-                 category: str | None = None, photo: Any = None) -> None:
+    def add_dish(name: Any, *, package: str | None = None, price_text: str | None = None,
+                 price: float | None = None, category: str | None = None, photo: Any = None,
+                 source: str = "provider_menu", raw: dict | None = None, currency=None, package_id=None) -> None:
         if not isinstance(name, str) or not name.strip():
             return
         label = name.strip()
-        key = label.casefold()
-        if key in seen_dishes:
+        raw = raw or {}
+        metadata = {key: raw[key].strip() for key in ("description", "name_original", "currency", "variant")
+                    if isinstance(raw.get(key), str) and raw[key].strip()}
+        key = (label.casefold(), package, package_id, category, price_text, price,
+               metadata.get("description"), str(raw.get("variant")), source)
+        if key in seen:
             return
-        seen_dishes.add(key)
-        entry: dict[str, Any] = {"name": label}
+        seen.add(key)
+        entry: dict[str, Any] = {"name": label, "source": source, **metadata}
         if price_text:
             entry["price_text"] = price_text
-        if price is not None and price > 0:
+        if isinstance(price, (int, float)) and not isinstance(price, bool) and price >= 0:
             entry["price"] = price
+        if isinstance(currency, str) and currency:
+            entry.setdefault("currency", currency)
         if category:
             entry["category"] = category
-        img = add_photo(photo)
+            entry["section"] = category
+        if package:
+            entry["menu"] = package
+        if raw.get("id") is not None:
+            entry["source_item_id"] = str(raw["id"])
+        for field in ("notes", "dietary_labels", "variations", "options"):
+            if isinstance(raw.get(field), list):
+                entry[field] = raw[field]
+        img = add_photo(photo, food_photos)
         if img:
             entry["photo_url"] = img
         dishes.append(entry)
@@ -226,20 +242,27 @@ def _extract_menu(packages: list[dict[str, Any]]) -> dict[str, Any]:
         pkg_name = attrs.get("name") or attrs.get("name_en")
         pkg_type = attrs.get("type_name")
         price_block = attrs.get("custom_net_price") if isinstance(attrs.get("custom_net_price"), dict) else None
+        original = attrs.get("original_price") if isinstance(attrs.get("original_price"), dict) else {}
         if not price_block or not price_block.get("format"):
-            orig = attrs.get("original_price")
-            price_block = orig if isinstance(orig, dict) else None
+            price_block = original
         price_text = (price_block.get("format") or "").strip() or None if price_block else None
-        price_val = float(price_block["price"]) if price_block and isinstance(price_block.get("price"), (int, float)) else None
-        pkg_cover = add_photo(attrs.get("package_cover_url") or attrs.get("image_cover_url"))
+        price_val = price_block.get("price") if price_block and isinstance(price_block.get("price"), (int, float)) else None
+        pkg_cover = add_photo(attrs.get("package_cover_url") or attrs.get("image_cover_url"), food_photos)
 
-        add_dish(pkg_name, price_text=price_text, price=price_val, category=pkg_type, photo=pkg_cover)
+        # A priced restaurant package is a reservation offer, not a dish.
+        add_dish(pkg_name, package=pkg_name, price_text=price_text, price=price_val, category=pkg_type,
+                 photo=pkg_cover, source="section", raw=attrs, currency=price_block.get("currency"),
+                 package_id=pkg.get("id"))
+        if dishes and dishes[-1].get("name") == pkg_name and dishes[-1].get("source") == "section":
+            if isinstance(original.get("format"), str):
+                dishes[-1]["price_original"] = original["format"]
 
         special = attrs.get("special_menus")
         if isinstance(special, list):
             for sm in special:
                 if isinstance(sm, dict):
-                    add_dish(sm.get("name"), category=pkg_name, photo=sm.get("image") or sm.get("photo"))
+                    add_dish(sm.get("name"), package=pkg_name, category=pkg_name,
+                             photo=sm.get("image") or sm.get("photo"), raw=sm, package_id=pkg.get("id"))
 
         for section_key in ("menu_sections", "group_menu_sections"):
             sections = attrs.get(section_key)
@@ -255,10 +278,11 @@ def _extract_menu(packages: list[dict[str, Any]]) -> dict[str, Any]:
                         if isinstance(menu_item, dict):
                             add_dish(
                                 menu_item.get("name") or menu_item.get("title"),
+                                package=pkg_name,
                                 price_text=menu_item.get("price_format"),
                                 price=menu_item.get("price") if isinstance(menu_item.get("price"), (int, float)) else None,
                                 category=sec_name,
-                                photo=menu_item.get("image") or menu_item.get("photo"),
+                                photo=menu_item.get("image") or menu_item.get("photo"), raw=menu_item, package_id=pkg.get("id"),
                             )
 
         menus = attrs.get("menus")
@@ -268,15 +292,16 @@ def _extract_menu(packages: list[dict[str, Any]]) -> dict[str, Any]:
                 imgs = data.get("img")
                 if isinstance(imgs, list):
                     for img in imgs:
-                        add_photo(img)
+                        add_photo(img, photos)
 
     return {
         "dishes": dishes,
         "menu": dishes,
         "menu_photos": photos,
-        "menu_board_urls": [],  # package photos include plated food
-        "food_photo_urls": list(dict.fromkeys(d["photo_url"] for d in dishes if d.get("photo_url"))),
-        "menu_status": "loaded" if (dishes or photos) else "unavailable",
+        "menu_board_urls": photos,
+        "food_photo_urls": food_photos,
+        "menu_status": "partial" if (dishes or photos) else "unavailable",
+        "menu_scope": "package_menu" if dishes else "menu_photos" if photos else "unavailable",
     }
 
 
@@ -545,8 +570,8 @@ class HungryHubCatalog(ReviewList):
         return row
 
     def menus(self, venue: dict[str, Any], locale: str = "en", info: dict | None = None) -> dict[str, Any]:
-        if (known := known_menu(info)) is not None:
-            return known
+        if (known := known_menu(info, "food_photo_urls", "menu_board_urls")) is not None:
+            return dict(known, **{k: info[k] for k in ("menu_scope", "menu_source") if k in info})
         numeric_id = venue.get("id")
         if not (isinstance(numeric_id, (str, int)) and str(numeric_id).isdigit()):
             target = target_of(venue, "url", "slug", "id")

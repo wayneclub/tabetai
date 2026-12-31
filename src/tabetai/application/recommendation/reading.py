@@ -452,8 +452,8 @@ class Reader:
             elif not wait_for_menu:
                 info = {
                     **info,
-                    **self.menu_result(r, info),
                     "menu_scope": "provider_menu" if info.get("_directory_only") else "courses_and_menu",
+                    **self.menu_result(r, info),
                 }
             if photos_now:
                 photos_now(card_photos(info, r.get("photo_url")))

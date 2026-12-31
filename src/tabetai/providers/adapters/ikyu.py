@@ -751,7 +751,7 @@ def _format_accesses(accesses) -> str | None:
     return "\n".join(stations or parts) or None
 
 
-def _parse_route_menu(menus) -> list[dict]:
+def _parse_route_menu(menus, *, source_url=None) -> list[dict]:
     """Extract a-la-carte dishes from routes/$restaurantId menus.aLaCarte."""
     if not isinstance(menus, dict):
         return []
@@ -760,32 +760,39 @@ def _parse_route_menu(menus) -> list[dict]:
     if not isinstance(sections, list):
         return []
     items: list[dict] = []
-    seen: set[tuple[str, int | None]] = set()
     for section in sections:
         if not isinstance(section, dict):
             continue
         category = _clean(section.get("title")) or None
         for entry in section.get("items") or []:
-            if not isinstance(entry, dict):
-                continue
-            name = _clean(entry.get("name"))
-            if not name:
+            if not isinstance(entry, dict) or not (name := _clean(entry.get("name"))):
                 continue
             raw_price = entry.get("price")
-            try:
-                price = int(raw_price) if raw_price is not None and int(raw_price) > 0 else None
-            except (TypeError, ValueError):
-                price = None
-            key = (name, price)
-            if key in seen:
-                continue
-            seen.add(key)
-            item: dict = {"name": name, "price_jpy": price}
+            price = None
+            # Only a single known amount populates the numeric JPY column.
+            if type(raw_price) is int and raw_price >= 0:
+                price = raw_price
+            elif isinstance(raw_price, str):
+                match = re.fullmatch(r"\s*(?:[¥￥]\s*)?([\d,]+)\s*(?:円)?\s*",raw_price)
+                if match:
+                    price = int(match[1].replace(",", ""))
+            item = {"name": name, "price_jpy": price}
+            if price is not None:
+                item["currency"] = "JPY"
+            if isinstance(raw_price, str) and raw_price.strip():
+                item["price_text"] = raw_price.strip()
+            elif price is not None:
+                item["price_text"] = f"{price:,}円"
             if desc := _clean(entry.get("description")):
                 item["desc"] = desc
             if category:
-                item["category"] = category
-            items.append(item)
+                item.update(category=category, section=category)
+            if source_url:
+                item["source_url"] = source_url
+            # Identical repeated references are one row, but different sections
+            # or notes must survive even if the names and amounts match.
+            if item not in items:
+                items.append(item)
     return items
 
 
@@ -984,8 +991,10 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
         info["reviews_recent"] = [{k: v for k, v in x.items() if k != "author"} for x in recent[:5]]
         info["reviews_read"] = recent  # the twenty newest, whole: the page brings them anyway
 
-    if menu_items := _parse_route_menu(rest.get("menus")):
-        info["menu"] = menu_items
+    if menu_items := _parse_route_menu(rest.get("menus"), source_url=canon):
+        info.update(menu=menu_items, menu_status="loaded", menu_scope="listed_items", menu_url=canon)
+    else:
+        info.update(menu_status="unavailable", menu_scope="courses_only")
 
     return info
 
@@ -1616,14 +1625,34 @@ class IkyuCatalog:
         plans, read = optional(lambda: self._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
         out = {
             **plans,
-            "menus": plans["courses"],
+            "menus": plans["courses"],  # legacy booking course field, not dish inventory
             "course_count": len(plans["courses"]),
             "_courses_deferred": False,
             "_menus_deferred": False,
         }
+        # The restaurant route already carries public a-la-carte rows. Keep
+        # them in the standard menu group, independently of reservation plans.
+        if info is None and self._route_data:
+            detail, _ = optional(lambda: self._detail_page(canonical_url(vid), locale)[1], {})
+        else:
+            detail = info or {}
+        if detail.get("menu"):
+            out.update(menu=detail["menu"], menu_status=detail.get("menu_status", "loaded"),
+                       menu_scope="listed_items", menu_url=detail.get("menu_url") or canonical_url(vid))
+        else:
+            out.update(menu_status="unavailable", menu_scope="courses_only")
         if not read:
             out["read_failed"] = ["courses"]
         return out
+
+    def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        """The fresh selected detail already includes the restaurant route and plans."""
+        if info is not None and "course_count" in info and "courses" in info:
+            result = {key: info[key] for key in ("menu", "menu_url", "menu_status", "menu_scope", "courses", "seat_only_plans", "course_count") if key in info}
+            result.setdefault("menu_status", "loaded" if result.get("menu") else "unavailable")
+            result.setdefault("menu_scope", "listed_items" if result.get("menu") else "courses_only")
+            return result
+        return self.menus(venue,locale,info)
 
     @staticmethod
     def discovery_filters(query: SearchQuery) -> dict:

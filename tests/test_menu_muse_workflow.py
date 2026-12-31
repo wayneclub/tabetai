@@ -1,0 +1,106 @@
+"""Selected menu workflow integration, using only local synthetic sources."""
+import io,json,sys,unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from tabetai.application.menu_muse_workflow import prepare, finish, finish_translations
+from tabetai.application.menu_muse_cache import MenuMuseCache
+
+
+def image(color):
+    out=io.BytesIO();Image.new("RGB",(64,48),color).save(out,format="PNG");return out.getvalue()
+
+
+def item(asset,price="100",translation=None):
+    return {"name_original":"牛肉麵","name_translation":translation,"category_original":"主餐","price_status":"amount","amount_display":price,"currency_display":None,"price_display":price,"variant_original":None,"notes_original":[],"dietary":[],"sources":[{"asset_id":asset,"page":1}]}
+
+
+def response(task,items,status="complete"):
+    return {"schema_version":1,"request":task["request"],"status":status,"inspected_pages":[{"asset_id":i["sources"][0]["asset_id"],"page":1} for i in items],"unresolved":[] if status=="complete" else ["another source unavailable"],"items":items}
+
+
+class WorkflowTest(unittest.TestCase):
+    def setUp(self):
+        self.temp=TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
+        self.cache=MenuMuseCache(self.root/"cache")
+        self.one="https://example.com/a.png";self.two="https://example.com/b.png";self.other="https://other.example.com/c.png"
+        self.data={self.one:image("white"),self.two:image("black"),self.other:image("green")};self.calls=[]
+        self.summary=self.root/"summary.json";self.write()
+
+    def write(self,urls=None):
+        rows=[{"rank":1,"name":"Exact Shop","provider":"inline","market":"TW","place":{"id":"one"},"url":"https://inline.app/shop/one","menu_photos":urls or [self.one,self.two],"menu_status":"partial"},
+              {"rank":2,"name":"Other","provider":"inline","url":"https://inline.app/shop/two","menu_photos":[self.other]}]
+        self.summary.write_text(json.dumps({"restaurants":rows}))
+
+    def fetch(self,url,row):
+        self.calls.append(url);return self.data[url]
+
+    def prepare(self,lang="en"):
+        return prepare(self.summary,1,lang,fetch=self.fetch,cache=self.cache)
+
+    def test_first_miss_changed_page_and_price_only_translation_reuse(self):
+        first=self.prepare();self.assertEqual(len(first["assets"]),2);self.assertNotIn(self.other,self.calls)
+        result=finish(first["run"],response(first,[item("s1"),item("s2","150")]),cache=self.cache)
+        self.assertEqual(result["status"],"translation_required");self.assertEqual(len(result["translation_pending"]),1)
+        done=finish_translations(first["run"],{key:"Beef noodles" for key in result["translation_pending"]},cache=self.cache)
+        self.assertEqual(done["result"]["items"][0]["name_translation"],"Beef noodles")
+        hit=self.prepare();self.assertEqual(hit["status"],"cache_hit");self.assertNotIn("assets",hit)
+        self.data[self.two]=image("blue")
+        changed=self.prepare();self.assertEqual(len(changed["assets"]),1);self.assertEqual(changed["known_pages"][0]["asset_id"],"s1")
+        updated=finish(changed["run"],response(changed,[item("s2","180")]),cache=self.cache)
+        self.assertEqual(updated["status"],"validated");self.assertEqual([x["amount_display"] for x in updated["result"]["items"]],["100","180"])
+        self.assertTrue(all(x["name_translation"]=="Beef noodles" for x in updated["result"]["items"]))
+        locale=self.prepare("ja");self.assertEqual(locale["status"],"translation_required");self.assertNotIn("assets",locale)
+
+    def test_url_change_same_content_and_partial_failure(self):
+        first=self.prepare();finish(first["run"],response(first,[item("s1",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        new_url="https://example.com/new.png";self.data[new_url]=self.data[self.one];self.write([new_url,self.two])
+        hit=self.prepare();self.assertEqual(hit["status"],"validated");self.assertNotIn("assets",hit)
+        self.assertEqual(hit["result"]["request"]["assets"][0]["source_url"],new_url)
+        del self.data[self.two]
+        def failed(url,row):
+            if url not in self.data: raise OSError("unavailable")
+            return self.fetch(url,row)
+        partial=prepare(self.summary,1,"en",fetch=failed,cache=self.cache)
+        self.assertTrue(partial["warnings"]);self.assertFalse(partial["complete"])
+        self.assertEqual(partial["status"],"validated")
+        self.assertEqual(partial["result"]["status"],"partial")
+        self.assertNotIn("assets",partial)
+
+    def test_native_skips_images_and_bad_source_rejected(self):
+        self.summary.write_text(json.dumps({"restaurants":[{"rank":1,"name":"Exact","provider":"inline","url":"https://inline.app/one","menu_status":"complete","menu_items":[{"name":"Tea"}],"menu_photos":[self.one]}]}))
+        result=self.prepare();self.assertEqual(result["status"],"translation_required");self.assertEqual(self.calls,[])
+        done=finish_translations(result["run"],{k:"Tea" for k in result["translation_pending"]},cache=self.cache)
+        self.assertEqual(done["status"],"native");self.assertEqual(self.prepare()["status"],"native");self.assertEqual(self.calls,[])
+        with self.assertRaises(ValueError):prepare(self.summary,2,"en",fetch=self.fetch,cache=self.cache)
+
+    def test_fresh_provider_rows_replace_snapshot_price_not_duplicate(self):
+        from tabetai.application.menu_muse_workflow import collect
+        row={"name":"Exact","provider":"inline","url":"https://inline.app/one","menu_status":"partial","menu_items":[{"name":"Tea","price_text":"100"}],"menu_photos":[self.one]}
+        fresh={"menu_status":"complete","menu_items":[{"name":"Tea","price_text":"120"}],"menu_photos":[self.two]}
+        native,links,assets,warnings,complete,attribution=collect(row,lambda _:fresh)
+        self.assertEqual(native,[{"name":"Tea","price_text":"120"}]);self.assertEqual(assets,[self.two]);self.assertEqual(warnings,[]);self.assertTrue(complete)
+        fresh["menu_status"]="partial"
+        native,links,assets,warnings,complete,attribution=collect(row,lambda _:fresh)
+        self.assertEqual(native,[{"name":"Tea","price_text":"120"}]);self.assertEqual(assets,[self.one,self.two]);self.assertFalse(complete)
+
+    def test_authoritative_removed_page_vs_advertised_failed_page(self):
+        first=self.prepare()
+        done=finish(first["run"],response(first,[item("s1","100",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        self.assertEqual(len(done["result"]["items"]),2)
+        self.write([self.one])
+        raw=json.loads(self.summary.read_text());raw["restaurants"][0]["menu_status"]="complete";self.summary.write_text(json.dumps(raw))
+        replaced=self.prepare()
+        self.assertEqual([i["amount_display"] for i in replaced["result"]["items"]],["100"])
+        self.assertTrue(replaced["menu_inventory_complete"])
+        self.assertEqual(replaced["translation_pending"],{});self.assertNotIn("assets",replaced)
+        self.write([self.one,self.two]); del self.data[self.two]
+        def failed(url,row):
+            if url not in self.data:raise OSError("timed out")
+            return self.fetch(url,row)
+        partial=prepare(self.summary,1,"en",fetch=failed,cache=self.cache)
+        self.assertEqual([i["amount_display"] for i in partial["result"]["items"]],["100"])
+        self.assertEqual(partial["result"]["status"],"partial");self.assertFalse(partial["menu_inventory_complete"])
+        self.assertTrue(any(self.two in w for w in partial["warnings"]))
+        self.assertEqual(partial["translation_pending"],{});self.assertNotIn("assets",partial)

@@ -236,12 +236,19 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
     menus, dish_photos = [], []
     for item in ((business.get("placeMenus") or {}).get("items") or []):
         if isinstance(item, dict) and item.get("name"):
-            menus.append({
-                "name": item.get("name"),
-                "price": ((item.get("price") or {}).get("displayText") if isinstance(item.get("price"), dict) else None),
-                "description": item.get("description"),
-            })
-            if any(char.isdigit() for char in menus[-1]["price"] or ""):  # a line without a price is often a notice
+            displayed = (item.get("price") or {}).get("displayText") if isinstance(item.get("price"), dict) else None
+            row_item = {"name": item.get("name"), "price": displayed, "description": item.get("description")}
+            if isinstance(displayed, str) and displayed.strip():
+                row_item["price_text"] = displayed
+                if any(marker in displayed for marker in ("₩", "원", "KRW")):
+                    row_item["currency"] = "KRW"
+            if isinstance(item.get("description"), str) and item["description"].strip():
+                row_item["desc"] = item["description"]
+            # Per-item media is dish imagery; it is not a menu-board asset.
+            if str(item.get("name")).strip():
+                row_item["source"] = "official_menu"
+                menus.append(row_item)
+            if isinstance(displayed,str) and any(char.isdigit() for char in displayed):  # a line without a price is often a notice
                 dish_photos.append(next((url for image in item.get("images") or [] if isinstance(image, dict)
                                          and (url := client.photo_url(image.get("url")))), None))
     photos = []
@@ -255,6 +262,8 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
         **week,
         "dishes": menus,
         "menu": menus,
+        "menu_status": "loaded" if menus else "unavailable",
+        "menu_scope": "provider_menu" if menus else "unavailable",
         "photos": photos,
         "dish_photos": [url for url in dish_photos if url],
         "photo_url": photos[0] if photos else row.get("photo_url"),
@@ -423,9 +432,10 @@ class NaverCatalog(day_times.KnownLimits):
     enrich_for_ranking = enrich_shortlist
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
-        known = info if isinstance(info, dict) and "dishes" in info else self.detail(str(venue.get("url") or ""), locale)
+        known = info if isinstance(info, dict) and "dishes" in info else self.detail(str(list_workflow.target_of(venue, "url", "id")), locale)
         dishes = known.get("dishes") or []
-        return {"menu": dishes, "menu_status": "loaded" if dishes else "unavailable"}
+        return {"menu": dishes, "menu_status": known.get("menu_status") or ("loaded" if dishes else "unavailable"),
+                "menu_scope": known.get("menu_scope") or ("provider_menu" if dishes else "unavailable")}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))

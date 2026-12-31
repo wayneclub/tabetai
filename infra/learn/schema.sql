@@ -23,3 +23,4 @@ CREATE TABLE IF NOT EXISTS learning_release (
 CREATE TABLE IF NOT EXISTS food_trends (
  market TEXT PRIMARY KEY, learned TEXT NOT NULL, expires TEXT NOT NULL, payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS knowledge_scan (day TEXT PRIMARY KEY, summary TEXT NOT NULL);

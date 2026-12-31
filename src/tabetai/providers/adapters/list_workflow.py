@@ -108,5 +108,6 @@ def known_menu(info: Any, *more: str) -> Row | None:
         "menu": info["menu"] or [],
         **{key: info.get(key) or [] for key in more},
         "menu_photos": info.get("menu_photos") or [],
-        "menu_status": info.get("menu_status") or ("loaded" if info["menu"] else "unavailable"),
+        **{key: info[key] for key in ("menu_scope","menu_source","menu_hints_only","menu_url","official_menu_url","menu_provider","menu_links","menu_files","menu_board_urls","supplemental_menu","lunch_menu","drink_menu","_menu_failed") if key in info},
+        "menu_status": info.get("menu_status") or ("loaded" if info["menu"] else "image_only" if info.get("menu_photos") or info.get("menu_board_urls") else "link_only" if info.get("menu_url") or info.get("menu_links") or info.get("menu_files") else "unavailable"),
     }

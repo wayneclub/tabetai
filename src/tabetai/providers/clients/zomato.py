@@ -912,16 +912,28 @@ def parse_menu(data: dict[str, Any]) -> dict[str, Any]:
     """Parse ``getPage`` ``/<city>/<slug>/menu`` into structured items and menu board URLs."""
     sections = ((data or {}).get("page_data") or {}).get("sections") or {}
     text_items: list[dict[str, Any]] = []
-    for item in ((sections.get("SECTION_TEXT_MENU") or {}).get("menuItems") or []):
-        if not isinstance(item, dict):
-            continue
-        name = str(item.get("name") or item.get("title") or "").strip()
-        if name:
-            text_items.append({
-                "name": name,
-                "description": str(item.get("desc") or item.get("description") or "").strip(),
-                "price": str(item.get("price") or item.get("display_price") or "").strip(),
-            })
+    def emit(item,section=None):
+        if not isinstance(item,dict): return
+        nested=item.get("items") or item.get("menuItems")
+        if isinstance(nested,list):
+            category=item.get("name") or item.get("title") or section
+            for child in nested: emit(child,category)
+            return
+        name=str(item.get("name") or item.get("title") or "").strip()
+        if not name:return
+        description=str(item.get("description") or item.get("desc") or "").strip()
+        raw=item.get("display_price") if item.get("display_price") not in (None,"") else item.get("price")
+        entry={"name":name,"name_original":name,"description":description,"description_original":description,
+               "section":str(item.get("section") or item.get("category") or section or "").strip(),
+               "source":"provider_menu"}
+        if raw is not None and not isinstance(raw,(dict,list,bool)):
+            entry["price_text"]=str(raw).strip()
+            entry["price"]=str(raw).strip()
+        if isinstance(item.get("currency"),str) and item["currency"]: entry["currency"]=item["currency"]
+        for field in ("notes","variations","options","sold_out"):
+            if field in item:entry[field]=item[field]
+        text_items.append(entry)
+    for item in ((sections.get("SECTION_TEXT_MENU") or {}).get("menuItems") or []): emit(item)
 
     menu_sections: list[dict[str, Any]] = []
     board_urls: list[str] = []
@@ -932,20 +944,23 @@ def parse_menu(data: dict[str, Any]) -> dict[str, Any]:
         label = str(sec.get("label") or "").strip()
         pages: list[str] = []
         for page in sec.get("pages") or []:
-            if isinstance(page, dict):
-                clean = _clean_image_url(page.get("url"))
+            if isinstance(page,(dict,str)):
+                clean = _clean_image_url(page.get("url") if isinstance(page,dict) else page)
                 if clean:
-                    pages.append(clean)
+                    if clean not in pages: pages.append(clean)
                     if clean not in seen:
                         seen.add(clean)
                         board_urls.append(clean)
-        if label and pages:
-            menu_sections.append({"label": label, "subtitle": str(sec.get("subtitle") or "").strip(), "pages": pages})
+        if pages:
+            menu_sections.append({"label": label or None, "subtitle": str(sec.get("subtitle") or "").strip(), "pages": pages})
 
     return {
         "menu": text_items,
         "menu_sections": menu_sections,
         "menu_board_urls": board_urls,
+        "menu_photos":board_urls,
+        "menu_status":"partial" if text_items and board_urls else "loaded" if text_items else "image_only" if board_urls else "unavailable",
+        "menu_scope":"provider_menu" if text_items else "menu_photos" if board_urls else "unavailable",
     }
 
 

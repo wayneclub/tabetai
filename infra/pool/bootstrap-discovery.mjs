@@ -18,6 +18,10 @@ const jobs=[
     return [...found,...sites.filter(s=>s.origin===groups[0].origin && links.has(s.url))];
   }]
 ];
+if(process.argv.includes("--toronto")) {
+  const selected=jobs.filter(([s])=>s.market==="CA");
+  jobs.splice(0,jobs.length,...selected);
+}
 const rows=[];
 async function collect() {
   while(jobs.length) {

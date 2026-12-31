@@ -88,6 +88,37 @@ def official_layout(row, market):
             return entry[-1], OFFICIAL_LAYOUTS[entry[-1]]
 
 
+# Reviewed catalog identities corroborated against the same known first-party address.
+# Each tuple: market, exact listing name, numbered street, source-page name, Maps ID.
+CATALOG_OFFICIAL = {
+    ("opentable", "1017331"): ("US", "Brooklyn Chop House - Downtown",
+        "150 Nassau Street, New York", "Brooklyn Chop House FIDI", "ChIJfzUD4QJbwokRAZ0n7-0CxuM"),
+}
+
+
+def catalog_official_layout(row, link):
+    """Locate a registered first-party menu only for a corroborated catalog branch."""
+    from urllib.parse import urlsplit
+    from tabetai.domain.venue import same_listing
+    entry = CATALOG_OFFICIAL.get((row.get("provider"), str(row.get("id"))))
+    if not entry or not link:
+        return None
+    market, name, address, source_name, map_id = entry
+    if row.get("market") not in (None, market) or (row.get("name") or "").casefold() != name.casefold():
+        return None
+    if not same_listing(row, {"name": name, "address": address, "market": market}):
+        return None
+    known = _MENUS[map_id][-1]
+    try:
+        url = urlsplit(link)
+        if (url.scheme not in ("https", "http") or url.username is not None or
+                url.hostname != urlsplit(known).hostname or url.port not in (None, 80, 443)):
+            return None
+    except (ValueError, TypeError):
+        return None
+    return known, OFFICIAL_LAYOUTS[known], {"name": source_name, "address": address}
+
+
 def official_titles():
     """Each readable first-party page with its layout and the titles that observations rely on."""
     pages = {}
@@ -154,7 +185,7 @@ def observation(row, market, food, today=None):
 
 
 def verify_shortlist(query, rows, provider, read=None, *, read_all=None):
-    """Check up to three search hits, or five for coffee. Skip those already labeled.
+    """Check up to three search hits, or five for coffee. Preserve existing item evidence.
 
     `read` takes one id. `read_all` takes every id at once and returns the pages by id.
 
@@ -172,14 +203,18 @@ def verify_shortlist(query, rows, provider, read=None, *, read_all=None):
     from tabetai.domain.market_food import BUNDLED
     key = BUNDLED.identify(query.keyword or query.genre, query.market)
     coffee = key in BUNDLED.entities and "coffee" in BUNDLED.features(key)
-    asked = [row for row in rows[:5 if coffee else 3] if row.get("id") and not match(row)]
+    from tabetai.domain.menu_release import RULES
+    exact_query = key in RULES
+    asked = [row for row in rows[:5 if coffee else 3] if row.get("id")
+             and (row.get("food_match") or {}).get("basis") not in ("item", "menu", "delivery_item", "pickup_item", "option")
+             and (exact_query or not match(row))]
     if read_all and asked:
         pages, _ = optional(lambda: read_all([row["id"] for row in asked]), {})
     for row in asked:
         info = pages.get(row["id"]) or {} if read_all else optional(lambda: read(row["id"]), {})[0]
         evidence = menu_evidence(match, info) or base_drink_evidence(query.keyword or query.genre, query.market, info)
         if evidence:
-            row["food_match"] = {**evidence, "provider": provider, "source": row["url"]}
+            row["food_match"] = {**evidence, "provider": provider, "source": evidence.get("source") or row["url"]}
     if not query.sort:
         rows.sort(key=lambda r: 1 if (r.get("food_match") or {}).get("basis") == "base_item"
                   else 0 if r.get("food_match") or match(r) else 2)

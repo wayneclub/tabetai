@@ -100,7 +100,8 @@ class KakaoCatalogTest(unittest.TestCase):
         self.assertEqual(info["telephone"], "02-0000-0001")
         self.assertEqual(info["reviews_recent"][0]["excerpt"], "The broth was clear and the noodles were firm.")
         self.assertIn("11:30 ~ 20:00", info["hours"])
-        self.assertEqual([item["name"] for item in info["menu"]], ["Shoyu ramen", "Gyoza", "Karaage set"])
+        self.assertEqual([item["name"] for item in info["menu"]], ["Shoyu ramen", "Gyoza", "Shoyu ramen", "Karaage set", "Karaage set"])
+        self.assertEqual([item["source"] for item in info["menu"]], ["official_menu", "official_menu", "delivery", "delivery", "pickup"])
         self.assertEqual(info["menu"][0]["desc"], "Clear broth")
         self.assertEqual(info["menu"][0]["price"], "12,000 KRW")
         self.assertEqual(info["dishes"], info["menu"])
@@ -113,8 +114,20 @@ class KakaoCatalogTest(unittest.TestCase):
     def test_menus_keep_official_and_delivery_items(self):
         parsed = adapter.KakaoCatalog(opener=_fake_opener()).menus({"url": SAMPLE_URL}, "en")
         self.assertEqual(parsed["menu_status"], "loaded")
-        self.assertEqual([item["name"] for item in parsed["menu"]], ["Shoyu ramen", "Gyoza", "Karaage set"])
-        self.assertIn("https://t1.kakaocdn.net/local/kakaomapPhoto/review/menu-board.jpg", parsed["menu_photos"])
+        self.assertEqual([item["name"] for item in parsed["menu"]], ["Shoyu ramen", "Gyoza", "Shoyu ramen", "Karaage set", "Karaage set"])
+        self.assertEqual(parsed["menu_photos"], ["https://t1.kakaocdn.net/local/kakaomapPhoto/review/menu-board.jpg"])
+        self.assertIn("https://t1.kakaocdn.net/local/kakaomapPhoto/review/menu-item.jpg", parsed["dish_photos"])
+        self.assertIn("https://t1.kakaocdn.net/place/sample-set.jpg", parsed["dish_photos"])
+        self.assertEqual(parsed["menu_scope"], "provider_menu")
+
+    def test_menu_boards_only_and_invalid_numeric_values(self):
+        parsed=adapter.parse_menus({"menu":{"menus":{"photos":[{"url":"https://t1.kakaocdn.net/place/board.jpg"}]}}})
+        self.assertEqual(parsed["menu_scope"],"menu_photos")
+        self.assertFalse(parsed["menu"])
+        self.assertIsNone(adapter._price_label(True))
+        self.assertIsNone(adapter._price_label(float("inf")))
+        self.assertEqual(adapter._menu_item({"name":"국수","price":"10,000원"})["currency"],"KRW")
+        self.assertEqual(adapter._menu_item({"name":"국수","price":"10,000원"})["price_text"],"10,000원")
 
     def test_search_get_sends_no_cookies(self):
         calls = []

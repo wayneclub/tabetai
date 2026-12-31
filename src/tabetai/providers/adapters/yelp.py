@@ -489,6 +489,8 @@ class YelpCatalog:
             "menu_url": found.get("menu_url"),
             "official_menu_url": found.get("official_menu_url"),
             "menu_status": found.get("menu_status") or "unavailable",
+            "menu_scope": found.get("menu_scope"),
+            "menu_hints_only": bool(found.get("menu_hints_only")),
             "menu_source": found.get("menu_source"),
             "_menus_deferred": False,
         }

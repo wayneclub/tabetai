@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import re
+import math
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -102,36 +103,55 @@ def _price_label(value: Any) -> str | None:
         if text.isdigit():
             return f"{int(text):,} KRW"
         return None if text.startswith("-") and text[1:].isdigit() else value.strip()
-    if isinstance(value, (int, float)) and value >= 0:  # -1 stands for a price that is not given
-        return f"{int(value):,} KRW"
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0:  # -1 stands for a price that is not given
+        return f"{int(value):,} KRW" if int(value) == value else f"{value:,} KRW"
     return None
 
 
-def _menu_desc(item: dict[str, Any]) -> str | None:
+def _menu_desc(item: dict[str, Any]) -> tuple[str | None, str | None]:
     for key in ("description", "desc", "ai_mate_desc"):
         value = item.get(key)
         if isinstance(value, str) and value.strip():
-            return value.strip()
+            return value.strip(), key
     reasons = [part.strip() for part in (item.get("recommend_reasons") or []) if isinstance(part, str) and part.strip()]
-    return ", ".join(reasons) or None
+    return (", ".join(reasons), "recommend_reasons") if reasons else (None, None)
 
 
 def _menu_item(item: dict[str, Any], *, section: str | None = None) -> dict[str, Any] | None:
     name = item.get("name")
     if not isinstance(name, str) or not name.strip():
         return None
-    desc = _menu_desc(item)
+    desc, desc_source = _menu_desc(item)
+    regular = _price_label(item.get("price"))
+    discounted = _price_label(item.get("discounted_price"))
+    price = regular or discounted
     photo = client.photo_url(item.get("photo_url"))
     row = {
         "name": name.strip(),
         "description": desc,
         "desc": desc,
-        "price": _price_label(item.get("price") if item.get("price") not in (None, "") else item.get("discounted_price")),
+        "price": price,
+        "price_text": price,
+        "currency": "KRW" if any(label and any(marker in label for marker in ("KRW", "₩", "원")) for label in (regular, discounted)) else None,
+        "price_original": regular if discounted else None,
+        "discounted_price": discounted,
+        "description_source": desc_source,
         "photo_url": photo,
         "section": section,
         "source": "official_menu",
     }
-    return {key: value for key, value in row.items() if value not in (None, "")}
+    tags = item.get("tags")
+    if isinstance(tags, list):
+        row["source_tags"] = [value.strip() for value in tags if isinstance(value, str) and value.strip()]
+    if item.get("sold_out_yn") in ("Y", "N"):
+        row["sold_out"] = item["sold_out_yn"] == "Y"
+    # The source can annotate its own recommendations; these are not dietary claims.
+    reasons = item.get("recommend_reasons")
+    if isinstance(reasons, list):
+        row["recommend_reasons"] = [value.strip() for value in reasons if isinstance(value, str) and value.strip()]
+    if isinstance(item.get("product_id"), (str, int)) and not isinstance(item["product_id"], bool):
+        row["source_item_id"] = str(item["product_id"])
+    return {key: value for key, value in row.items() if value not in (None, "", [])}
 
 
 def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
@@ -141,7 +161,8 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
     books = []
     flat: list[dict[str, Any]] = []
     photos: list[str] = []
-    seen: set[tuple[str, str | None]] = set()
+    dish_photos: list[str] = []
+    seen: set[tuple] = set()
 
     def add_photos(rows: Any) -> None:
         for item in rows or []:
@@ -159,14 +180,14 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
                 continue
             if title in ("Delivery", "Pickup"):
                 row["source"] = title.lower()
-            key = (row["name"].casefold(), row.get("price"))
+            key = (title, row["name"].casefold(), row.get("price"), row.get("discounted_price"), row.get("description"), row.get("source_item_id"), tuple(row.get("source_tags") or []), row.get("sold_out"))
             if key in seen:
                 continue
             seen.add(key)
             rows.append(row)
             flat.append(row)
-            if row.get("photo_url") and row["photo_url"] not in photos:
-                photos.append(row["photo_url"])
+            if row.get("photo_url") and row["photo_url"] not in dish_photos:
+                dish_photos.append(row["photo_url"])
         if rows:
             books.append({"title": title, "currency": "KRW", "sections": [{"title": title, "items": rows, "sections": []}]})
 
@@ -175,15 +196,19 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
     add_photos(official.get("photos") if isinstance(official, dict) else None)
     yogiyo = menu.get("yogiyo_menus") if isinstance(menu.get("yogiyo_menus"), dict) else {}
     add_book("Delivery", yogiyo.get("items") if isinstance(yogiyo, dict) else None)
+    add_photos(yogiyo.get("photos"))
     pickup = menu.get("yogiyo_pickup_menus") if isinstance(menu.get("yogiyo_pickup_menus"), dict) else {}
     add_book("Pickup", pickup.get("items") if isinstance(pickup, dict) else None)
+    add_photos(pickup.get("photos"))
     loaded = bool(flat or photos)
     return {
         "dishes": flat,
         "menu": flat,
         "menus": books,
         "menu_photos": photos,
+        "dish_photos": dish_photos,
         "menu_status": "loaded" if loaded else "unavailable",
+        "menu_scope": "provider_menu" if flat else "menu_photos" if photos else "unavailable",
     }
 
 
@@ -289,6 +314,7 @@ def _detail_row(panel: dict[str, Any]) -> dict[str, Any]:
         "menus": menus["menus"],
         "menu_photos": menus["menu_photos"],
         "menu_status": menus["menu_status"],
+        "menu_scope": menus["menu_scope"],
         "reviews_recent": [],
     }
     return row
@@ -417,14 +443,15 @@ class KakaoCatalog:
         ident = client.restaurant_id(str(target)) if target is not None else None
         if not ident:
             raise ValueError("Kakao Map menus need a place URL or place id")
-        if (known := known_menu(info, "menus")) is not None:
-            return known
+        if (known := known_menu(info, "menus")) is not None and not info.get("_menu_failed"):
+            return {**known, "menu_scope": info.get("menu_scope") or ("provider_menu" if known["menu"] else "menu_photos" if known["menu_photos"] else "unavailable"),
+                    **({"_menu_failed": True} if info.get("_menu_failed") else {})}
         try:
             return parse_menus(client.panel(ident, opener=self._opener))
         except (ValueError, OSError) as error:
             if refusal(error)[0]:
                 raise
-            return {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "_menu_failed": True}
+            return {"dishes": [], "menu": [], "menus": [], "menu_photos": [], "menu_status": "unavailable", "menu_scope": "unavailable", "_menu_failed": True}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         target = target_of(venue, "url", "id")
@@ -433,7 +460,7 @@ class KakaoCatalog:
             raise ValueError("Kakao Map gallery needs a place URL or place id")
         detail = venue if venue.get("photos") else _detail_row(client.panel(ident, opener=self._opener))
         photos = list(detail.get("photos") or [])
-        for url in detail.get("menu_photos") or []:
+        for url in [*(detail.get("menu_photos") or []), *(detail.get("dish_photos") or [])]:
             cleaned = client.photo_url(url)
             if cleaned and cleaned not in photos:
                 photos.append(cleaned)

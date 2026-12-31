@@ -458,3 +458,32 @@ class OpenTableTest(TestCase):
         self.assertIn("www.opentable.com.tw", calls[0].full_url)
         sent = json.loads(calls[0].data.decode("utf-8"))
         self.assertEqual(sent["variables"]["databaseRegion"], "NA")
+
+
+class SelectedMenuCoverageTests(TestCase):
+    def test_price_marker_and_non_scalar_yen(self):
+        self.assertEqual(opentable._menu_price_text("1,200 JPY", "JPY"), "1,200 JPY")
+        self.assertEqual(opentable._menu_price_text("Market price", "USD"), "Market price")
+        self.assertEqual(opentable._menu_price_jpy("1200.00", "JPY"), 1200)
+        for invalid in ("1200–1500", "1200.50", "NaN", "Infinity", "-1"):
+            self.assertIsNone(opentable._menu_price_jpy(invalid, "JPY"))
+
+    def test_selected_menu_uses_original_restaurant_owned_images_without_guest(self):
+        chosen = {"url": "https://www.opentable.com/restaurant/profile/10918"}
+        catalog = opentable.OpenTableCatalog()
+        rows = [
+            opentable._parse_gallery_photo({"pid": "1", "url": "//resizer.otstatic.com/v3/photos/1-2",
+                                            "category": "menu", "source": "Restaurant"}),
+            opentable._parse_gallery_photo({"pid": "2", "url": "//resizer.otstatic.com/v3/photos/2-3",
+                                            "category": "menu", "source": "Diner"}),
+            opentable._parse_gallery_photo({"pid": "3", "url": "//resizer.otstatic.com/v3/photos/3-4",
+                                            "category": "food", "source": "Restaurant"}),
+        ]
+        with patch.object(catalog, "menus", return_value={"menu": [], "menu_status": "unavailable"}), \
+             patch.object(catalog, "photo_gallery", return_value={"photos": rows, "total_count": 3}) as gallery:
+            data = catalog.selected_menu(chosen, "en", {})
+        self.assertEqual(data["menu_photos"], ["https://resizer.otstatic.com/v3/photos/1-2"])
+        self.assertEqual(data["menu_scope"], "menu_photos")
+        self.assertEqual(data["menu_status"], "partial")
+        self.assertFalse(gallery.call_args.kwargs["include_google_photos"])
+        self.assertEqual(gallery.call_args.kwargs["categories"], ["menu"])

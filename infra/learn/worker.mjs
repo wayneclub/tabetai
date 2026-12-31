@@ -1,3 +1,4 @@
+import {knowledge,recordScan} from "./knowledge.mjs";
 import food from "../../src/tabetai/knowledge/food-v2.json" with {type:"json"};
 import {publishTrends,readTrends,trendDay} from "./trends.mjs";
 import {release,latest} from "./release.mjs";
@@ -100,7 +101,7 @@ async function claim(db,now) {
     .bind(lease,now+45*60000,dayOf(now),now).first();
   if(!job) return json({pending:false});
   const data=await db.prepare("SELECT source,digest FROM menus").all();
-  return json({day:job.day,lease,prior:Object.fromEntries(data.results.map(r=>[r.source,r.digest]))});
+  return json({day:job.day,lease,cases:manifest.cases,prior:Object.fromEntries(data.results.map(r=>[r.source,r.digest]))});
 }
 
 async function complete(db,input,now) {
@@ -178,7 +179,7 @@ export default {
     if(event.cron==="23 6 * * *") return trigger(env,workflow.replace("platform-apis","directory-check"));
     const now=event.scheduledTime;
     await env.DB.prepare("DELETE FROM candidates WHERE last_seen<?").bind(dayOf(now-90*86400000)).run();
-    await env.DB.batch(["daily","revisions","learning_release"].map(t=>env.DB.prepare("DELETE FROM "+t+" WHERE day<?").bind(dayOf(now-90*86400000))));
+    await env.DB.batch(["daily","revisions","learning_release","knowledge_scan"].map(t=>env.DB.prepare("DELETE FROM "+t+" WHERE day<?").bind(dayOf(now-90*86400000))));
     if(event.cron==="37 3 * * *" && (await latest(env.DB)).day!==dayOf(now) &&
        await env.DB.prepare("SELECT 1 FROM daily WHERE day=? AND completed IS NOT NULL").bind(dayOf(now)).first())
       return trigger(env,workflow);
@@ -187,6 +188,10 @@ export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     const now=Date.now();
+    if(request.method==="GET" && path.startsWith("/v3/")) {
+      if(new URL(request.url).search) return json({},400);
+      return knowledge(path,env,now);
+    }
     if(request.method==="GET" && path==="/v2/food") {
       const headers={ETag:'"food-v2-'+food.revision+'"',"Cache-Control":"public, max-age=0, must-revalidate"};
       return request.headers.get("If-None-Match")===headers.ETag
@@ -211,6 +216,7 @@ export default {
     if(request.method==="GET" && path==="/changes")
       return json((await env.DB.prepare("SELECT * FROM revisions ORDER BY day DESC LIMIT 20").all()).results);
     if(request.method!=="POST") return json({},405);
+    if(path==="/v3/scan") return recordScan(request,env.DB,dayOf(now));
     if(path==="/trends") return publishTrends(request,env.DB,trendDay(now));
     if(path==="/study" || path==="/simulate-withdrawal") return release(path,env.DB,dayOf(now));
     if(path==="/evaluate") {

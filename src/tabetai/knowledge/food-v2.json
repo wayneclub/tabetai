@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "revision": 6,
+  "revision": 7,
   "status": "search_only",
   "entities": {
     "hot_pot": {
@@ -415,7 +415,9 @@
         "zh-CN": "拉面",
         "th": "ราเมน"
       },
-      "aliases": [],
+      "aliases": [
+        "らーめん"
+      ],
       "parents": [
         "noodles"
       ],
@@ -447,7 +449,10 @@
         "ko": "야키토리",
         "zh-CN": "烧鸟"
       },
-      "aliases": [],
+      "aliases": [
+        "焼き鳥",
+        "やきとり"
+      ],
       "parents": [
         "grilled_meat"
       ],
@@ -831,7 +836,8 @@
       "aliases": [
         "smash burger",
         "버거",
-        "cheeseburger"
+        "cheeseburger",
+        "hamburger"
       ],
       "parents": [],
       "tags": []

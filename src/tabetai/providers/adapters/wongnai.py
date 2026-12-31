@@ -167,16 +167,27 @@ def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
     name = row.get("name") if isinstance(row.get("name"), str) else None
     if not name or not name.strip():
         return None
-    item: dict[str, Any] = {"name": name.strip()}
+    item: dict[str, Any] = {"name": name.strip(), "source": "dish_hint"}
     price = row.get("price") if isinstance(row.get("price"), dict) else {}
     text = price.get("text")
     if isinstance(text, str) and text.strip():
         item["price_text"] = text.strip()
+        if text.strip().startswith("THB "):
+            item["currency"] = "THB"
+    if isinstance(price.get("currency"), str) and price["currency"].strip():
+        item["currency"] = price["currency"].strip()
     amount = price.get("exact")
-    if isinstance(amount, (int, float)) and amount > 0:
-        item["price"] = int(amount)
+    if isinstance(amount, (int, float)) and not isinstance(amount, bool) and amount > 0:
+        item["price"] = amount
     if isinstance(row.get("description"), str) and row["description"].strip():
         item["description"] = row["description"].strip()
+    for field in ("name_original", "category", "section", "variant", "currency"):
+        value = row.get(field)
+        if isinstance(value, str) and value.strip():
+            item[field] = value.strip()
+    for field in ("notes", "dietary_labels", "variations", "options"):
+        if isinstance(row.get(field), list):
+            item[field] = row[field]
     return item
 
 
@@ -184,6 +195,7 @@ def _menu_fields(detail: dict[str, Any]) -> dict[str, Any]:
     favourites = detail.get("favourites") if isinstance(detail.get("favourites"), dict) else {}
     dishes = []
     photos = []
+    dish_photos = []
     for key in ("menuWithPhotos", "menuWithoutPhotos"):
         for row in favourites.get(key) or []:
             if not isinstance(row, dict):
@@ -192,8 +204,10 @@ def _menu_fields(detail: dict[str, Any]) -> dict[str, Any]:
             if item and item not in dishes:
                 dishes.append(item)
             url = client.photo_url(row.get("photo") or row.get("coverPhoto"))
-            if url and url not in photos:
-                photos.append(url)
+            if url and url not in dish_photos:
+                dish_photos.append(url)
+                if item:
+                    item["photo_url"] = url
     business = detail.get("business") if isinstance(detail.get("business"), dict) else detail
     menu = business.get("menu") if isinstance(business.get("menu"), dict) else {}
     for item in menu.get("photos") or []:
@@ -203,13 +217,17 @@ def _menu_fields(detail: dict[str, Any]) -> dict[str, Any]:
     for item in business.get("topFavourites") or []:
         name = item.get("name") if isinstance(item, dict) else item
         if isinstance(name, str) and name.strip() and not any(dish["name"] == name.strip() for dish in dishes):
-            dishes.append({"name": name.strip()})
+            dishes.append({"name": name.strip(), "source": "dish_hint"})
     loaded = bool(dishes or photos)
     return {
         "dishes": dishes,
         "menu": dishes,
         "menu_photos": photos,
-        "menu_status": "loaded" if loaded else "unavailable",
+        "food_photo_urls": dish_photos,
+        "menu_status": "partial" if loaded else "unavailable",
+        "menu_scope": "menu_photos" if photos else "dish_hints" if dishes else "unavailable",
+        "menu_source": "popular_dishes",
+        "menu_hints_only": True,
     }
 
 
@@ -357,8 +375,8 @@ class WongnaiCatalog(ReviewList):
     enrich_for_ranking = enrich_shortlist
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
-        if (known := known_menu(info)) is not None:
-            return known
+        if (known := known_menu(info, "food_photo_urls")) is not None:
+            return dict(known, **{k: info[k] for k in ("menu_scope", "menu_source", "menu_hints_only") if k in info})
         target = venue.get("url") or venue.get("id")
         ident = client.restaurant_id(str(target)) if target is not None else None
         if not ident:

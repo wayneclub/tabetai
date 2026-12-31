@@ -141,13 +141,20 @@ class SevenRoomsAdapterTest(TestCase):
         self.assertEqual(len(info["dishes"]), 1)
         self.assertEqual(info["dishes"][0]["name"], "Sommelier Wine Pairing")
         self.assertEqual(info["dishes"][0]["currency"], "USD")
-        self.assertEqual(info["menu_status"], "loaded")
+        self.assertEqual(info["menu_status"], "partial")
+        self.assertEqual(info["menu"], [])
+        self.assertEqual(info["menu_scope"], "booking_upgrades")
         self.assertEqual(info["photos"][0], "https://www.sevenrooms.com/.h/download/sample_header_raw")
         self.assertEqual(len(info["photos"]), len(set(info["photos"])))
         self.assertNotIn("https://www.sevenrooms.com/.h/download/sample_logo_token", info["photos"])
 
         gallery = cat.gallery({"url": info["url"]}, locale="tw")
         self.assertEqual(gallery["photo_count"], len(info["photos"]))
+
+    def test_same_upgrade_name_different_categories_and_zero_cost(self):
+        items=adapter._extract_upgrades({"categories":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"inventory":[{"name":"Pairing","category_id":"a","price":0,"cost":99},{"name":"Pairing","category_id":"b","price":25}]},currency="USD")
+        self.assertEqual([i["price"] for i in items],[0,25]);self.assertEqual([i["section"] for i in items],["A","B"])
+        self.assertTrue(all(i["source"]=="booking_upgrade" for i in items))
 
     def test_audit_fixes_name_upgrades_and_hidden_price(self):
         widget = json.loads(_fixture("widget_info.json").decode("utf-8"))

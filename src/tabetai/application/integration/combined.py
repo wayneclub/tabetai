@@ -789,19 +789,43 @@ def completed(info, pages):
         platform = facts(page.get("provider"))
         if platform.partner_waitlist and page.get("remote_waitlist_url") == page.get("url") and page.get("url"):
             info["remote_waitlist_url"] = page["url"]
-        if (platform.partner_menu and page.get("menu")
-                and not any(info.get(k) for k in ("menu", "menus", "dishes"))):
+        if (platform.partner_menu and page.get("menu") and not page.get("_menu_failed")
+                and not page.get("menu_hints_only") and page.get("menu_source") != "popular_dishes"
+                and (not any(info.get(k) for k in ("menu", "dishes"))
+                     or info.get("menu_hints_only") or info.get("menu_source") == "popular_dishes")):
+            # Photo-only books or unverified dish hints must not prevent a proven
+            # partner's text menu. Keep the photos separate from that source.
+            for key in ("menu", "menus", "dishes", "menu_hints_only", "menu_source", "_menu_failed"):
+                info.pop(key, None)
             for key in ("menu", "menus", "dishes"):
                 if page.get(key):
                     info[key] = list(page[key])
-            info.pop("_menu_failed", None)
-            info.update(menu_status="loaded", menu_provider=page["provider"])
-        if page.get("menu_photos") and not info.get("menu_photos"):
-            info["menu_photos"] = list(page["menu_photos"])
-            if page.get("menus") and not info.get("menus"):
-                info["menus"] = list(page["menus"])
-            info["menu_status"] = page.get("menu_status") or "loaded"
-            info["menu_scope"] = page.get("menu_scope") or info.get("menu_scope") or "menu_photos"
+            info.update(menu_status=page.get("menu_status") or "loaded",
+                        menu_provider=page["provider"], menu_source_url=page.get("url"),menu_scope=page.get("menu_scope") or "provider_menu")
+        # Keep independently sourced verified menu assets without blending
+        # price rows. Each URL stays attributable to the exact partner.
+        added_assets=False
+        source_map=dict(info.get("menu_asset_sources") or {})
+        for key in ("menu_photos","menu_board_urls","menu_links","menu_files"):
+            incoming=page.get(key) or []
+            if not isinstance(incoming,list): continue
+            held=list(info.get(key) or [])
+            # Do not append an unattributed partner asset to an existing
+            # source. Exact proven provider + branch URL permits attribution.
+            if held and not (page.get("provider") and page.get("url")):
+                continue
+            def url_of(v): return v.get("url") if isinstance(v,dict) else v
+            prior_urls={url_of(v) for v in held if isinstance(url_of(v),str)}
+            for value in incoming:
+                url=url_of(value)
+                if not isinstance(url,str) or not url.startswith("https://") or url in prior_urls: continue
+                held.append(value);prior_urls.add(url);added_assets=True
+                source_map[url]={"provider":page.get("provider"),"branch_url":page.get("url")}
+            if held: info[key]=held
+        if source_map: info["menu_asset_sources"]=source_map
+        if added_assets and not info.get("menu") and not info.get("lunch_menu"):
+            info["menu_status"]=page.get("menu_status") or ("image_only" if page.get("menu_photos") or page.get("menu_board_urls") else "link_only")
+            info["menu_scope"]=page.get("menu_scope") or info.get("menu_scope") or "menu_link"
     if info.get("guest_price_text") and not info.get("price_text"):
         info["price_text"] = info["guest_price_text"]
     return with_map_photos(info, {}, {"photos": info.get("map_photo_urls"), "covers": info.get("map_covers")})

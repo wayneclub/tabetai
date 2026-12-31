@@ -149,15 +149,9 @@ class EatAppCatalog(ReviewList):
     def menu(self, url: str, locale: str = "en") -> dict[str, Any]:
         slug = client.slug_of(url)
         if not slug:
-            return {"dishes": [], "menu": [], "menu_status": "unavailable"}
+            return {"dishes": [], "menu": [], "menu_status": "unavailable", "menu_scope":"unavailable"}
         info = self._detail_cache.get(slug) or self.detail(slug, locale=locale)
-        items = info.get("menu") or []
-        return {
-            "dishes": items,
-            "menu": items,
-            "menu_url": info.get("menu_url"),
-            "menu_status": "loaded" if items else "unavailable",
-        }
+        return {"dishes":[],"menu":[],**{k:info[k] for k in ("menu_url","menu_links","menu_files","menu_scope","menu_status") if k in info}}
 
     def enrich(
         self,

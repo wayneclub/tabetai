@@ -59,7 +59,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import budget_midpoint, is_basement, menu_price_range, no_rating_yet, restaurant_photos, venue_address, seat_count, smoking_status, stated_price
+from tabetai.domain.values import card_menu_items, full_menu_items, budget_midpoint, is_basement, menu_price_range, no_rating_yet, restaurant_photos, venue_address, seat_count, smoking_status, stated_price
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -313,12 +313,22 @@ def _page_fields(args, card):
         "access": render_access(info.get("access"), _lang(args)),
         "access_info": parse_access(info.get("access")),
         "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
-        **({"menu_photos": list(info["menu_photos"])} if info.get("menu_photos") else {}),
+        **({k: list(info[k]) for k in ("menu_photos", "menu_files", "menu_links", "menu_board_urls") if info.get(k)}),
         **({"menu_provider": info["menu_provider"]} if info.get("menu_provider") else {}),
-        "menu_status": "unavailable"
-        if info.get("_menu_failed")
-        else info.get("menu_status", "loaded"),
-        "menu_scope": info.get("menu_scope", "courses_and_menu"),
+        **({"menu_asset_sources": info["menu_asset_sources"]} if info.get("menu_asset_sources") else {}),
+        "menu_status": "unavailable" if info.get("_menu_failed") else info.get("menu_status") or (
+            "partial" if info.get("menu_hints_only") else "loaded" if card_menu_items(info,limit=None) else
+            "image_only" if info.get("menu_board_urls") or info.get("menu_photos") else
+            "link_only" if info.get("menu_url") or info.get("menu_links") or info.get("menu_files") or info.get("official_menu_url") else "unavailable"),
+        "menu_scope": info.get("menu_scope") or ("popular_dishes" if info.get("menu_hints_only") else "source_items" if card_menu_items(info,limit=None) else "menu_link" if info.get("menu_url") or info.get("menu_links") or info.get("menu_files") or info.get("official_menu_url") else "menu_photos" if info.get("menu_board_urls") or info.get("menu_photos") else "unavailable"),
+        **({"menu_source":info["menu_source"]} if info.get("menu_source") else {}),
+        **({"menu_hints_only":True} if info.get("menu_hints_only") else {}),
+        "menu_item_count": len(card_menu_items(info, limit=None)),
+        "menu_preview_count": len(card_menu_items(info)),
+        "drink_menu_count": len(info.get("drink_menu") or []),
+        **({"menu_items": items, "menu_items_scope": "source_rows"}
+           if (items := full_menu_items({**info, "provider": info.get("provider") or r.get("provider"),
+                                        "url": info.get("url") or r.get("url")})) else {}),
         "data_sources": info.get("data_sources", {}),
     }
 
@@ -451,6 +461,8 @@ def _finish(run, candidates, selection, cards, write_compare):
     if getattr(args, "menu_release", None):
         from tabetai.domain.menu_release import apply
         apply(summary["restaurants"], args.market, args.keyword or args.genre, args.menu_release)
+    from tabetai.domain.result_knowledge import annotate
+    annotate(summary, args)
     listed = candidates.pool_all + candidates.regional_rows
     # Preserve the actual display order privately, independent of later pool changes.
     summary["delivered_ids"] = [

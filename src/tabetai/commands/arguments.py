@@ -1119,12 +1119,30 @@ def _rednote_notes_options(sub, command_name):
     rn.add_argument("--workers", type=int, default=4, help="concurrent HTTP readers (default: 4)")
 
 
+def _menu_prepare_options(sub, command_name):
+    parser=sub.add_parser(command_name,help="prepare one selected menu for Muse's own reading")
+    parser.add_argument("--summary",type=Path)
+    parser.add_argument("--index",type=int)
+    parser.add_argument("--lang",default="zh-TW",choices=("zh-TW","zh-CN","en","ja","ko"))
+    parser.add_argument("--run",type=Path)
+    parser.add_argument("--continue",dest="continuation")
+
+
+def _menu_save_options(sub, command_name):
+    parser=sub.add_parser(command_name,help="validate and retain one selected menu reading locally")
+    parser.add_argument("--run",type=Path,required=True)
+    parser.add_argument("--brief",action="store_true")
+    parser.add_argument("--translations",action="store_true",help="save only pending localized text")
+
+
 # Public spelling, argument builder and method on cli._Commands, in help order.
 COMMANDS = {
     "search": (_search_options, "_search"),
     "detail": (_detail_options, "lookup"),
     "card": (_card_options, "lookup"),
     "gallery": (_gallery_options, "lookup"),
+    "menu-prepare": (_menu_prepare_options, "_menu_prepare"),
+    "menu-save": (_menu_save_options, "_menu_save"),
     "recommend": (_recommend_options, "recommend"),
     "render-summaries": (_render_summaries_options, "_update_cards"),
     "render-translations": (_render_translations_options, "_update_cards"),

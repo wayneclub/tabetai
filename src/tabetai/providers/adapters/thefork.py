@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from tabetai.domain.seat_days import week_from
@@ -64,6 +65,31 @@ def _extract_photos(photos_data: dict | None, *, include_customer: bool = False)
     return urls
 
 
+def _menu_money(money):
+    """The API amount is in minor units. Do not invent the scale or round precision."""
+    if not isinstance(money, dict):
+        return None, None, None
+    curr = money.get("currency") or {}
+    iso = curr.get("isoCurrency") if isinstance(curr, dict) else None
+    scale = curr.get("decimalPosition") if isinstance(curr, dict) else None
+    raw = money.get("value")
+    if (not isinstance(scale, int) or isinstance(scale, bool) or not 0 <= scale <= 6
+            or not isinstance(raw, (int, float)) or isinstance(raw, bool)):
+        return None, iso, None
+    try:
+        amount = Decimal(str(raw)).scaleb(-scale)
+        if not amount.is_finite() or amount < 0:
+            return None, iso, None
+    except InvalidOperation:
+        return None, iso, None
+    if amount == amount.to_integral():
+        text = str(int(amount))
+    else:
+        text = f"{amount:.{scale}f}"
+    symbol = client._CURRENCY_SYMBOLS.get(iso or "", f"{iso} " if iso else "")
+    return float(amount), iso, symbol + text
+
+
 def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
     """Parse ``RestaurantMenuOverview`` into ``(sections, menu_photo_urls, pdf_pages)``."""
     if not isinstance(menu_data, dict):
@@ -83,7 +109,7 @@ def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
             name = _clean_text(item.get("name"))
             if not name:
                 continue
-            amount, currency = client.money_value(item.get("priceAmount"))
+            amount, currency, price_text = _menu_money(item.get("priceAmount"))
             items.append({
                 "id": item.get("id"),
                 "name": name,
@@ -91,7 +117,7 @@ def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
                 "is_main_dish": bool(item.get("isMainDish")),
                 "price": amount,
                 "currency": currency,
-                "price_text": client.format_money(item.get("priceAmount")),
+                "price_text": price_text,
             })
         if items:
             sections.append({"name": sec_name, "items": items})
@@ -99,13 +125,13 @@ def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
     menu_photos: list[str] = []
     mp_list = ((menu.get("menuPhotos") or {}).get("list")) or []
     for photo in mp_list:
-        if isinstance(photo, dict) and client.is_cdn_photo(photo.get("imageUrl")):
+        if (isinstance(photo, dict) and photo.get("__typename") == "RestaurantPhoto"
+                and client.is_cdn_photo(photo.get("imageUrl")) and photo["imageUrl"] not in menu_photos):
             menu_photos.append(photo["imageUrl"])
 
     pdf_pages = sum(
-        int(p.get("pages") or 0)
-        for p in (rest.get("pdfMenus") or [])
-        if isinstance(p, dict)
+        p["pages"] for p in (rest.get("pdfMenus") or [])
+        if isinstance(p, dict) and isinstance(p.get("pages"), int) and not isinstance(p["pages"], bool) and p["pages"] >= 0
     )
     return sections, menu_photos, pdf_pages
 
@@ -120,7 +146,10 @@ def _flatten_dishes(sections: list[dict]) -> list[dict]:
                 "id": item.get("id"),
                 "name": item.get("name"),
                 "category": sec_name,
+                "section": sec_name,
+                "name_original": item.get("name"),
                 "description": desc,
+                "desc": desc,
                 "menu_description": desc,
                 "price": item.get("price"),
                 "currency": item.get("currency"),
@@ -248,6 +277,13 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
 
     sections, menu_photos, pdf_pages = _extract_menu(menu_data)
     dishes = _flatten_dishes(sections)
+    menu_raw = menu_rest.get("menu") or {}
+    menu_page = menu_raw.get("menuPhotos") or {}
+    total_photos = (menu_page.get("pagination") or {}).get("totalCount")
+    total_photos = total_photos if isinstance(total_photos, int) and not isinstance(total_photos, bool) and total_photos >= 0 else None
+    source_photos = len(menu_page.get("list") or [])
+    preset_count = len(menu_raw.get("presetMenus") or [])
+    incomplete = bool(pdf_pages or preset_count or total_photos is not None and source_photos < total_photos)
     hero_photos = _extract_photos(photos_data, include_customer=False)
     main_photo = rest.get("mainPhotoUrl") if client.is_cdn_photo(rest.get("mainPhotoUrl")) else None
     if main_photo and main_photo not in hero_photos:
@@ -299,9 +335,15 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
         "menu_sections": sections,
         "dishes": dishes,
         "menu": dishes,
-        "menu_status": "loaded" if dishes or menu_photos or pdf_pages else "unavailable",
+        "menu_status": "partial" if incomplete or menu_photos and not dishes else "loaded" if dishes else "unavailable",
+        "menu_scope": "provider_menu" if dishes else "menu_photos" if menu_photos else "menu_link" if pdf_pages or preset_count else "unavailable",
         "menu_board_urls": menu_photos,
+        "menu_photos": menu_photos,
+        "menu_photo_total": total_photos,
+        "menu_photo_offset": source_photos,
+        "menu_assets_partial": incomplete,
         "pdf_menu_pages": pdf_pages,
+        "preset_menu_count": preset_count,
         "awards": _extract_awards(rest),
         "transport": _clean_text(add_prop.get("transport")),
         "access": _clean_text(add_prop.get("transport")),
@@ -478,6 +520,40 @@ class TheForkCatalog(day_times.KnownLimits, ReviewList):
         target = list_workflow.target_of(row, "url", "id")
         info = self.detail(str(target), locale=locale, uuid=row.get("uuid"))
         return {**row, **{k: v for k, v in info.items() if v is not None}}
+
+    def selected_menu(self, venue: dict, locale: str = "en", info: dict | None = None) -> dict:
+        """Collect additional explicitly restaurant-owned menu images only after selection."""
+        rid = client.restaurant_id(str(venue.get("url") or venue.get("id") or ""))
+        data = info or self.detail(str(venue.get("url") or venue.get("id")), locale, reviews=False)
+        if not rid or str(data.get("id")) != rid:
+            return {}
+        photos = list(data.get("menu_photos") or [])
+        total, offset = data.get("menu_photo_total"), data.get("menu_photo_offset")
+        if not (isinstance(total, int) and isinstance(offset, int) and 0 <= offset < total):
+            return {k: data[k] for k in ("menu", "menu_photos", "menu_status", "menu_scope", "menu_board_urls") if k in data}
+        # Follow source offsets, not the number of restaurant-owned rows; a
+        # page can contain diner uploads that are not a trusted menu source.
+        for _ in range(6):
+            if offset >= min(total, 30):
+                break
+            result, ok = optional(lambda: self._client.fetch_menu_photos(rid, locale=locale, offset=offset), {})
+            restaurant = ((result or {}).get("SelectedMenuPhotos") or {}).get("restaurant") or {}
+            if not ok or str(restaurant.get("legacyId")) != rid:
+                break
+            page = ((restaurant.get("menu") or {}).get("menuPhotos") or {})
+            rows = page.get("list")
+            if not isinstance(rows, list) or not rows:
+                break
+            for row in rows:
+                if (isinstance(row, dict) and row.get("__typename") == "RestaurantPhoto"
+                        and client.is_cdn_photo(row.get("imageUrl")) and row["imageUrl"] not in photos):
+                    photos.append(row["imageUrl"])
+            offset += len(rows)
+        incomplete = offset < total or data.get("pdf_menu_pages") or data.get("preset_menu_count")
+        return {"menu": data.get("menu") or [], "menu_photos": photos, "menu_board_urls": photos,
+                "menu_photo_total": total, "menu_photo_offset": offset, "menu_assets_partial": bool(incomplete),
+                "menu_status": "partial" if incomplete or photos and not data.get("menu") else "loaded" if data.get("menu") else "unavailable",
+                "menu_scope": "provider_menu" if data.get("menu") else "menu_photos" if photos else data.get("menu_scope", "unavailable")}
 
     def gallery(self, row: dict, locale: str = "en") -> list[str]:
         target = list_workflow.target_of(row, "url", "id")

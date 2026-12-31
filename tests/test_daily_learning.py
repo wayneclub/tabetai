@@ -29,3 +29,12 @@ class DailyLearningTest(unittest.TestCase):
             self.assertEqual(daily.menu(page, first["digest"]), {"digest": first["digest"]})
         with patch.object(daily.official, "read", return_value='<div class="food-item-title">Pie</div>'):
             self.assertEqual(daily.menu(page, None), {"error": "review"})
+
+    def test_daily_panel_negotiates_before_worker_upgrade(self):
+        legacy = daily.leased_panel({})
+        self.assertEqual(len(legacy), 46)
+        self.assertNotIn("JP/ラーメン/search", legacy)
+        modern = daily.leased_panel({"cases": daily.manifest()["cases"]})
+        self.assertEqual(len(modern), 54)
+        with self.assertRaises(ValueError):
+            daily.leased_panel({"cases": ["JP/ramen/search"]})

@@ -5,5 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   "triggers": {"crons": ["37 1 * * *","23 6 * * *","37 3 * * *","41 5 * * 3"]},
-  "d1_databases": [{"binding":"DB","database_name":"tabetai-learn","database_id":"97fc5c3a-eaf1-49ee-9429-732e741582c7"}]
+  "d1_databases": [{"binding":"DB","database_name":"tabetai-learn","database_id":"97fc5c3a-eaf1-49ee-9429-732e741582c7"},
+    {"binding":"POOL","database_name":"tabetai-pool","database_id":"bab9dfeb-2db7-4f8c-996d-797022b4caf1"},
+    {"binding":"INDEX","database_name":"tabetai-index","database_id":"45c65b95-3593-4204-b0f7-8662d777e405"}]
 }

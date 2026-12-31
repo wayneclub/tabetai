@@ -579,25 +579,22 @@ def parse_widget_page(page_html: str) -> dict[str, Any]:
 
 
 def _parse_menu_price(raw_price: str | None) -> tuple[float | None, str | None]:
-    if not raw_price:
-        return None, None
-    m = _PRICE_AMOUNT_RE.search(html_lib.unescape(raw_price))
-    if not m:
-        return None, None
-    num_text, cur_raw = m.group(1), m.group(2).upper()
-    # Turkish format: `1.250,00` -> `1250.00`
-    if "," in num_text and "." in num_text:
-        normalized = num_text.replace(".", "").replace(",", ".")
-    elif "," in num_text:
-        normalized = num_text.replace(",", ".")
-    else:
-        normalized = num_text
-    try:
-        amount = float(normalized)
-    except ValueError:
-        amount = None
-    cur_map = {"TL": "TRY", "₺": "TRY", "€": "EUR", "$": "USD", "£": "GBP"}
-    return amount, cur_map.get(cur_raw, cur_raw)
+    if not raw_price: return None,None
+    text=html_lib.unescape(raw_price).strip()
+    # Reject ranges/qualifiers rather than interpreting only the first amount.
+    match=re.fullmatch(r"(?:(TL|₺|EUR|€|USD|\$|GBP|£)\s*)?(\d[\d.,]*)\s*(TL|₺|EUR|€|USD|\$|GBP|£)?",text,re.I)
+    if not match or bool(match[1])==bool(match[3]): return None,None
+    raw,cur=match[2],(match[1] or match[3]).upper()
+    if "," in raw and "." in raw:
+        decimal="," if raw.rfind(",")>raw.rfind(".") else "."
+        raw=raw.replace("." if decimal=="," else ",","").replace(decimal,".")
+    elif re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+",raw): raw=re.sub(r"[.,]","",raw)
+    elif "," in raw: raw=raw.replace(",",".")
+    try: amount=float(raw)
+    except ValueError: return None,None
+    # Keep ambiguous printed symbols in price_text, not an assumed currency.
+    currency={"TL":"TRY","₺":"TRY","€":"EUR","EUR":"EUR","USD":"USD","GBP":"GBP"}.get(cur)
+    return amount,currency
 
 
 def parse_menu_page(page_html: str) -> list[dict[str, Any]]:
@@ -628,8 +625,14 @@ def parse_menu_page(page_html: str) -> list[dict[str, Any]]:
             img_url = photo_url(html_lib.unescape(img_m.group(1))) if img_m else None
             items.append({
                 "name": title,
+                "name_original":title,
                 "category": category,
+                "section":category,
                 "menu_description": description,
+                "description":description,
+                "description_original":description,
+                "source":"order_menu",
+                "channel":"ordering",
                 "price_text": price_text,
                 "price": price_val,
                 "currency": currency,

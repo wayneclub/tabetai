@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+import math
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -133,9 +134,17 @@ def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
         return None
     item: dict[str, Any] = {"name": name}
     price = row.get("price")
-    if isinstance(price, (int, float)) and price > 0:
-        item["price"] = int(price)
-        item["price_text"] = f"TWD {int(price)}"
+    if isinstance(price, (int, float)) and not isinstance(price, bool) and math.isfinite(price) and price > 0:
+        amount = int(price) if int(price) == price else price
+        item.update(price=amount, price_text=f"TWD {amount}", currency="TWD")
+    if isinstance(row.get("photo_url"), str) and (photo := _photo(row["photo_url"])):
+        item["photo_url"] = photo
+    if isinstance(row.get("serving"), bool):
+        item["serving"] = row["serving"]
+    if row["name"] != name:
+        item["name_original"] = row["name"]
+    if isinstance(row.get("id"), (str,int)) and not isinstance(row["id"],bool):
+        item["source_item_id"] = str(row["id"])
     if isinstance(row.get("recommend_cnt"), int):
         item["recommend_cnt"] = row["recommend_cnt"]
     return item
@@ -285,19 +294,22 @@ class IFoodieCatalog(ReviewList):
     def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True) -> dict[str, Any]:
         dishes: list[dict[str, Any]] = []
         photos: list[str] = []
-        failed = False
+        failed = partial = False
         with ThreadPoolExecutor(max_workers=1) as executor:
             # The list of menu photos takes about 6 s, and a card being drawn cannot wait for it.
             listed = executor.submit(client.menu_photos, ident, opener=self._opener) if images else None
             try:
-                dishes = [item for row in client.dishes(ident, opener=self._opener)
-                          if (item := _normalize_dish(row))]
+                dish_rows = client.dishes(ident, opener=self._opener)
+                partial = getattr(dish_rows, "partial", False)
+                dishes = [item for row in dish_rows if (item := _normalize_dish(row))]
             except (OSError, RuntimeError, ValueError) as error:
                 if refusal(error)[0]:
                     raise
                 failed = True
             try:
-                photos = _menu_photo_urls(listed.result()) if listed else []
+                photo_rows = listed.result() if listed else []
+                partial = partial or getattr(photo_rows, "partial", False)
+                photos = _menu_photo_urls(photo_rows)
             except (OSError, RuntimeError, ValueError) as error:
                 if refusal(error)[0]:
                     raise
@@ -307,6 +319,10 @@ class IFoodieCatalog(ReviewList):
             dishes = _named_dishes(info)
         menu_url = info.get("menu_url") if isinstance(info.get("menu_url"), str) and info.get("menu_url").startswith("https://") else None
         loaded = bool(dishes or photos or menu_url)
+        # Recommended dishes, user photo lists and published name hints are
+        # not an exhaustive restaurant menu. Preserve the observed evidence,
+        # including when a photo endpoint failed or was explicitly deferred.
+        partial = partial or failed or not images or bool(dishes) or bool(menu_url and not photos)
         return {
             "dishes": dishes,
             "menu": dishes,
@@ -314,8 +330,11 @@ class IFoodieCatalog(ReviewList):
             "menu_photos": photos,
             "menu_url": menu_url,
             "official_menu_url": menu_url,
-            "menu_status": "loaded" if loaded else "unavailable",
+            "menu_status": ("partial" if partial else "loaded") if loaded else "unavailable",
+            "menu_scope": ("dish_hints" if hints_only else "recommended_items") if dishes else
+                          "menu_photos" if photos else "menu_link" if menu_url else "unavailable",
             **({"_menu_failed": True} if failed and not loaded else {}),
+            **({"_menus_deferred": True} if not images else {}),
         }
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:

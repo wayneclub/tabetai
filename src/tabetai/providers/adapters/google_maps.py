@@ -325,7 +325,13 @@ class GoogleMapsCatalog:
         return info
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
-        return {}
+        # Maps exposes no verified own menu inventory. Only an exact official
+        # branch can supply rows, via the explicit selected-menu action.
+        return {"menu": [], "menu_status": "unavailable", "menu_scope": "no_menu_reader"}
+
+    def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        data = {**venue, **(info or {})}
+        return self.branch_menu(data, data.get("market")) or self.menus(venue, locale, info)
 
     def gallery(self, venue: dict, locale: str = "tw", **_) -> dict:
         return {"provider": "google_maps", "url": venue["url"], "photos": [], "count": 0}

@@ -20,12 +20,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def panel():
-    for market in ("TW", "US", "KR", "CA"):
+    for market in CASES:
         primary = CASES[market]
         for case in [primary] + [(area, term, primary[2], pattern)
                                  for area, term, pattern in EXPANSION.get(market, ())]:
             for action in ("search", "recommend"):
                 yield f"{market}/{case[1]}/{action}", (market, action, case)
+
+
+def leased_panel(claim):
+    """Only send exactly the cases understood by the Worker granting the lease."""
+    cases = dict(panel())
+    # Before claim advertised the manifest, the deployed Worker accepted 46 cases.
+    legacy = {key for key in cases if tuple(key.split("/")[:2]) not in {
+        ("JP", "ラーメン"), ("JP", "焼鳥"), ("US", "burger"), ("TW", "滷肉飯")}}
+    advertised = claim.get("cases")
+    if advertised is None:
+        wanted = legacy
+    elif (not isinstance(advertised, list) or any(not isinstance(key, str) for key in advertised)
+          or len(set(advertised)) != len(advertised) or set(advertised) not in (legacy, set(cases))):
+        raise ValueError("Incompatible learning panel")
+    else:
+        wanted = set(advertised)
+    return {key: case for key, case in cases.items() if key in wanted}
 
 
 def manifest():
@@ -87,15 +104,23 @@ def run():
     if not claim.get("lease"):
         print("No pending panel")
         return 0
+    planned = leased_panel(claim)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "result.json"
         probe = subprocess.run([sys.executable, "tools/check_platform_apis.py", "--json", str(path)],
                                cwd=ROOT, timeout=600, env={k: v for k, v in os.environ.items() if k != "LEARN_KEY"})
         states = {k: v[0] for k, v in json.loads(path.read_text()).items()}
-    results = {}
-    for key, args in panel():
-        results[key] = trial(*args, collect=evidence)
-        print(key, results[key].get("menu_titles", "error"), flush=True)
+    # Keep the two actions for a market sequential and overlap distinct markets only.
+    def audit(market):
+        group = {}
+        for key, args in planned.items():
+            if args[0] == market:
+                group[key] = trial(*args, collect=evidence)
+                print(key, group[key].get("menu_titles", "error"), flush=True)
+        return group
+
+    with ThreadPoolExecutor(3) as workers:
+        results = {k: v for group in workers.map(audit, CASES) for k, v in group.items()}
     result = call("/complete", dict(day=claim["day"], lease=claim["lease"], providers=states,
                                     quality=results, menus=menus(claim["prior"])))
     print(json.dumps(result, ensure_ascii=False))

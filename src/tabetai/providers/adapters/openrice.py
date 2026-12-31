@@ -157,20 +157,36 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
 
 def _normalize_dish(row: Any) -> dict[str, Any] | None:
     if isinstance(row, str) and row.strip():
-        return {"name": row.strip()}
+        return {"name": row.strip(), "source": "dish_hint"}
     if not isinstance(row, dict):
         return None
     name = row.get("name") or row.get("dishName") or row.get("title")
     if not isinstance(name, str) or not name.strip():
         return None
-    item: dict[str, Any] = {"name": name.strip()}
+    item: dict[str, Any] = {"name": name.strip(), "source": "dish_hint"}
     price = row.get("price")
-    if isinstance(price, (int, float)) and price > 0:
-        item["price"] = int(price)
-        item["price_text"] = f"HKD {int(price)}"
+    if isinstance(price, (int, float)) and not isinstance(price, bool) and price > 0:
+        item["price"] = price
+        item["price_text"] = str(price)
+        item["price_currency_status"] = "not_stated"
+    elif isinstance(price, str) and price.strip():
+        item["price_text"] = price.strip()
+        if match := re.fullmatch(r"([A-Z]{3})\s+[0-9,.]+", price.strip()):
+            item["currency"] = match.group(1)
+    if isinstance(row.get("description"), str) and row["description"].strip():
+        item["description"] = row["description"].strip()
     photo = client.photo_url(row.get("photo") or row.get("photoUrl"))
     if photo:
         item["photo_url"] = photo
+    for field in ("name_original", "category", "section", "variant", "currency"):
+        value = row.get(field)
+        if isinstance(value, str) and value.strip():
+            item[field] = value.strip()
+    for field in ("notes", "dietary_labels", "variations", "options"):
+        if isinstance(row.get(field), list):
+            item[field] = row[field]
+    if item.get("currency"):
+        item.pop("price_currency_status", None)
     return item
 
 
@@ -184,8 +200,10 @@ def _menu_fields(detail: dict[str, Any], reviews: list[dict[str, Any]]) -> dict[
     for review in reviews:
         for row in review.get("reviewRecommendDishes") or []:
             item = _normalize_dish(row)
-            if item and item not in dishes:
-                dishes.append(item)
+            if item:
+                item["source"] = "review"
+                if item not in dishes:
+                    dishes.append(item)
             photo = item.get("photo_url") if item else None
             if photo and photo not in photos:
                 photos.append(photo)
@@ -193,8 +211,12 @@ def _menu_fields(detail: dict[str, Any], reviews: list[dict[str, Any]]) -> dict[
     return {
         "dishes": dishes,
         "menu": dishes,
-        "menu_photos": photos,
-        "menu_status": "loaded" if loaded else "unavailable",
+        "menu_photos": [],
+        "food_photo_urls": photos,
+        "menu_status": "partial" if loaded else "unavailable",
+        "menu_scope": "dish_hints" if loaded else "unavailable",
+        "menu_source": "popular_dishes",
+        "menu_hints_only": True,
     }
 
 
@@ -456,8 +478,8 @@ class OpenRiceCatalog(day_times.KnownLimits, ReviewList):
     enrich_for_ranking = enrich_shortlist
 
     def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict[str, Any]:
-        if (known := known_menu(info)) is not None:
-            return known
+        if (known := known_menu(info, "food_photo_urls")) is not None:
+            return dict(known, **{k: info[k] for k in ("menu_scope", "menu_source", "menu_hints_only") if k in info})
         target = venue.get("url") or venue.get("id")
         if not target:
             raise ValueError("OpenRice menus need a restaurant URL or restaurant id")
@@ -468,6 +490,8 @@ class OpenRiceCatalog(day_times.KnownLimits, ReviewList):
             "menu": detail.get("menu") or [],
             "menu_photos": detail.get("menu_photos") or [],
             "menu_status": detail.get("menu_status") or "unavailable",
+            "food_photo_urls": detail.get("food_photo_urls") or [],
+            **{k: detail[k] for k in ("menu_scope", "menu_source", "menu_hints_only") if k in detail},
         }
 
     def enrich(

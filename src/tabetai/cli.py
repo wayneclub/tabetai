@@ -73,6 +73,37 @@ def _own_site(market):
     return partial(beside_platforms, find=official_site.booking_links, readers=_site_readers())
 
 
+def _selected_menu_detail(row, provider, locale):
+    """Read a single exact branch and its provider-owned complete menu hook."""
+    with provider.limits():
+        catalog=provider.catalog()
+        data=catalog.detail(row["url"],locale)
+        if not isinstance(data,dict): return {}
+        place=row.get("place") or {}
+        if data.get("id") and place.get("id") and str(data["id"])!=str(place["id"]): return {}
+        if data.get("provider") not in (None,row["provider"]) or data.get("link_status"):return {}
+        selected=getattr(catalog,"selected_menu",None)
+        reader=selected if callable(selected) else getattr(catalog,"menus",None)
+        # Explicit selection can fetch a separate, previously deferred menu.
+        needs=callable(selected) or (callable(reader) and ("menu" not in data or
+            row["provider"] in ("tabelog","hotpepper","ikyu","reztoran") or
+            (getattr(catalog,"menus_apart",False) and not data.get("menu_sections"))))
+        if needs:
+            try:
+                part=reader({**row,**place,"url":row["url"]},locale,data)
+                if isinstance(part,dict):
+                    if part.get("_menu_failed") and data.get("menu"):
+                        data={**data,"menu_status":"partial"}
+                    else:
+                        data={**data,**{k:v for k,v in part.items() if k not in ("id","provider","url","name")}}
+                if callable(selected): data["_selected_menu_checked"]=True
+                if row["provider"]=="google_maps" and isinstance(part,dict) and (part.get("official_menu_url") or part.get("menu") or part.get("menu_photos") or part.get("menu_files")):
+                    data.update(menu_provider="official",menu_source="official_menu")
+            except (OSError,ValueError,RuntimeError):
+                data={**data,"menu_status":"partial" if data.get("menu") else "unavailable","_menu_failed":True}
+        return data
+
+
 class _Commands:
     """CLI wiring. Load each workflow only for its selected command."""
 
@@ -88,6 +119,41 @@ class _Commands:
         provider = self._provider(options, command)
         with provider.limits():
             return getattr(provider, command)(options)
+
+    def _menu_prepare(self, options):
+        from tabetai.application.menu_muse_workflow import prepare, continuation
+        from tabetai.providers.transport.plain import fetch_menu_asset
+        from tabetai.providers.official_menu import read_site, read_catalog_site
+        if options.run or options.continuation:
+            if not options.run or not options.continuation or options.summary or options.index:
+                raise ValueError("menu continuation needs only --run and --continue")
+            return continuation(options.run, options.continuation)
+        if not options.summary or not options.index:
+            raise ValueError("menu preparation requires one selected --summary and --index")
+        def detail(row):
+            if registry.owner(row["url"])!=row["provider"]:
+                return {}
+            provider=registry.resolve(row["provider"],row["url"])
+            if not provider.supports("detail"):
+                return {}
+            locale={"zh-TW":"tw","zh-CN":"cn","ja":"ja","ko":"kr"}.get(options.lang,"en")
+            return _selected_menu_detail(row,provider,locale)
+        def official(row):
+            place=row.get("place") or {}
+            identity={**row,**place,"provider":row["provider"],"official_url":row.get("official_url")}
+            if row["provider"]=="google_maps":
+                return read_site(identity,market=row.get("market"))
+            if row.get("official_menu_url"):
+                if known:=read_catalog_site(identity,row["official_menu_url"]): return known
+            return read_site(identity,market=row.get("market"),selected=True)
+        return prepare(options.summary,options.index,options.lang,fetch=lambda url,row:fetch_menu_asset(url),read_detail=detail,read_official=official)
+
+    def _menu_save(self, options):
+        from tabetai.application.menu_muse_workflow import finish, finish_translations, MAX_JSON
+        raw=sys.stdin.buffer.read(MAX_JSON+1)
+        if len(raw)>MAX_JSON: raise ValueError("menu response exceeds bound")
+        payload=json.loads(raw)
+        return finish_translations(options.run,payload) if options.translations else finish(options.run,payload)
 
     def check_availability(self, options):
         from tabetai.application.search.availability import vacancy
@@ -128,6 +194,10 @@ class _Commands:
                          "note": "Not found on the platforms that show seats here. That is not proof of no seats."}
 
     def _search_name(self, options):
+        from tabetai.providers.knowledge_index import named
+        if hit := named(options):
+            return {"name": options.name, "area": options.area, "found": True, "places": [hit],
+                    "possible": [], "sources": {hit["provider"]: "directory"}, "identity_only": True}
         if (not options.explicit_provider and not options.live and options.provider == registry.DEFAULT and not options.vacancy_date
                 and not options.vacancy_time and not options.people):
             from tabetai.providers.venue_index import lookup
@@ -135,6 +205,13 @@ class _Commands:
             if hit:
                 return {"name": options.name, "area": options.area, "found": True, "places": [hit],
                         "possible": [], "sources": {hit["provider"]: "snapshot"}, "identity_only": True}
+        if options.market == HOME and not options.explicit_provider and not options.live:
+            # Preserve the original Tabelog index preference, then try the public V3 directory.
+            from tabetai.providers.knowledge_index import start
+            start(options, include_jp_name=True)
+            if hit := named(options):
+                return {"name": options.name, "area": options.area, "found": True, "places": [hit],
+                        "possible": [], "sources": {hit["provider"]: "directory"}, "identity_only": True}
         from tabetai.application.search.by_name import find
         from tabetai.providers.geography.tabelog_areas import area_path
         main = options.provider
@@ -150,11 +227,14 @@ class _Commands:
         result = self._search_unfiltered(options)
         from tabetai.domain.spend import filter_search
         result = filter_search(result, options)
-        if result.get("results"):
+        if result.get("results") and not getattr(options, "snapshot", None):
             from tabetai.providers.learned_menu import read
             from tabetai.domain.menu_release import apply
             if entries := read(options):
-                apply(result["results"], options.market, options.keyword or options.genre, entries)
+                apply(result["results"], options.market, options.keyword or options.genre, entries,
+                      provider=result.get("provider"))
+        from tabetai.domain.result_knowledge import annotate
+        annotate(result, options)
         return result
 
     def _search_unfiltered(self, options):
@@ -163,19 +243,21 @@ class _Commands:
         provider = self._provider(options)
         if provider.profile.snapshots:
             from tabetai.application.search.snapshot import run_search
-            return run_search(options, provider.search)
+            return {"provider": provider.name, **run_search(options, provider.search)}
         if options.snapshot or options.save_snapshot:
             raise ValueError("Directory snapshots are only supported for Tabelog.")
         try:
             return self.lookup(options, "search")
         except OSError as error:
-            if (options.explicit_provider or options.market != "KR" or provider.name != "naver"
-                    or refusal(error)[0] != 429 or options.vacancy_date or options.vacancy_time or options.people):
+            status = refusal(error)[0]
+            fallback = {("KR", "naver", 429): "kakao", ("TH", "wongnai", 403): "google_maps"}
+            target = fallback.get((options.market, provider.name, status))
+            if (options.explicit_provider or not target or options.vacancy_date or options.vacancy_time or options.people):
                 raise
             # A separate public catalog can answer an undated discovery query during cooldown.
-            alternate = argparse.Namespace(**{**vars(options), "provider": "kakao"})
+            alternate = argparse.Namespace(**{**vars(options), "provider": target})
             result = self.lookup(alternate, "search")
-            return {**result, "fallback_from": {"provider": provider.name, "status": 429}}
+            return {**result, "fallback_from": {"provider": provider.name, "status": status}}
 
     def _update_cards(self, options):
         from tabetai.application.host.updates import update_cards
@@ -545,6 +627,8 @@ def main(argv=None):
                 args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):
                 args.provider = chosen
+                from tabetai.providers.knowledge_index import start
+                start(args)
             if args.cmd == "recommend":
                 from tabetai.providers.learned_menu import read
                 if entries := read(args):

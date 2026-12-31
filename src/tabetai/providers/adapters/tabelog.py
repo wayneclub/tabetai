@@ -1,6 +1,7 @@
 """Read-only Tabelog transport, parsers, and catalog adapter."""
 import argparse
 import html as htmlmod
+from html.parser import HTMLParser
 import json
 import re
 import urllib.parse
@@ -566,69 +567,137 @@ def review_sentences(page, words, limit=5):
     return {"read": len(texts), "said": [line[:90] for line in found[:limit]]}
 
 
-def parse_menu(page, limit=12):
-    out = []
-    for b in re.split(r'rstdtl-menu-lst__info-inner"', page)[1:]:
-        title = re.search(r'rstdtl-menu-lst__menu-title">(.*?)</', b, re.S)
-        price = re.search(r'JPY\s*([\d,]+)', b)
-        desc = re.search(r'rstdtl-menu-lst__desc">(.*?)</', b, re.S)
-        if title:
-            out.append({"name": clean(title.group(1)),
-                        "price_jpy": int(price.group(1).replace(",", "")) if price else None,
-                        "desc": clean(desc.group(1))[:200] if desc else None})
-        if len(out) >= limit:
-            break
-    return out
+class _MenuParser(HTMLParser):
+    """Collect only the current menu item and explicit adjacent section headings."""
+
+    _void = frozenset("area base br col embed hr img input link meta param source track wbr".split())
+
+    def __init__(self, source_url):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.section = None
+        self.section_note = None
+        self.heading = None
+        self.item = None
+        self.rows = []
+        self.source_url = source_url
+
+    def handle_starttag(self, tag, attrs):
+        classes = set(dict(attrs).get("class", "").split())
+        if tag not in self._void:
+            self.stack.append((tag, classes))
+        if "rstdtl-menu-lst__title" in classes:
+            self.heading = []
+            self.section_note = None
+        if "rstdtl-menu-lst__info-inner" in classes:
+            self.item = {"title": [], "price": [], "desc": [], "other": []}
+
+    def handle_data(self, data):
+        classes = set().union(*(frame[1] for frame in self.stack))
+        if self.heading is not None and "rstdtl-menu-lst__title" in classes:
+            self.heading.append(data)
+        elif self.item is not None:
+            if "rstdtl-menu-lst__menu-title" in classes:
+                key = "title"
+            elif "rstdtl-menu-lst__desc" in classes:
+                key = "desc"
+            elif any(c.startswith("rstdtl-menu-lst__price") or c.startswith("c-price") for c in classes):
+                key = "price"
+            else:
+                key = "other"
+            self.item[key].append(data)
+        elif "rstdtl-menu-lst__ex" in classes:
+            self.section_note = " ".join(part for part in (self.section_note, data.strip()) if part)
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                popped = self.stack[i:]
+                del self.stack[i:]
+                break
+        else:
+            return
+        classes = set().union(*(frame[1] for frame in popped))
+        if "rstdtl-menu-lst__title" in classes and self.heading is not None:
+            self.section = clean("".join(self.heading)) or None
+            self.heading = None
+        if "rstdtl-menu-lst__info-inner" in classes and self.item is not None:
+            item, self.item = self.item, None
+            name = clean("".join(item["title"]))
+            if not name:
+                return
+            description = clean(" ".join(item["desc"])) or None
+            price_text = clean(" ".join(item["price"])) or None
+            if price_text is None:
+                # Some menu pages put the amount directly after the item title.
+                other = clean(" ".join(item["other"]))
+                m = re.fullmatch(r"(?:JPY\s*|[¥￥]\s*)\d[\d,]*(?:\s*[~〜～–-]\s*(?:(?:JPY|[¥￥])\s*)?\d[\d,]*)?(?:\s*[（(][^()（）]+[)）])?|\d[\d,]*円", other)
+                if m:
+                    price_text = m.group()
+            scalar = re.fullmatch(r"(?:JPY\s*|[¥￥]\s*)(\d[\d,]*)|(\d[\d,]*)円", price_text or "")
+            exact = int((scalar.group(1) or scalar.group(2)).replace(",", "")) if scalar else None
+            row = {"name": name, "price_jpy": exact, "desc": description}
+            if price_text:
+                row.update(price_text=price_text, currency="JPY")
+            if self.section:
+                row["section"] = self.section
+            if self.section_note:
+                row["section_note"] = self.section_note
+            if description:
+                row["description"] = description
+            if self.source_url:
+                row["source_url"] = self.source_url
+            self.rows.append(row)
+
+
+def parse_menu(page, limit=None, *, source_url=None):
+    parser = _MenuParser(source_url)
+    parser.feed(page)
+    parser.close()
+    return parser.rows if limit is None else parser.rows[:limit]
 
 
 def _fetch_external(url):
-    return plain.fetch(url, timeout=25, agent=UA)
+    return plain.fetch(url, timeout=25, agent=UA, same_host=True)
 
-def parse_official_menu(official_url, limit=10):
-    """Extract an official-site menu: find the menu subpage, pull item+price pairs.
-    Returns [] when nothing can be extracted; never invent items. Names stay in
-    the original language; translation/formatting follows SKILL.md."""
+
+def parse_official_menu(official_url, limit=None, *, row=None):
+    """Only extract rows from a source that explicitly identifies this branch."""
+    from tabetai.providers.official_menu import branch_page, menu_links, parse_items, site_url
+
+    official_url = site_url(official_url)
+    if not official_url or not row:
+        return [], None
     try:
         page = _fetch_external(official_url)
-    except Exception:
-        return [], official_url
-    menu_url = official_url
-    cands = []
-    for href, text in re.findall(r'href="([^"]+)"[^>]*>(.*?)</a>', page, re.S):
-        t = clean(text)
-        if any(k in t for k in ("店内メニュー", "メニュー", "お品書き")) or "menu" in href.lower():
-            if any(k in t for k in ("ドリンク", "テイクアウト", "飲み物")):
-                continue
-            cands.append(urllib.parse.urljoin(official_url, htmlmod.unescape(href)))
-    if cands:
-        menu_url = cands[0]
-        try:
-            page = _fetch_external(menu_url)
-        except Exception:
-            pass
-    # images and text separately: official-menu images pair with items in order as
-    # left thumbnails in the menu UI; text-only when no image is found
-    _imgs = []
-    for _src in re.findall(r'<img[^>]+(?:src|data-src)="([^"]+)"', page):
-        _u = urllib.parse.urljoin(menu_url, htmlmod.unescape(_src))
-        if _u.startswith("http") and not any(k in _u.lower() for k in ("logo", "icon", "sprite", "favicon")) and _u not in _imgs:
-            _imgs.append(_u)
-    text = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S)
-    text = htmlmod.unescape(re.sub(r"<[^>]+>", "\n", text))
-    joined = re.sub(r"\s+", "", text)
+    except (OSError, ValueError):
+        return [], None
+    if not branch_page(row, page):
+        return [], None
+    links = menu_links(official_url, page)
     items, seen = [], set()
-    for name, price in re.findall(r"([一-龥ぁ-んァ-ヶー・（）()0-9０-９gｇ]{2,30}?)(?:単品)?([0-9,]{3,7})円", joined):
-        name = re.sub(r"^.*?(?:税込価格|付きます|自由です|揚げ物|カツとカレー|追加の1品|おつまみ)", "", name)
-        name = re.sub(r"^(?:上記写真[）)]?|定食|単品)+", "", name).strip("・（）()")
-        if len(name) < 2 or name in ("定食", "単品") or name in seen or any(k in name for k in ("メニュー", "ホーム", "営業時間", "所在地")):
+
+    def add(html, url):
+        for item in parse_items(html, "products"):
+            key = (url, item.get("name"), item.get("section"), item.get("price_text"))
+            if key not in seen:
+                seen.add(key)
+                items.append({**item, "source": "official_menu", "source_url": url})
+
+    add(page, official_url)
+    for link in links[:3]:
+        url = link["url"]
+        if urllib.parse.urlsplit(url).path.lower().endswith((".pdf", ".jpg", ".jpeg", ".png", ".webp")):
             continue
-        seen.add(name)
-        items.append({"name": name, "price_jpy": int(price.replace(",", "")),
-                      "desc": None, "source": "official_menu",
-                      "photo_url": _imgs[len(items)] if len(items) < len(_imgs) else None})
-        if len(items) >= limit:
-            break
-    return items, menu_url
+        try:
+            menu_page = _fetch_external(url)
+            if branch_page(row, menu_page):
+                add(menu_page, url)
+        except (OSError, ValueError):
+            continue
+    menu_url = items[0]["source_url"] if items else (links[0]["url"] if links else None)
+    return (items if limit is None else items[:limit]), menu_url
+
 
 def _gallery(base, locale, categories=(1, 3, 4)):
     # 1=food, 3=interior, 4=exterior. Backup cards (ranks 6-10) fetch food
@@ -656,16 +725,44 @@ def gallery(args):
 
 
 def _menu_material(info, lunch_page, menu_page, *, allow_external=True):
-    material = {"lunch_menu": parse_menu(lunch_page) if lunch_page else [],
-                "menu": parse_menu(menu_page) if menu_page else [],
+    menu_url = info.get("menu_url")
+    lunch_url = menu_url + "lunch/" if isinstance(menu_url, str) and menu_url.endswith("/dtlmenu/") else None
+    material = {"lunch_menu": parse_menu(lunch_page, source_url=lunch_url) if lunch_page else [],
+                "menu": parse_menu(menu_page, source_url=menu_url) if menu_page else [],
                 "official_menu": [], "official_menu_url": None,
                 "_menus_deferred": False,
                 "menu_status": ("loaded" if lunch_page is not None and menu_page is not None else
                                 "partial" if lunch_page is not None or menu_page is not None else "unavailable")}
+    counts = info.get("menu_counts") or {}
+    # A fetched page that holds fewer rows than the advertised count is partial.
+    # Empty strings also represent deliberately skipped pages.
+    if any(isinstance(counts.get(kind), int) and len(material[field]) < counts[kind]
+           for kind, field in (("food", "menu"), ("lunch", "lunch_menu"))):
+        material["menu_status"] = "partial"
     if allow_external and not info.get("courses") and not material["lunch_menu"] and not material["menu"] and info.get("official_url"):
-        material["official_menu"], material["official_menu_url"] = parse_official_menu(info["official_url"])
+        material["official_menu"], material["official_menu_url"] = parse_official_menu(info["official_url"], row=info)
         if material["official_menu"]:
             material["menu"] = material["official_menu"]
+            material["menu_status"] = "partial"
+            material["menu_scope"] = "official_items"
+        elif material["official_menu_url"]:
+            material["menu_status"] = "partial"
+            material["menu_scope"] = "menu_link"
+    if isinstance(menu_url, str) and menu_url.endswith("/dtlmenu/"):
+        # Menu photo listings explicitly warn that user-submitted snapshots
+        # may be historical. Keep the branch's reference link separate from
+        # authorized current visual menu assets and from exact dish rows.
+        links = [menu_url]
+        if isinstance(counts.get("photos"), int) and counts["photos"] > 0:
+            links.append(menu_url+"photo/")
+            material["menu_status"] = "partial"
+            material["menu_scope"] = "listed_items_and_photo_links" if material["menu"] or material["lunch_menu"] else "menu_photo_links"
+        material["menu_links"] = links
+    if material["menu_status"] == "loaded" and not (material["menu"] or material["lunch_menu"]):
+        if counts.get("food")==0 and counts.get("lunch")==0:
+            material["menu_scope"]="no_advertised_items"
+        else:
+            material["menu_status"] = "unavailable"
     return material
 
 
@@ -729,6 +826,14 @@ def card(args):
             if (_meal or _menu_mode == "fallback") and not parse_menu(pages[first] or ""):
                 pages[other] = _optional_menu_page(base + other, args.locale)
             info.update(_menu_material(info, pages["dtlmenu/lunch/"], pages["dtlmenu/"]))
+            # Standalone full cards request all advertised categories; meal and
+            # shortlist previews keep their existing request budget.
+            if _always and _meal is None and (count := (info.get("menu_counts") or {}).get("drink")):
+                drink_page = _optional_menu_page(base + "dtlmenu/drink/", args.locale)
+                info["drink_menu"] = parse_menu(drink_page or "", source_url=base + "dtlmenu/drink/")
+                if drink_page is None or len(info["drink_menu"]) < count:
+                    if info["menu_status"] == "loaded":
+                        info["menu_status"] = "partial"
     info.setdefault("menu_deferred", False)
     info["note"] = ("Plain-HTTP pre-check (/tw or /en); courses and prices are "
                     "confirmed on the Japanese booking page, and localized pages "
@@ -978,9 +1083,10 @@ class TabelogCatalog:
     def menus(self, venue: dict, locale: str, info: dict) -> dict:
         base = _rst_base(venue["url"], locale)
         counts = info.get("menu_counts") or {}
-        # Drinks are the menu of a bar or cafe; elsewhere the page is not worth a request.
-        drinks = counts.get("drink") and any(
-            cuisine_id(token) in DRINK_PLACES for token in _genre_tokens(venue))
+        # Read the advertised drinks on explicit full-menu requests. On
+        # shortlist cards only bars and cafes need the extra request.
+        drinks = counts.get("drink") and (not info.get("_directory_only") or any(
+            cuisine_id(token) in DRINK_PLACES for token in _genre_tokens(venue)))
         with ThreadPoolExecutor(max_workers=3) as ex:
             drink = ex.submit(_optional_menu_page, base + "dtlmenu/drink/", locale) if drinks else None
             lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", locale) if counts.get("lunch") != 0 else None
@@ -988,7 +1094,14 @@ class TabelogCatalog:
             material = _menu_material(info, lunch.result() if lunch else "", menu.result() if menu else "",
                                       allow_external=not info.get("_directory_only"))
             if drink:
-                material["drink_menu"] = parse_menu(drink.result() or "")
+                drink_page = drink.result()
+                material["drink_menu"] = parse_menu(drink_page or "", source_url=base + "dtlmenu/drink/")
+                if drink_page is None or len(material["drink_menu"]) < counts["drink"]:
+                    material["menu_status"] = "partial" if any(material.get(k) for k in ("menu", "lunch_menu", "drink_menu")) else material["menu_status"]
+                elif material["drink_menu"] and material["menu_status"] == "unavailable":
+                    material["menu_status"] = "loaded"
+                links = material.setdefault("menu_links", [])
+                links.append(base + "dtlmenu/drink/")
             return material
 
 

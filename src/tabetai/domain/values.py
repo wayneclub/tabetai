@@ -1,6 +1,7 @@
 """Shared price, text, timestamp, and media helpers for normalized restaurant records."""
 from datetime import datetime, timezone
 import html as htmlmod
+import math
 import re
 from urllib.parse import unquote, urlsplit, parse_qs
 
@@ -235,21 +236,162 @@ def venue_branch(row, info):
     return ""
 
 
-def card_menu_items(info):
+def card_menu_items(info, limit=10):
     """Do not present menu documents as dishes or count them against the preview."""
+    if info.get("menu_hints_only") or info.get("menu_source") in ("popular_dishes","booking_upgrades"):
+        return []
     items = (info.get("lunch_menu") or []) + (info.get("menu") or [])
-    return [item for item in items if isinstance(item, dict) and item.get("name")
-            and not (item.get("files") and item.get("url") in (info.get("menu_files") or []))][:10]
+    result = []
+    for item in items:
+        if (not isinstance(item, dict) or not item.get("name") or item in result
+                or item.get("source") in ("menu_link","menu_file","document","booking_upgrade","dish_hint","review","section")
+                or (item.get("files") and item.get("url") in (info.get("menu_files") or []))):
+            continue
+        result.append(item)
+        if limit is not None and len(result) >= limit:
+            break
+    return result
+
+
+_MENU_TEXT_FIELDS = ("name", "name_original", "section", "category", "menu", "description", "desc", "summary", "menu_description", "channel", "price_qualifier", "availability",
+                     "description_original", "desc_original", "price_text", "price_original",
+                     "price_currency_status", "currency", "source", "source_url", "meal", "variant",
+                     "price_min", "price_max", "discounted_price_text", "variant_group", "section_note",
+                     "section_original", "description_source", "source_item_id", "photo_url", "menu_updated")
+_MENU_NUMBER_FIELDS = ("price", "price_jpy", "price_min", "price_max", "discounted_price")
+
+
+_SOURCE_MENU_LABEL = re.compile(
+    r"(?i)\b(?:spicy|mild|vegetarian|vegan|gluten[- ]free|allergens?|contains|not spicy|not vegetarian)\b|"
+    r"微辣|中辣|大辣|特辣|不辣|辣味|全素|純素|纯素|素食|蛋奶素|五辛|含有|"
+    r"辛口|辛い|ベジタリアン|ヴィーガン|アレルギー|매운|맵지|채식|비건|알레르기")
+
+
+def menu_source_annotations(item):
+    """Extract the exact source phrase, not an inferred dietary classification."""
+    result = []
+    for key in ("name_original", "name", "description_original", "description", "desc", "section_note"):
+        if key in ("description", "desc") and item.get("description_source") in ("ai_mate_desc", "recommend_reasons"):
+            continue
+        value = item.get(key)
+        if not isinstance(value, str) or not _SOURCE_MENU_LABEL.search(value):
+            continue
+        # Preserve the enclosing phrase (including negation and qualifications).
+        # If it is too long, keep the full original description separately.
+        for phrase in re.split(r"[;；\n]", value):
+            phrase = phrase.strip()
+            if 0 < len(phrase) <= 300 and _SOURCE_MENU_LABEL.search(phrase):
+                if not any(v["text"] == phrase for v in result):
+                    result.append({"field": key, "text": phrase})
+    return result[:20]
+
+
+def menu_record(item):
+    """Copy bounded source menu fields, never infer price, ingredients or dietary claims."""
+    if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+        return {}
+    out = {}
+    for key in _MENU_TEXT_FIELDS:
+        value = item.get(key)
+        if isinstance(value, str) and value.strip():
+            limit = 1000 if key == "source_url" else 600 if key in ("description", "desc", "summary", "description_original", "desc_original") else 250
+            out[key] = value.strip()[:limit]
+    for key in _MENU_NUMBER_FIELDS:
+        value = item.get(key)
+        if isinstance(value, str) and value.strip():
+            out[key] = value.strip()[:250]
+        elif isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            out[key] = value
+    for key in ("serving", "sold_out"):
+        if isinstance(item.get(key), bool):
+            out[key] = item[key]
+    for key in ("notes", "dietary_labels", "labels", "tags", "allergens", "source_tags", "recommend_reasons"):
+        value = item.get(key)
+        values = value if isinstance(value, list) else [value]
+        notes = [v.strip()[:300] for v in values[:30] if isinstance(v, str) and v.strip()]
+        if notes:
+            out[key] = list(dict.fromkeys(notes))
+    for key in ("variations", "options", "choices"):
+        values = item.get(key)
+        if not isinstance(values, list):
+            continue
+        variants = []
+        for value in values[:50]:
+            if isinstance(value, str) and value.strip():
+                variants.append(value.strip()[:300])
+            elif isinstance(value, dict):
+                entry = {k: v.strip()[:250] if isinstance(v, str) else v for k, v in value.items()
+                         if k in ("name", "price", "price_original", "price_text", "currency", "price_jpy", "price_currency_status", "description", "group")
+                         and isinstance(v, (str, int, float)) and not isinstance(v, bool)}
+                if entry:
+                    variants.append(entry)
+        if variants:
+            out[key] = variants
+    if not out.get("currency") and not out.get("price_jpy") and not out.get("price_currency_status"):
+        price = out.get("price_text") or out.get("price")
+        if price is not None:
+            text = str(price)
+            if re.fullmatch(r"\s*[$¥₩]?\s*\d[\d,.]*(?:\s*[-–～|]\s*\d[\d,.]*)*\s*", text):
+                out["price_currency_status"] = "symbol_only" if any(c in text for c in "$¥₩") else "not_stated"
+    if not out.get("section") and out.get("category"):
+        out["section"] = out["category"]
+    if not (out.get("description") or out.get("desc") or out.get("description_original")) and out.get("menu_description"):
+        out["description"] = out["menu_description"]
+    if annotations := menu_source_annotations(out):
+        out["source_annotations"] = annotations
+    return out
+
+
+def full_menu_items(info):
+    """All source menu rows, including drinks, distinct from the card preview limit."""
+    records = []
+    if info.get("menu_hints_only") or info.get("menu_source") in ("popular_dishes","booking_upgrades"):
+        return records
+    primary = info.get("menu") or []
+    for group in ("menu", "lunch_menu", "drink_menu", "supplemental_menu"):
+        values = info.get(group) or []
+        if not isinstance(values, list):
+            continue
+        for item in values:
+            if group == "lunch_menu" and item in primary:
+                continue
+            if not isinstance(item, dict) or item.get("source") in ("menu_link","menu_file","document","booking_upgrade","dish_hint","review","section") or (item.get("files") and item.get("url") in (info.get("menu_files") or [])):
+                continue
+            if row := menu_record(item):
+                row["menu_group"] = group
+                if row.get("source") == "official_menu" and row.get("source_url"):
+                    row["source_provider"] = "official"
+                elif provider := info.get("menu_provider") or info.get("provider"):
+                    row["source_provider"] = provider
+                if not row.get("source_url"):
+                    source=info.get("menu_source_url") or (info.get("url") if not info.get("menu_provider") else None)
+                    if isinstance(source,str): row["source_url"]=source
+                records.append(row)
+    return records
 
 
 def menu_description(item):
     """Use identical text for translation keys and visible menu details."""
-    parts = [item.get("summary") or item.get("desc") or item.get("description")]
-    for key in ("options", "choices"):
+    desc = item.get("summary") or item.get("desc") or item.get("description")
+    if isinstance(desc, str) and item.get("description_source") in ("ai_mate_desc", "recommend_reasons"):
+        desc = "AI: " + desc
+    original = item.get("name_original")
+    status = "Sold out (source)" if item.get("sold_out") is True else "Not serving (source)" if item.get("serving") is False else None
+    parts = [item.get("section"), status, original if original != item.get("name") else None,
+             item.get("section_note"), desc, item.get("description_original")]
+    if item.get("discounted_price") or item.get("discounted_price_text"):
+        discount = item.get("discounted_price_text") or item["discounted_price"]
+        parts.append(str(discount))
+    for key in ("notes", "dietary_labels", "labels", "tags", "allergens", "source_tags"):
+        values = item.get(key)
+        parts.extend(values if isinstance(values, list) else [values])
+    for key in ("options", "choices", "variations"):
         values = item.get(key)
         for option in values if isinstance(values, list) else [values]:
             if isinstance(option, dict):
-                option = " ".join(str(option[k]) for k in ("name", "price_text") if option.get(k))
+                name = option.get("name") or ""
+                price = option.get("price_text") or option.get("price") or option.get("price_jpy") or ""
+                option = " ".join(str(v) for v in (name, price, option.get("description")) if v)
             parts.append(option)
     return " · ".join(dict.fromkeys(v.strip() for v in parts if isinstance(v, str) and v.strip()))
 

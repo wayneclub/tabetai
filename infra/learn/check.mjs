@@ -48,18 +48,19 @@ await plan(env,now,true,async(url,opts)=>{
 panel.providers.kakao="timeout";
 const job=await (await request("claim")).json();
 assert.ok(job.lease);
+assert.deepEqual(job.cases,manifest.cases);
 assert.equal((await (await request("claim")).json()).pending,false);
 assert.equal((await request("complete",{...job,...panel,providers:{}})).status,400);
 assert.equal((await request("complete",{...job,...panel})).status,200);
 assert.equal((await request("complete",{...job,...panel})).status,409);
-assert.equal(db.prepare("SELECT count(*) n FROM candidates").get().n,13);
+assert.equal(db.prepare("SELECT count(*) n FROM candidates").get().n,manifest.cases.length/2);
 assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,7);
 const report=JSON.parse(db.prepare("SELECT report FROM daily").get().report);
 assert.equal(report.providers.kakao,"timeout");
 assert.equal(report.errors,1);
 panel.providers.kakao="ok";
 assert.ok(report.gaps.some(g=>g.reason==="temperature"));
-assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,26);
+assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,manifest.cases.length);
 db.exec("UPDATE daily SET day='2000-01-01'; UPDATE revisions SET day='2000-01-01'");
 await plan(env,now,false);
 const again=await (await request("claim")).json();
@@ -97,6 +98,21 @@ assert.equal(evaluate(sample,{}, {...positive,verified:{[id]:"아메리카노"}}
 const failed=structuredClone(sample);
 failed.quality["TW/牛肉麵/search"]={error:"trial_failed"};
 assert.equal(evaluate(failed,{},positive).decision,"hold");
+for(const [market,provider,term,title,invalid] of [
+  ["JP","tabelog","ラーメン","らーめん","ラーメン sauce"],
+  ["JP","tabelog","焼鳥","焼き鳥","焼き鳥風味"],
+  ["US","opentable","burger","hamburger","burger sauce"],
+  ["TW","inline","滷肉飯","魯肉飯","滷肉飯套餐"]]) {
+  const test=structuredClone(sample);
+  const branch=market+"/"+provider+"/sample";
+  const key=branch+"/"+term;
+  for(const action of ["search","recommend"]) test.quality[market+"/"+term+"/"+action].branches=[{branch,rank:1}];
+  const counts=Object.fromEntries(manifest.cases.map(k=>[k,[1,k.startsWith(market+"/"+term+"/")?2:1]]));
+  const accepted=evaluate(test,{}, {day,paired:counts,verified:{[key]:title},missing:[]});
+  assert.equal(accepted.decision,"publish");
+  assert.equal(accepted.entries[key].title,title);
+  assert.equal(evaluate(test,{}, {day,paired:counts,verified:{[key]:invalid},missing:[]}).decision,"hold");
+}
 db.prepare("UPDATE daily SET report=? WHERE day=?").run(JSON.stringify(sample),day);
 const publish=await release("/evaluate",env.DB,day,{...positive,revision:0});
 assert.equal((await publish.json()).decision,"publish");
@@ -123,3 +139,34 @@ assert.equal((await (await request("trends",older)).json()).updated,false);
 assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
 assert.equal((await getFeed("trends/us")).status,404);
 console.log("Unified vocabulary and market feeds passed");
+
+import {branches} from "./knowledge.mjs";
+const group=(provider,slug)=>({provider,rows:[{listing:'sg-nalan-'+provider+'-'+slug,name:'Nalan',url:'https://example.org/'+provider+'/'+slug}]});
+const joined=branches("SG","singapore",[group("eatigo","city-hall"),group("hungry_hub","city-hall"),group("eatigo","little-india")],[]);
+assert.equal(joined.length,2);
+assert.equal(joined[0].links.length,2);
+for(const file of ["pool/schema","pool/lifecycle","index/schema"])
+  db.exec(readFileSync(new URL("../"+file+".sql",import.meta.url),"utf8"));
+env.POOL=env.INDEX=env.DB;
+db.exec(`INSERT INTO directory VALUES('CA/toronto/1/all/any/1','resy','a','https://example.org/','https://resy.com/a','One','Cafe',unixepoch(),0,1,1)`);
+const places=async()=> (await (await getFeed("v3/index/CA/toronto")).json()).branches.length;
+assert.equal(await places(),1);
+db.exec("UPDATE directory SET enabled=0");
+assert.equal(await places(),0);
+db.exec(`INSERT INTO venues VALUES('CA','b','Two','toronto','resy','https://resy.com/b')`);
+assert.equal(await places(),0);
+db.exec(`INSERT INTO index_grants VALUES('CA','resy','directory','b','https://resy.com/b','review','none-required',0,unixepoch()+1000,NULL,1,1,1,1,1)`);
+assert.equal(await places(),1);
+db.exec("UPDATE index_grants SET revoked_at=unixepoch()");
+assert.equal(await places(),0);
+assert.equal((await request("v3/scan",{},"wrong")).status,401);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{},areas:{"CA/toronto":[1,1]}})).status,200);
+assert.equal((await (await getFeed("v3/knowledge")).json()).schema,3);
+const scoped={platforms:{resy:[1,1,3,0,0]},foods:{},areas:{"CA/toronto":[1,1]},
+  menuDetails:{resy:{state:"linkOnly",items:0,photos:0,links:1,source_rows:0,priced:0,categorized:0,described:0,noted:0,variant_rows:0}}};
+assert.equal((await request("v3/scan",scoped)).status,200);
+assert.equal((await (await getFeed("v3/knowledge")).json()).scan.menuDetails.resy.state,"linkOnly");
+assert.equal((await (await getFeed("v3/knowledge")).json()).scan.menuDetails.resy.source_rows,0);
+assert.equal((await request("v3/scan",{...scoped,menuDetails:{resy:{state:"linkOnly",items:3,photos:0,links:1}}})).status,400);
+
+console.log("V3 area, grant withdrawal, branch join and scan passed");

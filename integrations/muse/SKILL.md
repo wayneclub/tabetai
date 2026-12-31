@@ -110,6 +110,7 @@ Restaurant names stay original, ratings and prices as output.
 | Nearby, going now, Mt. Fuji, an unknown area, an error that lists `choices` | `references/place.md` |
 | The chosen place is full | `references/full.md` |
 | Favorites: see, share, compare, nearby, taste, Google Maps list | `references/favorites.md` |
+| View one selected restaurant’s menu (no booking) | `references/menu.md` |
 | User picks a place or "Pick for me" (details may still be missing), or asks to book, change, cancel, wait or see points | `FLOW.md` State 6 on, and `references/booking.md` |
 | A trip itinerary, or 「幫我排行程」「把想吃的排進去」 | `FLOW.md` State 13, and `references/itinerary.md` |
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |

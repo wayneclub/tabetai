@@ -1,6 +1,20 @@
 import manifest from "./manifest.json" with {type:"json"};
 
 const rules={
+  "寿司": /^(?:握り寿司|寿司|鮨|sushi)$/i,
+  "ラーメン": /^(?:ラーメン|らーめん|ramen)$/i,
+  "焼鳥": /^(?:焼鳥|焼き鳥|やきとり|yakitori)$/i,
+  burger: /^(?:hamburger|cheeseburger|burger|smash burger)$/i,
+  "滷肉飯": /^(?:[滷魯卤鲁]肉[飯饭]|braised pork rice)$/i,
+  "點心": /^(?:點心|点心|dim sum)$/i,
+  "Hainanese chicken rice": /^(?:Hainanese chicken rice|海南[雞鸡][飯饭])$/i,
+  "ผัดไทย": /^(?:ผัดไทย|pad thai|phad thai)$/i,
+  "crêpe": /^cr[eê]pe$/i,
+  "fish and chips": /^fish (?:and|&) chips$/i,
+  brunch: /^brunch$/i,
+  pizza: /^pizza$/i,
+  tapas: /^tapas$/i,
+  "北京烤鸭": /^(?:北京烤[鸭鴨]|peking duck)$/i,
   "삼계탕": /삼계탕|[蔘參参][雞鸡][湯汤]|samgyetang/i,
   "떡볶이": /떡볶이|炒年糕|tteokbokki/i,
   "아이스 아메리카노": /아이스 *(?:카페 *)?아메리카노|\biced americano\b|冰美式/i,
@@ -52,8 +66,8 @@ export function evaluate(report,old,input) {
       if(active[key]) metric.before++;
       const title=verified[key];
       if(!missing.includes(key) && typeof title==="string" && title.length<=150 &&
-          report.providers[provider]==="ok" && ["google_maps","naver","kakao"].includes(provider) &&
-          rules[term]?.test(title) && !unsuitable.test(title)) {
+          report.providers[provider]==="ok" && manifest.providers.includes(provider) &&
+          rules[term]?.test(title) && (!unsuitable.test(title) || (term==="pizza" && /^pizza$/i.test(title)))) {
         entries[key]={title,day};
         accepted.add(key);
       }

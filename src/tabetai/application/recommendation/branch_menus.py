@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from tabetai.domain.market_food import drinks_only, listing_matcher, menu_evidence
 from tabetai.domain.platforms import MAP_SOURCE, facts
+from tabetai.domain.values import menu_record
 from tabetai.storage.private_file import save
 
 TTL = 86400
@@ -20,11 +21,14 @@ def titles(page, *, include_drinks=False):
         return []
     result = []
     for item in page.get("menu") if isinstance(page.get("menu"), list) else ():
-        if not isinstance(item, dict) or item.get("source") in ("delivery", "pickup", "review", "dish_hint", "option"):
+        if (not isinstance(item, dict) or item.get("source") in ("delivery", "pickup", "review", "dish_hint", "option", "section", "menu_link", "menu_file", "document", "booking_upgrade", "order_menu")
+                or item.get("sold_out") is True or item.get("serving") is False):
             continue
         fields = {k: v.strip() for k in ("name", "name_original", "section")
                   if isinstance(v := item.get(k), str) and 0 < len(v.strip()) <= 180}
         if fields.get("name") or fields.get("name_original"):
+            if isinstance(item.get("source_url"), str) and len(item["source_url"]) <= 500:
+                fields["source_url"] = item["source_url"]
             result.append(fields)
         if len(result) == 500:
             break
@@ -37,7 +41,7 @@ def path_for(row, market, source, url, locale):
         return None
     token = json.dumps([market, row["id"], row["name"], row["address"], source, url, locale])
     return Path(os.environ.get("TABETAI_CACHE_DIR") or os.path.expanduser("~/.cache/tabetai"),
-                "branch-menu-v1", hashlib.sha256(token.encode()).hexdigest())
+                "branch-menu-v3", hashlib.sha256(token.encode()).hexdigest())
 
 
 def cached(path):
@@ -94,9 +98,50 @@ def supplement(row, info, pages, market, locale, dish, reader=None):
             return False
         evidence = menu_evidence(match, {"menu": items, "menu_provider": provider}, sections=True)
         if evidence and (evidence["basis"] == "menu" or not current):
-            info["_branch_match"] = dict(evidence, source=url)
+            source = url
+            if provider == "official":
+                for item in items:
+                    if (evidence.get("item") in (item.get("name"), item.get("name_original"))
+                            and _same_host(url, item.get("source_url"))):
+                        source = item["source_url"]
+                        break
+            info["_branch_match"] = dict(evidence, source=source)
             return True
         return False
+
+    def merge_assets(site, material):
+        assets = {}
+        for field in ("menu_links", "menu_files", "menu_photos"):
+            safe = [value for value in material.get(field) or []
+                    if _same_host(site, value.get("url") if isinstance(value, dict) else value)]
+            if safe:
+                assets[field] = safe
+                held = list(info.get(field) or [])
+                held.extend(value for value in safe if value not in held)
+                info[field] = held
+        return assets
+
+    def apply_official_rows(site, source, rows):
+        # Only the exact linked branch's first-party rows may carry their own
+        # prices and notes. Independent marketplace menus are not merged.
+        material = []
+        for item in (rows or [])[:500]:
+            if not isinstance(item, dict) or item.get("source") in ("review", "dish_hint", "delivery", "pickup", "option", "section"):
+                continue
+            url = item.get("source_url") or source
+            if _same_host(site, url) and (record := menu_record(item)):
+                record.update(source_url=url, source="official_menu")
+                material.append(record)
+        if material:
+            original = titles(info, include_drinks=True)
+            if not original:
+                info.update(menu=material, menu_provider="official", menu_source="official_menu",
+                            menu_scope="official_items", menu_status="partial")
+                info.pop("menu_hints_only", None)
+                info.pop("_menu_failed", None)
+            else:
+                info["supplemental_menu"] = material
+        return material
 
     for provider, url, page in sources:
         path = path_for(row, market, provider, url, locale)
@@ -111,6 +156,8 @@ def supplement(row, info, pages, market, locale, dish, reader=None):
         if link and _same_host(url, link):
             if not info.get("official_menu_url"):
                 info["official_menu_url"] = link
+            merge_assets(url, saved.get("assets") or {})
+            apply_official_rows(url, link, saved.get("records"))
         else:
             link = None
         if use(provider, link or url, items or titles(saved, include_drinks=True)):
@@ -132,12 +179,16 @@ def supplement(row, info, pages, market, locale, dish, reader=None):
             link = None
         if link and not _same_host(url, link):
             return True
+        assets, records = {}, []
         if link:
             if not info.get("official_menu_url"):
                 info["official_menu_url"] = link
+            assets = merge_assets(url, material)
+            if not material.get("_menu_failed") and not material.get("menu_hints_only"):
+                records = apply_official_rows(url, link, material.get("menu"))
         use(provider, link or url, items)
         if (items or link) and path:
-            save(path, {"at": time.time(), "menu": items, "link": link}, durable=False)
+            save(path, {"at": time.time(), "menu": items, "link": link, "assets": assets, "records": records}, durable=False)
     except Exception:
         # Optional catalog failures leave the primary evidence unchanged.
         pass

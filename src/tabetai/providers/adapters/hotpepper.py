@@ -274,22 +274,76 @@ def parse_courses(page: str, shop_id: str | None = None) -> list[dict]:
     return courses
 
 
-def parse_menus(page: str) -> list[dict]:
-    """Parse dishes from https://www.hotpepper.jp/strJ.../food/ HTML."""
-    items: list[dict] = []
-    for li_m in re.finditer(r"<li[^>]*>(.*?)</li>", page, re.S):
-        block = li_m.group(1)
-        title_m = re.search(r'<h4[^>]+class=["\']title["\'][^>]*>(.*?)</h4>', block, re.S)
-        if not title_m:
+def _menu_price(text):
+    """Preserve labeled ranges, qualifiers and unknowns without inventing an amount."""
+    price = _clean(text)
+    if not price:
+        return {"price_jpy": None}
+    result = {"price_text": price, "price_jpy": None}
+    match = re.fullmatch(r"\s*(?:[¥￥]\s*)?([\d,]+)\s*(?:円)?\s*(?:[（(](?:税込|税抜|税別)[）)])?\s*", price)
+    if match:
+        amount = int(match[1].replace(",", ""))
+        result.update(price_jpy=amount, currency="JPY")
+    elif re.search(r"[¥￥円]", price):
+        result["currency"] = "JPY"
+        ranged = re.fullmatch(r"\s*(?:[¥￥]\s*)?([\d,]+)\s*円?\s*[~〜～–−-]\s*(?:[¥￥]\s*)?([\d,]+)\s*円?\s*(?:[（(](?:税込|税抜|税別)[）)])?\s*", price)
+        if ranged:
+            lo, hi = (int(v.replace(",", "")) for v in ranged.groups())
+            if lo <= hi:
+                result.update(price_min=lo, price_max=hi)
+    return result
+
+
+def parse_menus(page: str, *, source_url=None) -> list[dict]:
+    """Parse titled dish rows and their source category from public food/drink/lunch pages."""
+    items = []
+    category = None
+    # The public page uses a sectionSubHeading followed by a list of dish
+    # cells. Recommended rows have a separate h3/title and recommendList.
+    event = re.compile(r'<h3\b[^>]*class=["\'][^"\']*\bsectionSubHeading\b[^"\']*["\'][^>]*>(?P<category>.*?)</h3>|<h4\b[^>]*class=["\'][^"\']*\btitle\b[^"\']*["\'][^>]*>(?P<title>.*?)</h4>(?P<row>.*?)</li>', re.S)
+    for match in event.finditer(page):
+        if match["category"] is not None:
+            category = _clean(match["category"])
             continue
-        price_m = re.search(r'<p[^>]+class=["\']price["\'][^>]*>(.*?)</p>', block, re.S)
-        desc_m = re.search(r'<p[^>]+class=["\']text["\'][^>]*>(.*?)</p>', block, re.S)
-        items.append({
-            "name": _clean(title_m.group(1)),
-            "price_jpy": _yen(_clean(price_m.group(1))) if price_m else None,
-            "desc": _clean(desc_m.group(1))[:200] if desc_m else None,
-        })
+        # Some menu entries carry a nested icon list *before* their title.
+        # Anchor the row at h4, not the first enclosing li close.
+        block = match["row"]
+        if not (name := _clean(match["title"])):
+            continue
+        row = _menu_row(block, name, category, source_url)
+        if row not in items:
+            items.append(row)
+    # Recommended items are explicit, priced source rows. Do not conflate
+    # promoted descriptions or figures with an item in the same-name list.
+    for recommended in re.finditer(r'<ul[^>]*class=["\'][^"\']*\brecommendList\b[^"\']*["\'][^>]*>(.*?)</ul>', page, re.S):
+        for match in re.finditer(r'<li\b[^>]*>(.*?)</li>', recommended[1], re.S):
+            block = match[1]
+            title = re.search(r'<h3[^>]*class=["\'][^"\']*\btitle\b[^"\']*["\'][^>]*>(.*?)</h3>',block,re.S)
+            if not title or not (name := _clean(title[1])):
+                continue
+            row = _menu_row(block, name, "おすすめ", source_url)
+            if row.get("price_text") and not any(i["name"] == name and i.get("price_text") == row["price_text"] for i in items):
+                items.append(row)
     return items
+
+
+def _menu_row(block, name, category, source_url):
+    def field(cls):
+        found = re.search(r'<p[^>]*class=["\'][^"\']*\b' + cls + r'\b[^"\']*["\'][^>]*>(.*?)</p>', block, re.S)
+        return _clean(found[1]) if found else None
+    row = {"name": name, **_menu_price(field("price")), "desc": field("text")}
+    if category:
+        row["section"] = category
+    if source_url:
+        row["source_url"] = source_url
+    return row
+
+
+def _advertised_menu_links(page, sid):
+    if not sid:
+        return []
+    return [f"{WEB_BASE}/str{sid}/{kind}/" for kind in ("food", "drink", "lunch")
+            if re.search(r'href=["\'](?:https://www\.hotpepper\.jp)?/str'+re.escape(sid)+r'/'+kind+r'/["\']', page)]
 
 
 def parse_calendar(page: str) -> dict[str, str]:
@@ -518,6 +572,8 @@ def parse_web_detail(page: str, url: str) -> dict:
         "hero_photo_urls": [],
         "courses": [],
         "menu": [],
+        "menu_links": _advertised_menu_links(page, sid),
+        "menu_status": "unavailable",
         "reviews_recent": [],
         "online_booking": True,
         "checked_at": checked_at,
@@ -917,14 +973,18 @@ class HotPepperCatalog:
             page_fut = ex.submit(self._web_fetch, canon, locale)
             courses_fut = ex.submit(lambda: optional(lambda: self.courses(venue, locale), []))
             menu_fut = (
-                ex.submit(lambda: optional(lambda: self.menus(venue, locale, None)["menu"], []))
+                ex.submit(lambda: optional(lambda: self.menus(venue, locale, None), {}))
                 if with_menu
                 else None
             )
             page = page_fut.result()
             info = parse_web_detail(page, canon)
             info["courses"], courses_read = courses_fut.result()
-            info["menu"], menu_read = menu_fut.result() if menu_fut else ([], True)
+            menus, menu_read = menu_fut.result() if menu_fut else ({}, True)
+            if menus:
+                info.update(menus)
+            elif with_menu:
+                info["menu_status"] = "unavailable"
         failed = [part for part, read in (("courses", courses_read), ("menu", menu_read)) if not read]
         if failed:
             info["read_failed"] = failed
@@ -942,8 +1002,33 @@ class HotPepperCatalog:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid:
             return {"menu": []}
-        html = self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale)
-        return {"menu": parse_menus(html), "_menus_deferred": False}
+        root = f"{WEB_BASE}/str{sid}/"
+        food_url = root+"food/"
+        # Read the food page first; its menu navigation explicitly identifies
+        # additional drink/lunch pages for the same branch.
+        html, food_read = optional(lambda: self._web_fetch(food_url, locale), "")
+        urls = list(dict.fromkeys([food_url, *(_advertised_menu_links(html, sid)),
+                                   *((info or {}).get("menu_links") or [])]))
+        urls = [u for u in urls if u in {root+"food/", root+"drink/", root+"lunch/"}]
+        material = {"menu": parse_menus(html, source_url=food_url), "menu_links": urls,
+                    "menu_url": food_url, "_menus_deferred": False, "menu_scope": "listed_items"}
+        reads = [food_read]
+        for url, field in ((root+"drink/", "drink_menu"), (root+"lunch/", "lunch_menu")):
+            if url not in urls:
+                continue
+            page, read = optional(lambda: self._web_fetch(url, locale), "")
+            material[field] = parse_menus(page, source_url=url)
+            reads.append(read)
+        has_rows = any(material.get(key) for key in ("menu", "drink_menu", "lunch_menu"))
+        material["menu_status"] = "loaded" if all(reads) and has_rows else "partial" if has_rows else "unavailable"
+        return material
+
+    def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        """The explicit selected-detail read already loaded the advertised menu pages."""
+        if info and info.get("_menus_deferred") is False and "menu_status" in info:
+            return {key: info[key] for key in ("menu", "drink_menu", "lunch_menu", "menu_url", "menu_links",
+                    "menu_status", "menu_scope", "_menus_deferred") if key in info}
+        return self.menus(venue,locale,info)
 
     def telephone(self, venue: dict, locale: str = "tw") -> str | None:
         """The number from the shop's own phone page, for shop pages that leave it out. One request."""

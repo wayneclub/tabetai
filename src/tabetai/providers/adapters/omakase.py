@@ -204,28 +204,65 @@ def _extract_restaurant_ld(page: str) -> dict:
 
 
 def _parse_courses(ld: dict) -> list[dict]:
-    menu = ld.get("hasMenu") or {}
-    section = menu.get("hasMenuSection") if isinstance(menu, dict) else None
-    sections = section if isinstance(section, list) else ([section] if isinstance(section, dict) else [])
-    courses: list[dict] = []
-    for sec in sections:
-        items = sec.get("hasMenuItem") if isinstance(sec, dict) else None
-        for item in items if isinstance(items, list) else []:
-            if not isinstance(item, dict) or not item.get("name"):
+    """Normalize schema.org reservation course offerings, not a-la-carte inventory."""
+    def objects(value):
+        return value if isinstance(value,list) else [value] if isinstance(value,dict) else []
+    courses = []
+    def menu_rows(section, category=None, depth=0):
+        if depth > 10 or not isinstance(section,dict):
+            return
+        category = section.get("name") or category
+        for item in objects(section.get("hasMenuItem")):
+            if not isinstance(item,dict) or not isinstance(item.get("name"),str) or not item["name"].strip():
                 continue
-            offers = item.get("offers") if isinstance(item.get("offers"), dict) else {}
-            price = offers.get("price")
-            try:
-                price_jpy = int(price) if price is not None else None
-            except (TypeError, ValueError):
+            for offer in objects(item.get("offers")) or [{}]:
+                if not isinstance(offer,dict):
+                    continue
+                price, currency = offer.get("price"), offer.get("priceCurrency")
+                currency = currency if isinstance(currency,str) and currency.strip() else None
                 price_jpy = None
-            courses.append({
-                "name": str(item["name"]).strip(),
-                "description": str(item.get("description") or "").strip() or None,
-                "price_jpy": price_jpy,
-                "currency": offers.get("priceCurrency") or "JPY",
-            })
+                if currency == "JPY" and type(price) in (int,float,str):
+                    try:
+                        amount = float(str(price).replace(",", ""))
+                        price_jpy = int(amount) if amount.is_integer() and amount >= 0 else None
+                    except (TypeError,ValueError,OverflowError):
+                        pass
+                row = {"name": item["name"].strip(), "description": str(item.get("description") or "").strip() or None,
+                       "price_jpy": price_jpy, "currency": currency if isinstance(currency,str) else None}
+                if category:
+                    row["section"] = category
+                if price is not None:
+                    row["price_text"] = " ".join(str(part) for part in (price,currency) if part is not None)
+                elif offer.get("lowPrice") is not None or offer.get("highPrice") is not None:
+                    low, high = offer.get("lowPrice"), offer.get("highPrice")
+                    if low is not None: row["price_min"] = low
+                    if high is not None: row["price_max"] = high
+                    row["price_text"] = " ".join(part for part in (f"{low}–{high}" if low is not None and high is not None else str(low if low is not None else high), currency) if part)
+                if isinstance(offer.get("name"),str):
+                    row["variant"] = offer["name"]
+                if isinstance(offer.get("description"),str):
+                    row["notes"] = [offer["description"]]
+                if row not in courses:
+                    courses.append(row)
+        for child in objects(section.get("hasMenuSection")):
+            menu_rows(child,category,depth+1)
+    for menu in objects(ld.get("hasMenu")):
+        menu_rows(menu)
     return courses
+
+
+def _menu_links(ld):
+    menu = ld.get("hasMenu")
+    entries = menu if isinstance(menu,list) else [menu]
+    urls = []
+    for entry in entries:
+        url = entry.get("url") if isinstance(entry,dict) else entry
+        if not isinstance(url,str):
+            continue
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme == "https" and parts.hostname and parts.username is None and parts.password is None and url not in urls:
+            urls.append(url)
+    return urls
 
 
 def _parse_price_range(text: str | None) -> tuple[int | None, int | None]:
@@ -298,7 +335,10 @@ def _parse_detail(page: str, url: str, *, locale: str = "tw") -> dict:
         "price_range": price_text,
         "budget_min": budget_min,
         "budget_max": budget_max,
-        "courses": courses,
+        "courses": [{**c, "source_url": canonical} for c in courses],
+        "menu_links": _menu_links(ld),
+        "menu_status": "partial" if _menu_links(ld) else "unavailable",
+        "menu_scope": "menu_link" if _menu_links(ld) else "courses_only",
         "photo_urls": photo_urls,
         "hero_photo_url": photo_urls[0] if photo_urls else None,
         "hero_photo_urls": photo_urls,
@@ -423,7 +463,10 @@ class OmakaseCatalog(VenueCatalog):
         return self.detail(venue["url"], locale)["courses"]
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
-        return {"courses": self.courses(venue, locale)}
+        detail = info if info is not None else self.detail(venue["url"], locale)
+        return {"courses": detail.get("courses", []), "menu_links": detail.get("menu_links", []),
+                "menu_status": detail.get("menu_status", "unavailable"),
+                "menu_scope": detail.get("menu_scope", "courses_only")}
 
     def enrich_for_ranking(self, venue: dict, locale: str) -> dict:
         return self.detail(venue["url"], locale)

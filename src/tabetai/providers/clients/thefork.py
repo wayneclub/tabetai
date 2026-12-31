@@ -876,6 +876,28 @@ class TheForkClient:
             referer=referer,
         )
 
+    def fetch_menu_photos(self, rid: str, locale: str = "en", *, offset: int = 0, limit: int = 5) -> dict[str, Any]:
+        """Read one menu-photo page using the observed MENU category fields."""
+        if not 0 <= offset <= 30 or not 1 <= limit <= 5:
+            raise ValueError("TheFork menu photo page outside selected-menu bounds")
+        query = """query SelectedMenuPhotos($restaurantId: IntOrUUID!) {
+          restaurant(restaurantId: $restaurantId) {
+            legacyId
+            menu {
+              menuPhotos: photos(group: MENU, pagination: {limit: %d, offset: %d}) {
+                list {
+                  __typename
+                  ... on CustomerPhoto { id imageUrl alt }
+                  ... on RestaurantPhoto { id imageUrl alt }
+                }
+                pagination { totalCount }
+              }
+            }
+          }
+        }""" % (limit, offset)
+        return self.batch([{"operationName": "SelectedMenuPhotos", "query": query,
+                            "variables": {"restaurantId": rid}}], locale=locale, referer=restaurant_url(rid))
+
     def fetch_photos(self, rid: str, locale: str = "en", limit: int = 18) -> dict[str, Any]:
         return self.batch(
             [

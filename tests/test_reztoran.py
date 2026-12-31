@@ -138,6 +138,15 @@ class ReztoranParsingTest(TestCase):
         self.assertEqual(items[1]["name"], "Künefe")
         self.assertEqual(items[1]["price"], 1250.0)
 
+    def test_menu_price_preserves_locale_and_rejects_ambiguous_range(self):
+        self.assertEqual(client._parse_menu_price("1.250,00 TL"),(1250.0,"TRY"))
+        self.assertEqual(client._parse_menu_price("USD 1,250.00"),(1250.0,"USD"))
+        self.assertEqual(client._parse_menu_price("$25"),(25.0,None))
+        self.assertEqual(client._parse_menu_price("160-200 TL"),(None,None))
+        rows=client.parse_menu_page(_fixture("menu.html"))
+        self.assertEqual(rows[0]["section"],"TAŞ FIRINDAN")
+        self.assertEqual(rows[0]["source"],"order_menu")
+
     def test_normalize_availability_and_meal_filter(self):
         payload = json.loads(_fixture("availability.json"))
         all_slots = client.normalize_availability(payload, date="2027-01-05", people=2)

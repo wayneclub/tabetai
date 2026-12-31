@@ -297,6 +297,10 @@ def parse_profile_html(html: str) -> dict:
     restaurant = profile.get("restaurant") if isinstance(profile.get("restaurant"), dict) else {}
     if restaurant.get("name") and not result.get("name"):
         result["name"] = restaurant["name"]
+    if restaurant.get("restaurantId") is not None:
+        result["id"] = str(restaurant["restaurantId"])
+    if address := _listing_address(restaurant.get("address"), restaurant.get("name")):
+        result["address"] = address
     phone = ((restaurant.get("contactInformation") or {}) if isinstance(restaurant.get("contactInformation"), dict) else {})
     if not result.get("phone"):
         result["phone"] = phone.get("formattedPhoneNumber") or phone.get("phoneNumber")
@@ -360,19 +364,23 @@ def _menu_currency(menu: dict) -> str | None:
 def _menu_price_text(price, currency: str | None) -> str | None:
     if price is None:
         return None
+    if not isinstance(price, (str, int, float)) or isinstance(price, bool):
+        return None
     text = str(price).strip()
     if not text:
         return None
-    return f"{text} {currency}" if currency else text
+    if currency and not re.search(r"(?i)(?:^|[^a-z])" + re.escape(currency) + r"(?:$|[^a-z])", text):
+        # An unlabeled numeric amount uses the explicit currency in the menu book.
+        if re.fullmatch(r"\d[\d,.]*(?:\s*[-–]\s*\d[\d,.]*)?", text):
+            return f"{text} {currency}"
+    return text
 
 
 def _menu_price_jpy(price, currency: str | None) -> int | None:
     if (currency or "").upper() != "JPY" or price is None:
         return None
-    try:
-        return int(float(str(price).replace(",", "").strip()))
-    except ValueError:
-        return None
+    text = str(price).replace(",", "").strip()
+    return int(text.split(".")[0]) if re.fullmatch(r"\d+(?:\.0+)?", text) else None
 
 
 def _menu_variations(item: dict) -> list[dict]:
@@ -382,7 +390,7 @@ def _menu_variations(item: dict) -> list[dict]:
             continue
         for row in group.get("items") or []:
             if isinstance(row, dict):
-                rows.append(row)
+                rows.append({**row, "variant_group": group.get("title") or group.get("name")})
     return rows
 
 
@@ -399,6 +407,7 @@ def _flatten_menu_item(
     book: str | None,
     currency: str | None,
     section: str | None,
+    section_note: str | None = None,
 ) -> tuple[list[dict], list[dict]]:
     title = str(item.get("title") or item.get("name") or "").strip()
     if not title:
@@ -413,6 +422,19 @@ def _flatten_menu_item(
         "variations": [],
     }
     flat = []
+    common = {"name_original": title, "currency": currency, "section": section, "menu": book}
+    if section_note:
+        common["section_note"] = section_note
+    note = item.get("notes") or item.get("note")
+    if isinstance(note, str) and note.strip():
+        common["notes"] = [note.strip()]
+    elif isinstance(note, list):
+        common["notes"] = [v.strip() for v in note if isinstance(v, str) and v.strip()]
+    if common.get("notes"):
+        nested["notes"] = common["notes"]
+    if item.get("price") not in (None, ""):
+        nested["price_original"] = str(item["price"])
+        nested["price_text"] = nested["price"]
     variations = _menu_variations(item)
     if item.get("price") not in (None, "") or not variations:
         flat.append({
@@ -421,17 +443,20 @@ def _flatten_menu_item(
             "desc": desc,
             "price": nested["price"],
             "price_jpy": nested["price_jpy"],
-            "currency": currency,
-            "section": section,
-            "menu": book,
+            "price_original": str(item["price"]) if item.get("price") not in (None, "") else None,
+            "price_text": nested["price"],
+            **common,
         })
     for variation in variations:
         label = str(variation.get("title") or variation.get("name") or "").strip() or None
-        price = variation.get("price") if variation.get("price") not in (None, "") else item.get("price")
+        price = variation.get("price")
         nested["variations"].append({
             "name": label,
             "price": _menu_price_text(price, currency),
             "price_jpy": _menu_price_jpy(price, currency),
+            "price_original": str(price) if price not in (None, "") else None,
+            "price_text": _menu_price_text(price, currency),
+            "group": variation.get("variant_group"),
         })
         flat.append({
             "name": _menu_item_name(title, label),
@@ -439,9 +464,11 @@ def _flatten_menu_item(
             "desc": desc,
             "price": _menu_price_text(price, currency),
             "price_jpy": _menu_price_jpy(price, currency),
-            "currency": currency,
-            "section": section,
-            "menu": book,
+            "price_original": str(price) if price not in (None, "") else None,
+            "price_text": _menu_price_text(price, currency),
+            "variant": label,
+            "variant_group": variation.get("variant_group"),
+            **common,
         })
     return [nested], flat
 
@@ -462,7 +489,7 @@ def _parse_menu_section(
     for item in section.get("items") or []:
         if not isinstance(item, dict):
             continue
-        nested, rows = _flatten_menu_item(item, book=book, currency=currency, section=section_name)
+        nested, rows = _flatten_menu_item(item, book=book, currency=currency, section=section_name, section_note=description)
         items.extend(nested)
         flat.extend(rows)
     children = []
@@ -512,16 +539,24 @@ def parse_menus(html: str) -> dict:
     if not flat:
         from tabetai.providers.official_menu import parse_items
         flat = parse_items(html)
-    loaded = bool(flat or menu_url)
     return {
         "menu_url": menu_url,
         "official_menu_url": menu_url,
         "menus": books,
         "menu": flat,
         "lunch_menu": lunch,
-        "menu_status": "loaded" if loaded else "unavailable",
+        "menu_status": "loaded" if flat else "partial" if menu_url else "unavailable",
+        "menu_scope": "provider_menu" if flat else "menu_link" if menu_url else "unavailable",
         "_menus_deferred": False,
     }
+
+
+def _with_catalog_menu(row, data):
+    if not data.get("menu") and data.get("official_menu_url") and not data.get("_menu_failed"):
+        from tabetai.providers.official_menu import read_catalog_site
+        extra = read_catalog_site({**row, "provider": "opentable"}, data["official_menu_url"])
+        return {**data, **extra}
+    return data
 
 
 def _parse_gallery_photo(row: dict) -> dict | None:
@@ -530,12 +565,15 @@ def _parse_gallery_photo(row: dict) -> dict | None:
         return None
     if url.startswith("//"):
         url = f"https:{url}"
-    # The address without a size is the original file, often over 1 MB.
+    # A card thumbnail is not adequate for reading menu text. Keep the
+    # provider-supplied source separately, and resize only the card image.
+    source_url = url
     url = re.sub(r"^https://resizer\.otstatic\.com/v\d+/photos/([\d-]+)$",
                  r"https://resizer.otstatic.com/v4/photos/\1?width=640&height=360", url)
     return {
         "pid": row.get("pid"),
         "url": url,
+        "source_url": source_url,
         "category": row.get("category"),
         "source": row.get("source"),
         "width": row.get("width"),
@@ -929,10 +967,11 @@ class OpenTableCatalog(VenueCatalog):
         return self._with_photos(venue, locale)["photo_urls"]
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
-        if isinstance(info, dict) and info.get("menu_status") in {"loaded", "unavailable"} and "menu" in info:
-            return {key: info[key] for key in (
-                "menu_url", "official_menu_url", "menus", "menu", "lunch_menu", "menu_status", "_menus_deferred",
+        if isinstance(info, dict) and info.get("menu_status") in {"loaded", "partial", "unavailable"} and "menu" in info:
+            data = {key: info[key] for key in (
+                "menu_url", "official_menu_url", "menus", "menu", "lunch_menu", "menu_status", "menu_scope", "menu_source", "_menus_deferred",
             ) if key in info}
+            return _with_catalog_menu({**info, **venue}, data)
         url = venue.get("url") or venue.get("booking_url") or ""
         target = booking_link(url, locale) if url else ""
         if not target:
@@ -940,7 +979,7 @@ class OpenTableCatalog(VenueCatalog):
         page, ok = optional(lambda: browser_http.get_session().fetch_text(target, target), None)
         if not ok or not isinstance(page, tuple) or len(page) != 2:
             return {"menu": [], "menus": [], "lunch_menu": [], "menu_status": "unavailable", "_menu_failed": True}
-        return parse_menus(page[1])
+        return _with_catalog_menu(venue, parse_menus(page[1]))
 
     def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
         """Keyword search with rating and price. None means the listing query did not answer."""
@@ -1143,8 +1182,12 @@ class OpenTableCatalog(VenueCatalog):
     def _own_page(row: dict, locale: str) -> dict:
         _, page = browser_http.get_session().fetch_text(row["url"], row["url"])
         facts = parse_profile_html(page)
-        menus = parse_menus(page)
-        return {**row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
+        ident = str(row.get("id") or restaurant_id(row["url"]) or "")
+        source_row = dict(row)
+        if facts.get("id") == ident:
+            source_row.update(id=ident, name=facts.get("name") or row["name"], address=facts.get("address") or row.get("address"))
+        menus = _with_catalog_menu(source_row, parse_menus(page)) if facts.get("id") in (None, ident) else parse_menus(page)
+        return {**source_row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
                 **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
                 "rating": facts.get("rating"), "reviews": facts.get("review_count"),
                 "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
@@ -1227,6 +1270,9 @@ class OpenTableCatalog(VenueCatalog):
                 if info.get("review_count") is None and facts.get("review_count") is not None:
                     info["review_count"] = facts.get("review_count")
                 info.update(parse_menus(page[1]))
+                if facts.get("id") == rid and facts.get("address"):
+                    info["address"] = facts["address"]
+                    info.update(_with_catalog_menu(info, info))
                 if not info.get("official_menu_url"):
                     info["official_menu_url"] = facts.get("menu_url")
                     info["menu_url"] = info.get("menu_url") or facts.get("menu_url")
@@ -1291,6 +1337,49 @@ class OpenTableCatalog(VenueCatalog):
             "total_count": gallery_v3.get("totalCount") or len(items),
             "page": page,
         }
+
+    def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
+        """Collect explicit restaurant-owned menu photos for one selected branch."""
+        data = self.menus(venue, locale, info)
+        target = venue.get("url") or (info or {}).get("url")
+        if not target or not restaurant_id(target):
+            return data
+        photos, seen = [], set()
+        total, observed = 0, 0
+        failed = False
+        for page in range(1, 4):
+            gallery, ok = optional(lambda: self.photo_gallery(target, categories=["menu"], page=page,
+                                                               page_size=15, locale=locale, include_google_photos=False), {})
+            if not ok:
+                failed = True
+                break
+            rows = gallery.get("photos") or []
+            if not rows:
+                break
+            total = max(total, gallery.get("total_count") or 0)
+            new = 0
+            for row in rows:
+                key = row.get("pid") or row.get("source_url")
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                new += 1
+                url = row.get("source_url")
+                if (row.get("category") == "menu" and row.get("source") == "Restaurant"
+                        and isinstance(url, str) and re.match(r"https://(?:resizer|images|media)\.otstatic\.com/", url)
+                        and url not in photos):
+                    photos.append(url)
+            observed += len(rows)
+            if not new or observed >= total:
+                break
+        data["menu_photos"] = photos
+        data["menu_photo_total"] = total
+        data["menu_assets_partial"] = failed or observed < total
+        if failed or observed < total or photos and not data.get("menu"):
+            data["menu_status"] = "partial" if data.get("menu") or photos or data.get("official_menu_url") else "unavailable"
+        if not data.get("menu") and photos:
+            data["menu_scope"] = "menu_photos"
+        return data
 
     def gallery(self, venue: dict, locale: str = "tw", *, categories=(1, 3, 4), include_page: bool = True) -> dict:
         raw_url = venue.get("url") or venue.get("booking_url") or ""

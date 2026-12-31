@@ -156,11 +156,15 @@ class EatigoAdapterTest(TestCase):
         self.assertEqual(detail["hours"], "Mon 12:00 - 14:30 / Tue 12:00 - 14:30")
         self.assertEqual(detail["google_place_id"], "ChIJsamplePlaceId")
         self.assertEqual(detail["reviews_recent"][0]["excerpt"], "Great seafood and calm seating")
-        self.assertEqual(detail["menu_status"], "loaded")
+        self.assertEqual(detail["menu_status"], "partial")
         self.assertEqual(len(detail["dishes"]), 1)
         self.assertEqual(detail["dishes"][0]["price_text"], "HKD 258.00")
         self.assertEqual(detail["dishes"][0]["discount_price_text"], "HKD 129.00")
         self.assertEqual(detail["dishes"][0]["discount_percent"], 50)
+        self.assertEqual(detail["menu_scope"], "discount_menu")
+        self.assertEqual(detail["dishes"][0]["currency"], "HKD")
+        self.assertEqual([o["price_text"] for o in detail["dishes"][0]["variations"]],
+                         ["HKD 129.00", "HKD 232.20"])
         comments_url = next(u for u in calls if "/comments" in u)
         self.assertEqual(parse_qs(urlsplit(comments_url).query), {"start": ["0"], "size": ["10"]})
 

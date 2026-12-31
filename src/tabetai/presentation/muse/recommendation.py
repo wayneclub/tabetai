@@ -68,7 +68,7 @@ from tabetai.presentation.muse.ratings import GOOGLE, MAIN, distribution_notes, 
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import (
-    card_menu_items, menu_description, venue_branch,
+    card_menu_items, full_menu_items, menu_description, venue_branch,
     by_guest, menu_price_range, no_rating_yet, card_photos, photo_link, venue_address, venue_labels, stated_price,
 )
 from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
@@ -438,12 +438,17 @@ def _item_pills(args, name, price, summ, *, meal=None):
     return "".join(pills)
 
 
-def _price_words(item, args=None):
+def _price_words(item, args=None, *, source_menu=False):
     """The price of a dish in a currency other than the yen, in the card money style."""
-    text = next((x for x in (item.get("price_text"), item.get("price")) if isinstance(x, str) and re.search(r"\d", x)), None)
-    if not text or len(text) > 24:
+    text = next((x for x in (item.get("price_text"), item.get("price")) if isinstance(x, str) and
+                 (re.search(r"\d", x) or re.fullmatch(r"(?i)M\.?P\.?|Market Price", x.strip()))), None)
+    if not text and source_menu and isinstance(item.get("price"), (int, float)) and not isinstance(item["price"], bool):
+        text = str(item["price"]) + (f' {item["currency"]}' if item.get("currency") else "")
+    if not text or len(text) > 150:
         return None
-    return money_label(text, market_currency(args) if args else None) or text.strip()
+    if item.get("price_currency_status") in ("not_stated", "symbol_only") or source_menu and not item.get("currency"):
+        return text.strip()
+    return money_label(text, item.get("currency") or (market_currency(args) if args else None)) or text.strip()
 
 
 def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names):
@@ -455,7 +460,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         for c in _courses[:10]
     ]
     all_items += [
-        (m["name"], m.get("price_jpy") or _price_words(m, args), m.get("photo_url"), menu_description(m), m.get("meal"))
+        (m["name"], m.get("price_jpy") or _price_words(m, args, source_menu=True), m.get("photo_url"), menu_description(m), m.get("meal"))
         for m in card_menu_items(info)
     ]
     if _rec_name and all(n != _rec_name for n, *_ in all_items):
@@ -531,17 +536,27 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     if official_menu or info.get("official_url"):
         _menu_links.append((official_menu, _t(args, "official_menu"), "") if official_menu
                            else (info["official_url"], _own_page(info["official_url"], args), icon("out")))
-    if menu_url and menu_url != official_menu:
-        owner = info.get("menu_provider") or r.get("provider") or DEFAULT
-        label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
-        logo = platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)
-        links = {menu_url: label}
-        for extra in [*(info.get("menu_links") or []), *(info.get("menu_files") or [])]:
-            url = extra.get("url") if isinstance(extra, dict) else extra
-            title = extra.get("name") if isinstance(extra, dict) else None
-            if isinstance(url, str) and url.startswith("https://"):
-                links.setdefault(url, translate_dish_cached(title, _lang(args)) if title else f"{label} {len(links) + 1}")
-        _menu_links.extend((url, title, logo) for url, title in links.items())
+    owner = info.get("menu_provider") or r.get("provider") or DEFAULT
+    label = _t(args, "menu_link") if owner == DEFAULT else f'{provider_names.get(owner, owner)} {_t(args, "menu")}'
+    logo = platform_logo_html(owner, provider_names.get(owner, ""), size=15, radius=4)
+    links = {menu_url: label} if menu_url and menu_url != official_menu else {}
+    for extra in [*(info.get("menu_links") or []), *(info.get("menu_files") or [])]:
+        url = extra.get("url") if isinstance(extra, dict) else extra
+        title = (extra.get("name") or extra.get("label")) if isinstance(extra, dict) else None
+        if isinstance(url, str) and url.startswith("https://") and url != official_menu:
+            links.setdefault(url, translate_dish_cached(title, _lang(args)) if title else f"{label} {len(links) + 1}")
+    for index, url in enumerate(dict.fromkeys([*(info.get("menu_photos") or []),*(info.get("menu_board_urls") or [])]), start=1):
+        if isinstance(url, str) and url.startswith("https://") and url != official_menu:
+            links.setdefault(url, f'{_t(args, "menu_photo")} {index}')
+    sources=info.get("menu_asset_sources") or {}
+    for url,title in links.items():
+        source=sources.get(url) or {}
+        asset_provider=source.get("provider")
+        if asset_provider and asset_provider!=owner:
+            source_title=provider_names.get(asset_provider,asset_provider)
+            _menu_links.append((url,f"{source_title} · {title}",platform_logo_html(asset_provider,source_title,size=15,radius=4)))
+        else:
+            _menu_links.append((url,title,logo))
     links_html = ""
     if _menu_links:
         links_html = '<div class="m-actions">' + "".join(
@@ -550,13 +565,36 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         ) + "</div>"
     if others:  # the links close the opened list, or stand alone when there is no list
         others_html = (
-            f'<details class="menuwrap"><summary>{icon("utensils")}<span>{_esc(_t(args, "menu") if len(info.get("menu") or []) + len(info.get("lunch_menu") or []) > 10 or len(_courses) > 10 else _t(args, "other_menu"))}（{len(others)}）</span>{CHEVRON}</summary>'
+            f'<details class="menuwrap"><summary>{icon("utensils")}<span>{_esc(_t(args, "menu_preview") if len(card_menu_items(info, limit=None)) > 10 or len(_courses) > 10 else _t(args, "menu_observed" if info.get("menu_status") or info.get("menu_scope") else "other_menu"))}（{len(others)}）</span>{CHEVRON}</summary>'
             f'<div class="menu">{"".join(_render_item(*it, rec=False) for it in others)}</div>{links_html}</details>'
         )
     else:
         others_html = links_html
 
-    content = featured_html + _notes_html + _time_html + others_html
+    # Keep the lightweight preview, but make every observed menu row accessible
+    # in a second collapsed, source-grouped text list. No thumbnail downloads
+    # or inferred translation/price are required for the full list.
+    full = full_menu_items(info)
+    full_html = ""
+    if len(full) > len(card_menu_items(info)) or any(row.get("menu_group") in ("drink_menu", "supplemental_menu") for row in full):
+        groups = {}
+        for item in full:
+            context = item.get("menu") or ({"drink_menu": _t(args, "drink"),
+                                          "lunch_menu": _t(args, "lunch"),
+                                          "supplemental_menu": _t(args, "official_menu")}.get(item.get("menu_group")))
+            section = item.get("section")
+            title = " / ".join(dict.fromkeys(v for v in (context, section) if v)) or _t(args, "menu")
+            groups.setdefault(title, []).append(item)
+        blocks = []
+        for title, rows in groups.items():
+            body = "".join(_render_item(item["name"], _price_words(item, args, source_menu=True) or item.get("price_jpy"),
+                                        None, menu_description(item), item.get("meal"), rec=False)
+                           for item in rows)
+            blocks.append(f'<div style="font-weight:750;padding:8px 16px">{_esc(title)}</div>{body}')
+        full_html = (f'<details class="menuwrap"><summary>{icon("utensils")}<span>'
+                     f'{_esc(_t(args, "menu_observed"))}（{len(full)}）</span>{CHEVRON}</summary>'
+                     f'<div class="menu">{"".join(blocks)}</div></details>')
+    content = featured_html + _notes_html + _time_html + others_html + full_html
     return f'<div class="menu-box">{content}</div>' if content else ""
 
 

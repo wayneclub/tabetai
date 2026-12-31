@@ -129,8 +129,7 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 ## Local alternatives
 
 - `--regional-alternatives` adds sourced local dishes when the cuisine is scarce.
-  Use it when the user is flexible. Leave it out for a strict request, a named
-  restaurant or a request that depends on the menu.
+  Use it for flexible requests, not strict dishes, named shops or menu-dependent requests.
 - Before the cards, say how many match the original cuisine and how many are alternatives.
 - Call a dish a local tradition only when `food_evidence.source` supports it.
   Otherwise call it a nearby choice. Do not promise a variant, ingredient or hours without evidence.
@@ -140,11 +139,11 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 ## Read the result
 
 - Every place rated 3.0 or more can be chosen in the two-command flow. 3.4 with 80 reviews
-  only affects the order. The ordinary command starts at 3.5 with 100 reviews and loosens in steps.
+  only affects the order. The ordinary command starts at 3.5 with 100 reviews, then loosens.
 - An explicit minimum is never lowered. Show fewer than five when fewer qualify.
 - A named budget puts places within it first. Name the price of any `budget_status` `over`.
-- To explain a rank, use `score_breakdown` and `score_weights`. Keep the order and weights.
-- Prices, courses and seats can change. The official booking page has the final word.
+- To explain a rank, use `score_breakdown` and `score_weights`. Keep order and weights.
+- Check current prices/seats on the official page.
 - Unknown seats are not full seats. `requested_slot` separates exact, near and unknown times.
 - `watch_candidates` are popular places outside the list. Check the branch,
   booking support and preferences before suggesting a wait.

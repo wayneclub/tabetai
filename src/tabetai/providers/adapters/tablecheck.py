@@ -366,17 +366,18 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
         name = _clean(name_m.group(1))
         if not name:
             continue
-        price_m = re.search(r'class=["\'][^"\']*menu-item-price[^"\']*["\'][^>]*>(.*?)</div>', block[:3000], re.S)
-        desc_m = re.search(r'class=["\'][^"\']*menu-item-description[^"\']*["\'][^>]*>(.*?)</div>', block[:4000], re.S)
+        price_m = re.search(r'class=["\'][^"\']*menu-item-price[^"\']*["\'][^>]*>(.*?)</div>', block, re.S)
+        desc_m = re.search(r'class=["\'][^"\']*menu-item-description[^"\']*["\'][^>]*>(.*?)</div>', block, re.S)
         img_m = re.search(r'<img[^>]+class=["\'][^"\']*menu-item-image[^"\']*["\'][^>]+src=["\'](https://[^"\']+)["\']', block[:3000])
         price_str = _clean(price_m.group(1)) if price_m else None
         price_num = None
         if price_str:
-            nm = re.search(r"(\d[\d,]*)", price_str)
-            if nm:
+            amounts = re.findall(r"\d[\d,]*(?:\.\d+)?",price_str)
+            if len(amounts) == 1 and not re.search(r"[~〜～]|from|starting|より|以上|per person",price_str,re.I):
                 try:
-                    price_num = int(nm.group(1).replace(",", ""))
-                except ValueError:
+                    number = float(amounts[0].replace(",", ""))
+                    price_num = int(number) if number.is_integer() and not re.search(r"[$€£₩]|\b(?:USD|TWD|KRW|EUR|GBP|AUD|SGD)\b",price_str,re.I) else None
+                except (ValueError, OverflowError):
                     pass
         mid = id_m.group(1) if id_m else None
         pay_type = pay_m.group(1) if pay_m else None
@@ -391,6 +392,7 @@ def parse_reserve_menus(page: str, slug: str | None = None, locale: str = "tw") 
             "requires_card": bool(pay_type and "required" in pay_type.lower()),
             "meal": rules.get("meal") or course_meal(name),
             "price_jpy": price_num or None,
+            "price_text": price_str,
             "summary": _clean(desc_m.group(1)) if desc_m else None,
             "rule": _clean(re.sub(r'<div class="label.*?</div>', "", fine[1], flags=re.S)) or None if fine else None,
             "photo_url": img_m.group(1) if img_m else None,
@@ -436,6 +438,8 @@ def parse_reserve_detail(page: str, slug: str, locale: str = "tw") -> dict:
         "hero_photo_urls": photos[:8],
         "courses": menus,
         "course_count": len(menus),
+        "menu_status": "unavailable",
+        "menu_scope": "courses_only",
         "available_times": [],  # the page lists when the shop takes bookings, which is not a free seat
         "online_booking": True,
         "checked_at": checked_at,
@@ -662,6 +666,8 @@ def _normalize_detail(shop: dict, *, locale: str, checked_at: str) -> dict:
         "geo": geo or None,
         "courses": courses,
         "course_count": len(courses) if "courses" in shop else None,
+        "menu_status": "unavailable",
+        "menu_scope": "courses_only",
         "reviews_recent": [],
         "_directory_only": True,
     }
@@ -878,6 +884,17 @@ def _page_course(item: dict, slug: str, locale: str) -> dict | None:
     meals = item.get("meals") or []
     dishes = item.get("description_translations")
     images = item.get("image_urls") or {}
+    raw_price = item.get("price")
+    currency = item.get("price_currency") or item.get("currency")
+    currency = currency if isinstance(currency, str) and re.fullmatch(r"[A-Z]{3}", currency) else None
+    price_jpy = None
+    if type(raw_price) in (str, int, float) and currency in (None, "JPY"):
+        try:
+            amount = float(raw_price)
+            if amount.is_integer() and amount > 0:
+                price_jpy = int(amount)
+        except (ValueError, OverflowError):
+            pass
     return {
         "id": item.get("id"),
         "name": name,
@@ -885,10 +902,13 @@ def _page_course(item: dict, slug: str, locale: str) -> dict | None:
         "payment_type": item.get("payment_type"),
         "requires_card": "required" in str(item.get("payment_type") or ""),
         "meal": meals[0] if len(meals) == 1 and meals[0] in ("lunch", "dinner") else None if meals else course_meal(name),
-        "price_jpy": _num(item.get("price")) or None,
+        "price_jpy": price_jpy,
+        "price_text": " ".join(str(v) for v in (raw_price, currency) if v is not None) if raw_price is not None else None,
+        **({"currency": currency} if currency else {}),
+        "name_original": _translated(item.get("name_translations"), "ja"),
         "summary": _translated(dishes, _tc_locale(locale), "ja", "en"),
         "summary_original": _translated(dishes, "ja"),
-        "rule": (_translated(item.get("fine_print_translations"), _tc_locale(locale), "ja", "en") or "")[:300] or None,
+        "rule": _translated(item.get("fine_print_translations"), _tc_locale(locale), "ja", "en"),
         "photo_url": _card_photo(images.get("md") or images.get("lg")),
         "url": booking_url(slug, locale, menu_item_id=item.get("id")),
     }
@@ -911,7 +931,8 @@ def parse_shop_page(page: str, slug: str, locale: str = "tw", *, photos: int = 8
     listed = [c for item in (state.get("menuItems") or {}).get("menu_items") or []
               if (c := _page_course(item, slug, locale))]
     # The same course is entered once per season or seat type.
-    courses = list({(c["name"], c["price_jpy"], c["meal"]): c for c in reversed(listed)}.values())[::-1]
+    courses = list({(c["name"], c["price_text"], c["meal"], c["summary"], c["summary_original"], c["rule"], c["payment_type"]): c
+                    for c in reversed(listed)}.values())[::-1]
     info.update({
         "name": _translated(shop.get("name_translations"), "ja") or info["name"],
         "venue_alias": _translated(shop.get("name_translations"), "en"),  # other sellers may list only this one
@@ -927,6 +948,8 @@ def parse_shop_page(page: str, slug: str, locale: str = "tw", *, photos: int = 8
         "hero_photo_urls": pictures,
         "courses": courses,
         "course_count": len(courses),
+        "menu_status": "unavailable",
+        "menu_scope": "courses_only",
     })
     return info
 
@@ -1213,8 +1236,8 @@ class TableCheckCatalog:
         return self.detail(canonical_shop_url(slug, locale), locale)["courses"]
 
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
-        items = self.courses(venue, locale)
-        return {"courses": items}
+        items = (info or {}).get("courses") if info is not None and "courses" in info else self.courses(venue, locale)
+        return {"courses": items or [], "menu_status": "unavailable", "menu_scope": "courses_only"}
 
     @staticmethod
     def discovery_filters(query: SearchQuery) -> dict:

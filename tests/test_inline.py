@@ -16,6 +16,10 @@ SAMPLE_URL = f"https://inline.app/booking/-SampleCompanyId%3Ainline-live-2/{SAMP
 
 
 class InlineClientTest(unittest.TestCase):
+    def test_malformed_current_menu_response_is_failure_not_empty(self):
+        with self.assertRaises(ValueError):
+            inline.branch_menus(SAMPLE_COMPANY,SAMPLE_BRANCH,opener=lambda *_: b'{"unexpected":true}')
+
     def test_cuisine_codes_are_named(self):
         from tabetai.providers.adapters.inline import _cuisines
         self.assertEqual(_cuisines(["chinese", "sichuanCuisine"]), ["中式料理", "四川料理"])
@@ -346,6 +350,24 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(info["photo_url"], "https://inline.imgix.net/sample.jpg")
         self.assertEqual(catalog.gallery({"url": SAMPLE_URL})["count"], 1)
         self.assertEqual(catalog.availability_slots({"url": SAMPLE_URL}, "2026-12-30"), ["12:00"])
+
+    def test_current_menu_preserves_new_schedule_group_and_failure(self):
+        from unittest.mock import patch
+        catalog=inline_adapter.InlineCatalog()
+        old="https://inline.imgix.net/menus/old.jpg"
+        new="https://inline.imgix.net/menus/current.jpg"
+        menus={"default":{"all":{"galleries":[{"url":old}]}}}
+        info={"company_id":SAMPLE_COMPANY,"branch_id":SAMPLE_BRANCH}
+        with patch.object(inline,"branch_menus",return_value=[{"url":old},{"url":new}]):
+            result=catalog._menu_fields_for(info,menus)
+        self.assertEqual(result["menu_photos"],[old,new])
+        self.assertEqual(result["menus"][-1]["type"],"current")
+        self.assertEqual(result["menus"][-1]["photos"],[old,new])
+        with patch.object(inline,"branch_menus",side_effect=OSError("failed")):
+            result=catalog._menu_fields_for(info,menus)
+        self.assertEqual(result["menu_status"],"partial")
+        self.assertEqual(result["menu_photos"],[old])
+        self.assertEqual(catalog.menus({},info=result)["menu_status"],"partial")
 
     def test_detail_and_menus_keep_every_photo_from_branch_and_schedule(self):
         preview = {

@@ -12,7 +12,7 @@ from tabetai.providers import registry, shared_pool
 
 
 def replay(payload):
-    args = parse_args(["recommend", "--area", "New York", "--market", "US", "--also", "all"])
+    args = parse_args(["recommend", "--locale", "tw", "--area", "New York", "--market", "US", "--also", "all"])
     args.provider = "google_maps"
     catalogs = {p: registry.resolve(p).module.create_catalog() for p in ("resy", "opentable", "tripadvisor")}
     for catalog in catalogs.values():
@@ -40,7 +40,7 @@ def replay(payload):
         result = sources.freeze()
         read.assert_called_once()
     for p in ("opentable", "resy"):
-        assert result["slots"][p]["state"] == "shared"
+        assert result["slots"][p]["state"] == "shared", (p, result["slots"][p], read.call_args[0][0].full_url)
         catalogs[p].listing.assert_not_called()
     catalogs["tripadvisor"].listing.assert_called_once()
     assert result["current"] == 3 and result["nonempty"] == 2

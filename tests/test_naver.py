@@ -147,6 +147,16 @@ class NaverCatalogTest(unittest.TestCase):
         self.assertGreaterEqual(gallery["count"], 2)
         self.assertTrue(all(url.startswith("https://") for url in gallery["photos"]))
 
+    def test_menu_id_only_uses_exact_branch_and_marks_provider_scope(self):
+        catalog=adapter.NaverCatalog(opener=_fake_opener())
+        parsed=catalog.menus({"id":"1000000001"},"en")
+        self.assertEqual(parsed["menu_scope"],"provider_menu")
+        self.assertEqual(parsed["menu"][0]["price_text"],"₩12,000")
+        self.assertEqual(parsed["menu"][0]["currency"],"KRW")
+        self.assertEqual(parsed["menu"][0]["desc"],"Clear soy broth.")
+        self.assertEqual(parsed["menu"][0]["source"],"official_menu")
+        self.assertNotIn("menu_photos",parsed)
+
     def test_a_card_uses_the_smaller_copy_of_a_photo(self):
         self.assertEqual(naver.card_photo("https://ldb-phinf.pstatic.net/a/b.jpg"),
                          "https://search.pstatic.net/common/?type=w560_sharpen&src=https%3A%2F%2Fldb-phinf.pstatic.net%2Fa%2Fb.jpg")

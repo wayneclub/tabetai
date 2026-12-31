@@ -364,7 +364,9 @@ def branch_menus(
     )
     data = json.loads(raw.decode("utf-8"))
     rows = data.get("result") if isinstance(data, dict) else None
-    return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+    if not isinstance(rows, list) or any(not isinstance(row,dict) for row in rows):
+        raise ValueError("inline menu response is not a menu list")
+    return rows
 
 
 def parse_booking_html(html: str) -> dict[str, str | None]:

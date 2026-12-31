@@ -221,6 +221,7 @@ def _menu_fields(
     groups: list[dict[str, Any]] | None = None,
     photos: list[str] | None = None,
     failed: bool = False,
+    partial: bool = False,
 ) -> dict[str, Any]:
     books = groups or []
     menu_photos = photos if photos is not None else _photos_from_groups(books)
@@ -229,7 +230,7 @@ def _menu_fields(
         "menus": books,
         "menu": [],
         "menu_photos": menu_photos,
-        "menu_status": "loaded" if loaded else "unavailable",
+        "menu_status": ("partial" if failed or partial else "loaded") if loaded else "unavailable",
         "menu_scope": "menu_photos",
         **({"_menu_failed": True} if failed and not loaded else {}),
     }
@@ -291,7 +292,7 @@ def _normalize_venue(item: dict[str, Any], locale: str = "tw") -> dict[str, Any]
     if photos:
         row["photos"] = photos
     if menu_photos:
-        row.update(_menu_fields(groups=menu_groups, photos=menu_photos))
+        row.update(_menu_fields(groups=menu_groups, photos=menu_photos, partial=True))
     if photo_url:
         row["photo_url"] = photo_url
     if genres:
@@ -512,14 +513,15 @@ class InlineCatalog:
                     groups = [{"type": "current", "name": "current", "start": None, "end": None, "photos": extra}]
                     photos = extra
                 else:
-                    for url in extra:
-                        if url not in photos:
-                            photos.append(url)
+                    unseen = [url for url in extra if url not in photos]
+                    if unseen:
+                        groups.append({"type":"current","name":"current","start":None,"end":None,"photos":extra})
+                        photos.extend(unseen)
             else:
                 failed = True
         elif not photos:
             failed = False
-        return _menu_fields(groups=groups, photos=photos, failed=failed)
+        return _menu_fields(groups=groups, photos=photos, failed=failed, partial=not (company_id and branch_id))
 
     def enrich(
         self,
@@ -532,7 +534,14 @@ class InlineCatalog:
     ) -> dict[str, Any]:
         url = venue.get("url") or venue.get("booking_url") or ""
         place_id = venue.get("google_place_id") or venue.get("place_id")
-        info = {**self.detail(url, locale, place_id=place_id, include_menu=menu_mode != "never"), **venue}
+        detail = self.detail(url, locale, place_id=place_id, include_menu=menu_mode != "never")
+        info = {**detail, **venue}
+        if menu_mode != "never":
+            for key in ("menus", "menu", "menu_photos", "menu_scope", "menu_status", "_menu_failed"):
+                if key in detail:
+                    info[key] = detail[key]
+            if not detail.get("menu_photos") and venue.get("menu_photos"):
+                info.update(menus=venue.get("menus") or [], menu_photos=venue["menu_photos"], menu_status="partial")
         if menu_mode != "never" and not info.get("menu_photos"):
             info.update(self.menus(venue, locale, info))
         return info
@@ -585,11 +594,13 @@ class InlineCatalog:
 
     def menus(self, venue, locale="tw", info=None):
         held = info if isinstance(info, dict) else {}
-        if held.get("menu_photos"):
+        if held.get("menu_photos") and held.get("menu_status") != "partial":
             return _menu_fields(groups=held.get("menus") or [], photos=list(held["menu_photos"]))
         url = venue.get("url") or venue.get("booking_url") or held.get("url") or ""
         place_id = venue.get("google_place_id") or venue.get("place_id") or held.get("google_place_id")
         detail = self.detail(str(url), locale, place_id=place_id, include_menu=True) if url or place_id else held
+        if held.get("menu_photos") and not detail.get("menu_photos"):
+            return _menu_fields(groups=held.get("menus") or [], photos=list(held["menu_photos"]), partial=True)
         return {
             "menus": detail.get("menus") or [],
             "menu": [],
@@ -618,7 +629,7 @@ class InlineCatalog:
         if row.get("menu_photos"):
             found["menu_photos"] = list(row["menu_photos"])
             found["menus"] = list(row.get("menus") or [])
-            found["menu_status"] = "loaded"
+            found["menu_status"] = row.get("menu_status") or "partial"
             found["menu_scope"] = "menu_photos"
         return found
 

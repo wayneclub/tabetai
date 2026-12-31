@@ -205,7 +205,7 @@ def _extract_menu(menu_info: Any) -> tuple[list[dict[str, Any]], list[str], str]
                 "url": item_files[0] if item_files else None,
                 "files": item_files,
             })
-    status = "loaded" if entries else "unavailable"
+    status = "partial" if files else "unavailable"
     return entries, files, status
 
 
@@ -501,9 +501,13 @@ class GrabDineOutCatalog(ReviewList):
             "photo_url": photos[0] if photos else None,
             "photos": photos,
             "hero_photo_urls": photos[:5],
-            "menu": menu_entries,
-            "dishes": menu_entries,
+            # DineOutMenus contains document labels, not individually priced dishes.
+            "menu": [],
+            "dishes": [],
+            "menu_links": [entry for entry in menu_entries if entry["files"]],
             "menu_files": menu_files,
+            "menu_photos": [url for url in menu_files if urlsplit(url).path.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))],
+            "menu_scope": "menu_link" if menu_files else "unavailable",
             "menu_status": menu_status,
             "reviews_recent": reviews[:5],
             "reviews_read": reviews,
@@ -558,16 +562,19 @@ class GrabDineOutCatalog(ReviewList):
         return self.day_times(venue, date, people)[0]
 
     def menu(self, venue: dict[str, Any], locale: str = "en") -> dict[str, Any]:
-        cached = known_menu(venue, "menu_files")
+        cached = known_menu(venue, "menu_files", "menu_links")
         if cached is not None:
-            return dict(cached, menu_url=venue.get("menu_url"))
+            return dict(cached, menu_url=venue.get("menu_url"),
+                        **{k: venue[k] for k in ("menu_scope", "menu_source") if k in venue})
         info = self.detail(target_of(venue, "url"), locale=locale)
         return {
             "dishes": info.get("dishes") or [],
             "menu": info.get("menu") or [],
             "menu_url": info.get("menu_url"),
             "menu_files": info.get("menu_files") or [],
-            "menu_photos": [],
+            "menu_links": info.get("menu_links") or [],
+            "menu_photos": info.get("menu_photos") or [],
+            "menu_scope": info.get("menu_scope") or "unavailable",
             "menu_status": info.get("menu_status") or "unavailable",
         }
 
@@ -583,7 +590,8 @@ class GrabDineOutCatalog(ReviewList):
         url = target_of(venue, "url")
         info, ok = optional(lambda: self.detail(url, locale=locale), None)
         if not ok or not info:
-            return dict(venue, menu_status="loaded" if venue.get("menu_url") else "unavailable")
+            return dict(venue, menu_status="partial" if venue.get("menu_url") else "unavailable",
+                        menu_scope="menu_link" if venue.get("menu_url") else "unavailable")
         merged = {**venue}
         for key, value in info.items():
             if value is not None and value != [] and value != "":

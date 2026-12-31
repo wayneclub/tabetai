@@ -978,7 +978,7 @@ def parse_detail_html(page_html: str | None, *, city: str = "singapore", slug: s
 
     # 5. Menu Highlights (love_dishes_box)
     dishes: list[dict[str, Any]] = []
-    seen_dishes: set[str] = set()
+    seen_dishes: set[tuple] = set()
     for m in re.finditer(
         r'<div[^>]*class=["\'][^"\']*love_dishes_box[^"\']*["\'][^>]*>(.*?)</div>\s*(?=<div[^>]*class=["\']love_dishes_box|</div>\s*</div>)',
         page_html,
@@ -989,9 +989,8 @@ def parse_detail_html(page_html: str | None, *, city: str = "singapore", slug: s
         if not p_tags:
             continue
         dish_name = _strip_tags(p_tags[0][1])
-        if not dish_name or dish_name.casefold() in seen_dishes:
+        if not dish_name:
             continue
-        seen_dishes.add(dish_name.casefold())
         entry: dict[str, Any] = {"name": dish_name}
         if len(p_tags) > 1:
             desc = _strip_tags(p_tags[1][1])
@@ -1002,7 +1001,10 @@ def parse_detail_html(page_html: str | None, *, city: str = "singapore", slug: s
             pic = photo_url(pic_m.group(1))
             if pic:
                 entry["photo_url"] = pic
-        dishes.append(entry)
+        key = (dish_name.casefold(), entry.get("description"), entry.get("photo_url"))
+        if key not in seen_dishes:
+            seen_dishes.add(key)
+            dishes.append(entry)
     out["menu_highlights"] = dishes
 
     # 6. Operating hours

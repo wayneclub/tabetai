@@ -12,7 +12,7 @@ import html as html_lib
 import json
 import re
 from typing import Any
-from urllib.parse import urlencode, urljoin
+from urllib.parse import urlencode, urljoin, urlsplit
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -656,13 +656,13 @@ def _parse_gallery_photos(html: str) -> list[str]:
 
 def _parse_menus(html: str) -> list[dict[str, Any]]:
     """Extract menu items/links from the ``<h2>Menu</h2>`` section."""
-    idx = html.find("<h2>Menu</h2>")
-    if idx == -1:
-        return []
-    end = html.find("<!-- Experiences -->", idx)
+    heading = re.search(r"<h2[^>]*>\s*Menu\s*</h2>",html,re.I)
+    if not heading: return []
+    idx=heading.start()
+    end = html.find("<!-- Experiences -->", heading.end())
     if end == -1:
-        end = html.find("<h2", idx + 10)
-    section = html[idx:end if end != -1 else idx + 5000]
+        end = html.find("<h2", heading.end())
+    section = html[idx:end if end != -1 else len(html)]
     menus: list[dict[str, Any]] = []
     seen: set[str] = set()
     for block in section.split('class="cell medium-card"')[1:]:
@@ -759,10 +759,13 @@ def parse_detail_html(html: str, slug: str, *, locale: str = "en") -> dict[str, 
         "geo": geo,
         "photo_url": photos[0] if photos else None,
         "hero_photo_urls": photos,
-        "menu": menus,
-        "dishes": menus,
+        "menu": [],
+        "dishes": [],
+        "menu_links": [{"url":m["url"],"label":m["name"],"description":m.get("description")} for m in menus],
+        "menu_files": [m["url"] for m in menus if urlsplit(m["url"]).hostname=="ucarecdn.com" or urlsplit(m["url"]).path.lower().endswith((".pdf",".jpg",".jpeg",".png",".webp"))],
         "menu_url": menus[0]["url"] if menus else None,
-        "menu_status": "loaded" if menus else "unavailable",
+        "menu_status": "link_only" if menus else "unavailable",
+        "menu_scope": "menu_link" if menus else "unavailable",
         "experiences": experiences,
     }
 

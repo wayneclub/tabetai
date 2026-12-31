@@ -52,6 +52,54 @@ class ReleaseTest(unittest.TestCase):
                   "providers": {"naver": "ok", "kakao": "blocked"}}
         self.assertEqual(targets(report, {}, {"samgyetang": 0}, set()), {"KR/naver/123": {"삼계탕"}})
 
+    def test_priority_markets_share_the_branch_budget(self):
+        from collections import Counter
+        quality = {"KR/삼계탕/search": {"branches": [{"branch": f"KR/naver/{i}", "rank": 1} for i in range(1, 9)]},
+                   "JP/寿司/search": {"branches": [{"branch": "JP/tabelog/a", "rank": 5}]},
+                   "US/steak/search": {"branches": [{"branch": "US/opentable/b", "rank": 5}]},
+                   "TW/牛肉麵/search": {"branches": [{"branch": "TW/inline/c", "rank": 5}]}}
+        report = {"quality": quality, "providers": dict.fromkeys(("naver", "tabelog", "opentable", "inline"), "ok")}
+        with patch("learn_menu_gaps.LIMIT", 4):
+            chosen = targets(report, {}, Counter(), set())
+            self.assertEqual(set(chosen), {"KR/naver/1", "JP/tabelog/a", "US/opentable/b", "TW/inline/c"})
+            report["providers"]["inline"] = "blocked"
+            chosen = targets(report, {}, Counter(), set())
+            self.assertEqual(len(chosen), 4)
+            self.assertNotIn("TW/inline/c", chosen)
+
+    def test_priority_market_extra_terms_require_exact_evidence(self):
+        from daily_learning import panel
+        labels = set(dict(panel()))
+        for market, term, title, invalid in (("JP", "ラーメン", "らーめん", "ラーメン sauce"),
+                ("JP", "焼鳥", "焼き鳥", "焼き鳥風味"),
+                ("US", "burger", "hamburger", "burger sauce"),
+                ("TW", "滷肉飯", "魯肉飯", "滷肉飯套餐")):
+            self.assertIn(f"{market}/{term}/search", labels)
+            self.assertIn(f"{market}/{term}/recommend", labels)
+            self.assertTrue(eligible(market, term, title), (market, term, title))
+            self.assertFalse(eligible(market, term, invalid), (market, term, invalid))
+
+    def test_search_provider_scope_and_snapshot_do_not_mix_sources(self):
+        from tabetai.cli import _Commands
+        from datetime import datetime, timezone
+        current = datetime.now(timezone.utc).date().isoformat()
+        row = {"id": "123", "url": "https://tabelog.com/tokyo/123/"}
+        entries = {"JP/tabelog/123/ラーメン": {"day": current, "title": "ラーメン"}}
+        opts = SimpleNamespace(market="JP", keyword="ラーメン", genre=None, provider="tabelog")
+        commands = _Commands()
+        with patch.object(commands, "_search_unfiltered", return_value={"provider": "tabelog", "results": [dict(row)]}), \
+             patch("tabetai.providers.learned_menu.read", return_value=entries):
+            result = commands._search(opts)
+            self.assertTrue(result["results"][0]["food_match"]["learned"])
+        with patch.object(commands, "_search_unfiltered", return_value={"provider": "tabelog", "results": [dict(row)]}), \
+             patch("tabetai.providers.learned_menu.read", side_effect=AssertionError("offline snapshot")) as read:
+            opts.snapshot = "snapshot.json"
+            self.assertNotIn("food_match", commands._search(opts)["results"][0])
+            read.assert_not_called()
+        foreign = dict(row, provider="hotpepper")
+        apply([foreign], "JP", "ラーメン", entries, provider="tabelog")
+        self.assertNotIn("food_match", foreign)
+
     def test_feed_failure_leaves_bundled_data_usable(self):
         query = SimpleNamespace(market="KR", keyword="삼계탕")
         with patch.object(learned_menu.CACHE, "read_json", return_value=None), \

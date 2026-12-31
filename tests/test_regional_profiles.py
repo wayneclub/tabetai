@@ -241,6 +241,17 @@ class EvidenceTest(unittest.TestCase):
             naver.NaverCatalog(opener=opener).verify_search_menu(SearchQuery(market="KR", keyword="떡볶이"), rows)
         self.assertEqual(len(sent), 1)
 
+    def test_named_search_hits_still_receive_exact_menu_title(self):
+        from tabetai.providers.adapters import naver
+        rows = [{"id": str(i), "name": "삼계탕", "url": "https://example.org"} for i in range(5)]
+        data = {str(i): {"base": {"id": str(i)}, "placeMenus": {"items": [{"name": "삼계탕"}]}}
+                for i in range(5)}
+        with patch.object(naver.client, "restaurants", return_value=data) as read:
+            naver.NaverCatalog().verify_search_menu(SearchQuery(market="KR", keyword="삼계탕"), rows)
+        self.assertEqual(read.call_args.args[0], ["0", "1", "2"])
+        self.assertEqual([r["food_match"]["item"] for r in rows[:3]], ["삼계탕"]*3)
+        self.assertNotIn("food_match", rows[3])
+
     def test_naver_detail_carries_the_menu_into_ranking(self):
         from tabetai.providers.adapters import naver
         data = {"base": {"id": "1", "name": "Cafe"}, "placeMenus": {"items": [{"name": "维也纳奶油咖啡"}]}}

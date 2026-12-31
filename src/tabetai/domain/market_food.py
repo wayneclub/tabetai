@@ -304,7 +304,8 @@ def menu_evidence(matches, info, *, sections=False):
     alternate = section = None
     for field in ("menu", "lunch_menu"):
         for item in info.get(field) or ():
-            if not isinstance(item, dict) or item.get("source") in ("review", "dish_hint"):
+            if (not isinstance(item, dict) or item.get("source") in ("review", "dish_hint", "menu_link", "menu_file", "document", "booking_upgrade", "order_menu")
+                    or item.get("sold_out") is True or item.get("serving") is False):
                 continue
             title = item.get("section")
             if (sections and not section and isinstance(title, str) and title.strip()
@@ -319,6 +320,10 @@ def menu_evidence(matches, info, *, sections=False):
                     continue
                 basis = {"delivery": "delivery_item", "pickup": "pickup_item"}.get(item.get("source"), "menu")
                 evidence = {"basis": basis, "item": name}
+                source = item.get("source_url")
+                if (info.get("menu_source") == "official_menu" and isinstance(source, str)
+                        and source.startswith("https://") and source == info.get("official_menu_url")):
+                    evidence["source"] = source
                 provider = info.get("menu_provider") or info.get("provider")
                 if provider:
                     evidence["provider"] = provider

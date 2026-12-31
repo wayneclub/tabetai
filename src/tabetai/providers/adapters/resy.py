@@ -102,6 +102,9 @@ def _normalize_venue(data: dict[str, Any]) -> dict[str, Any]:
         "website": contact.get("url") or None,
         "official_url": contact.get("url") or None,
         "menu_url": contact.get("menu_url") or None,
+        "official_menu_url": contact.get("menu_url") or None,
+        "menu_scope": "menu_link" if contact.get("menu_url") else "unavailable",
+        "menu_status": "partial" if contact.get("menu_url") else "unavailable",
         "currency": locale_info.get("currency"),
         "time_zone": locale_info.get("time_zone"),
         "geo": {"lat": lat, "lng": lng} if lat and lng else None,
@@ -352,6 +355,13 @@ class ResyCatalog(ReviewList):
         if not include_gallery:
             info.pop("images", None)
         return info
+
+    def menus(self, venue: dict[str, Any], locale: str = "tw", info: dict | None = None) -> dict:
+        data = info if isinstance(info, dict) and "menu_status" in info else self.detail(venue["url"], locale)
+        link = data.get("menu_url")
+        return {"menu": [], "menu_url": link, "official_menu_url": link,
+                "menu_scope": "menu_link" if link else "unavailable",
+                "menu_status": "partial" if link else "unavailable"}
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw", *, categories=(1, 3, 4)) -> dict[str, Any]:
         url = venue.get("url")

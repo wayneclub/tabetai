@@ -159,7 +159,7 @@ class _Reads:
         except Exception:
             page = self.partial.get(r["url"], {})
         if not page:
-            if info.get("menu") or info.get("menu_url") or info.get("menu_photos"):
+            if any(info.get(k) for k in ("menu","menu_url","menu_photos","menu_board_urls","menu_links","menu_files")):
                 return item
             return (r, {**info, "_menu_failed": True}, *rest)
         if page.get("photos") and not page.get("additional_photo_urls"):
@@ -380,7 +380,7 @@ def _unique_map_cards(items):
                                                        "price_text", "price_range", "budget_range",
                                                        "address", "telephone", "hours", "access", "geo", "state",
                                                        "official_menu_url", "budget_lunch", "budget_dinner",
-                                                       "hero_photo_urls", "menu_board_urls", "menu_photos") if current.get(key) is not None}
+                                                       "hero_photo_urls", "menu_board_urls", "menu_photos", "menu_links", "menu_files", "menu_scope", "menu_status", "menu_source", "menu_hints_only") if current.get(key) is not None}
                 additional.setdefault(prior["url"], []).append({**link, "proven": True})
             continue
         if place_id:

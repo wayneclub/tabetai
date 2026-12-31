@@ -139,7 +139,7 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
 `,fileURLToPath(new URL("../../src",import.meta.url)),...markets],{encoding:"utf8"}));
   for (const query of queries) {
     const plan=routes[query.market].map(provider=>({provider,channel:"listing",version:1}));
-    assert.equal(plan.some(s=>s.provider==="yelp"),query.market==="US");
+    assert.equal(plan.some(s=>s.provider==="yelp"),["US","CA","GB","FR","AU"].includes(query.market));
     const before=await pool.read(query,plan);
     assert.equal(before.jobs.length,0);
     assert(Object.values(before.states).every(state=>state==="denied"));

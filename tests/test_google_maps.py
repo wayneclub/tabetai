@@ -201,3 +201,14 @@ class FallbackTest(TestCase):
         self.assertEqual(result["link_fallback"]["status"], "failed")
         self.assertEqual(result["providers"]["tabelog"]["status"], "ok")
         self.check.assert_not_called()
+
+
+class MenuSelectionScopeTests(TestCase):
+    def test_native_maps_empty_but_selected_branch_official_source_is_preserved(self):
+        catalog = google_maps.GoogleMapsCatalog()
+        self.assertEqual(catalog.menus({})["menu_status"], "unavailable")
+        row = {"provider": "google_maps", "market": "TW", "name": "Sample", "id": "1"}
+        result = {"menu": [{"name": "Dish"}], "menu_status": "partial"}
+        with patch.object(catalog, "branch_menu", return_value=result) as read:
+            self.assertEqual(catalog.selected_menu(row, "tw", {"official_url": "https://example.org"}), result)
+        self.assertEqual(read.call_args.args[1], "TW")

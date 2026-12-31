@@ -140,8 +140,10 @@ class GrabDineOutAdapterTest(TestCase):
         self.assertEqual(info["geo"], {"lat": 1.3048, "lng": 103.8318})
         self.assertIn("Mon 11:30-14:30 18:00-22:00", info["opening_hours"])
         self.assertIn("Tue Closed", info["opening_hours"])
-        self.assertEqual(info["menu_status"], "loaded")
-        self.assertEqual(len(info["menu"]), 2)
+        self.assertEqual(info["menu_status"], "partial")
+        self.assertEqual(info["menu"], [])
+        self.assertEqual(len(info["menu_links"]), 2)
+        self.assertEqual(info["menu_scope"], "menu_link")
         self.assertEqual(len(info["menu_files"]), 2)
         self.assertEqual(info["menu_url"], info["menu_files"][0])
         self.assertEqual(info["hours"], info["opening_hours"])
@@ -152,9 +154,11 @@ class GrabDineOutAdapterTest(TestCase):
         self.assertEqual(info["chope_merchant_id"], "samplesushisg")
 
         menu_res = catalog.menu(info)
-        self.assertEqual(menu_res["menu_status"], "loaded")
+        self.assertEqual(menu_res["menu_status"], "partial")
         self.assertEqual(menu_res["menu_url"], info["menu_files"][0])
         self.assertEqual(len(menu_res["menu_files"]), 2)
+        self.assertEqual(menu_res["menu"], [])
+        self.assertEqual(menu_res["menu_scope"], "menu_link")
         self.assertEqual(catalog.menus({"url": url}, info=info)["menu_url"], info["menu_files"][0])
 
         gallery_res = catalog.gallery({"url": url})
@@ -162,7 +166,7 @@ class GrabDineOutAdapterTest(TestCase):
 
         enriched = catalog.enrich({"id": "4-SAMPLESUSHI01", "url": url}, include_gallery=False)
         self.assertEqual(enriched["name"], "Sample Sushi - Orchard")
-        self.assertEqual(enriched["menu_status"], "loaded")
+        self.assertEqual(enriched["menu_status"], "partial")
         self.assertNotIn("photos", enriched)
 
         enriched_legacy = catalog.enrich({"id": "4-SAMPLESUSHI01", "url": url}, want_gallery=False)
@@ -222,7 +226,7 @@ class GrabDineOutAdapterTest(TestCase):
         self.assertEqual(info["url"], "https://dineout.grab.com/sg/en/restaurants/sample-sushi-orchard--4-SAMPLESUSHI01")
         self.assertEqual(info["name"], "Sample Sushi - Orchard")
         self.assertEqual(info["deal_badge"], "Bill discounts - Up to 15% off")
-        self.assertEqual(info["menu_status"], "loaded")
+        self.assertEqual(info["menu_status"], "partial")
 
     def test_next_redirect_rejects_non_restaurant_or_external_paths(self):
         self.assertIsNone(client.extract_next_redirect("NEXT_REDIRECT;replace;https://evil.example/sg/en/restaurants/x--4-AAA;308;"))

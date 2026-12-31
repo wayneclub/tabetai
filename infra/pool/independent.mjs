@@ -1,7 +1,13 @@
 // Reviewed venue identities. Discover outbound identifiers only on the venue's
 // own page. A selector is mandatory when a site lists several branches.
-const cities={US:"nyc",JP:"ginza",TW:"taipei",KR:"seoul"};
+const cities={CA:"toronto",US:"nyc",JP:"ginza",TW:"taipei",KR:"seoul"};
 const seeds=[
+ ["CA","Contemporary","Actinolite","www.actinoliterestaurant.com","actinolite","resy"],
+ ["CA","Thai","PAI Downtown","www.paitoronto.com","pai-toronto-reservations-toronto","opentable"],
+ ["CA","Japanese","Minami Toronto","www.minamitoronto.com","minami-restaurant-toronto","opentable"],
+ ["CA","Barbecue","The Carbon Bar","www.thecarbonbar.ca","the-carbon-bar-toronto-2","opentable"],
+ ["CA","Latin American","Baro","barotoronto.com","baro-reservations-toronto","opentable"],
+ ["CA","French","Aloette Spadina","www.aloetterestaurant.com","aloette-toronto","opentable"],
  ["US","Steak","Bowery Meat Company","www.bowerymeatcompany.com","bowery-meat-company","resy"],
  ["US","Steak","Club A Steakhouse","clubasteakhouse.com","club-a-steakhouse"],
  ["US","Steak","Sparks Steak House","sparkssteakhouse.com","sparks-steak-house-new-york"],
@@ -45,6 +51,8 @@ export const independents=seeds.map(([market,cuisine,name,host,key,only])=>({
 }));
 
 const patterns={
+ CA:{resy:/^https:\/\/resy\.com\/cities\/toronto-on\/venues\/([a-z0-9-]+)$/,
+     opentable:/^https:\/\/www\.opentable\.(?:ca|com)\/r\/([a-z0-9-]+)$/},
  US:{resy:/^https:\/\/resy\.com\/cities\/(?:ny|new-york-ny\/venues)\/([a-z0-9-]+)$/,
      opentable:/^https:\/\/www\.opentable\.com\/r\/([a-z0-9-]+)$/,
      yelp:/^https:\/\/www\.yelp\.com\/biz\/([a-z0-9-]+)$/},
@@ -56,7 +64,12 @@ const patterns={
 export function discover(site,html) {
   const {origin,market,cuisine,name,key,only}=site;
   const links=new Map();
-  const body=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
+  const clean=html.replace(/<!--[\s\S]*?-->/g,"");
+  let body=html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,"");
+  if(market==="CA") {
+    for(const [,target] of clean.matchAll(/"(?:reservation_url|urlTemplate)"\s*:\s*"(https:\/\/www\.opentable\.ca\/r\/[a-z0-9-]+)(?=["?])/g))
+      body+=' <a href="'+target+'">';
+  }
   for(const [,url] of body.matchAll(/<a(?=\s)[^>]*?\shref\s*=\s*["'](https:\/\/[^"'?#\s<>]+)(?=["'?#])/gi)) {
     for(const [provider,pattern] of Object.entries(patterns[market])) {
       if(only && provider!==only) continue;

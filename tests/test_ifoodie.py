@@ -36,6 +36,8 @@ def _fake_opener(capture=None):
             capture.append((request, timeout))
         path = urlsplit(request.full_url).path
         payload = routes[path]
+        if path.endswith(("/dish/", "/menu/")) and int(parse_qs(urlsplit(request.full_url).query).get("offset", ["0"])[0]):
+            payload = {**payload, "response": []}
         return json.dumps(payload, ensure_ascii=False).encode("utf-8")
 
     return opener
@@ -148,7 +150,7 @@ class IFoodieApiTest(unittest.TestCase):
             "https://lh3.googleusercontent.com/sample-menu=s600",
             "https://lh4.googleusercontent.com/sample-menu-2=s600",
         ])
-        self.assertEqual(info["menu_status"], "loaded")
+        self.assertEqual(info["menu_status"], "partial")
         gallery = catalog.gallery({"url": SAMPLE_URL}, "en")
         self.assertGreaterEqual(gallery["count"], 2)
         self.assertTrue(all(url.startswith("https://") for url in gallery["photos"]))
@@ -170,7 +172,28 @@ class IFoodieApiTest(unittest.TestCase):
         with patch.object(ifoodie, "menu_photos", photos), patch.object(ifoodie, "dishes", dishes):
             data = adapter.IFoodieCatalog()._menu_fields(SAMPLE_ID, {})
         self.assertEqual(data["menu"][0]["name"], "Soup")
-        self.assertEqual(data["menu_status"], "loaded")
+        self.assertEqual(data["menu_status"], "partial")
+        self.assertEqual(data["menu_scope"],"recommended_items")
+
+    def test_quick_menu_marks_deferred_photos_and_link_only(self):
+        from unittest.mock import patch
+        with patch.object(ifoodie,"dishes",return_value=[]), patch.object(ifoodie,"menu_photos") as photos:
+            result=adapter.IFoodieCatalog()._menu_fields(SAMPLE_ID,{"menu_url":"https://example.org/menu.pdf"},images=False)
+        photos.assert_not_called()
+        self.assertEqual(result["menu_status"],"partial")
+        self.assertEqual(result["menu_scope"],"menu_link")
+        self.assertTrue(result["_menus_deferred"])
+        self.assertEqual(result["menu_url"],"https://example.org/menu.pdf")
+
+    def test_menu_page_keeps_first_valid_rows_after_failed_followup(self):
+        def opener(req,timeout):
+            offset=int(parse_qs(urlsplit(req.full_url).query)["offset"][0])
+            if offset:
+                raise OSError("failed")
+            return json.dumps({"success":True,"response":[{"id":"1","name":"Soup"}]}).encode()
+        rows=ifoodie.dishes(SAMPLE_ID,opener=opener)
+        self.assertEqual(len(rows),1)
+        self.assertTrue(rows.partial)
 
     def test_menu_request_sends_the_public_web_token(self):
         calls = []
@@ -189,7 +212,7 @@ class IFoodieApiTest(unittest.TestCase):
 
         info = adapter.IFoodieCatalog(opener=opener).detail(SAMPLE_URL, "tw")
         self.assertEqual(info["menu"], [{"name": "清燉牛肉麵"}])
-        self.assertEqual(info["menu_status"], "loaded")
+        self.assertEqual(info["menu_status"], "partial")
 
     def test_registry_resolves_ifoodie_urls(self):
         provider = registry.resolve(name="ifoodie")

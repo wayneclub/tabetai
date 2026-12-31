@@ -145,6 +145,7 @@ PROFILES = (
         OPENTABLE_HOSTS,
         commands=VENUE_COMMANDS,
         booking_module="opentable",
+        directory_markets=("CA",),
         joins=True,
         rating_scale=(4.1, 4.9),
         markets=tuple(MARKET_DIRECTORY),

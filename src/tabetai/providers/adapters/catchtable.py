@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 import re
+import math
 from typing import Any
 from functools import partial
 
@@ -129,31 +130,47 @@ def _price_label(item: dict[str, Any]) -> str | None:
         if isinstance(value, str) and value.strip():
             text = value.strip().replace(",", "")
             return f"{int(text):,}" if text.isdigit() else None if re.fullmatch(r"-\d+", text) else value.strip()
-        if isinstance(value, (int, float)) and value >= 0:  # -1 stands for a price that is not given
-            return f"{int(value):,}"
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0:  # -1 stands for a price that is not given
+            return f"{int(value):,}" if int(value) == value else f"{value:,}"
         return None
     start, stop = amount(low), amount(high)
     if start and stop and start != stop:
-        return f"{start}–{stop} KRW"
+        return f"{start}–{stop}" + (" KRW" if re.fullmatch(r"[\d,.]+", start) and re.fullmatch(r"[\d,.]+", stop) else "")
     if start or stop:
-        return f"{start or stop} KRW"
+        text = start or stop
+        return text + (" KRW" if re.fullmatch(r"[\d,.]+", text) else "")
     return None
 
 
-def _menu_item(item: dict[str, Any], *, section: str | None = None) -> dict[str, Any] | None:
+def _menu_item(item: dict[str, Any], *, section: str | None = None, section_original: str | None = None) -> dict[str, Any] | None:
     name = _text(item.get("menuName"), item.get("menuNameOrigin"), item.get("name"))
     if not name:
         return None
     desc = _text(item.get("menuDesc"), item.get("menuDescOrigin"), item.get("description"))
     photo = client.photo_url(item.get("imageUrl") or item.get("imgUrl"))
+    price = _price_label(item)
+    def numeric(value):
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0:
+            return value
+        if isinstance(value, str) and re.fullmatch(r"\d[\d,]*", value.strip()):
+            return int(value.strip().replace(",", ""))
+        return None
     row = {
         "name": name,
         "description": desc,
         "desc": desc,
-        "price": _price_label(item),
+        "price": price,
+        "price_text": price,
+        "price_min": numeric(item.get("minPrice")),
+        "price_max": numeric(item.get("maxPrice")),
+        "currency": "KRW" if price and any(marker in price for marker in ("KRW","₩","원")) else None,
+        "name_original": _text(item.get("menuNameOrigin")),
+        "description_original": _text(item.get("menuDescOrigin")),
+        "section_original": section_original,
         "photo_url": photo,
         "section": section,
         "source": "official_menu",
+        "source_item_id": str(item["foodMenuSeq"]) if isinstance(item.get("foodMenuSeq"), (str, int)) and not isinstance(item["foodMenuSeq"], bool) else None,
     }
     return {key: value for key, value in row.items() if value not in (None, "")}
 
@@ -169,22 +186,33 @@ def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
         name = _text(item.get("menuName"), item.get("menuNameOrigin"))
         seq = item.get("foodMenuSeq")
         if name and seq is not None:
-            categories[seq] = name
+            categories[str(seq)] = (name, _text(item.get("menuNameOrigin")), item.get("parentFoodMenuSeq"))
             sections.setdefault(name, [])
     flat: list[dict[str, Any]] = []
     photos: list[str] = []
+    dish_photos: list[str] = []
     seen: set[Any] = set()
     rows = []
     for key in ("subMenuOfCategoryList", "noCategoryMenuList", "mainMenuList"):
         rows.extend(item for item in (data.get(key) or []) if isinstance(item, dict))
+    def category_path(parent):
+        path, origins, visited = [], [], set()
+        while str(parent) in categories and str(parent) not in visited:
+            visited.add(str(parent))
+            label, original, parent = categories[str(parent)]
+            path.insert(0, label)
+            if original:
+                origins.insert(0, original)
+        return (" / ".join(path) or None,
+                " / ".join(origins) if origins and len(origins) == len(path) else None)
+
     for item in rows:
-        section = categories.get(item.get("parentFoodMenuSeq"))
-        row = _menu_item(item, section=section)
+        section, section_original = category_path(item.get("parentFoodMenuSeq"))
+        row = _menu_item(item, section=section, section_original=section_original)
         if not row:
             continue
-        key = item.get("foodMenuSeq")
-        if key is None:
-            key = (row["name"].casefold(), row.get("price"), row.get("section"))
+        key = (str(item.get("foodMenuSeq")), row["name"].casefold(), row.get("price"),
+               row.get("section"), row.get("description"), row.get("name_original"), row.get("description_original"))
         if key in seen:
             continue
         seen.add(key)
@@ -195,8 +223,8 @@ def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
             sections.setdefault("Menu", []).append(row)
         else:
             sections["Menu"].append(row)
-        if row.get("photo_url") and row["photo_url"] not in photos:
-            photos.append(row["photo_url"])
+        if row.get("photo_url") and row["photo_url"] not in dish_photos:
+            dish_photos.append(row["photo_url"])
     for item in data.get("menuImageList") or []:
         url = None
         if isinstance(item, dict):
@@ -222,7 +250,9 @@ def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
         "menu": flat,
         "menus": books,
         "menu_photos": photos,
+        "dish_photos": dish_photos,
         "menu_status": "loaded" if loaded else "unavailable",
+        "menu_scope": "provider_menu" if flat else "menu_photos" if photos else "unavailable",
     }
 
 
@@ -504,7 +534,7 @@ class CatchtableCatalog:
         info["reviews_recent"] = [row for row in reviews if row.get("excerpt")]
         menu = self._menu(ident, locale)
         info.update(menu)
-        for url in menu.get("menu_photos") or []:
+        for url in [*(menu.get("menu_photos") or []), *(menu.get("dish_photos") or [])]:
             if url not in (info.get("photos") or []):
                 info.setdefault("photos", []).append(url)
         if info.get("photos") and not info.get("photo_url"):
@@ -542,14 +572,17 @@ class CatchtableCatalog:
             ident = str(target)
         if not ident:
             raise ValueError("Catchtable menus need a shop URL, alias or shopRef")
-        return list_workflow.known_menu(info, "menus") or self._menu(ident, locale)
+        known = list_workflow.known_menu(info, "menus")
+        if known is not None and not info.get("_menu_failed"):
+            return {**known, "menu_scope": info.get("menu_scope") or ("provider_menu" if known["menu"] else "menu_photos" if known["menu_photos"] else "unavailable")}
+        return self._menu(ident, locale)
 
     def gallery(self, venue: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         target = list_workflow.target_of(venue, "url", "id", "shop_ref")
         ident = client.restaurant_id(str(target)) or str(target)
         detail = venue if venue.get("photos") else _detail_row(client.shop_detail(ident, locale=locale, opener=self._opener))
         photos = list(detail.get("photos") or [])
-        for url in detail.get("menu_photos") or []:
+        for url in [*(detail.get("menu_photos") or []), *(detail.get("dish_photos") or [])]:
             cleaned = client.photo_url(url)
             if cleaned and cleaned not in photos:
                 photos.append(cleaned)

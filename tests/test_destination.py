@@ -220,7 +220,7 @@ class CommandTest(TestCase):
 
         with patch.object(registry.Provider, "catalog", catalog), contextlib.redirect_stdout(out):
             cli.main(["search", "--area", "New York", "--genre", "sushi"])
-            cli.main(["search", "--area", "Taipei", "--name", "Sample"])
+            cli.main(["search", "--area", "Taipei", "--name", "Sample", "--live"])
         self.assertEqual(asked, [("New York", "US"), ("Taipei", "TW")])
 
     @patch("tabetai.providers.registry.Cooldown.remaining", return_value=0)
@@ -238,7 +238,7 @@ class CommandTest(TestCase):
 
         with patch.object(registry.Provider, "catalog", catalog), contextlib.redirect_stdout(out):
             cli.main(["search", "--area", "Seoul", "--genre", "sushi"])
-            cli.main(["search", "--area", "성수동", "--name", "Sample"])
+            cli.main(["search", "--area", "성수동", "--name", "Sample", "--live"])
         self.assertEqual(asked, [("Seoul", "KR"), ("성수동", "KR")])
 
     @patch("tabetai.providers.registry.Cooldown.remaining", return_value=0)
@@ -256,7 +256,7 @@ class CommandTest(TestCase):
 
         with patch.object(registry.Provider, "catalog", catalog), contextlib.redirect_stdout(out):
             cli.main(["search", "--area", "Bangkok", "--genre", "sushi"])
-            cli.main(["search", "--area", "曼谷", "--name", "Sample"])
+            cli.main(["search", "--area", "曼谷", "--name", "Sample", "--live"])
         self.assertEqual(asked, [("Bangkok", "TH"), ("曼谷", "TH")])
 
     @patch("tabetai.providers.registry.Cooldown.remaining", return_value=0)
@@ -274,7 +274,7 @@ class CommandTest(TestCase):
 
         with patch.object(registry.Provider, "catalog", catalog), contextlib.redirect_stdout(out):
             cli.main(["search", "--area", "Hong Kong", "--genre", "sushi"])
-            cli.main(["search", "--area", "香港", "--name", "Sample"])
+            cli.main(["search", "--area", "香港", "--name", "Sample", "--live"])
         self.assertEqual(asked, [("Hong Kong", "HK"), ("香港", "HK")])
 
     def test_a_wrong_platform_is_answered_before_any_connection(self):

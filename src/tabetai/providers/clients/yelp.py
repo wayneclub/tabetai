@@ -838,16 +838,26 @@ def menu_url(alias: str, locale: str | None = None) -> str:
     return f"https://{host}/menu/{alias}"
 
 
-def _localized_menu_url(url: str | None, locale: str | None) -> str | None:
+def _localized_menu_url(url: str | None, locale: str | None, *, alias: str | None = None) -> str | None:
     if not isinstance(url, str) or not url.strip():
         return None
-    parts = urlsplit(url.strip())
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return None
+    allowed_hosts = _YELP_HOSTS | {host for host, _ in _LOCALE_SETTINGS.values()}
+    if parts.netloc and (parts.hostname not in allowed_hosts or parts.scheme not in ("http", "https", "") or parts.username is not None):
+        return None
+    if parts.scheme and not parts.netloc:
+        return None
+    match = re.fullmatch(r"/menu/([^/]+)/?", parts.path)
+    if not match:
+        return None
+    path_alias = normalize_alias(match.group(1))
+    if not path_alias or path_alias in (".", "..") or alias and path_alias != normalize_alias(alias):
+        return None
     host, _ = locale_settings(locale)
-    if parts.scheme in ("https", "http") and parts.path.startswith("/menu/"):
-        return urlunsplit(("https", host, parts.path, "", ""))
-    if parts.path.startswith("/menu/"):
-        return urlunsplit(("https", host, parts.path, "", ""))
-    return url.strip()
+    return urlunsplit(("https", host, parts.path, "", ""))
 
 
 def _offer_price(offers: Any) -> tuple[str | None, str | None]:
@@ -893,30 +903,67 @@ def _menu_item(
     return {key: value for key, value in item.items() if value not in (None, "")}
 
 
-def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str]) -> list[dict[str, Any]]:
+def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str], by_id=None, seen=None) -> list[dict[str, Any]]:
+    from tabetai.domain.menu_fields import _is, _price_fields, _source_notes
     items: list[dict[str, Any]] = []
-    for section in sections or []:
+    by_id = by_id or {}
+    seen = set() if seen is None else seen
+    for section in sections if isinstance(sections, list) else [sections]:
         if not isinstance(section, dict):
             continue
+        section = by_id.get(section.get("@id"), section)
+        if id(section) in seen:
+            continue
+        seen.add(id(section))
         name = section.get("name") if isinstance(section.get("name"), str) else None
         here = path + ([name] if name else [])
-        for entry in section.get("hasMenuItem") or []:
+        entries = section.get("hasMenuItem")
+        for entry in entries if isinstance(entries, list) else [entries]:
             if not isinstance(entry, dict):
+                continue
+            entry = by_id.get(entry.get("@id"), entry)
+            if not _is(entry, None, "MenuItem"):
                 continue
             dish = entry.get("name")
             if not isinstance(dish, str) or not dish.strip():
                 continue
-            price, currency = _offer_price(entry.get("offers"))
+            offers = entry.get("offers")
+            variants = []
+            resolved_offers = []
+            for offer in offers if isinstance(offers, list) else [offers]:
+                if not isinstance(offer, dict):
+                    continue
+                offer = by_id.get(offer.get("@id"), offer)
+                resolved_offers.append(offer)
+                detail = _price_fields(offer.get("price"), offer.get("priceCurrency"))
+                if detail:
+                    if isinstance(offer.get("name"), str):
+                        detail["name"] = offer["name"]
+                    variants.append(detail)
+            price, currency = _offer_price(resolved_offers) if len(variants) <= 1 else (None, None)
             href = entry.get("url") if isinstance(entry.get("url"), str) else None
-            items.append(_menu_item(
+            row = _menu_item(
                 dish.strip(),
                 description=entry.get("description") if isinstance(entry.get("description"), str) else None,
                 price=price,
                 currency=currency,
                 section=" / ".join(here) if here else None,
                 url=urljoin(base_url, href) if href else None,
-            ))
-        items.extend(_walk_menu_sections(section.get("hasMenuSection"), base_url=base_url, path=here))
+            )
+            row["source_url"] = base_url
+            if len(variants) > 1 or variants and variants[0].get("name"):
+                row["variations"] = variants
+            elif variants:
+                row["price_original"] = variants[0]["price_original"]
+                if variants[0].get("price_currency_status"):
+                    row["price_currency_status"] = variants[0]["price_currency_status"]
+            if notes := _source_notes(entry):
+                row["notes"] = notes
+            if isinstance(section.get("description"), str) and section["description"].strip():
+                row["section_note"] = section["description"].strip()
+            row["name_original"] = dish.strip()
+            items.append(row)
+        items.extend(_walk_menu_sections(section.get("hasMenuSection"), base_url=base_url, path=here, by_id=by_id, seen=seen))
     return items
 
 
@@ -924,17 +971,37 @@ def parse_menu_html(html: str, *, base_url: str = ORIGIN) -> list[dict[str, Any]
     """Read every schema.org Menu item from a public Yelp menu page."""
     if not isinstance(html, str) or not html:
         return []
+    items = []
+    seen = set()
     for raw in re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.I | re.S):
-        text = raw.strip()
-        if '"@type": "Menu"' not in text and '"@type":"Menu"' not in text:
-            continue
         try:
-            payload = json.loads(text)
-        except ValueError:
+            payload = json.loads(raw)
+        except (ValueError, RecursionError):
             continue
-        if isinstance(payload, dict) and payload.get("@type") == "Menu":
-            return _walk_menu_sections(payload.get("hasMenuSection"), base_url=base_url, path=[])
-    return []
+        nodes = payload if isinstance(payload, list) else [payload]
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            graph = node.get("@graph")
+            parts = [node, *(graph if isinstance(graph, list) else [])]
+            by_id = {item["@id"]: item for item in parts if isinstance(item, dict) and isinstance(item.get("@id"), str)}
+            from tabetai.domain.menu_fields import _is
+            for book in parts:
+                if not isinstance(book, dict) or not _is(book, "Menu"):
+                    continue
+                # A Menu may carry items directly as well as named sections.
+                name = book.get("name")
+                root = {k: book.get(k) for k in ("hasMenuItem", "hasMenuSection")}
+                for item in _walk_menu_sections(root, base_url=base_url, path=[], by_id=by_id):
+                    if isinstance(name, str) and name:
+                        item["menu"] = name
+                    key = (item["name"], item.get("section"), item.get("price"), item.get("url"), item.get("menu"),
+                           json.dumps(item.get("variations"), sort_keys=True, ensure_ascii=False), item.get("desc"),
+                           item.get("section_note"), json.dumps(item.get("notes"), sort_keys=True, ensure_ascii=False))
+                    if key not in seen:
+                        seen.add(key)
+                        items.append(item)
+    return items
 
 
 def on_the_menu(
@@ -1000,7 +1067,7 @@ def restaurant_menu(
         enc_biz_id_or_alias, locale=locale, opener=opener, pool=pool, timeout=timeout
     )
     alias = listing.get("alias") if isinstance(listing.get("alias"), str) else normalize_alias(enc_biz_id_or_alias)
-    page_url = _localized_menu_url(listing.get("yelp_menu_url"), locale)
+    page_url = _localized_menu_url(listing.get("yelp_menu_url"), locale, alias=alias)
     if not page_url and alias:
         page_url = menu_url(alias, locale)
     items: list[dict[str, Any]] = []
@@ -1024,7 +1091,9 @@ def restaurant_menu(
         "dishes": items,
         "menu_url": page_url if source == "yelp_menu" else None,
         "official_menu_url": official if isinstance(official, str) and official else None,
-        "menu_status": "loaded" if items else "unavailable",
+        "menu_status": "loaded" if source == "yelp_menu" else "partial" if items or official else "unavailable",
+        "menu_scope": "provider_menu" if source == "yelp_menu" else "dish_hints" if items else "menu_link" if official else "unavailable",
+        "menu_hints_only": source == "popular_dishes",
         "menu_source": source,
         "_menus_deferred": False,
     }

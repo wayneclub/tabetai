@@ -136,9 +136,10 @@ class EatAppTest(TestCase):
         self.assertGreaterEqual(len(info["hero_photo_urls"]), 4)
         self.assertTrue(all("height=100" not in u for u in info["hero_photo_urls"]))
         # Menu link extracted from <h2>Menu</h2>
-        self.assertEqual(info["menu_status"], "loaded")
-        self.assertEqual(info["menu"][0]["name"], "Food menu")
-        self.assertIn("ucarecdn.com", info["menu"][0]["url"])
+        self.assertEqual(info["menu_status"], "link_only")
+        self.assertEqual(info["menu"], [])
+        self.assertEqual(info["menu_links"][0]["label"], "Food menu")
+        self.assertIn("ucarecdn.com", info["menu_files"][0])
         # Experiences extracted from <h2>Experiences</h2>
         self.assertGreaterEqual(len(info["experiences"]), 1)
 

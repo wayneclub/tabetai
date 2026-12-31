@@ -257,11 +257,14 @@ class ChopeTest(unittest.TestCase):
             ],
         )
         # Menu highlights + PDF links
-        self.assertEqual(detail["menu_status"], "loaded")
+        self.assertEqual(detail["menu_status"], "partial")
         self.assertEqual(detail["dishes"][0]["name"], "Haku Signature Jewel Sushi")
         self.assertEqual(detail["dishes"][0]["description"], "3 jewels of bluefin tuna.")
         self.assertEqual(detail["menu_links"][0]["name"], "Lunch Menu")
         self.assertTrue(detail["menu_links"][0]["url"].endswith("Lunch-Menu.pdf"))
+        self.assertEqual(detail["menu_scope"], "menu_highlights")
+        self.assertEqual(detail["menu_photos"], [])
+        self.assertEqual(detail["menu_files"], [detail["menu_links"][0]["url"]])
 
     def test_a_restaurant_page_is_not_taken_for_a_check_of_visitors(self):
         """Through the real opener: the other tests replace it, so they missed that every page became a 429."""

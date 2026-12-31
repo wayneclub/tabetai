@@ -11,6 +11,7 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | Order, gates and limits after a pick (States 6-13) | `FLOW.md` |
 | Where to search: nearby, sights, unknown or wider areas | `references/place.md` |
 | The ordinary `recommend`, diet, preferences, manual handoff | `references/recommendation.md` |
+| Selected restaurant menu viewing, local asset preparation, and Muse extraction | `references/menu.md` |
 | Commands, fields and edge cases for booking, waiting, changes, points | `references/booking.md` |
 | The greeting and its five examples, when only the name is called | `references/first-run.md` |
 | What to offer when the chosen place is full | `references/full.md` |

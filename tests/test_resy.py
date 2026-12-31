@@ -238,3 +238,14 @@ class ResyAdapterAndRegistryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MenuLinkScopeTests(unittest.TestCase):
+    def test_link_is_not_native_menu_inventory(self):
+        catalog = resy_adapter.ResyCatalog()
+        result = catalog.menus({"url": "https://resy.com/cities/la/sample"},
+                               info={"menu_status": "partial", "menu_url": "https://example.org/menu.pdf"})
+        self.assertEqual(result["menu"], [])
+        self.assertEqual(result["menu_scope"], "menu_link")
+        self.assertEqual(result["menu_status"], "partial")
+        self.assertEqual(result["official_menu_url"], "https://example.org/menu.pdf")

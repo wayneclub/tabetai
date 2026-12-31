@@ -50,8 +50,24 @@ class CloudLookup(TestCase):
             main(args + ["--people", "2"])
             self.open.assert_called_once()
             self.open.side_effect = TimeoutError()
-            main(args)
+            with patch("tabetai.providers.knowledge_index.urlopen", side_effect=TimeoutError):
+                main(args)
             self.assertEqual(live.call_count, 3)
+
+    def test_japan_v3_directory_after_legacy_miss(self):
+        from tabetai.cli import main
+        from tabetai.providers import knowledge_index
+        url = "https://www.tablecheck.com/shops/demo/reserve"
+        branch = {"branch": "JP/ginza/demo", "name": "Demo", "links": [{"provider": "tablecheck", "url": url}]}
+        reply = MagicMock(status=200)
+        reply.geturl.return_value = knowledge_index.BASE + "/v3/index/JP/ginza"
+        reply.__enter__.return_value = reply
+        reply.read.return_value = json.dumps({"schema": 3, "market": "JP", "area": "ginza", "branches": [branch]}).encode()
+        self.open.side_effect = TimeoutError()
+        with patch.object(knowledge_index, "urlopen", return_value=reply) as read, redirect_stdout(StringIO()) as output:
+            main(["search", "--area", "銀座", "--name", "Demo"])
+            self.assertEqual(json.loads(output.getvalue())["places"][0]["branch_id"], branch["branch"])
+            self.assertEqual(read.call_args.args[0].full_url, reply.geturl.return_value)
 
     def test_photo_budgets(self):
         with TemporaryDirectory() as tmp:

@@ -721,7 +721,9 @@ class YelpAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(found["menu"][0]["price"], "$14.00")
         self.assertIsNone(found["menu_url"])
         self.assertEqual(found["official_menu_url"], "https://sample.example/menu")
-        self.assertEqual(found["menu_status"], "loaded")
+        self.assertEqual(found["menu_status"], "partial")
+        self.assertEqual(found["menu_scope"], "dish_hints")
+        self.assertTrue(found["menu_hints_only"])
 
 
 if __name__ == "__main__":
@@ -777,3 +779,22 @@ class YelpHoursTest(unittest.TestCase):
             catalog.search(SearchQuery(area="Los Angeles", vacancy_time="01:00"))
         self.assertEqual(seen, ["late night", "restaurants", "sushi", "restaurants"])
 
+
+
+class StructuredMenuReferenceTests(unittest.TestCase):
+    def test_single_referenced_offer_retains_display_price(self):
+        source = {"@graph": [
+            {"@type": "Menu", "hasMenuItem": {"@id": "#item"}},
+            {"@type": "MenuItem", "@id": "#item", "name": "Tea", "offers": {"@id": "#price"}},
+            {"@type": "Offer", "@id": "#price", "price": "4.50", "priceCurrency": "USD"},
+        ]}
+        html = '<script type="application/ld+json">' + json.dumps(source) + '</script>'
+        rows = yelp.parse_menu_html(html)
+        self.assertEqual(rows[0]["price_text"], "$4.50")
+        self.assertEqual(rows[0]["currency"], "USD")
+
+    def test_menu_url_cannot_switch_origin_or_business(self):
+        self.assertIsNone(yelp._localized_menu_url("https://not-yelp.example/menu/shop", "en", alias="shop"))
+        self.assertIsNone(yelp._localized_menu_url("https://www.yelp.com/menu/other", "en", alias="shop"))
+        self.assertEqual(yelp._localized_menu_url("https://www.yelp.com/menu/shop", "tw", alias="shop"),
+                         "https://www.yelp.com.tw/menu/shop")

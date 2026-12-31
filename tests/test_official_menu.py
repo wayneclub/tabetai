@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / part) for part in ("src", "tools")]
 import check_official_menus
@@ -63,6 +64,66 @@ class OfficialMenuTest(unittest.TestCase):
         self.assertEqual([row["name"] for row in info["menu"]], ["Rib Steak"])
         self.assertEqual(info["menu_status"], "loaded")
         self.assertEqual(opentable.parse_menus("<html></html>")["menu_status"], "unavailable")
+
+    def test_reviewed_catalog_source_requires_exact_branch_and_live_address(self):
+        from tabetai.providers.official_menu import read_catalog_site
+        row = {"provider": "opentable", "id": "1017331", "name": "Brooklyn Chop House - Downtown",
+               "address": "150 Nassau St, New York, NY", "market": "US"}
+        link = "http://www.brooklynchophouse.com/"
+        html = "Brooklyn Chop House FIDI, 150 Nassau Street, New York <li>Steak – 52</li>"
+        fetch = mock.Mock(return_value=html)
+        result = read_catalog_site(row, link, fetch)
+        self.assertEqual(result["menu"][0]["name"], "Steak")
+        self.assertEqual(result["menu_status"], "partial")
+        for bad in (dict(row, address="200 Nassau St, New York"), dict(row, id="999"), dict(row, market="JP")):
+            self.assertFalse(read_catalog_site(bad, link, fetch))
+        self.assertFalse(read_catalog_site(row, "https://other.example/menu", fetch))
+        fetch.return_value = html.replace("150 Nassau", "200 Nassau")
+        self.assertFalse(read_catalog_site(row, link, fetch))
+
+    def test_verified_site_multiple_menus_and_assets_preserve_source(self):
+        from tabetai.providers.official_menu import read_site
+        row = {"provider": "google_maps", "id": "abc", "name": "Sample Kitchen",
+               "address": "123 Main Street", "official_url": "https://restaurant.example/"}
+        home = "Sample Kitchen 123 Main Street " + '<a href="/lunch">Lunch menu</a><a href="/dinner">Dinner menu</a><a href="/menu.pdf">Menu</a><a href="https://other.example/menu">Menu</a>'
+        def fetch(url, **kwargs):
+            if url.endswith("/"):
+                return home
+            if url.endswith("/lunch"):
+                return "Sample Kitchen 123 Main Street " + ld({"@type":"Menu", "hasMenuItem":{"name":"Soup"}})
+            return "Sample Kitchen 321 Main Street " + ld({"@type":"Menu", "hasMenuItem":{"name":"Wrong"}})
+        result = read_site(row, fetch)
+        self.assertEqual(result["menu"], [{"name": "Soup", "source_url": "https://restaurant.example/lunch"}])
+        self.assertEqual(result["menu_files"], ["https://restaurant.example/menu.pdf"])
+        self.assertEqual(len(result["menu_links"]), 3)
+        self.assertEqual(result["menu_status"], "partial")
+
+    def test_structured_fields_preserve_verbatim_notes_and_multiple_offers(self):
+        item = {"@type": "MenuItem", "name": "辛味ラーメン", "description": "Spicy broth, optional egg",
+                "suitableForDiet": "https://schema.org/VegetarianDiet",
+                "offers": [{"@type":"Offer", "name":"Small", "price":"950", "priceCurrency":"JPY"},
+                           {"@type":"Offer", "name":"Large", "price":"1200", "priceCurrency":"JPY"}]}
+        book = {"@type":"Menu", "name":"Dinner", "hasMenuSection": {"@type":"MenuSection", "name":"Noodles",
+                  "hasMenuItem":item}}
+        [row] = parse_items(ld(book))
+        self.assertEqual((row["name"], row["menu"], row["section"]), ("辛味ラーメン", "Dinner", "Noodles"))
+        self.assertEqual(row["notes"], ["VegetarianDiet"])
+        self.assertEqual(row["description"], "Spicy broth, optional egg")
+        self.assertEqual([r["price_text"] for r in row["variations"]], ["950 JPY", "1200 JPY"])
+        self.assertNotIn("price_text", row)
+
+    def test_price_html_sections_and_missing_currency_are_preserved(self):
+        page = ('<h2 class="elementor-heading-title">Small plates</h2><li>Spicy Beans – 24</li>'
+                '<h2 class="elementor-heading-title">Entrées</h2><li>Spicy Beans – $30</li>')
+        rows = parse_items(page, "priced_list")
+        self.assertEqual([(r["section"], r["price_text"], r["price_currency_status"]) for r in rows],
+                         [("Small plates", "24", "not_stated"), ("Entrées", "$30", "symbol_only")])
+        self.assertTrue(all("currency" not in row for row in rows))
+        title_page = ('<div class="menu-section-title">Mains</div><div class="menu-item-title">Curry</div>'
+                      '<div class="menu-item-price">EUR 12</div><div class="menu-item-description">Mild, contains milk</div>')
+        [row] = parse_items(title_page, "titles")
+        self.assertEqual((row["section"], row["price_text"], row["currency"], row["description"]),
+                         ("Mains", "EUR 12", "EUR", "Mild, contains milk"))
 
     def test_every_layout_belongs_to_a_cited_page(self):
         pages = menu_evidence.official_titles()

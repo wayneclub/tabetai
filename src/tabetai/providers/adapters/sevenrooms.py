@@ -142,28 +142,30 @@ def _extract_upgrades(upgrades: dict[str, Any] | None, *, currency: str | None =
         item_order = item.get("sort_order")
         return (cat_order, item_order if isinstance(item_order, int) else 9999)
 
-    seen: set[str] = set()
+    seen: set[tuple] = set()
     for item in sorted((x for x in inventory if isinstance(x, dict)), key=_sort_key):
         if item.get("deleted"):
             continue
         label = _clean_text(item.get("name") or item.get("title"))
         if not label:
             continue
-        key = label.casefold()
+        key = (item.get("id"),label.casefold(),item.get("category_id"),str(item.get("price")),str(item.get("cost")),bool(item.get("is_price_hidden")))
         if key in seen:
             continue
         seen.add(key)
-        entry: dict[str, Any] = {"name": label}
+        entry: dict[str, Any] = {"name": label,"name_original":label,"source":"booking_upgrade"}
         cat_info = categories.get(item.get("category_id")) if isinstance(item.get("category_id"), str) else None
         if cat_info:
             entry["category"] = cat_info[0]
+            entry["section"] = cat_info[0]
         desc = _strip_html(item.get("description") or item.get("public_description"))
         if desc:
             entry["description"] = desc
         if not item.get("is_price_hidden"):
-            price = item.get("price") or item.get("cost")
-            if isinstance(price, (int, float)) and price > 0:
+            price = item.get("price") if item.get("price") is not None else item.get("cost")
+            if isinstance(price, (int, float)) and not isinstance(price,bool) and 0<=price<float("inf"):
                 entry["price"] = float(price)
+                entry["price_text"] = str(price)
                 if currency:
                     entry["currency"] = currency
         raw_photo = item.get("photo") or item.get("image_url") or item.get("preview_image_url")
@@ -319,8 +321,11 @@ class SevenRoomsCatalog:
             "hero_photo_urls": photos,
             "photo_url": photos[0] if photos else None,
             "dishes": dishes,
-            "menu": dishes,
-            "menu_status": "loaded" if dishes else "unavailable",
+            "booking_upgrades": dishes,
+            "menu": [],
+            "menu_scope": "booking_upgrades" if dishes else "unavailable",
+            "menu_source": "booking_upgrades",
+            "menu_status": "partial" if dishes else "unavailable",
         }
         if failed:
             info["read_failed"] = failed

@@ -202,16 +202,19 @@ def _normalize_detail(
 def _extract_menu(parsed: dict[str, Any]) -> dict[str, Any]:
     dishes = list(parsed.get("menu_highlights") or [])
     pdfs = list(parsed.get("menu_pdfs") or [])
-    menu_photos = [d["photo_url"] for d in dishes if d.get("photo_url")]
-    status = "loaded" if (dishes or pdfs) else "unavailable"
+    food_photos = [d["photo_url"] for d in dishes if d.get("photo_url")]
+    status = "partial" if (dishes or pdfs) else "unavailable"
     out: dict[str, Any] = {
         "dishes": dishes,
         "menu": dishes,
-        "menu_photos": menu_photos,
+        "menu_photos": [],
+        "food_photo_urls": food_photos,
         "menu_status": status,
+        "menu_scope": "menu_highlights" if dishes else "menu_link" if pdfs else "unavailable",
     }
     if pdfs:
         out["menu_links"] = pdfs
+        out["menu_files"] = [pdf["url"] for pdf in pdfs if pdf.get("url")]
         out["menu_url"] = pdfs[0]["url"]
     return out
 
@@ -336,8 +339,9 @@ class ChopeCatalog(ReviewList):
         return _normalize_detail(parsed, locale=locale, include_menu=include_menu, include_photos=include_photos)
 
     def menus(self, venue: dict[str, Any], locale: str = "en", info: dict | None = None) -> dict[str, Any]:
-        if (known := known_menu(info, "menu_links")) is not None:
-            return dict(known, menu_url=info.get("menu_url"))
+        if (known := known_menu(info, "menu_links", "menu_files", "food_photo_urls")) is not None:
+            return dict(known, menu_url=info.get("menu_url"),
+                        **{k: info[k] for k in ("menu_scope", "menu_source") if k in info})
         target = target_of(venue, "url", "slug", "id")
         city, slug = _resolve_city_and_slug(str(target))
         parsed = client.restaurant_detail(slug, city=city, locale=locale, opener=self._opener)

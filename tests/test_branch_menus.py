@@ -76,6 +76,22 @@ class BranchMenus(TestCase):
         self.apply(warm, [])
         self.assertEqual(warm, info)
 
+    def test_verified_source_specific_assets_survive_warm_cache(self):
+        info = {}
+        first = self.site+"lunch"
+        dinner = self.site+"dinner"
+        pdf = self.site+"menu.pdf"
+        material = {"official_menu_url": first, "menu": [{"name": "Pizza", "source_url": dinner, "section": "Mains", "price_text": "12 USD", "currency": "USD", "notes": ["Spicy"]}],
+                    "menu_files": [pdf, "https://other.example/menu.pdf"]}
+        self.apply(info, [], Mock(return_value=material))
+        self.assertEqual(info["_branch_match"]["source"], dinner)
+        self.assertEqual(info["menu_files"], [pdf])
+        self.assertEqual(info["menu"][0]["price_text"], "12 USD")
+        self.assertEqual(info["menu"][0]["notes"], ["Spicy"])
+        warm = {}
+        self.apply(warm, [])
+        self.assertEqual(warm, info)
+
     def test_ambiguous_links_and_mismatched_address(self):
         self.assertIsNone(site_url("https://user@example.org/"))
         self.assertIsNone(site_url("https://www.instagram.com/shop"))
@@ -90,7 +106,7 @@ class BranchMenus(TestCase):
         fetch = Mock(side_effect=[head+'<a href="/menu">Menu</a>', head+
             '<script type="application/ld+json">{"@type":"Menu","hasMenuItem":{"name":"Pizza"}}</script>'])
         result = read_site(self.row, fetch)
-        self.assertEqual(result["menu"], [{"name":"Pizza"}])
+        self.assertEqual(result["menu"], [{"name":"Pizza", "source_url": self.site+"menu"}])
         self.assertEqual(result["official_menu_url"], self.site+"menu")
 
 
@@ -163,7 +179,8 @@ class SushiEvidence(TestCase):
                 '<h6 class="lte-header lte-price">900AMD</h6></div>')
         def read(page):
             return read_site(row, fetch=lambda *a, **kw: page)
-        self.assertEqual(read(html)["menu"], [{"name": "Sushi set"}])
+        self.assertEqual(read(html)["menu"], [{"name": "Sushi set", "source_url": "https://restaurant.example/",
+                                         "price_original": "900AMD", "price_text": "900AMD", "currency": "AMD"}])
         for changed in ("Sample 38, Yerevan", "Sample 37, London", "Sample 370, Yerevan"):
             self.assertFalse(read(html.replace("Sample 37, Yerevan", changed)))
         self.assertFalse(read(html.replace("900AMD", "ask")))

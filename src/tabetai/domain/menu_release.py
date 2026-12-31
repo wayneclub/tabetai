@@ -6,6 +6,20 @@ from tabetai.domain.market_food import BUNDLED, listing_matcher
 
 # Strict automatic promotion subset. Ambiguous variants remain in the review report.
 RULES = {
+    "sushi": r"^(?:握り寿司|寿司|鮨|sushi)$",
+    "ramen": r"^(?:ラーメン|らーめん|ramen)$",
+    "yakitori": r"^(?:焼鳥|焼き鳥|やきとり|yakitori)$",
+    "hamburger": r"^(?:hamburger|cheeseburger|burger|smash burger)$",
+    "braised_pork_rice": r"^(?:[滷魯卤鲁]肉[飯饭]|braised pork rice)$",
+    "dimsum": r"^(?:點心|点心|dim sum)$",
+    "chicken_rice": r"^(?:Hainanese chicken rice|海南[雞鸡][飯饭])$",
+    "pad_thai": r"^(?:ผัดไทย|pad thai|phad thai)$",
+    "crepe": r"^cr[eê]pe$",
+    "fish_chips": r"^fish (?:and|&) chips$",
+    "brunch": r"^brunch$",
+    "pizza": r"^pizza$",
+    "tapas": r"^tapas$",
+    "peking_duck": r"^(?:北京烤[鸭鴨]|peking duck)$",
     "samgyetang": r"삼계탕|[蔘參参][雞鸡][湯汤]|samgyetang",
     "tteokbokki": r"떡볶이|炒年糕|tteokbokki",
     "vanilla_latte": r"바닐라 *(?:빈 *)?(?:카페 *)?라떼|vanilla (?:bean )?latte|香草拿[鐵铁]",
@@ -26,13 +40,15 @@ EXCLUDE = re.compile(r"tartare|sandwich|flavou?r|sauce|seasoning|latte art|cake|
 
 def eligible(market, term, title):
     key = BUNDLED.identify(term, market)
-    if not isinstance(title, str) or len(title) > 120 or key not in RULES or EXCLUDE.search(title):
+    if not isinstance(title, str) or len(title) > 120 or key not in RULES:
+        return False
+    if EXCLUDE.search(title) and not (key == "pizza" and title.casefold() == "pizza"):
         return False
     match = listing_matcher(term, market, for_menu=True)
     return bool(match and re.search(RULES[key], title, re.I) and match({"name": title}))
 
 
-def apply(rows, market, term, entries, today=None):
+def apply(rows, market, term, entries, today=None, *, provider=None):
     """Only fill an evidence gap. Preserve ranking and all direct live observations."""
     today = today or datetime.now(timezone.utc).date()
     for row in rows:
@@ -40,11 +56,17 @@ def apply(rows, market, term, entries, today=None):
         if previous.get("basis") not in (None, "unverified", "listing", "base_item"):
             continue
         ident = row.get("id") or (row.get("place") or {}).get("id")
-        provider = row.get("provider")
-        if not ident or not provider:
+        source_provider = row.get("provider") or provider
+        if not ident or not source_provider:
             continue
-        key = f"{market}/{provider}/{ident}/{term}"
+        key = f"{market}/{source_provider}/{ident}/{term}"
         item = entries.get(key)
+        if item is None:
+            prefix = f"{market}/{source_provider}/{ident}/"
+            canonical = BUNDLED.identify(term, market)
+            matches = [value for path, value in entries.items() if path.startswith(prefix)
+                       and "/" not in path[len(prefix):] and BUNDLED.identify(path[len(prefix):], market) == canonical]
+            item = matches[0] if len(matches) == 1 else None
         if not isinstance(item, dict) or not eligible(market, term, item.get("title")):
             continue
         try:
@@ -55,6 +77,6 @@ def apply(rows, market, term, entries, today=None):
             continue
         source = row.get("url")
         if source and isinstance(source, str) and source.startswith("https://"):
-            row["food_match"] = {"basis": "item", "item": item["title"], "provider": provider,
+            row["food_match"] = {"basis": "item", "item": item["title"], "provider": source_provider,
                                  "source": source, "observed": item["day"], "market": market,
                                  "food": BUNDLED.identify(term, market), "learned": True}

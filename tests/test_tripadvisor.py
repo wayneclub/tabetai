@@ -246,7 +246,7 @@ class TripadvisorAdapterTest(unittest.TestCase):
         self.assertEqual(info["menu"][1]["section"], "Sushi / Nigiri")
         self.assertEqual(info["menu"][1]["price"], "800-1200 JPY")
         self.assertEqual(info["menu"][0]["price_jpy"], 12000)
-        self.assertEqual(info["menu"][1]["price_jpy"], 800)
+        self.assertIsNone(info["menu"][1]["price_jpy"])
         self.assertEqual(info["menu"][1]["desc"], "Akami.")
         self.assertEqual(info["menus"][0]["sections"][0]["sections"][0]["items"][0]["name"], "Tuna")
 
@@ -326,3 +326,18 @@ class TripadvisorAdapterTest(unittest.TestCase):
     def test_no_third_party_import_needed(self):
         with mock.patch.dict("sys.modules", {"curl_cffi": None}):
             self.assertEqual(tripadvisor.location_id(SAMPLE_URL), "100001")
+
+
+class StructuredMenuScopeTests(unittest.TestCase):
+    def test_native_range_retains_source_fields_without_scalar_price(self):
+        from tabetai.providers.adapters import tripadvisor as adapter
+        data = adapter.parse_menus(_load("menus.json"))
+        row = data["menu"][1]
+        self.assertEqual(row["price_text"], "800-1200 JPY")
+        self.assertIsNone(row["price_jpy"])
+        self.assertEqual(row["variations"][0]["price_max"], "1200.00")
+        self.assertEqual(row["prices"][0]["price"], "800.00")
+        self.assertEqual(data["menu"][0]["section_note"], "Counter selection.")
+        link = adapter.parse_menus({"externalMenuUrl": "https://example.org/menu.pdf"})
+        self.assertEqual(link["menu_status"], "partial")
+        self.assertEqual(link["menu_scope"], "menu_link")

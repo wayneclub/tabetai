@@ -3,6 +3,8 @@ from html.parser import HTMLParser
 import json
 import re
 
+from tabetai.domain.menu_fields import _is, _words, _price_fields, _source_notes
+
 
 def _objects(value):
     for obj in value if isinstance(value, list) else (value,):
@@ -10,14 +12,8 @@ def _objects(value):
             yield obj
 
 
-def _is(node, *kinds):
-    """Schema.org allows one type or a list of types."""
-    types = node.get("@type")
-    return any(kind in kinds for kind in (types if isinstance(types, list) else [types]))
-
-
 def _structured(block):
-    """Only walk menu relationships. Ignore reviews, lists of nearby places and ad text."""
+    """Only walk menu relationships. Keep source sections, notes, offers and descriptions."""
     nodes = [node for root in _objects(block) for node in (root, *_objects(root.get("@graph")))]
     by_id = {n["@id"]: n for n in nodes if isinstance(n.get("@id"), str)}
     restaurants = [n for n in nodes if _is(n, "Restaurant")]
@@ -25,95 +21,182 @@ def _structured(block):
         return
     roots = (list(_objects(restaurants[0].get("hasMenu"))) if restaurants else
              [n for n in nodes if _is(n, "Menu")])
+    pending = [(root, "", []) for root in reversed(roots)]
     seen = set()
-    while roots:
-        node = roots.pop()
+    while pending:
+        node, book, path = pending.pop()
         if isinstance(node.get("@id"), str):
             node = by_id.get(node["@id"], node)
-        if id(node) in seen:
-            continue
-        if not _is(node, None, "Menu", "MenuSection"):
+        if id(node) in seen or not _is(node, None, "Menu", "MenuSection"):
             continue
         seen.add(id(node))
+        label = _words(node.get("name"))
+        if _is(node, "Menu") and label:
+            book = label
+        elif label:
+            path = [*path, label]
         for item in _objects(node.get("hasMenuItem")):
             if isinstance(item.get("@id"), str):
                 item = by_id.get(item["@id"], item)
-            if _is(item, None, "MenuItem") and isinstance(item.get("name"), str):
-                yield item["name"]
-        roots.extend(_objects(node.get("hasMenuSection")))
+            if not _is(item, None, "MenuItem") or not (name := _words(item.get("name"))):
+                continue
+            row = {"name": name}
+            if book:
+                row["menu"] = book
+            if path:
+                row["section"] = " / ".join(path)
+            if desc := _words(item.get("description")):
+                row["description"] = desc[:600]
+            if notes := _source_notes(item):
+                row["notes"] = notes
+            variants = []
+            for offer in _objects(item.get("offers")):
+                if isinstance(offer.get("@id"), str):
+                    offer = by_id.get(offer["@id"], offer)
+                if not _is(offer, None, "Offer", "AggregateOffer"):
+                    continue
+                prices = _price_fields(offer.get("price"), offer.get("priceCurrency"))
+                if not prices:
+                    low, high = offer.get("lowPrice"), offer.get("highPrice")
+                    if low is not None and high is not None:
+                        prices = _price_fields(f"{low}–{high}", offer.get("priceCurrency"))
+                if not prices:
+                    continue
+                if label := _words(offer.get("name")):
+                    prices["name"] = label
+                variants.append(prices)
+            if len(variants) == 1 and not variants[0].get("name"):
+                row.update(variants[0])
+            elif variants:
+                row["variations"] = variants
+            yield row
+        pending.extend((child, book, path) for child in reversed(list(_objects(node.get("hasMenuSection")))))
 
 
 class _MenuHTML(HTMLParser):
+    """Read explicit fields in registered first-party HTML layouts."""
     def __init__(self, layout):
         super().__init__()
         self.layout = layout
-        self.field = None
+        self.field = self.tag = None
+        self.depth = 0
         self.text = []
         self.items = {}
         self.blocks = []
-        self.product = self.price = False
         self.pending = None
+        self.section = ""
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        classes = (attrs.get("class") or "").split()
-        if self.layout == "products" and "lte-item" in classes:
-            self.pending = None
-        if self.layout == "products" and tag == "h6" and "lte-header" in classes:
-            self.product, self.price = "lte-title" in classes, "lte-price" in classes
-            self.field = tag
-        elif tag == "script" and attrs.get("type") == "application/ld+json":
-            self.field = "script"
-        elif self.layout == "titles" and any(c in classes for c in ("food-item-title", "menu-item-title")):
-            self.field = tag
-        elif (self.layout, tag) in (("priced_heading", "h4"), ("priced_list", "li")):
-            self.field = tag
-        else:
-            return
-        self.text = []
+        classes = set((attrs.get("class") or "").split())
+        if self.field:
+            # HTML list items may omit a closing tag. A new item or explicit
+            # category heading ends that candidate; never consume all later rows.
+            if self.layout == "priced_list" and self.field == "priced" and (
+                    tag == "li" or tag == "h2" and "elementor-heading-title" in classes):
+                self.depth = 1
+                self.handle_endtag(self.tag)
+            else:
+                if tag == self.tag:
+                    self.depth += 1
+                return
+        field = None
+        if tag == "script" and attrs.get("type") == "application/ld+json":
+            field = "script"
+        elif self.layout == "titles":
+            if classes & {"menu-section-title", "food-menu-section-title"} or tag == "h2":
+                field = "section"
+            elif classes & {"food-item-title", "menu-item-title"}:
+                field = "title"
+            elif classes & {"food-price", "food-item-price", "menu-item-price"}:
+                field = "price"
+            elif classes & {"food-item-description", "menu-item-description"}:
+                field = "description"
+        elif self.layout == "products" and tag == "h6" and "lte-header" in classes:
+            field = "title" if "lte-title" in classes else "price" if "lte-price" in classes else None
+        elif self.layout == "priced_list":
+            if tag == "h2" and "elementor-heading-title" in classes:
+                field = "section"
+            elif tag == "li":
+                field = "priced"
+        elif self.layout == "priced_heading":
+            if tag == "h2":
+                field = "section"
+            elif tag == "h4":
+                field = "priced"
+            elif tag == "p" and self.pending:
+                field = "description"
+        if field:
+            self.field, self.tag, self.depth, self.text = field, tag, 1, []
 
     def handle_data(self, data):
         if self.field:
             self.text.append(data)
 
     def handle_endtag(self, tag):
-        if tag != self.field:
+        if tag != self.tag:
             return
-        self.field = None
+        self.depth -= 1
+        if self.depth:
+            return
+        field, self.field, self.tag = self.field, None, None
         value = "".join(self.text)
-        if tag == "script":
+        if field == "script":
             try:
                 self.blocks.extend(_objects(json.loads(value)))
             except (ValueError, RecursionError):
                 pass
-        elif self.layout == "products":
-            if self.product:
-                self.pending = value
-            elif self.price and self.pending and re.search(r"\d", value):
-                self.add(self.pending)
-                self.pending = None
-        elif self.layout == "titles":
-            self.add(value)
-        else:
-            priced = re.fullmatch(r"(.+?)\s*(?:[–—]|\|)\s*\$?\d+(?:\.\d+)?(?:\s*\|\s*\d+)*", value.strip())
+        elif field == "section":
+            self.flush()
+            self.section = _words(value)[:150]
+        elif field == "title":
+            self.flush()
+            self.pending = {"name": value}
+        elif field == "price" and self.pending:
+            if re.search(r"\d", value) or re.fullmatch(r"(?i)M\.?P\.?|Market Price", value.strip()):
+                self.pending.update(_price_fields(value))
+        elif field == "description" and self.pending and _words(value):
+            desc = self.pending.get("description", "")
+            self.pending["description"] = " · ".join(v for v in (desc, _words(value)) if v)[:600]
+        elif field == "priced":
+            self.flush()
+            priced = re.fullmatch(r"(.+?)\s*(?:[–—]|\|)\s*((?:[$€£¥₩]\s*)?\d+(?:[.,]\d+)*(?:\s*\|\s*\d+(?:[.,]\d+)*)*|M\.?P\.?|Market Price)", value.strip(), re.I)
             if priced:
-                self.add(priced[1].rstrip(" *"))
+                original = _words(priced[1])
+                self.pending = {"name": original.rstrip(" *"), **_price_fields(priced[2])}
+                if original != self.pending["name"]:
+                    self.pending["name_original"] = original
 
-    def add(self, name):
-        name = " ".join(name.split())
+    def flush(self):
+        if self.pending:
+            if self.section:
+                self.pending["section"] = self.section
+            # Product cards need an actual price field, not an arbitrary title.
+            if self.layout != "products" or self.pending.get("price_text"):
+                self.add(self.pending)
+            self.pending = None
+
+    def add(self, row):
+        row = dict(row)
+        name = _words(row.get("name"))
         if 1 < len(name) <= 150 and len(self.items) < 500:
-            self.items.setdefault(name.casefold(), {"name": name})
+            row["name"] = name
+            # Preserve the same title in different sections, books or prices.
+            key = (name.casefold(), row.get("menu"), row.get("section"), row.get("price_text"),
+                   json.dumps(row.get("variations"), sort_keys=True, ensure_ascii=False))
+            self.items.setdefault(key, row)
 
 
 def parse_items(html, layout="structured"):
-    """Non-schema layouts are selected only by the caller for a known menu page."""
+    """Read named rows and as-displayed fields only from known HTML layouts/schema relationships."""
     if not isinstance(html, str) or len(html) > 4_000_000:
         return []
     parser = _MenuHTML(layout)
     parser.feed(html)
     parser.close()
-    for title in _structured(parser.blocks):
-        parser.add(title)
+    parser.flush()
+    for row in _structured(parser.blocks):
+        parser.add(row)
     return list(parser.items.values())
 
 
@@ -158,29 +241,35 @@ def site_url(value):
         return value
 
 
-def menu_link(site, html):
-    """A navigation link is not evidence that a dish is served."""
+def menu_links(site, html):
+    """Bounded, same-host visible menu navigation, with no inferred item evidence."""
     from urllib.parse import urljoin, urlsplit
     if not site_url(site):
-        return None
+        return []
     parser = _Links()
     parser.feed(html)
     parser.close()
-    links = set()
+    links = {}
     for href, label in parser.links:
         try:
             url = site_url(urljoin(site, href))
         except ValueError:
             continue
-        if (not url or url.rstrip("/#") == site.rstrip("/#") or "#" in url
+        if (not url or url.rstrip("/#") == site.rstrip("/#")
                 or urlsplit(url).hostname != urlsplit(site).hostname):
             continue
         path = urlsplit(url).path.casefold()
-        if re.search(r"delivery|takeaway|takeout|catering|drink|wine|pickup|order|kids|brunch|lunch|reserv|contact", path+" "+label.casefold()):
+        if re.search(r"delivery|takeaway|takeout|catering|pickup|order|kids|reserv|contact", path+" "+label.casefold()):
             continue
-        if re.fullmatch(r"(?i)(our |food |dinner |main )?(menus?|menú|menù|speisekarte|la carte|carta|菜單|菜单|メニュー|메뉴|เมนู)", label):
-            links.add(url)
-    return next(iter(links)) if len(links) == 1 else None
+        if re.fullmatch(r"(?i)(our |food |dinner |lunch |brunch |drink |wine |main )?(menus?|menú|menù|speisekarte|la carte|carta|菜單|菜单|メニュー|메뉴|เมนู)", label):
+            links.setdefault(url, label)
+    return [{"url": url, "name": label} for url, label in links.items()]
+
+
+def menu_link(site, html):
+    """Legacy single-menu selector; ambiguity does not select an arbitrary page."""
+    links = menu_links(site, html)
+    return links[0]["url"] if len(links) == 1 else None
 
 
 def branch_page(row, html):
@@ -208,34 +297,76 @@ def branch_page(row, html):
                 f" {parts[2]} {parts[1]} {city[0]} " in body)
 
 
-def read_site(row, fetch=None, *, market=None):
-    """Read the listed restaurant site and at most one menu on the same host."""
+def read_site(row, fetch=None, *, market=None, selected=False):
+    """Read a verified listed site and at most three same-host menu pages."""
     from tabetai.providers.transport import plain
     fetch = fetch or plain.fetch
     site = site_url(row.get("official_url"))
-    if not site or not row.get("id") or not row.get("address") or row.get("provider") != "google_maps":
+    if not site or not row.get("id") or not row.get("address") or (row.get("provider") != "google_maps" and not selected):
         return {}
     from tabetai.providers.menu_evidence import official_layout
     from urllib.parse import urlsplit
-    known = official_layout(row, market)
+    known = official_layout(row, market) if row.get("provider")=="google_maps" else None
     if known and urlsplit(known[0]).hostname == urlsplit(site).hostname:
         page = fetch(known[0], timeout=3, same_host=True)
-        return {"official_menu_url": known[0], "menu": parse_items(page, known[1])}
+        items = [{**item, "source_url": known[0]} for item in parse_items(page, known[1])]
+        return {"official_menu_url": known[0], "menu": items,
+                "menu_status": "partial" if items else "unavailable", "menu_scope": "official_items"}
     html = fetch(site, timeout=3, same_host=True)
     if not branch_page(row, html):
         return {}
-    link = menu_link(site, html)
-    items = parse_items(html, "products")
-    if items:
-        return {"official_menu_url": site, "menu": items}
-    if not link:
+    links = menu_links(site, html)
+    rows = []
+    files, photos = [], []
+    seen = set()
+
+    def add(page, url):
+        for item in parse_items(page, "products"):
+            key = (url, item["name"], item.get("section"), item.get("menu"), item.get("price_text"),
+                   json.dumps(item.get("variations"), sort_keys=True, ensure_ascii=False))
+            if key not in seen:
+                seen.add(key)
+                rows.append({**item, "source_url": url})
+
+    add(html, site)
+    for link in links[:3]:
+        url = link["url"]
+        path = urlsplit(url).path.lower()
+        if path.endswith(".pdf"):
+            files.append(url)
+        elif path.endswith((".jpg", ".jpeg", ".png", ".webp")):
+            photos.append(url)
+        else:
+            try:
+                page = fetch(url, timeout=2, same_host=True)
+                if branch_page(row, page):
+                    add(page, url)
+            except (ValueError, OSError):
+                continue
+    if not rows and not links:
         return {}
-    result = {"official_menu_url": link}
-    if not link.lower().endswith(".pdf"):
-        try:
-            page = fetch(link, timeout=2, same_host=True)
-            if branch_page(row, page):
-                result["menu"] = parse_items(page, "products")
-        except (ValueError, OSError):
-            pass
-    return result
+    return {"official_menu_url": rows[0]["source_url"] if rows else links[0]["url"],
+            "menu": rows, "menu_links": links, "menu_files": files, "menu_photos": photos,
+            "menu_status": "partial", "menu_scope": "official_items" if rows else
+            "menu_photos" if photos else "menu_link"}
+
+
+def read_catalog_site(row, link, fetch=None):
+    """Read a reviewed catalog-to-restaurant menu mapping, guarded at both ends."""
+    from tabetai.providers.menu_evidence import catalog_official_layout
+    from tabetai.providers.transport import plain
+    entry = catalog_official_layout(row, link)
+    if not entry:
+        return {}
+    url, layout, identity = entry
+    try:
+        page = (fetch or plain.fetch)(url, timeout=3, same_host=True)
+    except (OSError, ValueError):
+        return {}
+    if not branch_page(identity, page):
+        return {}
+    rows = [{**item, "source_url": url, "source": "official_menu"} for item in parse_items(page, layout)]
+    if not rows:
+        return {}
+    return {"menu": rows, "official_menu_url": url, "menu_status": "partial",
+            "menu_scope": "official_items", "menu_source": "official_menu"}

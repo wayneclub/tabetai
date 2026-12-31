@@ -460,7 +460,7 @@ def _fill_from_cards(rows: list[dict[str, Any]], geo: int, locale: str, opener) 
 
 
 def _amount_text(value: Any) -> str:
-    text = str(value or "").strip().replace(",", "")
+    text = str(value if value is not None else "").strip().replace(",", "")
     if not text:
         return ""
     try:
@@ -495,19 +495,19 @@ def _price_text(prices: Any, currency: str | None) -> str | None:
 
 
 def _price_jpy(prices: Any, currency: str | None) -> int | None:
+    """A range or multi-size table is not one unqualified yen price."""
     if (currency or "").strip().upper() != "JPY":
         return None
-    for item in prices or []:
-        if not isinstance(item, dict):
-            continue
-        amount = str(item.get("price") or "").strip().replace(",", "")
-        if not amount:
-            continue
-        try:
-            return int(float(amount))
-        except ValueError:
-            continue
-    return None
+    entries = [p for p in prices or [] if isinstance(p, dict)]
+    if len(entries) != 1:
+        return None
+    item = entries[0]
+    if any(item.get(k) not in (None, "") for k in ("maxprice", "title", "unit")):
+        return None
+    text = str(item.get("price") if item.get("price") is not None else "").strip().replace(",", "")
+    if not re.fullmatch(r"\d+(?:\.0+)?", text):
+        return None
+    return int(text.split(".")[0])
 
 
 def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | None, path: list[str]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -525,19 +525,27 @@ def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | No
         price = _price_text(item.get("prices"), currency)
         desc = clean_html(item.get("description")) or None
         yen = _price_jpy(item.get("prices"), currency)
+        source_prices = [{k: v for k, v in entry.items() if k in ("title", "price", "maxprice", "unit")
+                          and isinstance(v, (str, int, float))} for entry in item.get("prices") or [] if isinstance(entry, dict)]
+        variants = []
+        for entry in source_prices:
+            displayed = _price_text([entry], currency)
+            if displayed:
+                variants.append({"name": entry.get("title") or None, "price_text": displayed,
+                                 "currency": currency, "price_original": str(entry.get("price")) if entry.get("price") is not None else None,
+                                 "price_max": entry.get("maxprice") or None, "unit": entry.get("unit") or None})
         row = {
-            "name": name, "description": desc, "desc": desc, "price": price,
-            "price_jpy": yen, "prices": item.get("prices") or [],
+            "name": name, "name_original": name, "description": desc, "desc": desc, "price": price,
+            "price_jpy": yen, "prices": source_prices,
         }
         items.append(row)
         flat.append({
-            "name": name,
-            "description": desc,
-            "desc": desc,
-            "price": price,
-            "price_jpy": yen,
+            **row,
+            "price_text": price,
+            "variations": variants if len(variants) > 1 or any(v.get("name") or v.get("unit") or v.get("price_max") for v in variants) else [],
             "currency": currency,
             "section": " / ".join(here) if here else None,
+            "section_note": description,
             "menu": book,
         })
     children = []
@@ -592,7 +600,8 @@ def parse_menus(payload: dict[str, Any] | None) -> dict[str, Any]:
         "official_menu_url": menu_url,
         "menus": books,
         "menu": flat,
-        "menu_status": "loaded" if flat or menu_url else "unavailable",
+        "menu_status": "loaded" if flat else "partial" if menu_url else "unavailable",
+        "menu_scope": "provider_menu" if flat else "menu_link" if menu_url else "unavailable",
     }
 
 

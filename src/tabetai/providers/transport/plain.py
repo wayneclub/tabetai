@@ -59,3 +59,21 @@ def fetch(url, *, timeout=12, agent=AGENT, same_host=False):
             return answer.read(MAX_BYTES).decode("utf-8", "ignore")
     except HTTPException as error:
         raise OSError("The site broke off its answer") from error
+
+
+def fetch_menu_asset(url, *, timeout=8, max_bytes=12*1024*1024):
+    """Bounded public binary read for an explicitly selected menu source."""
+    parts=urlsplit(url)
+    if parts.scheme!="https" or parts.port not in (None,443) or parts.username is not None:
+        raise ValueError("only public HTTPS menu assets")
+    _allowed(url)
+    redirects=_Redirects(); redirects.same_host=True
+    request=Request(quote(url,safe=":/?#[]@!$&'()*+,;=%"),headers={"User-Agent":AGENT,"Accept":"application/pdf,image/*"})
+    try:
+        with build_opener(redirects).open(request,timeout=timeout) as answer:
+            data=answer.read(max_bytes+1)
+    except HTTPException as error:
+        raise OSError("menu source broke off its answer") from error
+    if not data or len(data)>max_bytes:
+        raise ValueError("menu source exceeds byte bound")
+    return data

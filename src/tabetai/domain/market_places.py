@@ -1,6 +1,7 @@
 """Market-scoped search names. The first spelling is the local search label."""
 
 PLACES = {
+    "CA": {"toronto": ("Toronto", "Toronto, ON", "多倫多", "多伦多", "トロント", "토론토")},
     "AU": {
         "sydney": ('Sydney', '雪梨', '悉尼', 'シドニー', '시드니'),
     },

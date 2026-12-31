@@ -33,3 +33,8 @@ jobs:
         env:
           LEARN_KEY: ${{ secrets.TABETAI_LEARN_KEY }}
         run: python -u tools/learn_menu_gaps.py
+      - name: Measure V3 branch coverage and learn public menu vocabulary
+        if: always() && !cancelled()
+        env:
+          LEARN_KEY: ${{ secrets.TABETAI_LEARN_KEY }}
+        run: python -u tools/knowledge_scan.py

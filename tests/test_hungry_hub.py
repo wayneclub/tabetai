@@ -199,12 +199,17 @@ class HungryHubCatalogTest(TestCase):
         self.assertEqual(detail["reviews"], 5000)
         self.assertEqual(detail["rating"], 4.8)
         self.assertEqual(detail["reviews_recent"][0]["author"], "Sample Diner")
-        self.assertEqual(detail["menu_status"], "loaded")
+        self.assertEqual(detail["menu_status"], "partial")
         self.assertEqual(
             [d["name"] for d in detail["dishes"]],
             ["Weekday International Buffet", "Wagyu Boat Noodles", "Truffle Soup"],
         )
         self.assertEqual(detail["dishes"][0]["price_text"], "฿1,299")
+        self.assertEqual(detail["dishes"][0]["currency"], "THB")
+        self.assertEqual(detail["dishes"][0]["source"], "section")
+        self.assertEqual(detail["dishes"][0]["price_original"], "฿1,599")
+        self.assertEqual(detail["dishes"][1]["menu"], "Weekday International Buffet")
+        self.assertNotIn("https://images.hungryhub.com/uploads/packages/501/cover.jpg", detail["menu_photos"])
         self.assertIn(
             "https://images.hungryhub.com/uploads/packages/501/menu_full.jpg",
             detail["menu_photos"],
