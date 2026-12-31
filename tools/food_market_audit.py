@@ -75,7 +75,7 @@ def measure(market, data, case=None):
     return result
 
 
-def trial(market, action, case=None):
+def trial(market, action, case=None, *, collect=None):
     area, keyword, *_ = case or CASES[market]
     with tempfile.TemporaryDirectory() as folder:
         env = {k: v for k, v in os.environ.items() if not k.startswith("TABETAI_") and "COOKIE" not in k.upper()}
@@ -92,7 +92,8 @@ def trial(market, action, case=None):
                 return {"error": "command_failed", "exit": proc.returncode}
             summary = Path(folder) / "recommend-summary.json"
             data = json.loads(summary.read_text() if summary.is_file() else proc.stdout)
-            return dict(measure(market, data, case), provider=data.get("provider"),
+            detail = collect(market, data, case) if collect else {}
+            return dict(measure(market, data, case), **detail, provider=data.get("provider"),
                         fallback=data.get("fallback_from"), seconds=round(time.monotonic() - start, 2))
         except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
             return {"error": type(exc).__name__}

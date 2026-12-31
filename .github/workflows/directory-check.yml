@@ -1,8 +1,6 @@
 name: Verify restaurant links
 run-name: verify-v2-${{ github.event_name }}
 on:
-  schedule:
-    - cron: "23 6 * * *"
   workflow_dispatch:
 permissions:
   contents: read

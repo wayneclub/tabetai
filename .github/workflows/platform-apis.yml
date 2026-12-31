@@ -1,9 +1,7 @@
 name: Check platform APIs
 
-# Live reads of every platform, so a changed API or page is noticed the same day.
+# Daily work is leased by tabetai-learn.
 on:
-  schedule:
-    - cron: "37 1 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,12 +13,18 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/check_platform_apis.py
+      - name: Run the leased daily panel
+        env:
+          LEARN_KEY: ${{ secrets.TABETAI_LEARN_KEY }}
+        run: python -u tools/daily_learning.py

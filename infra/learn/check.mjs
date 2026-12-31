@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import worker,{plan} from "./worker.mjs";
+import manifest from "./manifest.json" with {type:"json"};
+
+const db=new DatabaseSync(":memory:");
+db.exec(readFileSync(new URL("./schema.sql",import.meta.url),"utf8"));
+const env={LEARN_KEY:crypto.randomUUID(),DB:{
+  prepare(sql) {
+    const stmt=db.prepare(sql);
+    return {bind(...values) {
+      return {first:()=>stmt.get(...values),all:()=>({results:stmt.all(...values)}),
+        run:()=>({meta:stmt.run(...values)})};
+    },all:()=>({results:stmt.all()})};
+  },
+  batch:ops=>ops.map(op=>op.run())
+}};
+const now=Date.now();
+const request=(path,data={},auth=env.LEARN_KEY)=>{
+  const body=JSON.stringify(data);
+  return worker.fetch(new Request("https://example.org/"+path,{method:"POST",body,
+    headers:{Authorization:"Bearer "+auth,"Content-Length":String(Buffer.byteLength(body))}}),env);
+};
+const make=(keys,value)=>Object.fromEntries(keys.map(k=>[k,value]));
+const menu=titles=>({titles,digest:createHash("sha256").update(JSON.stringify(titles)).digest("hex")});
+const panel={providers:make(manifest.providers,"ok"),menus:make(manifest.sources,menu(["Steak","Pie"])),
+  quality:make(manifest.cases,{count:5,base:1,menu_titles:1,delivery:0,options:1,location:4,distinct_urls:5,
+    branches:[{provider:"kakao",id:"123",title:"Pie",basis:"menu",rank:1}]})};
+assert.equal((await request("claim",{},"bad")).status,401);
+await plan(env,now,true,async(url,opts)=>{
+  assert.ok(url.endsWith("/platform-apis.yml/dispatches"));
+  assert.equal(JSON.parse(opts.body).ref,"main");
+  return new Response(null,{status:204});
+});
+const job=await (await request("claim")).json();
+assert.ok(job.lease);
+assert.equal((await (await request("claim")).json()).pending,false);
+assert.equal((await request("complete",{...job,...panel,providers:{}})).status,400);
+assert.equal((await request("complete",{...job,...panel})).status,200);
+assert.equal((await request("complete",{...job,...panel})).status,409);
+assert.equal(db.prepare("SELECT count(*) n FROM candidates").get().n,13);
+assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,7);
+const report=JSON.parse(db.prepare("SELECT report FROM daily").get().report);
+assert.ok(report.gaps.some(g=>g.reason==="temperature"));
+assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,26);
+db.exec("UPDATE daily SET day='2000-01-01'; UPDATE revisions SET day='2000-01-01'");
+await plan(env,now,false);
+const again=await (await request("claim")).json();
+panel.menus=make(manifest.sources,{digest:menu(["Steak","Pie"]).digest});
+panel.menus[manifest.sources[0]]=menu(["Steak","Tart"]);
+panel.menus[manifest.sources[1]]={error:"review"};
+const result=await (await request("complete",{...again,...panel})).json();
+assert.equal(result.errors,1);
+assert.equal(result.sources[manifest.sources[0]].added,1);
+assert.equal(result.sources[manifest.sources[0]].removed,1);
+assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,8);
+assert.equal(db.prepare("SELECT titles FROM menus WHERE source=?").get(manifest.sources[1]).titles,'["Steak","Pie"]');
+console.log("Dispatch, lease, report, candidate and delta checks passed");
