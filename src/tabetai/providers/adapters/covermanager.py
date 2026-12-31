@@ -12,10 +12,13 @@ from typing import Any, Callable
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue_data import seats
 from tabetai.providers.clients import covermanager as client
+from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.reading import Opener
 
 _OPTION_RE = re.compile(r"<option\b([^>]*)>", re.I)
 _VALUE_RE = re.compile(r"""\bvalue\s*=\s*["'](\d{2}:\d{2})["']""", re.I)
+_FULL = re.compile(r"fully booked", re.I)
+_NOT_ONLINE = re.compile(r">\s*Closed\b|Unavailable bookings via web", re.I)
 _ORDER = ("exact_available", "nearby_available", "day_available", "unavailable", "not_bookable_that_day", "unsupported_party")
 
 
@@ -59,10 +62,13 @@ def _check_payload(
     time: str | None,
     locale: str | None,
     payload: dict[str, Any],
+    limits: tuple[int | None, int | None] = (None, None),
 ) -> dict[str, Any]:
     started = utc_now_iso()
     form_url = client.restaurant_url(slug, locale)
-    slots = parse_hour_box(payload, form_url=form_url)
+    least, most = limits
+    fits = (least is None or people >= least) and (most is None or people <= most)
+    slots = parse_hour_box(payload, form_url=form_url) if fits else []
     checked: dict[str, Any] = {
         "provider": "covermanager",
         "url": form_url,
@@ -78,8 +84,20 @@ def _check_payload(
         "slot_available": (any(s["time"] == time for s in slots) if time else None),
     }
     seen = seats(checked, date=date, people=people, time=time, as_of=utc_now_iso())
-    checked["state"] = seen["state"] if seen["state"] in _ORDER else "seats_not_read"
+    said = str(payload.get("hour_box") or "")
+    if not fits:
+        checked["state"] = "unsupported_party"
+    elif not slots and _NOT_ONLINE.search(said) and not _FULL.search(said):
+        checked["state"] = "not_bookable_that_day"
+    else:
+        checked["state"] = seen["state"] if seen["state"] in _ORDER else "seats_not_read"
     return checked
+
+
+def _read(slug, date, people, opener):
+    """The hours of a day in English, whose notes are read here, and the party limits of the page."""
+    limits, _ = optional(lambda: client.party_limits(slug, opener=opener), (None, None))
+    return client.update_hours(slug, date, people, locale="en", opener=opener), limits
 
 
 def booking_check(
@@ -96,8 +114,8 @@ def booking_check(
     people = int(getattr(args, "people", None) or 2)
     time = getattr(args, "time", None)
     locale = getattr(args, "locale", None)
-    payload = get_hours(slug, date, people) if get_hours else client.update_hours(slug, date, people, locale=locale, opener=opener)
-    return _check_payload(slug=slug, date=date, people=people, time=time, locale=locale, payload=payload)
+    payload, limits = (get_hours(slug, date, people), (None, None)) if get_hours else _read(slug, date, people, opener)
+    return _check_payload(slug=slug, date=date, people=people, time=time, locale=locale, payload=payload, limits=limits)
 
 
 def check(
@@ -116,8 +134,8 @@ def check(
     people = int(getattr(args, "people", None) or 2)
     time = getattr(args, "time", None)
     locale = getattr(args, "locale", None)
-    payload = get_hours(slug, date, people) if get_hours else client.update_hours(slug, date, people, locale=locale, opener=opener)
-    checked = _check_payload(slug=slug, date=date, people=people, time=time, locale=locale, payload=payload)
+    payload, limits = (get_hours(slug, date, people), (None, None)) if get_hours else _read(slug, date, people, opener)
+    checked = _check_payload(slug=slug, date=date, people=people, time=time, locale=locale, payload=payload, limits=limits)
     return {
         "state": checked["state"],
         "url": checked["url"],

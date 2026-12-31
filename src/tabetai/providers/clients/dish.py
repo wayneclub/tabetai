@@ -66,6 +66,19 @@ def restaurant_url(est_id: str) -> str:
     return f"{WEB_BASE}/widget/{raw}"
 
 
+def establishment_code(est_id: str, *, opener: Opener | None = None) -> str:
+    """The number that the seat list wants. A ``hydra-…`` id only opens the widget page, which states it."""
+    if est_id.isdigit():
+        return est_id
+    url = restaurant_url(est_id)
+    req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT, "Accept": "text/html"})
+    page = send(req, 15.0, opener or _DEFAULT_OPENER, "DISH", _MAX_BODY).decode("utf-8", errors="replace")
+    code = re.search(r'establishmentCode\s*=\s*"(\d{1,12})"', page)
+    if not code:
+        raise ValueError("The DISH widget page states no establishment code.")
+    return code[1]
+
+
 def get_slots(
     est_id: str,
     date: str,
@@ -84,7 +97,8 @@ def get_slots(
     if capacity < 1:
         raise ValueError(f"Invalid party size: {people!r}")
     query = urlencode({"capacity": capacity, "date": date_str})
-    url = f"{WEB_BASE}/rest/v1/hydra/establishment/{raw_id}/slots?{query}"
+    code = establishment_code(raw_id, opener=opener)
+    url = f"{WEB_BASE}/rest/v1/hydra/establishment/{code}/slots?{query}"
     referer = restaurant_url(raw_id)
     req = urllib.request.Request(
         url,

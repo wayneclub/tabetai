@@ -58,6 +58,19 @@ class DishClientTest(TestCase):
         )
         self.assertEqual(req.get_method(), "GET")
 
+    def test_a_hydra_id_is_turned_into_the_number_that_the_seat_list_wants(self):
+        asked = []
+
+        def opener(req, timeout=None):
+            asked.append(req.full_url)
+            return b'<script>establishmentCode = "298742"</script>' if "/widget/" in req.full_url else json.dumps(SAMPLE_PAYLOAD).encode()
+
+        client.get_slots("hydra-11112222-3333", DAY, 2, opener=opener)
+        self.assertEqual(asked[0], "https://reservation.dish.co/widget/hydra-11112222-3333")
+        self.assertIn("/establishment/298742/slots?", asked[1])
+        with self.assertRaises(ValueError):
+            client.get_slots("hydra-11112222-3333", DAY, 2, opener=lambda req, timeout=None: b"<html></html>")
+
 
 class DishAdapterTest(TestCase):
     def test_booking_check_states(self):
@@ -80,7 +93,7 @@ class DishAdapterTest(TestCase):
             Namespace(url="298742", date=DAY, time="20:00", people=2),
             get_payload=lambda est_id, d, p: {"status": "OK", "slots": []},
         )
-        self.assertEqual(full["state"], "unavailable")
+        self.assertEqual(full["state"], "not_bookable_that_day")  # the list does not say whether it is full or closed
 
     def test_official_check_end_to_end_with_dish_link(self):
         place = {"name": "La Vendetta", "official_url": "https://lavendetta.example/", "telephone": "+34 960 00 00 00"}

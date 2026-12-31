@@ -82,7 +82,8 @@ def _check_payload(
         "slot_available": (any(s["time"] == time for s in slots) if time else None),
     }
     seen = seats(checked, date=date, people=people, time=time, as_of=utc_now_iso())
-    checked["state"] = seen["state"] if seen["state"] in _ORDER else "seats_not_read"
+    # An empty list does not say whether the day is full or closed.
+    checked["state"] = "not_bookable_that_day" if not slots else seen["state"] if seen["state"] in _ORDER else "seats_not_read"
     return checked
 
 

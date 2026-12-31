@@ -24,7 +24,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - The waiting list can watch one platform or all of them outside Japan too. When no platform there shows seats, it says so and saves nothing.
 - Cards say when a restaurant's ratings are split between high and low, or when nearly all are top marks, with the numbers.
 - Restaurants and free tables from Reztoran in Turkey, and from Zomato and Eat App in the United Arab Emirates.
-- Free tables from the booking page on a restaurant's own site also work with Zenchef, CoverManager, DISH, ResDiary, SevenRooms, TheFork, OpenTable, Resy and more.
+- Free tables from the booking page on a restaurant's own site also work with Zenchef, CoverManager, DISH, SevenRooms, TheFork, OpenTable, Resy and more. ResDiary lets no program read its tables, so its booking page is linked instead.
 - Free tables on Grab Dine Out in Malaysia, Vietnam, Singapore, Thailand and Indonesia. They join the comparison and the waiting list, and can be booked on a web page without the app.
 - Free tables on OpenRice in Hong Kong. They join the comparison and the waiting list.
 - Ask for your points on TableCheck, Ikyu, Hot Pepper (Recruit ID) and OpenTable, not only Tabelog. After you agree and sign in on the platform's own page, Tabi reads the balance and any expiry dates shown there.
@@ -61,6 +61,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Zomato cards show the phone, opening hours, photos, reviews and average spend per guest, and a place that is also on Google Maps, Eat App or OpenTable appears once instead of twice.
 - Opening hours written without minutes, such as "8am – 12midnight", are read. Zomato and Eat App restaurants no longer show unknown hours because of it.
 - Eat App shows the neighbourhood as the area and keeps the whole address, and the opening hours of one day are no longer shown as those of the whole week. The same goes for Reztoran.
+- CoverManager booking pages say when your party is too small or too large, when the restaurant is closed that day and when it takes no online booking, instead of listing times you cannot book.
+- DISH booking pages with a long id work, and an empty day is no longer called full, because the page does not say so.
 - Zomato prices are per guest like on every other card, not the English line "AED 470 for two people (approx.)".
 - Prices in Turkish lira all use ₺, and cards in Turkey show the average spend that Google Maps states.
 - Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.

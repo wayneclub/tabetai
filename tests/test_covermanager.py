@@ -96,6 +96,31 @@ class CoverManagerAdapterTest(TestCase):
         )
         self.assertEqual(full["state"], "unavailable")
 
+    def _asked(self, people, hour_box=SAMPLE_PAYLOAD["hour_box"]):
+        def opener(req, timeout=None):
+            if req.get_method() == "GET":
+                return b'<script>var min_people = "2"; var max_people = "10";</script>'
+            self.assertIn("language=english", req.data.decode())  # the reasons are read in English
+            return json.dumps({"hour_box": hour_box}).encode()
+
+        return adapter.booking_check(Namespace(url="casa-ejemplo", date=DAY, time="20:00", people=people, locale="es"), opener=opener)
+
+    def test_a_party_outside_the_limits_of_the_page_gets_no_times(self):
+        self.assertEqual(self._asked(10)["state"], "exact_available")
+        for people in (1, 11):
+            found = self._asked(people)
+            self.assertEqual((found["state"], found["slots"]), ("unsupported_party", []), people)
+
+    def test_a_day_without_times_says_why(self):
+        for said, state in (("<div>Fully booked</div>", "unavailable"), ("<div> Closed </div>", "not_bookable_that_day"),
+                            ("<div>Unavailable bookings via web</div>", "not_bookable_that_day")):
+            self.assertEqual(self._asked(2, said)["state"], state, said)
+
+    def test_the_analytics_script_is_no_restaurant(self):
+        html = '<script src="https://www.covermanager.com/reserve/gtmcrossdomain/x.js"></script>'
+        links = official_site.booking_links("https://casa.example/", {"name": "Casa"}, fetch=lambda _: html)
+        self.assertNotIn("gtmcrossdomain", str(links))
+
     def test_official_check_end_to_end_with_covermanager_link(self):
         place = {"name": "Brach Madrid", "official_url": "https://brachmadrid.example/", "telephone": "+34 91 000 00 00"}
         html = '<a href="https://covermanager.com/reservation/module_restaurant/restaurante-brach-madrid/spanish">Reservar</a>'

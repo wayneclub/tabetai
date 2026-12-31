@@ -6,6 +6,7 @@ from argparse import Namespace
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import TestCase
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -118,3 +119,15 @@ class ResDiaryAdapterTest(TestCase):
         )
         self.assertEqual((found["system"], found["state"], found["slot_available"]), ("resdiary", "exact_available", True))
         self.assertEqual(found["match"]["by"], "official_site")
+
+    def test_a_refused_program_still_gives_the_booking_page(self):
+        def refused(*_):
+            raise HTTPError("https://booking.resdiary.com/", 403, "Forbidden", {}, None)
+
+        link = "https://booking.resdiary.com/widget/Standard/DinnioRestaurant/9605"
+        args = Namespace(date=DAY, time="12:00", people=2)
+        found = adapter.check({"url": link}, {"name": "Dinnio"}, args, get_payload=refused)
+        self.assertEqual((found["state"], found["form_url"]),
+                         ("seats_not_read", "https://booking.resdiary.com/widget/Standard/DinnioRestaurant"))
+        with self.assertRaises(TimeoutError):  # no answer at all is still an error
+            adapter.check({"url": link}, {"name": "Dinnio"}, args, get_payload=lambda *_: (_ for _ in ()).throw(TimeoutError()))

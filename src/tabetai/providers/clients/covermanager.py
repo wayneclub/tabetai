@@ -86,6 +86,15 @@ def _to_dmy(date_iso: str) -> str:
     return datetime.strptime(text, "%Y-%m-%d").strftime("%d-%m-%Y")
 
 
+def party_limits(slug: str, *, opener: Opener | None = None) -> tuple[int | None, int | None]:
+    """The smallest and largest party that the booking page takes. The list of hours ignores both."""
+    req = urllib.request.Request(restaurant_url(slug), headers={"User-Agent": _USER_AGENT, "Accept": "text/html"})
+    page = send(req, 15.0, opener or _DEFAULT_OPENER, "CoverManager", _MAX_BODY).decode("utf-8", errors="replace")
+    found = (re.search(rf'\bvar {name}_people = "(\d+)"', page) for name in ("min", "max"))
+    least, most = (int(m[1]) if m else None for m in found)
+    return least, most
+
+
 def update_hours(
     slug: str,
     date: str,

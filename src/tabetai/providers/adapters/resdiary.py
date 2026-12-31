@@ -12,6 +12,7 @@ from typing import Any, Callable
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue_data import seats
 from tabetai.providers.clients import resdiary as client
+from tabetai.providers.transport.cooldown import refusal
 from tabetai.providers.transport.reading import Opener
 
 _ISO_TIME_RE = re.compile(r"T(\d{2}:\d{2})(?::\d{2})?")
@@ -131,11 +132,18 @@ def check(
     date = str(args.date)
     people = int(getattr(args, "people", None) or 2)
     time = getattr(args, "time", None)
-    payload = (
-        get_payload(microsite, date, people)
-        if get_payload
-        else client.availability_search(microsite, date, people, opener=opener)
-    )
+    try:
+        payload = (
+            get_payload(microsite, date, people)
+            if get_payload
+            else client.availability_search(microsite, date, people, opener=opener)
+        )
+    except OSError as error:
+        if not refusal(error)[0]:
+            raise
+        # Its bot check keeps programs out. The guest still gets the page that the restaurant links to.
+        return {"state": "seats_not_read", "form_url": client.restaurant_url(microsite),
+                "match": {"by": "official_site", "name": place.get("name")}}
     checked = _check_payload(microsite=microsite, date=date, people=people, time=time, payload=payload)
     return {
         "state": checked["state"],

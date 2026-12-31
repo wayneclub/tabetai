@@ -49,7 +49,7 @@ SYSTEMS = {
     ), "https://bookings.zenchef.com/results?rid={}"),
     # European direct-booking widgets: recognized for handoff until dedicated seat readers are added.
     "covermanager": (re.compile(
-        r"covermanager\.com/(?:[a-z]{2}/)?(?:reserve/module_restaurant|reservation/module_restaurant|reserve)/([\w-]+)", re.I
+        r"covermanager\.com/(?:[a-z]{2}/)?(?:reserve/module_restaurant|reservation/module_restaurant|reserve)/(?!gtmcrossdomain)([\w-]+)", re.I
     ), "https://www.covermanager.com/reserve/module_restaurant/{}"),
     "resdiary": (re.compile(
         r"(?:booking\.resdiary\.com|resdiary\.com)/(?:widget/Standard|TablePlus/Widget/Standard|restaurant)/([\w-]+)",
