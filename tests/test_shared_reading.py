@@ -37,6 +37,21 @@ class SendTest(unittest.TestCase):
         urlopen.assert_called_once_with(REQUEST, 5, "demo")
         response.read.assert_called_once_with(11)
 
+    def test_a_web_page_is_a_check_only_when_the_request_wanted_data_alone(self):
+        page = b"<!DOCTYPE html><html><h1>Demo</h1></html>"
+        with patch.object(reading.web, "urlopen") as urlopen, patch.object(reading, "Cooldown") as pause:
+            response = urlopen.return_value.__enter__.return_value
+            response.read.return_value, response.headers = page, {}
+            pause.return_value.remaining.return_value = 0
+            ask = reading.reader("demo", 100)
+            for accept in ("text/html", "application/json, text/html, */*"):
+                self.assertEqual(ask(urllib.request.Request(REQUEST.full_url, headers={"Accept": accept}), 5), page)
+            pause.return_value.start.assert_not_called()
+            with self.assertRaises(HTTPError) as caught:
+                ask(urllib.request.Request(REQUEST.full_url, headers={"Accept": "application/json"}), 5)
+            self.assertEqual(caught.exception.code, 429)
+            pause.return_value.start.assert_called_once_with()
+
 
 class ListingTest(unittest.TestCase):
     def test_a_place_id_comes_only_from_the_platforms_own_addresses(self):

@@ -81,9 +81,11 @@ def _is_answer(raw: bytes) -> bool:
 
 
 def _stop_at_a_check(request, raw: bytes, provider: str) -> None:
-    """A web page in place of the asked JSON is a check for visitors. It pauses the platform as a request limit does."""
+    """A web page in place of the asked JSON is a check for visitors. It pauses the platform as a request limit does.
+
+    A request that also accepts a web page may get one."""
     asked = f"{request.get_header('Accept')} {request.get_header('Content-type')}"
-    if "json" in asked and raw[:200].lstrip().lower().startswith((b"<!doctype html", b"<html")):
+    if "json" in asked and "text/html" not in asked and raw[:200].lstrip().lower().startswith((b"<!doctype html", b"<html")):
         if not Cooldown(provider).remaining():
             Cooldown(provider).start()
         raise status_error(request.full_url, 429, f"{provider} answered with a web page in place of data")

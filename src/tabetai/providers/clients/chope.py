@@ -1141,7 +1141,7 @@ def _get_text(
 ) -> str:
     headers = {
         "User-Agent": _USER_AGENT,
-        "Accept": "application/json, text/html, */*",
+        "Accept": "application/json" if xhr else "text/html,application/xhtml+xml",
         "Accept-Language": accept_language(locale),
     }
     if xhr:

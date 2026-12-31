@@ -5,12 +5,15 @@ from __future__ import annotations
 import json
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
 
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import chope as adapter
 from tabetai.providers.clients import chope as client
+from tabetai.providers.transport import reading
 
 SEARCH_HTML = """
 <div class="merchants_trending">
@@ -259,6 +262,23 @@ class ChopeTest(unittest.TestCase):
         self.assertEqual(detail["dishes"][0]["description"], "3 jewels of bluefin tuna.")
         self.assertEqual(detail["menu_links"][0]["name"], "Lunch Menu")
         self.assertTrue(detail["menu_links"][0]["url"].endswith("Lunch-Menu.pdf"))
+
+    def test_a_restaurant_page_is_not_taken_for_a_check_of_visitors(self):
+        """Through the real opener: the other tests replace it, so they missed that every page became a 429."""
+        def answer(body):
+            response = _FakeResponse(b"<!DOCTYPE html>" + body.encode())
+            response.headers = {}
+            return response
+
+        with patch.object(reading.web, "urlopen", side_effect=lambda *_: answer(DETAIL_HTML)), \
+                patch.object(reading, "Cooldown") as pause:
+            pause.return_value.remaining.return_value = 0
+            detail = client.restaurant_detail("haku-sushi")
+            self.assertEqual(detail["slug"], "haku-sushi")
+            self.assertEqual(detail["rid"], "hakusushisample01")
+            pause.return_value.start.assert_not_called()
+            with self.assertRaises(HTTPError):  # a list is data, so a page in its place is still a check
+                client.search_restaurants("singapore")
 
     def test_availability_and_booking_check(self):
         def opener(req, timeout=20):
