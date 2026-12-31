@@ -34,6 +34,9 @@ party size, and a failed read is an error, never "no seats". Each day has a `sta
 `booking-off` (no online booking that day). An `open` day without times is full, or `no_table_for_this_party` when
 two people still find one. The answer leaves out days after the last one on sale, so a read from today to the asked
 day finds that last day (`open_until`). `vacancy` asks inline by itself in Taiwan and
+Hong Kong. The search reads an area outside Taiwan as words, so "Hong Kong" also finds
+a shop of that name in Singapore. Places outside the asked country are left out, and a name without a result is searched
+again without the area. Detail and card keep
 `menu_photos` and the schedule books in `menus`. A Taiwan card can take those
 menu photos from the inline page of the chosen place. There is no booking
 submit.

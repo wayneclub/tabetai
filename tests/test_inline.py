@@ -251,6 +251,22 @@ class InlineAdapterAndRegistryTest(unittest.TestCase):
         rows = catalog.search(SearchQuery(area="台北", budget_min=1000, budget_max=2000, limit=10))
         self.assertEqual({r["name"] for r in rows}, {"floor", "ceiling", "at_min", "at_max"})
 
+    def test_abroad_only_places_of_the_asked_country_are_listed(self):
+        asked = []
+
+        def opener(request, timeout):
+            asked.append(request.full_url)
+            rows = [] if "Hong" in request.full_url and "Hotpot" in request.full_url else [
+                {"placeId": "a", "name": "Sample Hotpot", "location": {"latitude": 22.28, "longitude": 114.15}},
+                {"placeId": "b", "name": "Sample Hotpot @ The Central", "location": {"latitude": 1.289, "longitude": 103.846}}]
+            return json.dumps({"result": rows}).encode()
+
+        catalog = inline_adapter.InlineCatalog(opener=opener)
+        self.assertEqual([r["name"] for r in catalog.search(SearchQuery(area="Hong Kong", market="HK"))], ["Sample Hotpot"])
+        asked.clear()  # a name without the city's name in it is searched again by itself
+        self.assertEqual([r["name"] for r in catalog.search(SearchQuery(area="Hong Kong", market="HK", keyword="Hotpot"))], ["Sample Hotpot"])
+        self.assertEqual(len(asked), 2)
+
     def test_search_filters_and_sorting(self):
         urls: list[str] = []
         payload = json.dumps(

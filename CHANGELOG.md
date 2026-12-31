@@ -51,6 +51,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- inline searches in Hong Kong and Singapore no longer show restaurants in other countries, and find a restaurant whose name does not contain the city.
 - Eat App restaurants in Dubai no longer show times that are already taken as free.
 - Chope no longer calls a day full when it may just not be on sale yet, or not take that many people.
 - A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.

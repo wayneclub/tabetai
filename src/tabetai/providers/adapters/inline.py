@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -339,6 +340,16 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
     return client.canonical_url(parsed[0], parsed[1], language=lang)
 
 
+# (south, north, west, east). The search reads an area as words, so "Hong Kong" also finds Legendary Hong Kong in Singapore.
+_WITHIN = {"TW": (21.8, 26.5, 118.1, 122.1), "HK": (22.1, 22.6, 113.8, 114.5), "SG": (1.1, 1.5, 103.6, 104.1)}
+
+
+def _elsewhere(row: dict[str, Any], market: str | None) -> bool:
+    """Whether the place is certainly in another country than the asked one."""
+    spot, box = row.get("geo"), _WITHIN.get(market)
+    return bool(spot and box) and not (box[0] <= spot["lat"] <= box[1] and box[2] <= spot["lng"] <= box[3])
+
+
 class InlineCatalog:
     """Read-only ``VenueCatalog`` implementation for Taiwan ``inline.app``."""
 
@@ -401,7 +412,7 @@ class InlineCatalog:
                 if not isinstance(item, dict):
                     continue
                 row = _normalize_venue(item, query.locale)
-                if not row.get("name"):
+                if not row.get("name") or _elsewhere(row, query.market):
                     continue
                 if query.min_rating and row.get("rating") is not None and row["rating"] < query.min_rating:
                     continue
@@ -415,6 +426,8 @@ class InlineCatalog:
             if not data.get("hasMore"):
                 break
 
+        if not rows and query.keyword and query.area and not city:
+            return self.search(replace(query, area=None))  # a name need not hold the name of its city
         if by_price:
             rows.sort(key=lambda r: (r.get("price_min") is None, r.get("price_min") or 0))
         return list_workflow.ranked(rows, query)[:target]
