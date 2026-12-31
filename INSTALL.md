@@ -68,6 +68,46 @@ verify() {
   python3 "$DST/bin/tabelog.py" --help >/dev/null 2>&1 && \
   python3 -m compileall -q -j 0 "$DST/bin/tabelog.py" "$DST/lib/tabetai"
 }
+verify_update() {
+  python3 "$DST/bin/tabelog.py" --help >/dev/null 2>&1 || return 1
+  # The bundle manifest lists every file's hash. On an update, only the
+  # Python files whose hash changed since the installed manifest need a
+  # syntax compile; a fresh install, an old install without a manifest,
+  # a bundle without one (source tarball), or any mismatch between the
+  # manifest and the copied files falls back to compiling everything.
+  CHANGED="$(DST="$DST" BAK="$BAK" python3 - <<'PY'
+import hashlib, json, os
+from pathlib import Path
+dst, bak = Path(os.environ["DST"]), Path(os.environ["BAK"])
+try:
+    new = json.loads((dst / "MANIFEST.json").read_text())["files"]
+    old = json.loads((bak / "MANIFEST.json").read_text())["files"]
+    if not isinstance(new, dict) or not isinstance(old, dict) or not new:
+        raise ValueError
+    changed = []
+    for rel, digest in new.items():
+        parts = Path(rel).parts
+        if Path(rel).is_absolute() or ".." in parts or any(
+                c.isspace() for c in rel):
+            raise ValueError
+        if hashlib.sha256((dst / rel).read_bytes()).hexdigest() != digest:
+            raise ValueError
+        if rel.endswith(".py") and old.get(rel) != digest:
+            changed.append(rel)
+except Exception:
+    print("ALL")
+else:
+    print("\n".join(sorted(changed)))
+PY
+)" || CHANGED="ALL"
+  if [ "$CHANGED" = "ALL" ]; then
+    python3 -m compileall -q -j 0 "$DST/bin/tabelog.py" "$DST/lib/tabetai"
+  elif [ -n "$CHANGED" ]; then
+    # Paths are manifest-checked above and hold no whitespace.
+    # shellcheck disable=SC2086
+    (cd "$DST" && python3 -m compileall -q -j 0 $CHANGED)
+  fi
+}
 if [ -f "$DST/VERSION" ] && [ "v$(cat "$DST/VERSION")" = "$TAG" ] \
    && verify && deps_ok; then
   echo "Tabetai $TAG is already installed and verified; nothing to download."
@@ -107,13 +147,14 @@ else
     if [ -d "$BAK" ]; then rm -rf "$DST"; mv "$BAK" "$DST"; fi
   }
   mkdir -p "$DST/lib" "$DST/bin"
-  rm -rf "$DST/references" "$DST/hooks" "$DST/assets" "$DST/lib/tabetai"
+  rm -rf "$DST/references" "$DST/hooks" "$DST/assets" "$DST/lib/tabetai" \
+         "$DST/MANIFEST.json"
   if ! cp -R "$TMP/bundle/." "$DST/"; then restore; exit 1; fi
   if ! deps_ok; then
     python3 -m pip install --break-system-packages \
       --target "$DST/lib" -r "$DST/requirements.txt" || { restore; exit 1; }
   fi
-  if ! verify || ! deps_ok; then restore; exit 1; fi
+  if ! verify_update || ! deps_ok; then restore; exit 1; fi
   rm -rf "$BAK"
   echo "Installed Tabetai $TAG."
 fi
@@ -134,7 +175,12 @@ That is the whole install:
   verifies; on any failure the backup is put back and the
   old version is still in place, with nothing lost. Only delete the
   backup after verification passes —
-  the block does both.
+  the block does both. The bundle carries `MANIFEST.json`, a hash of
+  every installed file, and it stays in the skill folder: an update
+  syntax-compiles only the Python files whose hash changed, while
+  `--help` always runs. A fresh install, an older install without a
+  manifest, a source-tarball install, or a manifest that does not
+  match the copied files compiles everything, exactly as before.
 - `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
   `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.

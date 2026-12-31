@@ -1,10 +1,35 @@
 #!/usr/bin/env python3
 """Stage a portable Agent Skills bundle in a new directory; do not install it."""
 from argparse import ArgumentParser
+from hashlib import sha256
+from json import dumps
 from pathlib import Path
 from shutil import copy2, copytree, ignore_patterns
 
 ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_NAME = "MANIFEST.json"
+
+
+def write_manifest(out: Path) -> None:
+    """Record every staged file's hash so an update can verify only changes.
+
+    The manifest rides in the bundle and stays in the installed skill
+    folder; the next update compares it with the new bundle's manifest
+    and syntax-compiles only the Python files whose hash changed.
+    """
+    files = {}
+    for path in sorted(out.rglob("*")):
+        if not path.is_file() or path.name == MANIFEST_NAME:
+            continue
+        if "__pycache__" in path.parts or path.suffix == ".pyc":
+            continue
+        rel = path.relative_to(out).as_posix()
+        files[rel] = sha256(path.read_bytes()).hexdigest()
+    manifest = {"version": (out / "VERSION").read_text(
+        encoding="utf-8").strip(), "files": files}
+    (out / MANIFEST_NAME).write_text(
+        dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8")
 def build(out: Path, *, host: str) -> None:
     if host not in {"muse"}:
         raise ValueError("Unsupported skill host")
@@ -32,6 +57,7 @@ def build(out: Path, *, host: str) -> None:
     # and a file-copy install run exactly the same file.
     copy2(ROOT / "integrations" / host / "bin" / "tabelog.py",
           bin_dir / "tabelog.py")
+    write_manifest(out)
 
 
 def main() -> None:
