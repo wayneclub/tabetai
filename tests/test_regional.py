@@ -347,6 +347,33 @@ class RegionalTest(TestCase):
         # The built-in table names Sushi, so nobody is asked to translate it.
         self.assertEqual(result["translations"], {"1": "Example 2", "2": "試作献立丙", "3": "Example 0", "4": "first"})
 
+    def test_two_choices_that_are_one_place(self):
+        """The map finds the twin at once or only after the choice. Neither ends the search or moves a summary."""
+        from tabetai.application.host.card_assist import combined_choice, text_request
+        intent = FoodIntent("sushi", *food_catalog()[:2], {})
+        args = Namespace(area="Ueno", genre="sushi", budget=None, meal=None, date=None, time=None, people=2)
+        info = {"reviews_recent": [{"rating": 5, "excerpt": "Good"}]}
+        items = [({**venue(i, "Sushi"), "provider": "google_maps" if i == 1 else "yelp"}, dict(info), {}) for i in range(4)]
+        urls = [item[0]["url"] for item in items]
+
+        class Host:
+            def publish(self, name, request):
+                self.offered = [candidate["name"] for candidate in request["candidates"]]
+
+            def receive(self, name, limit):
+                return {"selection": [0, 1, 2], "summaries": {str(i): f"About {self.offered[i]}" for i in range(3)}, "translations": {}}
+
+        def google(places):
+            return Namespace(of=lambda url: {"place_id": places.get(url)}, start=lambda *a: None, start_union=lambda *a, **k: None)
+
+        host = Host()
+        combined_choice(items, 3, intent, host, args, "zh-TW", google=google({urls[1]: "p", urls[2]: "p"}))
+        self.assertEqual(host.offered, ["Example 0", "Example 2", "Example 3"])
+        chosen, remap = combined_choice(items, 3, intent, host, args, "zh-TW", google=google({}))
+        shown = [chosen[0], chosen[2]]  # merged after the choice
+        result = remap(text_request(shown, [], "zh-TW"), [item[0]["url"] for item in shown])
+        self.assertEqual(result["summaries"], {"1": "About Example 0", "2": "About Example 2"})
+
 
 class OpenSearchTest(TestCase):
     """No cuisine named: a saved diet, a wish or all-you-can-eat must not end the search."""

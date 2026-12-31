@@ -3,7 +3,8 @@ import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.domain.local_calendar import destination_for, market_of
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
+from tabetai.domain.venue import identity_conflict
 from tabetai.domain.values import card_menu_items, menu_description, venue_address, venue_labels
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
@@ -379,6 +380,26 @@ def _finish_candidates(candidates, rows, limit, mentions, backup_order):
             candidates[i] = candidate
 
 
+def _one_per_map_place(items, google):
+    """Leave out a map's own listing of a place that a platform offers too, before the host can choose both.
+
+    The platform's row takes the better position of the two. Two platforms stay apart here, and are merged once chosen."""
+    kept, at = [], {}
+    for item in items:
+        place = ((google.of(item[0]["url"]) if google else None) or {}).get("place_id")
+        twin = at.get(place) if place else None
+        if twin is not None:
+            other = kept[twin]
+            maps = [x[0].get("provider") == MAP_SOURCE for x in (other, item)]
+            if maps[0] != maps[1] and not identity_conflict({**other[0], **other[1]}, {**item[0], **item[1]}):
+                kept[twin] = item if maps[0] else other
+                continue
+        elif place:
+            at[place] = len(kept)
+        kept.append(item)
+    return kept
+
+
 def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(), load=None, mentions=None, google=None,
                     backup_order=None):
     """Map one decision and text response to the renderer's rank-based input.
@@ -387,7 +408,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     twice `limit`. Unread choices among the first `limit` are read here, and
     `remap.later` holds the rest in order.
     """
-    eligible = [item for item in enriched if not item[1].get("_enrich_failed")]
+    eligible = _one_per_map_place([item for item in enriched if not item[1].get("_enrich_failed")], google)
     by_url = {item[0]["url"]: item for item in eligible}
     rows = [item[0] for item in eligible]
     pending, _ = collect_pending(visible_items(eligible), lang)
@@ -563,11 +584,13 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     if not first:
         raise OSError("Restaurant pages unavailable")
     # Restaurants whose text the decision did not cover.
-    late = {i for i, item in enumerate(first) if item[0]["url"] not in answered}
-    late_sources = {(s or "").strip() for i in late for s, _ in visible_items([first[i]])}
-    dropped = {ids[url] for url in answered - {item[0]["url"] for item in first}}
+    late = {item[0]["url"] for item in first if item[0]["url"] not in answered}
+    late_sources = {(s or "").strip() for item in first if item[0]["url"] in late for s, _ in visible_items([item])}
 
-    def remap(request):
+    def remap(request, urls=None):
+        """`urls` are the cards of the request in order. Two chosen places can turn out to be one after the choice."""
+        order = urls or [item[0]["url"] for item in first]
+        dropped = answered - set(order)
         result, missing = {}, {"summaries": {}, "translations": {}}
         for field in missing:
             values = response[field]
@@ -576,8 +599,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             result[field], known = {}, set()
             for key, entry in request[field].items():
                 if field == "summaries":
-                    index = int(key) - 1
-                    source_key = None if index in late else ids[first[index][0]["url"]]
+                    url = order[int(key) - 1]
+                    source_key = None if url in late else ids[url]
                 else:
                     source_key = indexes.get(entry[1])
                     if source_key not in values and entry[1] in late_sources:
@@ -585,8 +608,8 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
                 if source_key is None:
                     if screened and field == "translations":
                         result[field][key] = checked[field].get(entry[1], entry[1])
-                    elif field == "summaries" and first[index][0]["url"] in checked[field]:
-                        result[field][key] = checked[field][first[index][0]["url"]]
+                    elif field == "summaries" and url in checked[field]:
+                        result[field][key] = checked[field][url]
                     else:
                         missing[field][key] = entry
                     continue

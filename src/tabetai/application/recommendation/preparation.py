@@ -362,7 +362,7 @@ class _HostText:
 
     def _reply(self, timings):
         if self.combined:
-            return self.selection.combined_reply(self.request)
+            return self.selection.combined_reply(self.request, [row["url"] for row, *_ in self.emitted])
         if self.selection.checked:
             return known_text(self.selection.checked, self.request, self.emitted, self.run.first_rank)
         waiting = time.monotonic()
