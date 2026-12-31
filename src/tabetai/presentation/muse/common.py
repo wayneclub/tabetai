@@ -322,17 +322,17 @@ _CURRENCY_SIGNS = {
     "JPY": "¥", "KRW": "₩", "TWD": "NT$", "USD": "US$", "HKD": "HK$",
     "SGD": "S$", "THB": "฿", "EUR": "€", "GBP": "£", "CNY": "CN¥",
     "AUD": "A$", "CAD": "C$", "NZD": "NZ$", "MYR": "RM", "IDR": "Rp",
-    "VND": "₫", "PHP": "₱", "INR": "₹",
+    "VND": "₫", "PHP": "₱", "INR": "₹", "TRY": "₺",
 }
 _SIGN_CODES = {
     "NT$": "TWD", "HK$": "HKD", "S$": "SGD", "US$": "USD", "A$": "AUD",
     "AU$": "AUD", "NZ$": "NZD", "C$": "CAD", "CA$": "CAD", "CAN$": "CAD", "¥": "JPY",
     "￥": "JPY", "₩": "KRW", "฿": "THB", "€": "EUR", "£": "GBP",
-    "RM": "MYR", "Rp": "IDR", "₫": "VND", "₱": "PHP", "₹": "INR",
+    "RM": "MYR", "Rp": "IDR", "₫": "VND", "₱": "PHP", "₺": "TRY", "₹": "INR",
     "円": "JPY", "원": "KRW", "บาท": "THB", "baht": "THB",
 }
 _LOCAL_SIGNS = {"CNY": r"(?:CN|RMB)?[¥￥]|元", "SEK": r"\bkr\b\.?", "DKK": r"\bkr\b\.?", "NOK": r"\bkr\b\.?", "PLN": "zł", "CZK": "Kč",
-                "HUF": r"\bFt\b", "CHF": r"\bS?Fr\b\.?"}
+                "HUF": r"\bFt\b", "CHF": r"\bS?Fr\b\.?", "TRY": r"\bTL\b"}
 _NUM = r"\d[\d,]*(?:\.\d+)?"
 _MONEY = re.compile(
     rf"(?P<bound>≤|≥|<|>|under|below|up to|over|above|ต่ำกว่า|ไม่เกิน|มากกว่า)?\s*"

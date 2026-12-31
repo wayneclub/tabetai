@@ -87,14 +87,14 @@ def _label(text):
     return match.group(1).strip(" ・、,，/.-–~〜～:：") if match else None
 
 
-AM_PM = re.compile(r"(\d{1,2}):(\d{2})\s*([ap])\.?m\.?", re.I)
+AM_PM = re.compile(r"(?<![\d:])(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?m\.?(?![a-z])|(noon|midnight))", re.I)
 
 
 def _am_pm(text):
-    """Yelp and friends list 5:00 PM - 11:00 PM; the span reader wants 17:00 - 23:00."""
+    """Yelp and friends list 5:00 PM - 11:00 PM, Zomato 8am – 12midnight; the span reader wants 17:00 - 23:00."""
     def swap(m):
-        hour = int(m[1]) % 12 + (12 if m[3].lower() == "p" else 0)
-        return f"{hour:02d}:{m[2]}"
+        hour = int(m[1]) % 12 + (12 if (m[3] or m[4]).lower() in ("p", "noon") else 0)
+        return f"{hour:02d}:{m[2] or '00'}"
     return AM_PM.sub(swap, text)
 
 

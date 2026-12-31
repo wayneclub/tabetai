@@ -623,6 +623,18 @@ class ZomatoClient:
         return data if isinstance(data, list) else []
 
 
+def _area_genre(area: str, genre: str) -> str | None:
+    """District, then cuisine. "Al Barsha, Dubai" names its city last."""
+    return " / ".join(part for part in (area.split(",")[0].strip(), genre) if part) or None
+
+
+def _per_guest(place: dict[str, Any], amount: float | None) -> None:
+    """The price as every other platform states it. Zomato writes "AED 470 for two people (approx.) with alcohol"."""
+    if amount:
+        place["price_min"] = place["price_max"] = round(amount)
+        place["price_text"] = place["average_price_text"] = f"{place.get('currency') or 'AED'} {round(amount):,}"
+
+
 def _parse_search_item(item: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(item, dict) or item.get("type") != "restaurant":
         return None
@@ -675,22 +687,17 @@ def _parse_search_item(item: dict[str, Any]) -> dict[str, Any] | None:
         "rating_scale": 5,
         "reviews": reviews,
         "genre": genre,
+        "cuisine": genre or None,
         "cuisines": cuisines,
         "area": area_name,
+        "area_genre": _area_genre(area_name, genre),
         "address": address,
         "photo_url": photo_url,
-        "price_text": cft_text or cfo_text,
+        "price_for_two": cft_text,
         "currency": currency,
         "opening_hours": timing_text,
     }
-    if cfo_val is not None:
-        row["average_price_text"] = cfo_text
-        row["price_min"] = cfo_val
-        row["price_max"] = cfo_val
-    elif cft_val is not None:
-        per_one = int(round(cft_val / 2))
-        row["price_min"] = per_one
-        row["price_max"] = per_one
+    _per_guest(row, cfo_val if cfo_val is not None else cft_val and cft_val / 2)
     return row
 
 
@@ -801,7 +808,7 @@ def parse_detail(data: dict[str, Any], slug: str, locale: str | None = None) -> 
 
     address = str(contact.get("address") or "").strip()
     locality = str(contact.get("locality_verbose") or contact.get("city_name") or "").strip()
-    telephone = str((contact.get("phoneDetails") or {}).get("phoneStr") or "").strip() or None
+    telephone = str((contact.get("phoneDetails") or {}).get("phoneStr") or "").split(",")[0].strip() or None
 
     geo: dict[str, float] | None = None
     try:
@@ -880,24 +887,24 @@ def parse_detail(data: dict[str, Any], slug: str, locale: str | None = None) -> 
         "rating_scale": 5,
         "reviews": reviews,
         "genre": genre,
+        "cuisine": genre or None,
         "cuisines": cuisines,
         "area": locality,
+        "area_genre": _area_genre(locality, genre),
         "address": address,
         "telephone": telephone,
         "geo": geo,
         "photo_url": hero_photos[0] if hero_photos else None,
         "hero_photo_urls": hero_photos,
-        "price_text": cft_text,
+        "price_for_two": cft_text,
         "currency": currency,
+        "hours": "\n".join(hour_parts) or None,  # `timing_desc` only says when it opens next
         "opening_hours": opening_hours,
         "accepted_payments": accepted_payments,
         "highlights": highlights,
         "offers": offers,
     }
-    if cft_val is not None:
-        per_one = int(round(cft_val / 2))
-        detail["price_min"] = per_one
-        detail["price_max"] = per_one
+    _per_guest(detail, cft_val and cft_val / 2)
     return detail
 
 

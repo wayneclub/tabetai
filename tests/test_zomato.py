@@ -93,6 +93,9 @@ class TestZomatoParsing(unittest.TestCase):
         self.assertEqual(first["reviews"], 105)
         self.assertEqual(first["currency"], "AED")
         self.assertEqual(first["price_min"], 110)
+        self.assertEqual((first["price_text"], first["average_price_text"]), ("AED 110", "AED 110"))  # for one guest, as elsewhere
+        self.assertEqual(first["price_for_two"], "AED 270 for two")
+        self.assertEqual(first["area_genre"].split(" / ")[1], first["cuisine"])
         self.assertTrue(first["photo_url"].startswith("https://b.zmtcdn.com/"))
         self.assertNotIn("?", first["photo_url"])
 
@@ -213,6 +216,29 @@ class TestZomatoAdapter(unittest.TestCase):
             gal = cat.gallery("https://www.zomato.com/dubai/jones-the-grocer-al-barsha/info")
             self.assertEqual(len(calls), before)
             self.assertEqual(gal, info["hero_photo_urls"])
+
+    def test_the_shortlist_reads_only_the_page_that_identifies_the_place(self):
+        calls: list[str] = []
+        cat = adapter.ZomatoCatalog(client.ZomatoClient(opener=self._make_opener(calls)))
+        row = {"provider": "zomato", "url": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/info", "name": "Jones", "rating": 4.4, "reviews": 90,
+               "price_text": "AED 110"}
+        with patch.object(client._DISK, "read", return_value=None), patch.object(client._DISK, "write"):
+            info = cat.enrich_shortlist(row, "en")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(info["price_text"], "AED 110")
+            self.assertTrue(info["geo"] and info["telephone"] and info["hours"] and info["_detail_deferred"])
+            self.assertEqual((info["rating"], info["reviews"]), (4.4, 90))  # the list's own, which ranked it
+            pages = []
+            whole = cat.enrich(row, "en", on_details=pages.append)
+        self.assertEqual([("reviews_recent" in page, "menu" in page) for page in pages], [(False, False), (True, False)])
+        self.assertTrue(whole["menu_sections"])
+
+    def test_a_shortlisted_place_without_its_page_keeps_the_list_row(self):
+        cat = adapter.ZomatoCatalog(client.ZomatoClient())
+        row = {"provider": "zomato", "url": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/info", "name": "Jones", "rating": 4.4, "reviews": 90}
+        with patch.object(cat._client, "get_page", side_effect=TimeoutError()):
+            info = cat.enrich_shortlist(row, "en")
+        self.assertEqual((info["name"], info["rating"], info["_detail_deferred"]), ("Jones", 4.4, True))
 
     def test_listing_uses_search_home_when_sorted_and_booking_check_is_live(self):
         calls: list[str] = []

@@ -27,6 +27,11 @@ class WeekHoursTest(TestCase):
                      " 【4人以上團體預約說明】 僅能在開店時間（11:00/17:00）進行。"):
             self.assertEqual(week_hours(days + note, market="JP")[0], [(list(range(7)), [("11:00", "23:00")])], note)
 
+    def test_clocks_without_minutes_and_noon_and_midnight(self):
+        for text, span in (("Sun-Sat: 12noon – 2am", ("12:00", "02:00")), ("Sun-Sat: 8am – 12midnight", ("08:00", "00:00")),
+                           ("Sun-Sat: 4PM - 3AM", ("16:00", "03:00"))):
+            self.assertEqual(read(text, "AE")[0], [(ALL, [span])], text)
+
     def test_every_platform_format(self):
         lunch, dinner = ("12:00", "15:00"), ("18:30", "22:00")
         cases = {

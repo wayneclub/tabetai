@@ -98,6 +98,7 @@ class ZomatoCatalog(ReviewList):
     accepts_preferences = True
     detail_has_photos = True
     menus_apart = True
+    progressive_detail = True
 
     def __init__(self, zomato_client: client.ZomatoClient | None = None):
         self._client = zomato_client or client.ZomatoClient()
@@ -247,7 +248,25 @@ class ZomatoCatalog(ReviewList):
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
 
-    def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
+    def _facts(self, slug: str, locale: str) -> dict[str, Any]:
+        """The info page: position, phone, hours, price and photos."""
+        data = self._client.get_page(f"/{slug}/info", locale=locale, cache_s=reading.PAGE_S)
+        return client.parse_detail(data, slug, locale=locale)
+
+    def enrich_shortlist(self, venue, locale="en", *, on_photos=None, **_):
+        """The list has no position or phone, so only the info page shows that another platform has the same restaurant.
+
+        Zomato answers one request at a time, in over a second. Reviews and menu wait for the few places shown."""
+        listed = super().enrich_shortlist(venue, locale, on_photos=on_photos)
+        slug = client.slug_of(venue.get("url"))
+        facts, _ = optional(lambda: self._facts(slug, locale), {}) if slug else ({}, True)
+        # The list ranked the place with its own figures, and only the list has a price for one guest.
+        kept = ("rating", "reviews", "price_min", "price_max", "price_text", "average_price_text")
+        return {**listed, **{k: v for k, v in facts.items() if v not in (None, "", []) and not (k in kept and listed.get(k))}}
+
+    enrich_for_ranking = enrich_shortlist
+
+    def detail(self, url: str, locale: str = "en", *, on_details=None) -> dict[str, Any]:
         slug = client.slug_of(url)
         if not slug:
             return {}
@@ -255,12 +274,25 @@ class ZomatoCatalog(ReviewList):
         if cache_key in self._detail_cache:
             return dict(self._detail_cache[cache_key])
 
-        data = self._client.get_page(f"/{slug}/info", locale=locale, cache_s=reading.PAGE_S)
-        info = client.parse_detail(data, slug, locale=locale)
+        info = self._facts(slug, locale)
         if not info.get("name"):
             return info
+        arrived = on_details or (lambda page: None)
+        arrived(dict(info))
 
         failed: list[str] = []
+
+        rev_data, rev_ok = optional(
+            lambda: self._client.get_page(f"/{slug}/reviews", locale=locale, cache_s=reading.PAGE_S),
+            None,
+        )
+        if not rev_ok:
+            failed.append("reviews")
+        elif rev_data:
+            info["reviews_recent"] = client.parse_reviews(rev_data)
+            if audit := audit_reviews(review_records(rev_data)):
+                info["review_integrity"] = {"zomato": audit}
+        arrived(dict(info))
 
         menu_data, menu_ok = optional(
             lambda: self._client.get_page(f"/{slug}/menu", locale=locale, cache_s=reading.PAGE_S),
@@ -273,17 +305,6 @@ class ZomatoCatalog(ReviewList):
             info["menu"] = parsed_menu["menu"]
             info["menu_sections"] = parsed_menu["menu_sections"]
             info["menu_board_urls"] = parsed_menu["menu_board_urls"]
-
-        rev_data, rev_ok = optional(
-            lambda: self._client.get_page(f"/{slug}/reviews", locale=locale, cache_s=reading.PAGE_S),
-            None,
-        )
-        if not rev_ok:
-            failed.append("reviews")
-        elif rev_data:
-            info["reviews_recent"] = client.parse_reviews(rev_data)
-            if audit := audit_reviews(review_records(rev_data)):
-                info["review_integrity"] = {"zomato": audit}
 
         if failed:
             info["read_failed"] = failed
@@ -317,11 +338,12 @@ class ZomatoCatalog(ReviewList):
         include_gallery: bool = True,
         menu_mode: str = "always",
         meal: str | None = None,
+        on_details=None,
     ) -> dict[str, Any]:
         target = row.get("url") or row.get("slug") or row.get("id") or ""
-        info = self.detail(str(target), locale=locale)
+        info = self.detail(str(target), locale=locale, on_details=on_details)
         merged = {**row, **{k: v for k, v in info.items() if v is not None}}
-        if menu_mode != "never" and not merged.get("menu_sections") and not merged.get("menu"):
+        if menu_mode != "never" and "menu_sections" not in info and "menu" not in (info.get("read_failed") or ()):
             loaded = self.menus(merged, locale=locale)
             merged.update(loaded)
         if include_gallery and not merged.get("hero_photo_urls"):
