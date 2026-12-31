@@ -237,6 +237,14 @@ _ABROAD = {
     "dim sum": ("港式點心", "딤섬"), "japanese fusion": ("日式創意料理", "일식 퓨전"), "korean fusion": ("韓式創意料理", "한식 퓨전"),
     "chinese tea house": ("中式茶館", "중국 찻집"), "tea house": ("茶館", "찻집"), "bakery": ("麵包店", "베이커리"),
 }
+# What a guest calls those cuisines, without 料理, 菜 or 요리 at the end: the English word a search abroad needs.
+ABROAD_WORDS = {_key(re.sub(r"(?:料理|菜|\s*요리)$", "", name)): word for word, names in _ABROAD.items() for name in names}
+ABROAD_WORDS.update({name: word for word, names in {
+    "portuguese": "葡萄牙 葡國 葡国 葡式 포르투갈", "dutch": "荷蘭 荷兰 네덜란드", "belgian": "比利時 比利时 벨기에", "swiss": "瑞士",
+    "swedish": "瑞典 스웨덴", "polish": "波蘭 波兰 폴란드", "moroccan": "摩洛哥 모로코", "middle eastern": "中東 中东 중동",
+    "ethiopian": "衣索比亞 埃塞俄比亚 에티오피아", "brazilian": "巴西 브라질", "argentinian": "阿根廷 아르헨티나", "australian": "澳洲 호주",
+    "british": "英國 英国 英式", "greek": "希臘 希腊 希臘式", "scandinavian": "北歐 北欧", "austrian": "奧地利 奥地利",
+}.items() for name in names.split()})
 _OTHER_NAMES = {"steakhouse": "steak", "steak house": "steak", "barbecue": "bbq", "burger": "hamburger", "burgers": "hamburger", "taco": "tacos",
                 "fish and seafood": "seafood", "seafood donburi": "kaisen-don (seafood bowl)", "chicken": "chicken dishes",
                 "japanese": "japanese cuisine", "dessert": "sweets", "coffee shop": "cafe", "café": "cafe", "gastropub": "pub"}

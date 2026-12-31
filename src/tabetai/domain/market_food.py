@@ -105,9 +105,24 @@ def market_genre(text, market):
     key = BUNDLED.identify(text, market)
     if key == text.strip() and key not in BUNDLED.entities and key not in CUISINES:
         key = BUNDLED.query_ids.get(market, {}).get(_fold(text), key)
+    if market not in _READS_CHINESE and not known_genre(key):
+        stem = _CUISINE_END.sub("", text.strip())
+        key = next((found for word in (stem + "料理", stem + "菜") if known_genre(found := BUNDLED.identify(word, market))), None
+                   ) or _abroad_word(text) or key
     if market == "TW" and key == "grilled_meat" and text in ("燒肉", "烧肉"):
         return BUNDLED.word(key, market)
     return key
+
+
+# Where a Chinese or Korean word is itself the best search text.
+_READS_CHINESE = frozenset({"TW", "HK", "MO", "CN", "KR"})
+_CUISINE_END = re.compile(r"(?:餐廳|餐厅|料理|菜|요리)$")
+
+
+def _abroad_word(text):
+    """The English word for a country's food that only labels abroad name: 葡萄牙菜 -> portuguese."""
+    from tabetai.domain.labels import ABROAD_WORDS
+    return ABROAD_WORDS.get(_CUISINE_END.sub("", _fold(text)).strip())
 
 
 def known_genre(genre):

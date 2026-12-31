@@ -14,6 +14,13 @@ from tabetai.providers.clients.naver import search_text
 
 
 class MarketFoodTest(unittest.TestCase):
+    def test_a_cuisine_named_in_chinese_is_searched_in_english_abroad(self):
+        from tabetai.domain.market_food import market_genre
+        for word, genre in (("德國菜", "german"), ("葡國菜", "portuguese"), ("印尼菜", "indonesian"), ("포르투갈 요리", "portuguese")):
+            self.assertEqual(market_genre(word, "DE"), genre, word)
+        # In Macau or Taiwan the Chinese words are what shops are listed under.
+        self.assertEqual([market_genre("葡國菜", market) for market in ("MO", "TW")], ["葡國菜", "葡國菜"])
+
     def test_destination_before_aliases(self):
         for command in ("search", "recommend", "prewarm"):
             for area, word, expected in (

@@ -30,9 +30,9 @@ class DestinationTests(TestCase):
                 self.assertEqual(ctx["area"], area)
 
     def test_a_lone_keyword_abroad_is_the_food(self):
-        for area, market, word in (("Jakarta", "ID", "nasi goreng"), ("London", "GB", "英國菜")):
+        for area, market, word, genre in (("Jakarta", "ID", "nasi goreng", "nasi goreng"), ("London", "GB", "英國菜", "british")):
             args = parse_args(["recommend", "--area", area, "--market", market, "--keyword", word, "--muse-assist", "x", "--lang", "zh-TW"])
-            self.assertEqual((args.genre, args.keyword), (word, None))
+            self.assertEqual((args.genre, args.keyword), (genre, None))
         args = parse_args(["recommend", "--area", "London", "--market", "GB", "--keyword", "英國菜"])
         self.assertEqual(args.keyword, "英國菜")
 
