@@ -40,7 +40,7 @@ Summary (ko): 여행지 통화로 1인당 예산을 설정하고 여러 플랫�
 
 ### Fixed
 
-- Sharing the website on a phone now shows the whole Tabi logo instead of a cropped slice of it.
+- Sharing the website on a phone now shows the whole Tabi logo, name included, instead of a cropped slice of it.
 - A wrong website address now lands on a friendly page with links home instead of a bare error.
 - Grab Dine Out listings now reach multi-platform searches in Singapore, Malaysia, Indonesia and Thailand.
 - A starting price alone no longer proves that a meal fits the budget. Unknown prices and dollar-sign tiers do not rule out a restaurant.

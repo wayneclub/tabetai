@@ -16,7 +16,7 @@ SITE_ORIGIN = "https://tabetai.wayneclub.com"
 # repository: the favicons and social preview (tools/make_favicons.py) and
 # the changelog pages (tools/changelog_pages.py).
 GENERATED = frozenset(
-    ["favicon.ico", "assets/brand/social-preview-v2-1280x640.png"]
+    ["favicon.ico", "assets/brand/social-preview-v3-1280x640.png"]
     + [f"assets/brand/logo-icon-{size}.png"
        for size in (16, 32, 48, 180, 192, 512)])
 GENERATED_DIRS = ("changelog/",)

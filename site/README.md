@@ -52,11 +52,14 @@ or accessibility support is lost, it stops and the previous site stays live.
   `CHANGELOG.md` and the published GitHub Releases, and is not committed. It reuses
   the header and footer of the about pages. To preview it, run the tool with the
   tags to show. It is left out of `sitemap.xml`; crawlers reach it from the footer.
-- The social preview is served as `social-preview-v2-1280x640.png`, rendered
+- The social preview is served as `social-preview-v3-1280x640.png`, rendered
   during the deploy from `social-preview-1280x640.svg`. Keep everything that
   matters inside the central 640x640 square: phones crop the wide image to
-  that square in share sheets. Rename the PNG when the art changes so phones
-  fetch the new one instead of a cached copy.
+  that square in share sheets. The wordmark must stay outlined paths, never
+  live `<text>`: the deploy runner has no CJK font and renders text as tofu
+  boxes. Rename the PNG when the art changes so phones fetch the new one
+  instead of a cached copy, and render it locally to check both the wide
+  image and its center-square crop before pushing.
 - `404.html` is the branded page for unknown paths. It is not in the sitemap.
 
 <!-- liquid glass phone window sync: 887693e -->

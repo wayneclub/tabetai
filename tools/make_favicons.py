@@ -2,8 +2,10 @@
 
 Google search results need a square raster favicon (PNG/ICO, at least 48px);
 an SVG-only icon shows as the generic globe. The social preview PNG is
-rendered from social-preview-1280x640.svg; its v2 filename keeps phones from
-showing a cached copy of the old wide lockup. The generated files are build
+rendered from social-preview-1280x640.svg; its v3 filename keeps phones from
+showing a cached copy of an older preview. The wordmark in that SVG is
+outlined paths, not live text: the deploy runner has no CJK font, so text
+rendered there as tofu boxes. The generated files are build
 artifacts created during the Pages deploy, so they are not committed.
 """
 from pathlib import Path
@@ -17,7 +19,7 @@ SRC = ROOT / "site" / "assets" / "brand" / "favicon.svg"
 APPLE_SRC = ROOT / "site" / "assets" / "brand" / "logo-icon.svg"
 SIZES = (16, 32, 48, 180, 192, 512)
 SOCIAL_SRC = SRC.with_name("social-preview-1280x640.svg")
-SOCIAL_PNG = SRC.with_name("social-preview-v2-1280x640.png")
+SOCIAL_PNG = SRC.with_name("social-preview-v3-1280x640.png")
 
 
 def main() -> None:

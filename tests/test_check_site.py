@@ -53,10 +53,17 @@ class CheckSiteTest(unittest.TestCase):
                         problems)
 
     def test_missing_preview_image_is_reported(self):
-        self.edit("social-preview-v2-1280x640.png", "social-preview-gone.png")
+        self.edit("social-preview-v3-1280x640.png", "social-preview-gone.png")
         problems = check_site.check(self.site)
         self.assertTrue(any("social-preview-gone.png" in p for p in problems),
                         problems)
+
+    def test_social_preview_wordmark_is_outlined(self):
+        # The deploy runner has no CJK font; live <text> in the social
+        # preview SVG renders there as tofu boxes. Keep it outlined.
+        svg = (ROOT / "site/assets/brand/social-preview-1280x640.svg").read_text(
+            encoding="utf-8")
+        self.assertNotIn("<text ", svg)
 
     def test_deploy_generated_paths_are_not_broken_links(self):
         # favicon.ico, the logo PNGs, the social preview and /changelog/ are
