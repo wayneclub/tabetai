@@ -212,7 +212,10 @@ Run `node infra/index/check.mjs` for the offline withdrawal probe.
 - **The name on the map.** When no row has the typed name, one row with the same words counts, or one with the same first
   and last word in Chinese and Japanese. Two such rows ask the user which branch. In Korea an English name is searched
   again in English. When only one of several branches has exactly the typed name, it is taken. A namesake more than 100 km from the city is refused.
-- **A name the map does not know** is looked up on the booking platforms. The result has `identity.confirmed: false`.
+- **A name the map does not know** is asked on every booking platform at once. Pages that are proven to be one place
+  confirm each other, and `identity.agreed` names them. The map is asked again with the platform's own name and address:
+  one phone at one spot and a shared word of the name are enough there. Two places of the name are listed for the user.
+  Only a place that a single source knows has `identity.confirmed: false`.
 - **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
   the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
   of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.

@@ -126,6 +126,7 @@ def _own_bar(place, row):
 
 
 _ONE_DOOR_M = 15
+_ONE_PLOT_M = 300
 _ONE_DISTRICT_M = 2000
 _OTHER_CITY_M = 100_000
 
@@ -149,6 +150,10 @@ def _same_abroad(place, row):
             _begins(a, b) or _main_part(a, b, f"{place.get('address')} {row.get('address')}") for a in names(place) for b in names(row)):
         return True
     spots = [{k: v for k, v in one.items() if k not in ("address", "address_ko")} for one in (place, row)]
+    plots = [set(re.findall(r"(?<![\d/])\d+/\d+(?![\d/])", one.get("address") or "")) for one in (place, row)]
+    if (plots[0] & plots[1] and apart is not None and apart <= _ONE_PLOT_M and (not all(phones) or same_phone(*phones))
+            and not identity_conflict(*spots) and any(_begins(a, b) for a in names(place) for b in names(row))):
+        return True  # "21/100 South Sathon Road": a hotel is large, and each site puts its pin elsewhere on it
     alike = any(_core(a) == _core(b) for a in names(place) for b in names(row))
     if apart is None or apart > SAME_SPOT_M or identity_conflict(*spots):
         # Some lists give the middle of the district. One phone and one name are the better proof.
@@ -160,8 +165,8 @@ def _same_abroad(place, row):
 
 def _begins(a, b):
     """Whether one name is the other with more words after it. A single word is too little for that."""
-    a, b = sorted((_core(label) for label in (a, b)), key=len)
-    return a == b or len(a) > 1 and b[:len(a)] == a
+    pairs = (sorted((read(label) for label in (a, b)), key=len) for read in (_core, _words))  # with and without "@ Sample Hotel"
+    return any(a == b or len(a) > 1 and b[:len(a)] == a for a, b in pairs)
 
 
 def _core(name):
@@ -243,11 +248,87 @@ def _named_abroad(cat, name, area, market, locale):
         if not _in_another_city(cat, found[0], area, market, locale):
             return found[0]
         found = plausible = []
-    error = ValueError(_BRANCH if found else f"Restaurant {name!r} was not found")
-    error.payload = {"error": str(error), "places": [{key: row.get(key) for key in ("name", "address", "url")} for row in plausible or rows],
+    raise _which(_BRANCH if found else f"Restaurant {name!r} was not found", plausible or rows)
+
+
+def _which(message, rows):
+    """The error that names the places to choose from."""
+    error = ValueError(message)
+    error.payload = {"error": message, "places": [{key: row.get(key) for key in ("name", "address", "url")} for row in rows],
                      "next_step": "Run it again with --url of the right one and the same --area. Ask the user only when the "
                                   "address does not settle it. No match here is not proof of no seats."}
-    raise error
+    return error
+
+
+_ASK_S = 8
+
+
+def _agreed(name, area, providers, primary, locale, market):
+    """({platform: its page}, the fullest one first) for a name that the map does not know, or None.
+
+    Every platform is asked for the name. Pages that are proven to be one place speak for each other. Two places of
+    this name are for the user to choose from."""
+    def ask(pname):
+        catalog = providers[pname][0]
+        try:
+            rows = [row for row in catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
+                    if similar_name(row.get("name"), name)]
+            rows = [row for row in rows if _words(row["name"]) == _words(name)] or rows
+            pages = [{**row, **{k: v for k, v in catalog.detail(row["url"], locale).items() if v not in (None, "", [], {})},
+                      "url": row["url"], "listed": row["name"]} for row in rows[:3]]
+        except (OSError, RuntimeError, ValueError):
+            pages = []
+        return pname, {}, pages, None
+
+    asked = [p for p, (catalog, _) in providers.items() if p != primary and callable(getattr(catalog, "search", None))]
+    found = [(pname, page) for pname, _, pages, _ in _gather(asked, ask, (_ASK_S, _ASK_S)) for page in pages or ()]
+    facts = [sum(bool(page.get(key)) for key in ("address", "telephone", "geo")) for _, page in found]
+    if any(facts):  # a page without any of them can neither prove nor deny
+        found = [one for one, count in zip(found, facts) if count]
+    places = []
+    for pname, page in found:
+        place = next((place for place in places if any(_same_abroad(known, page) for _, known in place)), None)
+        if place is None:
+            places.append(place := [])
+        place.append((pname, page))
+    named = [place for place in places if any(_words(page["listed"]) == _words(name) for _, page in place)]
+    places = named if len(named) == 1 else places
+    if len(places) > 1:
+        raise _which(_BRANCH, [place[0][1] for place in places])
+    if not places:
+        return None
+    lead = max(places[0], key=lambda one: sum(bool(one[1].get(key)) for key in ("address", "telephone", "geo")))
+    return dict([lead, *(one for one in places[0] if one[0] != lead[0])])
+
+
+def _on_the_map(page, cat, area, market, locale):
+    """The map's row for a place that a platform describes, under whatever name the map has for it."""
+    try:
+        rows = cat.search(SearchQuery(area=area, keyword=" ".join(filter(None, (page["name"], page.get("address")))),
+                                      market=market, locale=locale, limit=5))
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return next((row for row in rows if _same_abroad(page, row)), None) or next(
+        (row for at, row in enumerate(rows[:3]) if _described(page, row, first=at == 0)), None)
+
+
+def _described(page, row, first=True):
+    """Whether the map's answer to a name and address is that place, although the names are too different to compare.
+
+    With one phone, one word of the name is enough: "樣本飯店 GUSTO 義大利餐廳" is "Gusto Italian Restaurant". Without a
+    phone, or below the first answer, all the words of one name have to be in the other. Words of the address, of a hotel and for a kind do not count."""
+    apart = distance_m(page.get("geo"), row.get("geo"))
+    phones = page.get("telephone"), row.get("telephone")
+    if apart is None or apart > SAME_SPOT_M or all(phones) and not same_phone(*phones) or _own_bar(page, row):
+        return False
+    here = set(_words(f"{page.get('address')} {row.get('address')}")) | _KIND_WORDS
+    a, b = ([word for word in _core(one["name"]) if word not in here and not _HOTEL.search(word)] for one in (page, row))
+    in_b, in_a = ([word in "".join(other) for word in own if len(word) > 3 or not word.isascii()] for own, other in ((a, b), (b, a)))
+    enough = any if first and all(phones) else all
+    return bool(in_b and enough(in_b) or in_a and enough(in_a))
+
+
+_HOTEL = re.compile(r"hotel|飯店|酒店|호텔|โรงแรม")
 
 
 def _find_abroad(target, cat, area, market, locale):
@@ -376,6 +457,9 @@ class _BookingComparison:
         self.links = links
         self.patience = patience
         self.pages = {}
+        self.agreed = []  # platforms that found the same place by its name alone
+        self.described = None  # the platform's page that led to the place on the map
+        self.on_map = None  # the map's page of a place that it writes in quite another way
 
     def execute(self):
         self.identify()
@@ -419,17 +503,22 @@ class _BookingComparison:
             self.primary_url = self.info.get("url") or url
         elif self.market != "JP":
             try:
-                picked = _named_abroad(primary_cat, name, self.area, self.market, self.locale)
-            except ValueError as error:
+                picked, page = _named_abroad(primary_cat, name, self.area, self.market, self.locale), None
+            except (OSError, RuntimeError, ValueError) as error:
                 # The map may write the name in another way than the platform where the user read it.
-                found = None if error.args[0] == _BRANCH else _stand_in(name, self.area, self.providers, self.primary, self.locale, self.market)
+                found = None if error.args[:1] == (_BRANCH,) else _agreed(name, self.area, self.providers, self.primary, self.locale, self.market)
                 if not found:
                     raise
-                self.failure = error
-                self.lead, picked = found
-                page = picked
-            else:
-                page = primary_cat.detail(picked["url"], self.locale)
+                self.agreed = list(found)
+                self.links = {**{pname: page["url"] for pname, page in found.items()}, **(self.links or {})}
+                page = found[self.agreed[0]]
+                picked = _on_the_map(page, primary_cat, self.area, self.market, self.locale)
+                if picked and _same_abroad(page, picked):
+                    self.described, page = page, None
+                else:
+                    self.on_map = picked if self.providers[self.primary][1] is None else None
+                    self.failure, self.lead, picked = error, self.agreed[0], page
+            page = page or primary_cat.detail(picked["url"], self.locale)
             alias = picked["name"] if picked["name"] != page.get("name") else picked.get("venue_alias")
             self.info = {**picked, **{k: v for k, v in page.items() if v not in (None, "", [], {})}, **({"venue_alias": alias} if alias else {})}
             self.target = {key: self.info.get(key) for key in ("name", "address", "telephone", "geo")}
@@ -474,6 +563,8 @@ class _BookingComparison:
             return found if found or link else _find_match(self.target, cat, self.area, self.locale)
         found = linked_match(self.target, cat, known, self.locale, proven=_same_abroad) if known else None
         found = found or _find_abroad(self.target, cat, self.area, self.market, self.locale)
+        if not found and self.described:  # the map proved this page, which may say more about the place than the map does
+            found = _find_abroad(self.described, cat, self.area, self.market, self.locale)
         return {**found, **self._own_id(cat, found["url"]), "provider": pname, "proven": "page"} if found else None
 
     def _own_id(self, cat, url):
@@ -484,6 +575,8 @@ class _BookingComparison:
         cat, check_fn = self.providers[pname]
         matched = None
         try:
+            if self.on_map and pname == self.primary:
+                return pname, {"status": "identity_only", "provider": pname, "url": self.on_map["url"], "slots": [], "plans": []}, None, None
             if self.failure and pname == self.primary:
                 raise self.failure
             if check_fn is None:
@@ -611,6 +704,10 @@ class _BookingComparison:
         self.available = {offer["provider"] for offer in self.data["offers"] if offer["seats"]["state"] in eligible}
 
     def result(self):
+        # Every platform that has this very place speaks for it. Two of them prove what one name alone does not.
+        if self.agreed:
+            self.agreed += [name for name, result in self.results.items() if result["status"] in ("ok", "identity_only") and name not in self.agreed]
+        proven = len(self.agreed) > 1 or getattr(self.args, "place", None) or not self.failure
         return {
             **(
                 {
@@ -629,8 +726,9 @@ class _BookingComparison:
                     "note": f"The {self.primary} page could not be read. This place was found on {self.lead} by name alone. "
                     "Show the user its address and ask whether it is the right one before any booking.",
                 }
-                if self.failure and not getattr(self.args, "place", None)
-                else {"confirmed": True, "source": "earlier_read" if self.failure else self.primary}
+                if not proven
+                else {"confirmed": True, "source": self.lead if self.agreed else "earlier_read" if self.failure else self.primary,
+                      **({"agreed": self.agreed} if self.agreed else {})}
             ),
             "venue": {**self.target, **self.data},
             "date": self.args.date,

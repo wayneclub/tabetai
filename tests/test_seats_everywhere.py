@@ -269,10 +269,10 @@ class CompareAbroadTest(unittest.TestCase):
 
     def test_names_written_in_two_ways_are_one_place_at_one_door(self):
         phone = "+852 2000 2343"
-        for a, b in (("Roberto's Dubai", "Robertos Dubai"), ("Sample Zeen Restaurant", "Sample Zeen @ Grand Hotel"), ("Basil", "Basil at Grand Hotel"),
+        for a, b in (("Roberto's Dubai", "Robertos Dubai"), ("Sample Zeen Restaurant", "Sample Zeen @ Grand Hotel"), ("Basil", "Basil at Grand Hotel"), ("Basil Grand Hotel", "Basil @ Grand Hotel Kowloon"),
                      ("Sample Sutra Restaurant and Cafe", "Sample Sutra - Restaurant & Cafe"), ("Sample Café", "Sample Cafe")):
             with self.subTest(b):
-                self.assertTrue(_same_abroad(row(a, "a", telephone=phone), row(b, "b", telephone="9000 0001" if "Basil" in a else None)))
+                self.assertTrue(_same_abroad(row(a, "a", telephone=phone), row(b, "b", telephone="9000 0001" if a == "Basil" else None)))
                 far = {"lat": 22.3051, "lng": 114.1726}
                 self.assertFalse(_same_abroad(row(a, "a", telephone=phone), row(b, "b", geo=far)))
 
@@ -281,6 +281,14 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertTrue(_same_abroad(a, b))
         self.assertFalse(_same_abroad(a, {**b, "telephone": "2999 9999"}))
         self.assertFalse(_same_abroad(a, {**b, "name": "Other Grill"}))
+
+    def test_two_pins_on_one_large_plot(self):
+        pin = {"lat": 22.2958, "lng": 114.1726}  # 78 m away
+        a = row("Basil Grand Hotel", "a", address="Grand Hotel, 21/100 S Sample Rd", telephone="+852 2000 2343")
+        b = row("Basil @ Grand Hotel Kowloon", "b", address="21/100 South Sample Road", geo=pin)
+        self.assertTrue(_same_abroad(a, b))
+        self.assertFalse(_same_abroad(a, {**b, "address": "21/10 South Sample Road"}))
+        self.assertFalse(_same_abroad(a, {**b, "name": "Vertigo @ Grand Hotel Kowloon"}))
 
     def test_a_restaurant_is_not_its_own_bar(self):
         door = {"address": "8 Finance Street, Central"}
@@ -311,6 +319,36 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertIn("opentable", found["available_providers"])
         first = {"google_maps": providers["google_maps"], "sevenrooms": (Known([]), seats("19:00")), "opentable": providers["opentable"]}
         self.assertIn("opentable", compared(first, "google_maps", name="Sample The Steakhouse")["available_providers"])  # one has no search
+
+    def unknown_to_the_map(self, rows, *platforms, name="Sample Grill"):
+        """The answer when the map's own rows are not the typed name."""
+        providers = {"google_maps": (Pages(rows), None), **{pname: (Pages(found), seats("19:00")) for pname, found in platforms}}
+        return compared(providers, "google_maps", name=name)
+
+    def test_two_platforms_with_one_place_confirm_each_other(self):
+        phone = {"telephone": "+852 2000 2343", "address": "20 Nathan Road"}
+        both = self.unknown_to_the_map([], ("opentable", [row("Sample Grill", OPEN, **phone)]), ("inline", [row("Sample Grill @ Grand Hotel", INLINE, **phone)]))
+        self.assertEqual((both["identity"]["confirmed"], sorted(both["identity"]["agreed"])), (True, ["inline", "opentable"]))
+        self.assertEqual(sorted(both["available_providers"]), ["inline", "opentable"])
+        alone = self.unknown_to_the_map([], ("opentable", [row("Sample Grill", OPEN, **phone)]), ("inline", []))
+        self.assertFalse(alone["identity"]["confirmed"])
+
+    def test_two_places_of_one_name_are_for_the_user_to_choose(self):
+        there = {"lat": 22.3351, "lng": 114.1726}
+        with self.assertRaises(ValueError) as caught:
+            self.unknown_to_the_map([], ("opentable", [row("Sample Grill Central", OPEN, address="1 East Rd")]),
+                                    ("inline", [row("Sample Grill Mongkok", INLINE, address="9 West Rd", geo=there)]))
+        self.assertEqual([place["address"] for place in failure(caught.exception)["places"]], ["1 East Rd", "9 West Rd"])
+
+    def test_the_map_confirms_a_place_that_it_writes_in_another_way(self):
+        phone = {"telephone": "+852 2000 2343"}
+        ours = ("opentable", [row("樣本飯店 GUSTO 義大利餐廳", OPEN, address="20 Nathan Road", **phone)])
+        def check(theirs, **facts):
+            return self.unknown_to_the_map([row(theirs, MAP_URL, **facts)], ours, name="樣本飯店 GUSTO 義大利餐廳")["identity"]["confirmed"]
+        self.assertTrue(check("Gusto Italian Restaurant", **phone))
+        self.assertFalse(check("Gusto Italian Restaurant", telephone="+852 2999 9999"))
+        self.assertFalse(check("Other Italian Restaurant", **phone))  # the hotel's other restaurant
+        self.assertFalse(check("Gusto Italian Restaurant", geo={"lat": 22.3351, "lng": 114.1726}, **phone))
 
     def test_a_namesake_in_another_city_is_not_taken(self):
         class Map(Pages):
