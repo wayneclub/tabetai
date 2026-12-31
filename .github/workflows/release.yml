@@ -94,6 +94,17 @@ jobs:
             [ ! -s "$RUNNER_TEMP/compared.md" ] || cp "$RUNNER_TEMP/compared.md" "$RUNNER_TEMP/reason.md"
             exit "$code"
           fi
+      # The install bundle is what INSTALL.md downloads: only the files an
+      # install copies, so users never clone the whole repository.
+      - name: Build the install bundle
+        if: steps.prepare.outputs.version
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          echo "The install bundle could not be built." > "$RUNNER_TEMP/reason.md"
+          python3 tools/build_skill_bundle.py --host muse "$RUNNER_TEMP/tabetai-muse"
+          tar -czf "$RUNNER_TEMP/tabetai-muse-v$VERSION.tar.gz" \
+            -C "$RUNNER_TEMP/tabetai-muse" .
       - name: Commit the version
         id: commit
         if: steps.prepare.outputs.version && env.DRY_RUN != 'true'
@@ -121,7 +132,8 @@ jobs:
           echo "v$VERSION is committed but not published. The next automatic run publishes it." > "$RUNNER_TEMP/reason.md"
           # `current` may run after other commits: they belong to the next release.
           gh release create "v$VERSION" --target "$(git log -1 --format=%H -- VERSION)" \
-            --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest
+            --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest \
+            "$RUNNER_TEMP/tabetai-muse-v$VERSION.tar.gz"
       # A push or release made with the workflow's own token starts no other workflow.
       - name: Update the website's changelog page
         if: steps.commit.outputs.pushed
