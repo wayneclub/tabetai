@@ -48,6 +48,12 @@ class ListingTest(TestCase):
         rows, _ = listing("french", listed(1001, "French"), there, area="New York", market="US")
         self.assertEqual([r["id"] for r in rows], ["1001"])
 
+    def test_a_place_put_on_the_middle_of_the_city_needs_an_address_there(self):
+        rows = [{"id": name, "geo": {"lat": lat, "lng": 55.27}, "address": address} for name, lat, address in (
+            ("abu dhabi", 25.2, "Galleria Mall, Abu Dhabi"), ("dubai", 25.2, "DIFC, Dubai"), ("placed", 25.21, "Somewhere"))]
+        near = opentable._nearby(rows, {"lat": 25.2, "lng": 55.27}, "Dubai", "AE")
+        self.assertEqual([row["id"] for row in near], ["dubai", "placed"])
+
     def test_japan_is_asked_in_japanese(self):
         rows, terms = listing("sushi", area="銀座", market="JP")
         self.assertEqual((rows, terms), ([], [("寿司", "www.opentable.jp")]))

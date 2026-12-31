@@ -97,6 +97,7 @@ def _region_and_lang(value: str | None = None, locale: str = "tw") -> tuple[str,
 _SITES = {"JP": "www.opentable.jp", "US": "www.opentable.com"}
 _SAME_BLOCK_M = 300
 _NEARBY_M = 25_000  # the endpoint also names restaurants of other cities: Lucerne, 40 km away, for Zurich
+_PLACEHOLDER_M = 2
 # In Japan it fills a short list with places far away: Yokohama for 恵比寿. (a district, a city)
 _BESIDE_M = 1_200, 10_000  # next to platforms that do keep to the area
 _ALONE_M = 5_000, 15_000  # asked for by name, where so few book that a short ride still helps
@@ -690,6 +691,18 @@ def _listing_awards(awards) -> list[dict]:
     return found
 
 
+def _nearby(rows: list[dict], center: dict, area: str | None, market: str) -> list[dict]:
+    """Rows abroad near the asked area. One without a position of its own gets the middle of a city, so its address decides."""
+    near = [(row, distance_m(center, row["geo"])) for row in rows if row["geo"]]
+    asked = _area_word(area, market).casefold() if area and any(apart <= _PLACEHOLDER_M for _, apart in near) else ""
+
+    def there(row):
+        address = (row.get("address") or "").casefold()
+        return asked in address or address.rsplit(",", 1)[-1].strip() in asked
+
+    return [row for row, apart in near if apart <= _NEARBY_M and (apart > _PLACEHOLDER_M or there(row))]
+
+
 def _within(rows: list[dict], query: SearchQuery, reach: tuple[int, int]) -> list[dict]:
     center, district = _area_center(query.area), (area_path(query.area) or "").count("/") >= 2
     far = reach[0 if district or exact_point(query.area) else 1]
@@ -864,7 +877,7 @@ class OpenTableCatalog(VenueCatalog):
         center = _area_center(query.area, query.market)
         rows = None if self._google is not None else self._listings(query, center)
         if rows is None:
-            rows = self._named(query.keyword or _area_word(query.area, query.market), center, query.market)
+            rows = self._named(query.keyword or _area_word(query.area, query.market), center, query.market, query.area)
         if query.min_rating:
             rows = [row for row in rows if row.get("rating") is not None and row["rating"] >= query.min_rating]
         budget_max = query.budget_max if query.budget_max is not None else query.max_lunch_budget
@@ -992,7 +1005,7 @@ class OpenTableCatalog(VenueCatalog):
             if added == 0:
                 break
         if query.market != "JP":
-            rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
+            rows = _nearby(rows, center, query.area, query.market)
         elif not query.keyword:
             rows = _within(rows, query, _ALONE_M)
         for row in rows:
@@ -1083,7 +1096,7 @@ class OpenTableCatalog(VenueCatalog):
         rows = [row for row in rows if not (query.min_rating and row["rating"] and row["rating"] < query.min_rating)]
         return sorted(rows, key=lambda row: (-(row["rating"] or 0), -(row["reviews"] or 0)))
 
-    def _named(self, term: str, center: dict, market: str) -> list[dict]:
+    def _named(self, term: str, center: dict, market: str, area: str | None = None) -> list[dict]:
         """Restaurants that OpenTable suggests for a word near a position."""
         site = _SITES.get(market, _SITES["US"])
         variables = {"term": term.strip(), "latitude": center["lat"], "longitude": center["lng"], "useNewVersion": True}
@@ -1104,7 +1117,7 @@ class OpenTableCatalog(VenueCatalog):
             payload = _gql_query("Autocomplete", HASH_AUTOCOMPLETE, variables, host=site)
         rows = _parse_autocomplete_restaurants(payload, site)
         if market != "JP":
-            rows = [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= _NEARBY_M]
+            rows = _nearby(rows, center, area, market)
         return rows
 
     def counterpart(self, place: dict, market: str, locale: str = "tw") -> dict | None:

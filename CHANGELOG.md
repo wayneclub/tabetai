@@ -63,6 +63,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Eat App shows the neighbourhood as the area and keeps the whole address, and the opening hours of one day are no longer shown as those of the whole week. The same goes for Reztoran.
 - CoverManager booking pages say when your party is too small or too large, when the restaurant is closed that day and when it takes no online booking, instead of listing times you cannot book.
 - DISH booking pages with a long id work, and an empty day is no longer called full, because the page does not say so.
+- A search in Dubai no longer shows OpenTable restaurants that are in Abu Dhabi.
 - Zomato prices are per guest like on every other card, not the English line "AED 470 for two people (approx.)".
 - Prices in Turkish lira all use ₺, and cards in Turkey show the average spend that Google Maps states.
 - Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.
