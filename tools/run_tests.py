@@ -26,6 +26,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
 FILE_TIMEOUT = 300
+BLOCKED = "network access blocked: "
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "::", "", None}
 
 
@@ -51,6 +52,8 @@ def _block_network() -> list[str]:
         name = host.decode() if isinstance(host, bytes) else host
         if name not in LOCAL_HOSTS:
             attempts.append(str(name))
+            # Written at once: work left in the background may come after the verdict.
+            os.write(2, f"\n{BLOCKED}{name}\n".encode())
             raise NetworkBlocked(f"a unit test tried to reach {name}")
 
     def guarded_resolve(host, *args, **kwargs):
@@ -78,8 +81,6 @@ def _run_child(name: str) -> int:
     attempts = _block_network()
     suite = unittest.defaultTestLoader.discover(str(TESTS), pattern=name)
     result = unittest.TextTestRunner().run(suite)
-    if attempts:
-        print(f"network access blocked: {', '.join(sorted(set(attempts)))}", file=sys.stderr)
     return 0 if result.wasSuccessful() and not attempts else 1
 
 
@@ -98,6 +99,8 @@ def _run_file(name: str) -> tuple[str, int, int, float, str]:
         partial = error.stdout or b""
         output = partial.decode(errors="replace") if isinstance(partial, bytes) else partial
         code, output = 1, f"{output}\ntimed out after {FILE_TIMEOUT} seconds"
+    if BLOCKED in output:
+        code = code or 1
     count = re.search(r"^Ran (\d+) tests? in", output, re.MULTILINE)
     if count is None:
         code = code or 1

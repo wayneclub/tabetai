@@ -454,8 +454,11 @@ class TableCheckReadTest(Offline):
 
 class PrimaryDiscoveryTest(Offline):
     def test_primary_discovery_receives_only_supported_preferences(self):
+        from tabetai.application.recommendation.reading import Reader
+
         for name in ("ikyu", "tablecheck", "hotpepper", "tabelog"):
             with self.subTest(name=name), TemporaryDirectory() as directory, \
+                 patch.object(Reader, "background"), \
                  patch("tabetai.application.recommendation.candidates.discover_with_region",
                        side_effect=ValueError("discovery reached")) as discover:
                 response = self.command("recommend", "--provider", name, "--area", "ginza", "--budget", "6000",

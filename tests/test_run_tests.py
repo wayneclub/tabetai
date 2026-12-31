@@ -64,6 +64,22 @@ class RunTestsTest(TestCase):
         self.assertEqual(code, 1)
         self.assertIn("network access blocked: example.com", output)
 
+    def test_a_connection_after_the_verdict_still_fails_the_file(self):
+        code, output = self.run_suite(late="""
+            import threading, time
+
+            def connect():
+                time.sleep(0.5)
+                try:
+                    socket.create_connection(("example.com", 80), 1)
+                except BaseException:
+                    pass
+
+            threading.Thread(target=connect).start()
+        """)
+        self.assertEqual(code, 1, output)
+        self.assertIn("network access blocked: example.com", output)
+
     def test_a_server_on_this_machine_can_be_reached(self):
         code, output = self.run_suite(local="""
             with socket.create_server(("127.0.0.1", 0)) as server:
