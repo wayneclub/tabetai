@@ -347,6 +347,20 @@ class GoogleReserveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             yelp_adapter.reservation_url("ganji-san-francisco", date="2027-99-99")
 
+    def test_empty_html_returns_unknown_without_key_error(self):
+        result = google_reserve.availability(
+            "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
+            date="2027-01-02",
+            time="19:00",
+            party_size=2,
+            timezone="America/Los_Angeles",
+            fetch=lambda url, *, cache=True: "",
+        )
+        self.assertEqual(result["slots"], [])
+        self.assertEqual(result["availability_status"], "unknown")
+        self.assertEqual(result["availability_reason"], "slots_not_listed")
+        self.assertIsNone(result["slot_available"])
+
     def test_availability_with_date_resolves_timezone_when_omitted(self):
         calls = []
 

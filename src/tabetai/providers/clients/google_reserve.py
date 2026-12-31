@@ -129,7 +129,17 @@ def _timezone(ds0: list[Any] | None, attrs: dict[str, str]) -> tuple[str | None,
 def parse_reserve_html(page_html: str) -> dict[str, Any]:
     """Parse merchant metadata and available slots from a Reserve with Google page."""
     if not isinstance(page_html, str) or not page_html:
-        return {"slots": []}
+        return {
+            "merchant_id": None,
+            "merchant_name": None,
+            "partner": None,
+            "timezone": None,
+            "party_sizes": [],
+            "selected_party_size": None,
+            "max_date": None,
+            "slots": [],
+            "no_tables_shown": False,
+        }
     ds0 = _extract_ds0(page_html)
     attrs = {m.group(1): html_lib.unescape(m.group(2)) for m in _ATTR_RE.finditer(page_html)}
     tz_name, tz_info = _timezone(ds0, attrs)
