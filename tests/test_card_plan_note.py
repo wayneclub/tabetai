@@ -62,7 +62,8 @@ class PlanNoteTest(unittest.TestCase):
         closed, seated = (shown([{"date": "2099-01-05", "times": times}]) for times in ([], ["19:00"]))
         self.assertLess(closed.index("background-image:url('https://img.example/a.jpg"), closed.index("background-image:url('https://img.example/b.jpg"))
         self.assertNotIn("可訂時段", closed)
-        self.assertIn("可訂時段", seated)
+        self.assertIn('aria-label="可訂時段"', seated)
+        self.assertNotIn(">可訂時段<", seated)  # the calendar is open, with no button above it
 
     def test_a_place_too_far_to_walk_shows_kilometres(self):
         far, near = (card([], area_genre=f"Kita Sta. {metres}m / Cafe") for metres in (4117, 1900))

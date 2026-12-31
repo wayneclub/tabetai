@@ -14,14 +14,19 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): 搜尋火鍋、牛肉麵、牛肉湯、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，人數不能線上訂位時也會標明；也能用更多日本城鎮的名字搜尋；日本以外比較空位時，也會查餐廳官網的訂位頁；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
-Summary (zh-CN): 搜索火锅、牛肉面、牛肉汤、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，人数不能在线订位时也会标明；也能用更多日本城镇的名字搜索；日本以外比较空位时，也会查餐厅官网的订位页；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
-Summary (en): Searches for a dish such as hot pot, beef noodles, beef soup or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when your party size cannot be booked online. More towns in Japan can be searched by name. Outside Japan, comparing free tables also checks the booking page on the restaurant's own website. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
-Summary (ja): 火鍋、牛肉麺、牛肉スープ、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算や、24時間営業・祝日の営業時間が出るカードも増え、ネット予約できない人数のときはカードでわかります。日本の町の名前で探せる場所も増えました。海外の空席比較では、お店の公式サイトの予約ページも確認します。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
-Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용과 24시간 영업·휴일 영업시간이 나오는 카드도 늘었고, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. 이름으로 찾을 수 있는 일본 지역도 늘었어요. 일본 밖에서 빈자리를 비교할 때는 가게 공식 사이트의 예약 페이지도 확인해요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
+Summary (zh-TW): 搜尋火鍋、牛肉麵、牛肉湯、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，也會用 Google 地圖的時間判斷當時有沒有開，人數不能線上訂位時也會標明；小卡的空位月曆能切換週、月和年月；TheFork 的小卡會標出哪幾天、哪些時段有折扣，也看得到評論；也能用更多日本城鎮的名字搜尋；日本以外比較空位時，也會查餐廳官網的訂位頁；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
+Summary (zh-CN): 搜索火锅、牛肉面、牛肉汤、咖喱等料理的结果更准，也不会再因为重复的餐厅而失败；更多卡片会显示人均消费、24 小时营业和假期的营业时间，也会用 Google 地图的时间判断当时有没有开，人数不能在线订位时也会标明；卡片的空位日历能切换周、月和年月；TheFork 的卡片会标出哪几天、哪些时段有折扣，也看得到评论；也能用更多日本城镇的名字搜索；日本以外比较空位时，也会查餐厅官网的订位页；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
+Summary (en): Searches for a dish such as hot pot, beef noodles, beef soup or curry find better matches and no longer fail when a restaurant is listed twice, more cards show the average spend and the hours of holidays and of places open all day, and cards say when Google Maps lists the place as closed at your time or when your party size cannot be booked online. The seat calendar on a card turns by week, month and year. Cards from TheFork mark the days and times with a discount and show reviews. More towns in Japan can be searched by name. Outside Japan, comparing free tables also checks the booking page on the restaurant's own website. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
+Summary (ja): 火鍋、牛肉麺、牛肉スープ、カレーなど料理での検索がより正確になり、同じ店が重複しても失敗しなくなりました。平均予算や、24時間営業・祝日の営業時間が出るカードも増え、Googleマップの営業時間から希望の時間に開いているかもわかり、ネット予約できない人数のときはカードでわかります。カードの空席カレンダーは週・月・年で切り替えられます。TheFork のカードでは割引のある日と時間がわかり、口コミも読めます。日本の町の名前で探せる場所も増えました。海外の空席比較では、お店の公式サイトの予約ページも確認します。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
+Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 정확해지고, 같은 식당이 겹쳐도 실패하지 않아요. 평균 비용과 24시간 영업·휴일 영업시간이 나오는 카드도 늘었고, 원하는 시간에 문을 여는지도 Google 지도 영업시간으로 확인하며, 온라인으로 예약할 수 없는 인원이면 카드에 표시돼요. 카드의 좌석 달력은 주·월·연도로 넘겨 볼 수 있어요. TheFork 카드에는 할인되는 날짜와 시간, 리뷰도 나와요. 이름으로 찾을 수 있는 일본 지역도 늘었어요. 일본 밖에서 빈자리를 비교할 때는 가게 공식 사이트의 예약 페이지도 확인해요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
 
 ### Added
 
+- The seat calendar turns to other weeks, months and years, and switches between a week and a whole month.
+- The platform card can change the party size again. It then asks for a new check, because its seats are for the old size.
+- The platform card takes a tapped day and time in the same way as a recommendation card.
+- The calendar on a recommendation card is always open. The button above it is gone.
+- The seat calendar marks the days with a TheFork discount, and the start times too when they differ. It counts only when you book on TheFork, and varies with the time and the size of your party. A comparison of platforms shows it beside TheFork alone.
 - Outside Japan, comparing platforms for one restaurant, or watching it for an opening, also checks the booking page on the restaurant's own website, such as Zenchef, CoverManager, ResDiary, DISH or SevenRooms. Many places in Europe sell tables only there. When a platform is linked on that site, its page is used even if a search by name missed it.
 
 ### Changed

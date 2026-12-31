@@ -483,7 +483,10 @@ QUERY_AVAILABILITY_DATES = """query AvailabilityDatesSlots($restaurantId: IntOrU
 }"""
 
 QUERY_AVAILABILITY_TIMES = """query AvailabilityTimeSlots($restaurantId: IntOrUUID!) {
-  availabilityTimeSlots(restaurantId: $restaurantId, date: "%(day)s", partySize: %(people)d) { dateTime hasNormalStock }
+  availabilityTimeSlots(restaurantId: $restaurantId, date: "%(day)s", partySize: %(people)d) {
+    dateTime hasNormalStock
+    bestOffer { discountPercentage }
+  }
 }"""
 
 QUERY_PARTY_SIZES = """query AvailabilityPartySizes($restaurantId: IntOrUUID!) {

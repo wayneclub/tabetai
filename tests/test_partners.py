@@ -401,7 +401,7 @@ class OwnSeatsTest(TestCase):
     def test_times_seen_before_the_choice_stay_when_the_partner_page_is_late(self):
         from tabetai.application.recommendation.preparation import _Reads
         asked = []
-        later = SimpleNamespace(partner_days=lambda pages, days, people, clock: asked.extend(p["url"] for p in pages) or days,
+        later = SimpleNamespace(calendar=lambda *_: {}, partner_days=lambda pages, days, people, clock: asked.extend(p["url"] for p in pages) or days,
                                 ready_matches=lambda url: [{"url": "https://p.example/2"}])
         args = SimpleNamespace(limit=5, date="2027-01-12", time="19:00", people=2)
         run = SimpleNamespace(args=args, others=later, catalog=None,
@@ -412,6 +412,21 @@ class OwnSeatsTest(TestCase):
         day, = made._days(1, row, {}, [])
         self.assertEqual((day["times"], day["provider"], day["status"]), (["19:00"], "resy", "available"))
         self.assertEqual(asked, ["https://g.example/1", "https://p.example/2"])  # with a page that matched late
+
+    def test_the_week_comes_from_the_platform_that_was_read(self):
+        from tabetai.application.recommendation.preparation import _Reads
+        week = {"day_states": {"2027-01-12": "open", "2027-01-13": "open"}, "day_offers": {"2027-01-13": 30}}
+        args = SimpleNamespace(date="2027-01-12", people=2)
+        shop = SimpleNamespace(calendar=lambda page, day, people: week if page["url"].startswith("https://p.") else {})
+        others = OtherSources({}, SearchQuery(area="Paris", market="FR"), partners={"thefork": shop})
+        pages = [{"provider": "thefork", "url": "https://p.example/1"}]
+        for catalog, url, proven, seller in ((shop, "https://p.example/1", False, "own"), (None, "https://g.example/1", True, "thefork"),
+                                             (shop, "https://g.example/1", True, "thefork"), (None, "https://g.example/1", False, None)):
+            made, row = _Reads.__new__(_Reads), {"url": url, "provider": "own", "day_states": {"2027-01-13": "full"}}
+            made.run = SimpleNamespace(args=args, others=others, catalog=catalog)
+            made._calendar(row, [{**pages[0], "proven": proven}])
+            self.assertEqual((row.get("seat_offers") or {}).get("provider"), seller)
+            self.assertEqual(row["day_states"], {"2027-01-12": "open", "2027-01-13": "full"} if seller else {"2027-01-13": "full"})
 
     def test_seats_found_before_the_choice_are_not_asked_for_again(self):
         asked = []

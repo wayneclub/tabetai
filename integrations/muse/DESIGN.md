@@ -49,7 +49,7 @@ This file covers looks only, not when a card is shown or which options follow it
 
 - **Color**: black, white and gray with one champagne-gold accent. Pale gold is also the text marker.
   Green and red carry meaning only. Orange belongs to the picker.
-- **Text**: title 20, plan 16, body 14, small 12, price 24. Nothing under 12px.
+- **Text**: title 20, plan 16, body 14, small 12, price 24. Prose min 12px, tags 10.
 - **Space**: 16, 12, 8. **Radius**: card 18, box and button 12, pill 999.
 - **Contrast**: text is at least 4.5:1 on its background in both themes.
 - **Touch**: a new control is at least 36px high, with a visible pressed or selected state.
@@ -97,8 +97,9 @@ In this order:
 7. **Course and menu**: the course with a gold edge and "Recommended" by its name, then its note. It is reference only, because booking is seat-only by
    default. The full menu opens below without repeating it, closed by the official and platform links. Row: photo 54px if any, title,
    description, then pills left and price right.
-8. **Availability**, only for places with online booking: a week with a dot per day (`day_states`: open, few, full, closed) and the times of the
+8. **Availability**, only for places with online booking: a calendar by week or month with a dot per day (`day_states`) and the times of the
    chosen day. Times come only from days that were read. An open day without times says to ask in chat.
+   Gold `-30%`: `seat_offers`.
 9. **Details**, icon and label left: booking, service charge, payment, rules, hours (short, readable ones only), warnings, access, address, phone.
 10. **Platforms**: logos alone, centered, each a link.
 

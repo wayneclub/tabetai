@@ -7,7 +7,7 @@ import urllib.parse
 
 from tabetai.domain.review_distribution import evidence as review_evidence
 from tabetai.domain.spend import listing_spend, states_spend
-from tabetai.presentation.muse.common import is_price_tier, over_budget_text
+from tabetai.presentation.muse.common import DAY_WORDS, is_price_tier, over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
@@ -57,6 +57,8 @@ from tabetai.presentation.muse.common import (
     _no_booking_text,
     face_row,
     icon,
+    shown_offers,
+    time_slot,
     share_button,
     cancel_terms,
 )
@@ -356,15 +358,16 @@ def _opening(text):
 
 _SEATS_SCRIPT = (
     '<script>(function(){var box=document.currentScript.parentElement,name=$name;'
+    'var cal=box.querySelector(".cal"),words=$words,other=box.querySelector(".avother");'
     'function all(q,f){box.querySelectorAll(q).forEach(f);}'
-    'function day(d){all(".cal-day",function(b){var on=b.dataset.day===d;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);});'
-    'all(".avrow",function(row){row.hidden=row.dataset.day!==d;});}'
+    'cal.addEventListener("calday",function(e){var d=e.detail.day,found=false;'
+    'all(".avrow[data-day]",function(row){row.hidden=row.dataset.day!==d;found=found||!row.hidden;});'
+    'other.hidden=found;other.firstChild.textContent=words[e.detail.state]||words[""];});'
     'function pick(d,t){all(".avchip",function(c){c.classList.toggle("sel",c.dataset.date===d&&c.dataset.time===t);});}'
     'function read(){return window.hatchWidget.getState({favorites:[],selections:{}});}'
-    'try{var s=(read().selections||{})[name];if(s&&box.querySelector(\'.cal-day[data-day="\'+s.date+\'"]\')){day(s.date);pick(s.date,s.time);}}catch(e){}'
-    'all(".cal-day",function(b){b.onclick=function(){day(b.dataset.day);};});'
+    'try{var s=(read().selections||{})[name];if(s&&box.querySelector(\'.avrow[data-day="\'+s.date+\'"]\')){cal.dispatchEvent(new CustomEvent("calgo",{detail:s.date}));pick(s.date,s.time);}}catch(e){}'
     'all(".avchip",function(c){c.onclick=function(){pick(c.dataset.date,c.dataset.time);'
-    'try{var st=read();st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time};'
+    'try{var st=read();st.selections=st.selections||{};st.selections[name]={date:c.dataset.date,time:c.dataset.time,provider:c.dataset.provider};'
     'window.hatchWidget.setState(st);}catch(e){}};});})();</script>'
 )
 
@@ -375,7 +378,7 @@ def _clock_label(time):
     return f"{int(hour) - 24:02d}:{minute} +1" if hour.isdigit() and int(hour) >= 24 else _esc(time)
 
 
-def _availability_section(_online_booking_val, availability_7d, args, r, info):
+def _availability_section(_online_booking_val, availability_7d, args, r, info, provider_names=None):
     """The week as a calendar strip, and the times of the chosen day.
 
     Times come from the days that were read. The platform's own calendar gives the state of the others."""
@@ -390,17 +393,28 @@ def _availability_section(_online_booking_val, availability_7d, args, r, info):
     if "open" not in states.values() and "few" not in states.values():
         return ""
     chosen = args.date if args.date in states else next(day for day, state in states.items() if state in ("open", "few"))
-    words = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "closed": "seats_closed", "rest": "seats_rest"}
-    rows = ""
+    offers = r.get("seat_offers") or {}
+    # A discount belongs to the platform that gives it, so only the times of that platform carry one.
+    sellers = {day["date"]: day.get("provider") or r.get("provider") for day in availability_7d}
+    seller = f' data-provider="{_esc(offers["provider"])}"' if offers else ""  # the choice of a discounted time names it
+    rows, by_day = "", dict(offers.get("days") or {})
     for day, state in states.items():
-        chips = "".join(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
-                        f'data-date="{day}" data-time="{t}">{_clock_label(t)}</button>' for t in read.get(day) or ())
+        percents, badges = {}, {}
+        if offers and read.get(day) and sellers.get(day) == offers["provider"]:
+            percents = (offers.get("times") or {}).get(day) or {}
+            by_day[day], badges = shown_offers(read[day], percents)  # the day never promises more than its times
+        chips = "".join(time_slot(f'<button type="button" class="avchip{" sel" if t == args.time and day == args.date else ""}" '
+                        f'data-date="{day}" data-time="{t}"{seller if percents.get(t) else ""}>{_clock_label(t)}</button>', badges.get(t)) for t in read.get(day) or ())
         rows += (f'<div class="avrow" data-day="{day}"{"" if day == chosen else " hidden"}>'
                  + (f'<div class="avchips">{chips}</div>' if chips
-                    else f'<span class="avnone">{_esc(_t(args, words.get(state, "avail_tbc")))}</span>') + "</div>")
-    script = _SEATS_SCRIPT.replace("$name", json.dumps(r["name"], ensure_ascii=False).replace("<", "\\u003c"))
-    return (f'<details class="availwrap"><summary>{_t(args, "avail_title")}</summary><div class="availbox">'
-            f'{day_strip(args, states, chosen, pressable=True)}{rows}{script}</div></details>')
+                    else f'<span class="avnone">{_esc(_t(args, DAY_WORDS.get(state, "avail_tbc")))}</span>') + "</div>")
+    rows += '<div class="avrow avother" hidden><span class="avnone"></span></div>'  # a day of another week, by its state
+    texts = {state: _t(args, key) for state, key in DAY_WORDS.items()}
+    script = _SEATS_SCRIPT.replace("$words", json.dumps(texts, ensure_ascii=False).replace("<", "\\u003c")).replace("$name", json.dumps(r["name"], ensure_ascii=False).replace("<", "\\u003c"))
+    strip = day_strip(args, states, chosen, pressable=True, offers=by_day, known={**known, **dict.fromkeys(rest - read.keys(), "rest")},
+                      seller=(provider_names or {}).get(offers["provider"], offers["provider"]) if offers else None)
+    return (f'<section class="availwrap" aria-label="{_esc(_t(args, "avail_title"))}">'
+            f'{strip}{rows}{script}</section>')
 
 
 def _item_pills(args, name, price, summ, *, meal=None):
@@ -999,7 +1013,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, availability_7d)
     revsum_html = _review_section(info, course, args, r, review_summary, _online_booking_val,
                                   _has_ledger(rated, home(r, provider_names)) and any(x.platform == GOOGLE for x in rated))
-    avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info)
+    avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info, provider_names)
     must_order_html = _must_order_section(review_summary, info, r, provider_names, args)
     plan_menu_block = _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names)
     _unrated = no_rating_yet(r, info)

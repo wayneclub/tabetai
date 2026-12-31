@@ -76,6 +76,9 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 - `enrich_shortlist` comes from `ReviewList`: ranking uses the list row, and only the chosen places are read in full.
 - It is a `seats` source in its twelve countries. `AvailabilityTimeSlots` takes the day and the party size, and a time
   counts only with `hasNormalStock`. A party size that the place does not take says nothing about the day.
+- A discount depends on the day, the time and the party size: one place gave nothing for one guest, 30% for two and 20%
+  for eleven. `calendar` returns what the seat read already told: `day_states`, `day_offers` (the best of each day) and
+  `time_offers`. It counts only for a booking on TheFork: the card says so, and a comparison of platforms keeps it in TheFork's row, and it sends no request of its own.
 - `counterpart` finds a known restaurant by its position and name, since TheFork cannot search by name.
 
 A place without party sizes and days takes no online booking. A day without times is full only when later days have a

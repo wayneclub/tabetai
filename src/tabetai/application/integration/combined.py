@@ -648,6 +648,14 @@ class OtherSources:
         row["seats_from"] = found.get("provider")
         return found.get("times") or []
 
+    def calendar(self, pages, day, people):
+        """What the seat reads of these pages also told about the week, from the first platform with a calendar."""
+        for page in pages:
+            read = self._seat_reader(page.get("provider"), "calendar")
+            if read and (page.get("proven") or page.get("same_place")) and (known := read(page, day, people)):
+                return {**known, "provider": page["provider"]}
+        return {}
+
     def partner_days(self, pages, days, people, clock):
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown.
 

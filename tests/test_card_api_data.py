@@ -1,6 +1,7 @@
 """What the platforms return reaches the cards: seats per day, rated dishes, cancellation fees and the booking's place."""
 from argparse import Namespace
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -79,8 +80,8 @@ class CancelTest(TestCase):
                                      "providers": {"ikyu": {"slots": [{"time": "19:00"}, "bad"], "day_states": {"2027-02-01": "few", "2027-02-02": "full"}}}}, {})
         self.assertIn('Same day <b class="fee">100%</b>', page)
         self.assertEqual(page.count('class="avchip sel"'), 1)
-        self.assertEqual(page.count('<div class="cal-day'), 7)
-        self.assertNotIn("<button", page)
+        self.assertEqual(_shown(page).count('<button type="button" class="cal-day'), 7)
+        self.assertIn('data-provider="ikyu" data-time="19:00">19:00</button>', page)  # chosen as on a recommendation card
 
     def test_a_time_on_sale_marks_the_day_that_no_calendar_reaches(self):
         def card(days, slots):
@@ -89,6 +90,98 @@ class CancelTest(TestCase):
         self.assertIn('<i class="dot open"></i>', card({"2027-02-02": "full"}, ["19:00"]))
         self.assertNotIn('<i class="dot open"></i>', card({"2027-02-02": "full"}, []))
         self.assertNotIn('<i class="dot open"></i>', card({"2027-02-01": "few", "2027-02-02": "full"}, ["19:00"]))
+
+
+def _shown(page):
+    return re.sub(r"<script>.*?</script>", "", page, flags=re.S)
+
+
+class CalendarTest(TestCase):
+    """The week is static HTML. Its script gets every known day, so that the reader can turn to other weeks and months."""
+
+    def data(self, page):
+        return json.loads(re.search(r"var D=(\{.*?\}),root=", page)[1])
+
+    def test_the_card_can_turn_to_every_day_that_the_platform_told(self):
+        states = {"2027-01-31": "open", "2027-02-02": "full", "2027-04-20": "open"}
+        page = _render_card(1, {**SHOP, "provider": "thefork", "day_states": states, "seat_offers": {
+            "provider": "thefork", "days": {"2027-04-20": 30, "2027-02-02": 50}}}, {}, None, ARGS, "", None,
+            [{"date": "2027-02-01", "times": ["19:00"]}], provider_names={"thefork": "TheFork"})
+        found = self.data(page)
+        self.assertEqual(found["states"], {"2027-02-01": "open", "2027-02-02": "full", "2027-04-20": "open"})  # no day before the week
+        self.assertEqual((found["offers"], found["press"], found["first"]), ({"2027-04-20": 30}, True, "2027-02-01"))
+        self.assertEqual(found["text"], {"week": "Week", "month": "Month", "prev": "Earlier", "next": "Later"})
+        self.assertEqual((found["days"][0], found["days"][6]), ("Sun", "Sat"))
+        self.assertNotIn("TheFork offer", _shown(page))  # its day is in another month
+
+    def test_the_platform_card_turns_and_takes_a_day_too(self):
+        page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "choices": [{"provider": "ikyu"}],
+                                     "providers": {"ikyu": {"slots": ["19:00"], "day_states": {"2027-02-02": "full", "2027-03-05": "open"}}}}, {})
+        self.assertEqual((self.data(page)["press"], self.data(page)["states"]["2027-03-05"]), (True, "open"))
+
+
+class PeopleTest(TestCase):
+    """The platform card can change the party size. It has no seats for the new one, so it asks for a new check."""
+
+    def test_the_stepper_starts_at_the_checked_size(self):
+        found = {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2,
+                 "choices": [{"provider": "ikyu"}], "providers": {"ikyu": {"slots": ["19:00"]}}}
+        page = render_sellers(ARGS, found, {})
+        self.assertIn('<span aria-live="polite">2 guests</span>', page)
+        self.assertEqual(_shown(page).count('class="guest-btn"'), 2)
+        data = json.loads(re.search(r"var D=(\{.*?\}),card=", page)[1])
+        self.assertEqual((data["n"], data["day"], data["time"], len(data["counts"])), (2, "2027-02-01", "19:00", 12))
+        self.assertEqual(data["note"], "These seats are for 2 guests. Say “{new}” and I will check again.")
+        self.assertIn('"15": "15 guests"', render_sellers(ARGS, {**found, "people": 15}, {}))
+
+
+class OfferTest(TestCase):
+    """A discount is shown on its day and its time, and only with a seat of the platform that gives it."""
+
+    def page(self, provider, percents=None):
+        row = {**SHOP, "provider": "thefork", "day_states": {"2027-02-02": "open", "2027-02-03": "full"}, "seat_offers": {
+            "provider": "thefork", "days": {"2027-02-01": 30, "2027-02-03": 50},
+            "times": {"2027-02-01": {"19:00": 20} if percents is None else percents}}}
+        return _render_card(1, row, {}, None, ARGS, "", None, [{"date": "2027-02-01", "times": ["12:00", "19:00"], **provider}],
+                            provider_names={"thefork": "TheFork"})
+
+    def test_the_recommendation_card(self):
+        page = self.page({})
+        self.assertEqual(page.count('<span class="offer">-20%'), 2)  # the day and its one time, not the 30% of a time not shown
+        self.assertRegex(page, r'data-time="19:00" data-provider="thefork">[^<]*</button><span class="offer">-20%</span>')
+        self.assertIn("TheFork offer", page)
+        self.assertNotIn('<span class="offer">-50%', page)  # that day is full
+
+    def test_equal_times_leave_the_discount_to_the_day(self):
+        page = _shown(self.page({}, {"12:00": 30, "19:00": 30}))
+        self.assertEqual(page.count('<span class="offer">'), 1)
+        self.assertEqual(page.count('data-provider="thefork"'), 2)  # the choice still names the platform
+        self.assertNotIn('class="offer"', _shown(self.page({}, {})))  # 30% at a time that is not on the card
+
+    def test_times_of_another_platform_carry_no_discount(self):
+        page = self.page({"provider": "inline"})
+        self.assertIn('<span class="offer">-30%</span>', page)
+        self.assertNotIn('<span class="offer">-20%</span>', page)
+
+    def test_the_platform_card_keeps_it_in_the_row_of_that_platform(self):
+        week = {"day_states": {"2027-02-01": "open", "2027-02-02": "open"}}
+        page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2,
+                                     "choices": [{"provider": "opentable"}, {"provider": "thefork"}], "providers": {
+                                         "opentable": {"slots": [{"time": "19:00"}], **week},
+                                         "thefork": {"slots": [{"time": "12:00"}, {"time": "19:00", "discount_percent": 20}], **week,
+                                                     "day_offers": {"2027-02-01": 20, "2027-02-02": 30}}}},
+                              {"thefork": "TheFork", "opentable": "OpenTable"})
+        shared, other, own = _shown(page).split('<div class="sell-row">')
+        self.assertNotIn('class="offer"', shared.split('class="sell-week"')[1] + other)
+        self.assertIn('19:00</button><span class="offer">-20%</span>', own)
+        self.assertIn('<span class="offer">-30%</span> 2/2 · <span class="offer">-20%</span> 2/1', own)
+
+    def test_the_platform_card_does_not_repeat_an_equal_discount(self):
+        slots = [{"time": time, "discount_percent": 30} for time in ("18:00", "19:00")]
+        page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "choices": [{"provider": "thefork"}],
+                                     "providers": {"thefork": {"slots": slots, "day_offers": {"2027-02-01": 30}}}}, {})
+        self.assertEqual(page.count('<span class="offer">'), 1)
+        self.assertIn('-30%</span> 2/1', page)
 
 
 class ReceiptTest(TestCase):

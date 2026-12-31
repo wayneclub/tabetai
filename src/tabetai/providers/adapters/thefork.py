@@ -12,6 +12,7 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
+from tabetai.domain.seat_days import week_from
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_listing, without_accents
 from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
@@ -334,11 +335,34 @@ def _reviews(data, locale: str) -> list[dict[str, Any]]:
     return rows
 
 
+def _percent(slot) -> int | None:
+    offer = slot.get("bestOffer")
+    return offer.get("discountPercentage") if isinstance(offer, dict) else None
+
+
+def _span(day: str, days) -> int:
+    """How many days from `day` the calendar tells about: up to the last one on sale, and a week at least."""
+    return max(7, min((date.fromisoformat(max(days)) - date.fromisoformat(day)).days + 1, _ON_SALE.days))
+
+
+def _without_time(day: str, days) -> str | None:
+    """Why no table is on sale on `day`, by the days that have one."""
+    if not days or day in days:
+        return None
+    if day > max(days):  # the site sells about three months, so a day soon after the last one may be full
+        return "not_open_yet" if date.fromisoformat(day) - date.today() > _ON_SALE else None
+    # Later days have a table, so this one is full. A weekday that never has one is a day without booking.
+    weekday, span = date.fromisoformat(day).weekday(), date.fromisoformat(max(days)) - date.fromisoformat(min(days))
+    never = span >= timedelta(days=28) and all(date.fromisoformat(one).weekday() != weekday for one in days)
+    return "no_booking_day" if never else "sold_out"
+
+
 _PAGE_SIZE = 20
 _STRETCH = 5  # pages that a filtered search reads at once. Paris has its first creperie on the fourth
 
 
 _ON_SALE = timedelta(days=92)  # how far ahead the site sells
+_STATES = {"sold_out": "full", "no_booking_day": "closed"}
 
 
 class TheForkCatalog(ReviewList):
@@ -352,7 +376,8 @@ class TheForkCatalog(ReviewList):
     def __init__(self, thefork_client: client.TheForkClient | None = None):
         self._client = thefork_client or client.TheForkClient()
         self._photos_cache: dict[tuple[str, str], list[str]] = {}
-        self.offers: dict[tuple[str, str], dict[str, Any]] = {}  # (place, day): the best discount seen there
+        self._calendars: dict[tuple[str, int], dict[str, int | None]] = {}  # (place, party): each day on sale and its best discount
+        self._discounts: dict[tuple[str, str, int], dict[str, int]] = {}  # (place, day, party): the discount of each time
 
     def restaurant_id(self, value: str | None) -> str | None:
         return client.restaurant_id(value)
@@ -499,9 +524,9 @@ class TheForkCatalog(ReviewList):
             raise ValueError(f"TheFork gave no times for {rid}")
         days = {row["date"]: row for row in (found.get("AvailabilityDatesSlots") or {}).get("availabilityDates") or []
                 if isinstance(row, dict) and row.get("date")}
-        offer = (days.get(day) or {}).get("bestOffer")
-        if isinstance(offer, dict) and offer.get("discountPercentage"):
-            self.offers[rid, day] = {"discount_percentage": offer["discountPercentage"], "label": _clean_text(offer.get("label"))}
+        self._calendars[rid, people] = {one: _percent(row) for one, row in days.items()}
+        self._discounts[rid, day, people] = {slot["dateTime"][11:16]: percent for slot in slots if isinstance(slot, dict)
+                                             and str(slot.get("dateTime") or "").startswith(day) and (percent := _percent(slot))}
         sizes = (found.get("AvailabilityPartySizes") or {}).get("availabilityPartySizes")
         if not sizes and sizes is not None and not days:
             return [], "no_online_booking"  # listed for its reviews only
@@ -509,14 +534,17 @@ class TheForkCatalog(ReviewList):
             return [], day_times.outside_limits(people, min(sizes), max(sizes))
         times = sorted({slot["dateTime"][11:16] for slot in slots if isinstance(slot, dict) and slot.get("hasNormalStock")
                         and str(slot.get("dateTime") or "").startswith(day)})
-        if times or not days or day in days:
-            return times, None
-        if day > max(days):  # the site sells about three months, so a day soon after the last one may be full
-            return [], "not_open_yet" if date.fromisoformat(day) - date.today() > _ON_SALE else None
-        # Later days have a table, so this one is full. A weekday that never has one is a day without booking.
-        weekday, span = date.fromisoformat(day).weekday(), date.fromisoformat(max(days)) - date.fromisoformat(min(days))
-        never = span >= timedelta(days=28) and all(date.fromisoformat(one).weekday() != weekday for one in days)
-        return [], "no_booking_day" if never else "sold_out"
+        return times, None if times else _without_time(day, days)
+
+    def calendar(self, venue: dict[str, Any], day: str, people: int) -> dict[str, Any]:
+        """What the reads of this party also told about the days from `day` on: the state and the best discount of each
+        day, and the discount of each time on the days that were read. Empty without a read. It sends no request."""
+        rid = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
+        days = self._calendars.get((rid, people)) or {}
+        states = {one: "open" if one in days else _STATES.get(_without_time(one, days)) for one in week_from(day, _span(day, days))} if days else {}
+        times = {one: self._discounts.get((rid, one, people)) for one in states}
+        found = {"day_states": states, "day_offers": {one: days.get(one) for one in states}, "time_offers": times}
+        return {key: kept for key, by_day in found.items() if (kept := {one: value for one, value in by_day.items() if value})}
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.seats_answer(page, day, people, clock)[0]
@@ -535,5 +563,7 @@ def create_catalog(thefork_client: client.TheForkClient | None = None) -> TheFor
 def booking_check(args, *, catalog: TheForkCatalog | None = None) -> dict[str, Any]:
     catalog = catalog or TheForkCatalog()
     checked = day_times.booking_check(args, catalog, client.PROVIDER)
-    offer = catalog.offers.get((checked["id"], checked["date"]))
-    return {**checked, "best_offer": offer} if offer else checked
+    known = catalog.calendar({"id": checked["id"]}, checked["date"], checked["people"])
+    percents = known.pop("time_offers", {}).get(checked["date"], {})
+    slots = [{**slot, **({"discount_percent": percents[slot["time"]]} if slot["time"] in percents else {})} for slot in checked["slots"]]
+    return {**checked, **known, "slots": slots}

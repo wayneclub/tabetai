@@ -11,7 +11,6 @@ details:not([open])>summary .t-col,details[open]>summary .t-exp{display:none}
 .pill{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:22px;padding:2px 9px;box-sizing:border-box;border-radius:var(--r-pill);background:var(--c-surface);border:.5px solid var(--c-line);color:var(--c-ink);font-size:var(--fs-small);font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 :where(button,a,summary,[tabindex]):focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
-.availwrap>summary{display:block;list-style:none;text-align:center;padding:var(--sp-md);border-radius:var(--r-box);background:var(--c-btn-bg);color:var(--c-btn-fg);font-size:var(--fs-body);font-weight:700;cursor:pointer}
 .card button,.card a.orig{user-select:none;-webkit-user-select:none}
 
 h2{font-size:var(--fs-title);font-weight:800;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -144,9 +143,9 @@ details[open]>summary .chev{transform:rotate(180deg)}
 
 /* Free seats: one week and the times of the chosen day */
 .availwrap{margin-top:14px}
-.availbox{padding-top:8px}
-.cal-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
-.cal-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 2px 7px;border:0;border-radius:10px;background:transparent;color:var(--c-ink);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.cal-strip{display:grid;gap:4px}
+.cal-strip.month .cal-day{gap:4px;padding:3px 0 5px}
+.cal-day{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 2px 7px;border:0;border-radius:10px;background:transparent;color:var(--c-ink);font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
 div.cal-day{cursor:default}
 button.cal-day:hover{background:var(--c-soft)}
 .cal-day .dw{font-size:12px;line-height:1.1;color:var(--c-muted)}
@@ -161,10 +160,29 @@ button.cal-day:hover{background:var(--c-soft)}
 .dot.closed{background:none;border:1.5px solid var(--c-muted)}
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 11px;margin-top:8px;font-size:12px;color:var(--c-muted)}
 .cal-legend>span{display:inline-flex;align-items:center;gap:5px}
+.offer{color:var(--c-accent);font-size:10px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.cal-day .dn+*{margin-top:1px}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin-bottom:8px}
+.cal-ym{display:inline-flex;align-items:center;gap:2px}
+.cal-arrow{flex:0 0 32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--c-line);background:var(--c-soft);color:var(--c-ink-2);font:inherit;font-size:17px;line-height:1;cursor:pointer}
+.cal-arrow:disabled,.cal-opt:disabled{opacity:.35;cursor:default}
+.cal-title-btn{height:30px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--c-ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.cal-title-btn:hover,.cal-title-btn[aria-expanded="true"]{background:var(--c-soft)}
+.cal-opt{padding:10px 0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--c-ink-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.cal-opt.on{background:var(--c-sel-bg);color:var(--c-sel-fg);border-color:var(--c-accent)}
+.cal-dow{text-align:center;font-size:12px;color:var(--c-muted)}
+.cal-day.past{opacity:.35;cursor:default}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:9px}
+.cal-foot[hidden]{display:none}
+.cal-foot .cal-legend{margin-top:0}
+.view-toggle{display:inline-flex;gap:2px;margin-left:auto;padding:2px;border-radius:999px;background:var(--c-soft);border:1px solid var(--c-line)}
+.view-toggle button{min-width:32px;height:26px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--c-muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.view-toggle button.on{background:var(--c-sel-bg);color:var(--c-sel-fg)}
+.avslot{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px}
 .avrow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--c-line-soft)}
 .avrow[hidden]{display:none}
 .avnone{font-size:12px;color:var(--c-muted)}
-.avchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 4px 2px 1px}
+.avchips{display:flex;align-items:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 4px 2px 1px}
 .avchips::-webkit-scrollbar{display:none}
 .avchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-soft);color:var(--c-ink);font:inherit;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 button.avchip{cursor:pointer}
@@ -209,8 +227,13 @@ button.avchip{cursor:pointer}
 .sell-head>div{min-width:0}
 .sell-venue{font-size:16.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 .sell-date{margin-top:2px;font-size:12px;font-weight:500;color:var(--c-muted);font-variant-numeric:tabular-nums}
-.sell-people{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800}
-.sell-people svg{color:var(--c-muted)}
+.sell-people{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.guest-btn{position:relative;flex:0 0 32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--c-line);background:var(--c-solid);color:var(--c-ink);font:inherit;font-size:17px;font-weight:500;line-height:1;cursor:pointer}
+.guest-btn::after{content:"";position:absolute;inset:-4px}
+.guest-btn:disabled{opacity:.35;cursor:default}
+.guest-btn[hidden],.sell-recheck[hidden]{display:none}
+.sell-recheck{padding:10px 16px;border-bottom:1px solid var(--c-line-soft);font-size:12px;line-height:1.45;color:var(--c-accent)}
+.sell-stale{opacity:.35;pointer-events:none}
 .sell-body{padding:2px 16px 14px}
 .sell-row{padding:13px 0}
 .sell-row+.sell-row{border-top:1px solid var(--c-line-soft)}

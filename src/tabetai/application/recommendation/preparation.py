@@ -202,8 +202,22 @@ class _Reads:
         if online is False:
             reason = "walk_in_only" if walk_in_only(info) else "no_online_booking"
             days = [{**day, "times": [], "status": "unsupported", "reason": reason} for day in days]
+        elif probe and args.date:
+            self._calendar(r, pages)
         return days
 
+    def _calendar(self, r, pages):
+        """Add the week that a platform told with its times: the state of each day and its discounts."""
+        run, own, people = self.run, getattr(self.run.catalog, "calendar", None), self.run.args.people or 2
+        known = own(r, run.args.date, people) if own else {}  # empty for a place of another platform
+        if known:
+            known = {**known, "provider": r.get("provider")}
+        elif run.others:
+            known = run.others.calendar([{**r, "proven": True}, *pages], run.args.date, people)
+        if known.get("day_states"):
+            r["day_states"] = known["day_states"] | (r.get("day_states") or {})
+        if known.get("day_offers"):
+            r["seat_offers"] = {"provider": known["provider"], "days": known["day_offers"], "times": known.get("time_offers") or {}}
 
     def card(self, numbered):
         """Photos, seats and partner facts of one place. None of them changes the ranking."""

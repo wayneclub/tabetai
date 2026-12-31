@@ -460,7 +460,7 @@ class CompareAbroadTest(unittest.TestCase):
             path = Path(folder) / "card.html"
             self.assertTrue(write_sellers(Namespace(lang="en"), found, {"inline": "inline"}, path))
             page = path.read_text(encoding="utf-8")
-        self.assertEqual(page.count('<span class="avchip'), 2 * _TIMES)
+        self.assertEqual(page.count('<button type="button" class="avchip'), 2 * _TIMES)
         self.assertEqual(page.count('class="avchip sel"'), 2)
 
 

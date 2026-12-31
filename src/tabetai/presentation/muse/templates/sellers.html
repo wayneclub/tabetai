@@ -1,6 +1,8 @@
 <style>${card_css}</style>
 <div class="card">
-<div class="sell-head"><div><h2 class="sell-venue">${venue_name}</h2><div class="sell-date">${visit}</div></div><span class="sell-people">${people_icon}${people}</span></div>
+<div class="sell-head"><div><h2 class="sell-venue">${venue_name}</h2><div class="sell-date">${visit}</div></div>${people}</div>
+<div class="sell-recheck" role="status" hidden></div>
 ${week}
 <div class="sell-body">${rows}${closed}</div>
+${visit_script}
 </div>

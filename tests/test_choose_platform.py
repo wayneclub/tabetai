@@ -179,13 +179,13 @@ class CardTest(TestCase):
         {"provider": "tabelog", "request": False, "login_required": False, "free_until": "2027-01-18 19:00 JST", "points": points("tabelog", 2, "19:00")},
         {"provider": "tablecheck", "request": True, "login_required": True, "course_required": True, "points": points("tablecheck", 2, "19:00")}]}
 
-    def test_every_language_shows_the_facts_and_no_control(self):
+    def test_every_language_shows_the_facts_and_the_party_size(self):
         for lang in ("zh-TW", "en", "ja", "ko", "zh-CN"):
             page = render_sellers(Namespace(lang=lang), self.FOUND, {"tabelog": "Tabelog", "tablecheck": "TableCheck", "ikyu": "一休.com"})
             for text in ("見本亭 &lt;銀座&gt;", "Tabelog", "TableCheck", "一休.com", "100", "2027-01-18 19:00", "2027-01-10"):
                 self.assertIn(text, page)
-            self.assertNotIn("<script", page)
-            self.assertNotIn("<button", page)
+            self.assertEqual(page.count('class="guest-btn"'), 2)
+            self.assertNotIn("見本亭 <銀座>", page)  # nor in the script, which keeps the choice under this name
             page = render_sellers(Namespace(lang=lang), {**self.FOUND, "not_open_yet": {"ikyu": None}}, {"ikyu": "一休.com"})
             self.assertIn("一休.com", page)
             self.assertNotIn("None", page)

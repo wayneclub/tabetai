@@ -323,6 +323,24 @@ class TheForkAdapterTests(unittest.TestCase):
             info = self.catalog.detail("https://www.thefork.com/restaurant/le-train-bleu-r4712")
         self.assertEqual((info["name"], info["reviews_recent"]), ("Le Train Bleu", []))
 
+    def test_the_week_and_its_discounts_come_with_the_times(self):
+        dates = {f"2027-01-{day:02}": None for day in range(5, 32) if day not in (8, 10, 17, 24, 31)}
+        dates.update({f"2027-02-{day:02}": None for day in range(1, 10) if day != 7})
+        found = {"AvailabilityPartySizes": {"availabilityPartySizes": [1, 2]},
+                 "AvailabilityDatesSlots": {"availabilityDates": [
+                     {"date": day, "bestOffer": {"discountPercentage": 30} if day in ("2027-01-06", "2027-01-20") else None} for day in dates]},
+                 "AvailabilityTimeSlots": {"availabilityTimeSlots": [
+                     {"dateTime": "2027-01-06 12:00:00", "hasNormalStock": True, "bestOffer": None},
+                     {"dateTime": "2027-01-06 19:00:00", "hasNormalStock": True, "bestOffer": {"discountPercentage": 20}}]}}
+        with patch.object(self.fake, "fetch_availability", return_value=found):
+            checked = self._check("2027-01-06")
+            place = {"url": "https://www.thefork.com/restaurant/le-train-bleu-r4712"}
+            self.assertEqual(self.catalog.calendar(place, "2027-01-06", 2)["time_offers"], {"2027-01-06": {"19:00": 20}})
+            self.assertEqual(self.catalog.calendar(place, "2027-01-06", 3), {})  # another party was not asked
+        self.assertEqual([slot.get("discount_percent") for slot in checked["slots"]], [None, 20])
+        self.assertEqual(checked["day_offers"], {"2027-01-06": 30, "2027-01-20": 30})  # its best discount is at another time
+        self.assertEqual((checked["day_states"]["2027-01-07"], checked["day_states"]["2027-01-08"], checked["day_states"]["2027-01-10"]),
+                         ("open", "full", "closed"))
 
     def test_client_caches_read_only_ops_but_never_availability(self):
         cache = _MemoryCache()

@@ -70,9 +70,9 @@ class DesignSpecTest(TestCase):
             height = re.search(r"(?:^|;)(?:min-)?height:(\d+)px", body)
             self.assertTrue(height and int(height[1]) >= 36, rule)
 
-    def test_no_text_under_12px(self):
+    def test_no_prose_under_12px(self):
         for path in [*CARDS.glob("*.py"), *CARDS.glob("templates/*.html"), CARDS / "card.css"]:
-            # The 8px bullet before a tag is a dot, not text.
-            source = path.read_text(encoding="utf-8").replace("content:'● ';font-size:8px", "")
+            # The 8px bullet before a tag is a dot, not text. The limit is for prose: a discount is a 10px tag.
+            source = path.read_text(encoding="utf-8").replace("content:'● ';font-size:8px", "").replace(".offer{color:var(--c-accent);font-size:10px", "")
             small = [size for size in re.findall(r"font-size:([\d.]+)px", source) if float(size) < 12]
             self.assertEqual(small, [], path.name)

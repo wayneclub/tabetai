@@ -1,6 +1,7 @@
 """Closed dates in the free notes of a page reach the card, its calendar and the choice of a visit."""
 from argparse import Namespace
 from datetime import date, timedelta
+import re
 from unittest import TestCase
 
 from tabetai.domain.closing_dates import closes_at_new_year, closing_dates
@@ -79,6 +80,7 @@ class CardTest(TestCase):
     def test_the_calendar_and_the_hours_say_closed(self):
         read = [{"date": self.day(0), "times": []}, {"date": self.day(3), "times": ["19:00"]}]
         page = _availability_section(None, read, self.args, {"name": "Sample", "day_states": {self.day(1): "full"}}, self.info)
+        page = re.sub(r"<script>.*?</script>", "", page, flags=re.S)
         for offset in range(3):
             self.assertIn(f'data-day="{self.day(offset)}"', page)
         self.assertEqual(page.count('<span class="sr-only">休息</span>'), 3)
