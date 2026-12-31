@@ -1,0 +1,114 @@
+{
+  "title": "About tabetai × Muse",
+  "keywords": "tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant",
+  "description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore. Features, installation, and FAQ.",
+  "og_description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore. Features, installation, and FAQ.",
+  "nav_about": "About",
+  "lang_switch": "Language",
+  "languages_label": "Languages",
+  "theme_label": "Toggle dark theme",
+  "close_label": "Close",
+  "h1": "One sentence from craving to booked",
+  "intro": "tabetai (タベタイ) is a restaurant skill for Muse. Say what you want and where — no date, party size, or budget needed.",
+  "example": "e.g. “Recommend a good steakhouse in Los Angeles.”",
+  "features_h": "Features",
+  "features": [
+    {
+      "head": "AI review summaries",
+      "body": " Skip scrolling through reviews — pros, cons, and must-order dishes are distilled for you."
+    },
+    {
+      "head": "Compare seats and prices across platforms",
+      "body": " Availability, prices, points, and cancellation terms for the same restaurant, side by side, so you book the best deal."
+    },
+    {
+      "head": "Waitlist watching",
+      "body": " No seats at the place you want? Tabi watches for openings and tells you right away, or books for you if you pre-authorize it."
+    },
+    {
+      "head": "One sentence, search to booking",
+      "body": " Just say what you crave and where. Ranked cards show photos, courses, prices, and reviews; booking happens only after you confirm, with cancellation terms stated first."
+    },
+    {
+      "head": "Remembers your preferences",
+      "body": " Favorite cuisines, allergies, and dislikes are remembered. Rankings weigh rating, review count, value, and distance, plus your taste."
+    },
+    {
+      "head": "Season, time, and weather aware",
+      "body": " Warming food on cold days, places still open late at night, adjusted to the moment. Closed places are not pushed as open."
+    },
+    {
+      "head": "Favorites, reminders, and export",
+      "body": " Get reminded about saved places and export them as a map list to open while traveling."
+    },
+    {
+      "head": "Trip meal planning",
+      "body": " Plan a whole trip’s meals at once, one card per day, exportable to share."
+    },
+    {
+      "head": "Booking management and reminders",
+      "body": " Change or cancel in chat, with reminders the day before each visit and before Tabelog V points expire."
+    }
+  ],
+  "countries_h": "Countries and platforms",
+  "countries_intro": "Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore, using each place’s main local platforms. Japan, Korea, Taiwan and the US are the most complete; Thailand, Hong Kong and Singapore focus on finding, comparing ratings and booking links. Most other regions worldwide can still find and compare restaurants via Google Maps and OpenTable, with booking only where a local platform allows it and never guaranteed. What each platform can do is noted after it:",
+  "caps": {
+    "find": "find",
+    "ratings": "ratings",
+    "seats": "seats",
+    "course_prices": "course prices",
+    "booking": "booking",
+    "waitlist_watching": "waitlist watching",
+    "booking_link": "booking link",
+    "waitlist_link": "waitlist link"
+  },
+  "install_h": "Install",
+  "install_intro": "Paste this to your Muse:",
+  "install_after": "Then start a new conversation and ask for restaurants in your language.",
+  "faq_h": "Questions",
+  "faq": [
+    {
+      "q": "What is “allow sharing information with this website”?",
+      "a": "It’s Muse’s safety check. Choose “always allow this website” so each platform only asks once. Updating Tabi won’t reset websites you’ve already allowed — no need to approve them all again; only a newly added platform asks once, and “always allow” stops it asking again; denying simply skips that platform. You can revoke it anytime under Settings > Permissions > Websites."
+    },
+    {
+      "q": "Why is the install command so long?",
+      "a": "It includes your approval so Muse can install right away without asking again. Just copy, paste, and send it as-is."
+    },
+    {
+      "q": "Can I use it without speaking Japanese?",
+      "a": "Yes. Tabetai supports English, Traditional Chinese, Simplified Chinese, Japanese, and Korean."
+    },
+    {
+      "q": "Do I need an account on the booking platform?",
+      "a": "Yes, to book. You use your own account and log in yourself on that platform’s official page."
+    },
+    {
+      "q": "Will it ask for my password or card number?",
+      "a": "No. If a restaurant asks for a card, you enter it on that platform’s official payment page. Never send passwords, verification codes, or card details in chat."
+    },
+    {
+      "q": "Are the times and prices on the cards final?",
+      "a": "No, they are a first look. A booking is only real once it is confirmed on that platform’s official page, and the price and cancellation rules there are the ones that count."
+    },
+    {
+      "q": "Where are my booking records kept?",
+      "a": "Your favorites, waitlist, and local booking list stay in your own Muse. They are never uploaded to GitHub or anywhere public."
+    },
+    {
+      "q": "Is Tabetai an official service of these platforms?",
+      "a": "No. Tabetai is an unofficial open-source project, not affiliated or partnered with any of these platforms. All trademarks belong to their respective owners."
+    },
+    {
+      "q": "What does the install statistic send, and how do I turn it off?",
+      "a": "Your first search after installing sends one anonymous report (country, device type, version, language), and updating sends one more. No searches or bookings, and no IP address. Say “turn off stats” to Tabi and it never sends again."
+    }
+  ],
+  "footer": {
+    "about": "About",
+    "faq": "Q&A",
+    "changelog": "What’s new",
+    "privacy": "Privacy",
+    "support": "Support"
+  }
+}

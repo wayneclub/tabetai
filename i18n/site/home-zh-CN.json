@@ -1,0 +1,268 @@
+{
+  "t": {
+    "headSub": "日本餐厅推荐与订位助理",
+    "reset": "重新开始",
+    "send": "发送",
+    "placeholder": "试试：新宿烤肉，2个人，明天晚上",
+    "foot": "示范页：店家、地址、电话与照片皆为虚构示范，不会真的订位。",
+    "introTitle": "饿了吗？说一声就好。",
+    "introLede": "用情境对话说需求，Tabi 依需求排名推荐店家，你确认没问题就预订。",
+    "cities": [
+      "日本",
+      "韩国",
+      "台湾",
+      "美国"
+    ],
+    "extraCities": [
+      "香港",
+      "新加坡",
+      "泰国",
+      "全球更多地区"
+    ],
+    "cityMore": "＋更多",
+    "cityLess": "收起",
+    "aboutNav": "关于",
+    "cityHref": "/about/zh-cn/",
+    "feats": [
+      "跨平台比空位与价格",
+      "满了候补盯位",
+      "一句话从找店到订位",
+      "记住你的偏好"
+    ],
+    "steps": [
+      [
+        "说一句情境",
+        "地点、料理、人数、时间，一句话就好。"
+      ],
+      [
+        "看排名推荐",
+        "Tabi 直接找好，依需求排名给你。"
+      ],
+      [
+        "确认预订",
+        "你确认没问题，才送出订位。"
+      ]
+    ],
+    "welcome": "你好，我是 <b>Tabi</b>。想在日本吃什么？一句话告诉我就行，像这样：",
+    "scenarios": {
+      "yakiniku": "新宿烤肉，2个人，明天晚上",
+      "sukiyaki": "大阪寿喜烧，2个人，明天晚上",
+      "ramen": "银座拉面，2个人，明天晚上"
+    },
+    "place": {
+      "yakiniku": "新宿烤肉",
+      "sukiyaki": "大阪寿喜烧",
+      "ramen": "银座拉面"
+    },
+    "tomorrowEve": "明天晚上",
+    "tonight": "今晚",
+    "today": "今天",
+    "dayAfter": "后天",
+    "askPeople": "好呀，几位呢？",
+    "peopleOpts": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "searching": "依你的需求找店、排名中…",
+    "reviews": "则评论",
+    "perPerson": "／人",
+    "planLabel": "推荐",
+    "seatOnly": "仅订座位，到店再点餐",
+    "bookThis": "订这间",
+    "tabelog": "到 Tabelog 官网",
+    "noOnline": "不可网络订位",
+    "ayce": "吃到饱",
+    "strong": "强推",
+    "top": "超优",
+    "compareTitle": "帮你比较（前 5 名）",
+    "bestRating": "评分最高",
+    "bestPrice": "价格最低",
+    "bestReviews": "评论最多",
+    "chooseQ": "选一间，或让我帮你选：",
+    "helpPick": "帮我选",
+    "more": "查看 6–10 名",
+    "redo": "都不喜欢，重新找",
+    "pickWhy": "排名最高、可以网络订位，指定时段也确认有位",
+    "moreIntro": "这是第 6–10 名：",
+    "noOnlineMsg": "这间不能网络订位，我可以帮你候补追踪，有位就通知你。要吗？",
+    "waitJoin": "加入候补追踪",
+    "waitTimeQ": "好，候补哪个时段？",
+    "waitAny": "都可以",
+    "waitTitle": "候补追踪中（体验示范）",
+    "waitStatus": "状态",
+    "waitWatching": "有位时通知你",
+    "waitDone": "候补好了（示范，不会真的通知）。有其他想吃的吗？",
+    "waitCancel": "取消候补",
+    "waitCancelled": "已取消候补。再找一间吗？",
+    "waitHope": "希望时段",
+    "nonSmoking": "禁烟席",
+    "smoking": "吸烟席",
+    "toSmoking": "换吸烟席",
+    "toNonSmoking": "换禁烟席",
+    "plan": "方案",
+    "planQ": "要订哪个方案？",
+    "back": "返回选店",
+    "confirmTitle": "请确认订位内容",
+    "cShop": "餐厅",
+    "cWhen": "日期时间",
+    "cPeople": "人数",
+    "cSeat": "座位",
+    "cPlan": "方案",
+    "cTotal": "预估总额",
+    "cPurpose": "目的",
+    "cNotes": "备注",
+    "cCancel": "取消规定",
+    "cancelRule": "当天取消收 100%、前一天 50%（以店家规定为准）",
+    "confirmQ": "都正确吗？确认后我才送出预订。",
+    "confirmYes": "确认，送出订位",
+    "booking": "正在送出订位…",
+    "successTitle": "订位成功（体验示范）",
+    "demoBadge": "示范编号，不会真的订位",
+    "code": "订位编号",
+    "address": "交通",
+    "phoneL": "餐厅电话",
+    "successMsg": "示范完成，没有真的送出。示范店家为虚构，与任何餐厅无合作关系。",
+    "goTabelog": "到 Tabelog 官网看看",
+    "addCal": "加入日历（.ics）",
+    "googleCal": "Google 日历",
+    "cancelBtn": "取消订位",
+    "changeBtn": "变更时间",
+    "again": "再找一间",
+    "cancelQ": "确定要取消这笔示范订位吗？",
+    "cancelYes": "确定取消",
+    "cancelNo": "保留订位",
+    "cancelled": "已取消（示范）。再找一间吗？",
+    "changeQ": "改哪个时间？新时段有位才取消旧的。",
+    "unknown": "这个示范先准备了三个情境，点一个，或照这样说一句：",
+    "info": "说明",
+    "close": "关闭",
+    "peopleUnit": "人",
+    "seatOnlyTotal": "到店点餐，现场结账",
+    "free": "免费取消（示范）",
+    "arrive": "请提早 10 分钟到店；用餐时间依店家规定。",
+    "iwSub": "按下方发送键体验示范，或直接复制指令贴到你的 Muse。",
+    "iwCopy": "复制安装指令",
+    "iwCopied": "已复制安装指令",
+    "copyToast": "已复制，贴给你的 Muse 即可安装",
+    "gotIt": "好，{d}。我来找找看，稍等我一下。",
+    "peopleOpt": {
+      "one": "{n} 个人",
+      "many": "5 个人以上"
+    },
+    "found": "找到 <b>{n} 间</b>，已依你的需求排名：",
+    "availAt": "{t} 可订",
+    "picked": "我帮你选 <b>{name}</b>：{why}。",
+    "changed": "已变更为 <b>{t}</b>，新的成功小卡如下（示范）。",
+    "installBox": {
+      "title": "安装指令",
+      "copy": "复制",
+      "copied": "已复制",
+      "footer": {
+        "about": "关于",
+        "faq": "Q&A",
+        "changelog": "更新记录",
+        "privacy": "隐私",
+        "support": "赞助"
+      }
+    }
+  },
+  "extra": {
+    "booked": "订位完成（体验示范）",
+    "mapOpen": "在 Google Maps 打开",
+    "notes": "注意事项",
+    "phrases": [
+      "我是 Tabi！",
+      "想吃什么？",
+      "タベタイ！",
+      "醒来啦！",
+      "今天吃烤肉？",
+      "zz…啊，醒了！"
+    ],
+    "caption": "饿了吗？说一声就好。",
+    "skip": "跳过",
+    "vEarn": "可获得 V 点数",
+    "vNote": "V 点数于到店后约 9 天入账（适用店家、登录订位时）",
+    "vFmt": {
+      "lunch": "午",
+      "dinner": "晚",
+      "template": "{total} V 点（{meal}餐 {per} 点 × {people} 人）"
+    },
+    "vMsg": "这次订位到店后可获得 <b>{total} V 点数</b>。"
+  },
+  "mode": {
+    "idle": "待机",
+    "search": "查资料",
+    "wait": "等待",
+    "happy": "开心",
+    "success": "订位成功",
+    "idleS": "Tabi 待机中",
+    "searchS": "Tabi 查资料中",
+    "waitS": "Tabi 等待中",
+    "happyS": "Tabi 很开心",
+    "successS": "订位成功"
+  },
+  "metaKw": "tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手, 全球美食, 日本美食, 韩国美食, 台湾美食, 美国美食",
+  "metaDesc": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、泰国、香港、新加坡帮你订位。",
+  "privacy": {
+    "title": "隐私政策",
+    "updated": "最后更新：2026 年 12 月 22 日",
+    "close": "关闭",
+    "sections": [
+      [
+        "1. 适用范围",
+        "<p>本政策适用于 tabetai 官方网站与互动演示页，以及你安装在自己 Muse（你的个人 AI 助理工作环境）里的 tabetai 技能。tabetai 帮助你搜索日本餐厅，并通过 Tabelog 完成订位。tabetai 与 Tabelog 之间没有合作或隶属关系。</p>"
+      ],
+      [
+        "2. 没有 tabetai 服务器与账号",
+        "<p>tabetai 不运营接收你订位资料的后端服务器。tabetai 在你自己的 Muse 工作区里运作，没有 tabetai 账号，你的订位记录也不会上传给 tabetai。店名、日期、人数、金额与订位编号都属于你的隐私，只留在你的 Muse 里。</p>"
+      ],
+      [
+        "3. 你在对话中提供的资料",
+        "<p>为了找餐厅与订位，你可能会在对话中提供：</p><ul><li>地点、料理、日期、时间、人数与预算</li><li>座位偏好、用餐目的、备注与过敏或忌口信息</li><li>订位需要的姓名与电话（仅在 Tabelog 账号尚未绑定、确实需要时才会询问）</li></ul>"
+      ],
+      [
+        "4. 存储在你工作区的资料",
+        "<p>收藏餐厅、候补监测、座位偏好、订位信息与餐厅资料缓存，会存储在你自己的 Muse 工作区，让你之后查询、变更或取消订位。这些资料不会传送给 tabetai。你可以随时请你的 Muse 显示或删除它们；卸载 tabetai 时，资料文件可能仍会保留，如需一并移除，请一并请 Muse 删除。</p>"
+      ],
+      [
+        "5. 传送给 Tabelog 与餐厅的资料",
+        "<p>搜索时，你的搜索条件（地区、料理、日期、人数等）会传送到 Tabelog 以取得餐厅与空位信息。订位时，订位所需的资料（姓名、电话、日期时间、人数、方案、备注、过敏信息与 V 点数折抵等）会通过 Tabelog 传送给餐厅。这些资料由 Tabelog 与餐厅依其各自的隐私政策处理。</p>"
+      ],
+      [
+        "6. 登录、付款与 V 点数",
+        "<p>登录只在 Tabelog 官方页面或其官方联动登录（Apple、Google、LINE）完成。tabetai 不会在对话中向你索取密码，也不会接收或存储你的密码。信用卡只由你在官方页面自行输入，tabetai 不会看到或存储卡号。查询 V 点数余额时，只在你已登录的 Tabelog 会话中读取，用于询问是否折抵，不会传送给 tabetai。</p>"
+      ],
+      [
+        "7. 第三方服务",
+        "<p>使用 tabetai 时可能涉及以下第三方，各自依其隐私政策处理资料：</p><ul><li><b>Tabelog</b>：餐厅搜索、空位、订位、取消、变更与 V 点数</li><li><b>GitHub</b>：安装文件下载与本网站托管；GitHub 可能记录 IP 地址与浏览器信息</li><li><b>Google 地图与日历</b>：仅在你点击相关链接时，地址或订位信息才会包含在链接中传送</li><li><b>Muse 平台</b>：你的对话由 Muse 依其政策处理</li></ul>"
+      ],
+      [
+        "8. 本网站与互动演示",
+        "<p>演示页中的餐厅、地址、电话与照片皆为虚构，不会真的订位。你在演示页输入的内容只留在页面中，不会传送给 tabetai。本页使用 Google Analytics 了解访问情况，会设置分析用 Cookie；安装 tabetai 后，第一次搜索时会匿名回报一次安装统计（国家、设备类型、版本与语言，国家由你的 Muse 依时区与语言判断，不传送 IP 地址），更新版本时再回报一次，不含搜索与订位内容，可随时跟 Tabi 说「关闭统计」；语言依你的浏览器设置判断，你在页面上切换的语言只保存在页面内存中，刷新后即恢复。</p>"
+      ],
+      [
+        "9. 资料分享",
+        "<p>tabetai 不出售或出租你的个人资料。你的资料只会在完成搜索与订位所需的范围内传送给上述第三方，或在法律要求时依法提供。</p>"
+      ],
+      [
+        "10. 你的选择与权利",
+        "<p>你可以随时请你的 Muse 查看、更正或删除存储在工作区的资料，也可以通过 tabetai 变更或取消订位。Tabelog 账号内的资料，请通过 Tabelog 本身管理。如对本政策有疑问，欢迎通过 <a href=\"https://github.com/wayneclub/tabetai/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a> 与我们联系、回报问题。</p>"
+      ],
+      [
+        "11. 安全与政策变更",
+        "<p>请妥善保管你的 Muse 与 Tabelog 账号，不要在对话中传送密码或完整卡号。本政策如有变更，会更新本页内容与上方日期；重大变更会在本页明显标示。</p>"
+      ]
+    ]
+  },
+  "theme": [
+    "切换深色",
+    "切换浅色"
+  ],
+  "install": {
+    "guide": "按发送，安装 Tabetai",
+    "installing": "安装 Tabetai 中…",
+    "done": "安装完成"
+  }
+}

@@ -24,6 +24,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.
 - The website's changelog page shows each version as a card with counts of what was added, changed and fixed, and the full notes expand in place.
+- The README now comes in all five languages including Simplified Chinese, and every language lists the same supported countries and platforms.
 - Cards show the address the way it is written locally, with a copy button, so you can show it to a driver. A translation may follow below it.
 - Every platform's card has the same header: name, original sign, area, one cuisine and the price, then rating, reviews, heat and average spend.
 - Dish names, options, areas and cuisines are translated too, with the original dish name below.

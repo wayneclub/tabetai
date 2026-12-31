@@ -1,0 +1,268 @@
+{
+  "t": {
+    "headSub": "Japan restaurant booking",
+    "reset": "Restart",
+    "send": "Send",
+    "placeholder": "Try: Shinjuku yakiniku, 2 people, tomorrow evening",
+    "foot": "Demo: restaurants, addresses, phones and photos are fictional; no real bookings.",
+    "introTitle": "Hungry? Just say the word.",
+    "introLede": "Chat your craving, Tabi ranks restaurants for you, and books once you confirm.",
+    "cities": [
+      "Japan",
+      "Korea",
+      "Taiwan",
+      "US"
+    ],
+    "extraCities": [
+      "Hong Kong",
+      "Singapore",
+      "Thailand",
+      "More worldwide"
+    ],
+    "cityMore": "+ More",
+    "cityLess": "Less",
+    "aboutNav": "About",
+    "cityHref": "/about/en/",
+    "feats": [
+      "Compare seats & prices across platforms",
+      "Waitlist watching when full",
+      "One sentence, search to booked",
+      "Remembers your tastes"
+    ],
+    "steps": [
+      [
+        "Say it in one line",
+        "Place, cuisine, party, time — one sentence."
+      ],
+      [
+        "See ranked picks",
+        "Tabi searches right away and ranks for you."
+      ],
+      [
+        "Confirm & book",
+        "Booked only after you confirm."
+      ]
+    ],
+    "welcome": "Hi, I'm <b>Tabi</b>. What are you craving in Japan? Just say it in one line, like this:",
+    "scenarios": {
+      "yakiniku": "Shinjuku yakiniku, 2 people, tomorrow evening",
+      "sukiyaki": "Osaka sukiyaki, 2 people, tomorrow evening",
+      "ramen": "Ginza ramen, 2 people, tomorrow evening"
+    },
+    "place": {
+      "yakiniku": "Shinjuku yakiniku",
+      "sukiyaki": "Osaka sukiyaki",
+      "ramen": "Ginza ramen"
+    },
+    "tomorrowEve": "tomorrow evening",
+    "tonight": "tonight",
+    "today": "today",
+    "dayAfter": "the day after tomorrow",
+    "askPeople": "Sure — how many people?",
+    "peopleOpts": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "searching": "Finding and ranking restaurants for you…",
+    "reviews": "reviews",
+    "perPerson": "/ person",
+    "planLabel": "Recommended",
+    "seatOnly": "Seat only, order at the restaurant",
+    "bookThis": "Book this",
+    "tabelog": "Visit Tabelog",
+    "noOnline": "No online booking",
+    "ayce": "All you can eat",
+    "strong": "Popular",
+    "top": "Top rated",
+    "compareTitle": "Comparison (top 5)",
+    "bestRating": "Highest rating",
+    "bestPrice": "Lowest price",
+    "bestReviews": "Most reviews",
+    "chooseQ": "Pick one, or let me choose:",
+    "helpPick": "Pick for me",
+    "more": "See #6–10",
+    "redo": "None of these, search again",
+    "pickWhy": "highest ranked, bookable online, with your time confirmed open",
+    "moreIntro": "Here are #6–10:",
+    "noOnlineMsg": "This one cannot be booked online. I can watch it for you and ping you if a table opens. Want that?",
+    "waitJoin": "Watch for a table",
+    "waitTimeQ": "Sure — which time should I watch for?",
+    "waitAny": "Any time",
+    "waitTitle": "Watching for a table (demo)",
+    "waitStatus": "Status",
+    "waitWatching": "We will ping you if a table opens",
+    "waitDone": "You are on the watchlist (demo — no real notification). Anything else?",
+    "waitCancel": "Stop watching",
+    "waitCancelled": "Watchlist cancelled. Find another?",
+    "waitHope": "Preferred time",
+    "nonSmoking": "Non-smoking",
+    "smoking": "Smoking",
+    "toSmoking": "Switch to smoking",
+    "toNonSmoking": "Switch to non-smoking",
+    "plan": "Course",
+    "planQ": "Which course shall I book?",
+    "back": "Back to restaurants",
+    "confirmTitle": "Please review your booking",
+    "cShop": "Restaurant",
+    "cWhen": "Date & time",
+    "cPeople": "Party",
+    "cSeat": "Seat",
+    "cPlan": "Course",
+    "cTotal": "Estimated total",
+    "cPurpose": "Occasion",
+    "cNotes": "Notes",
+    "cCancel": "Cancellation",
+    "cancelRule": "Same-day 100%, day before 50% (per restaurant policy)",
+    "confirmQ": "All correct? I submit only after you confirm.",
+    "confirmYes": "Confirm booking",
+    "booking": "Submitting booking…",
+    "successTitle": "Booked (demo)",
+    "demoBadge": "Demo code — no real booking placed",
+    "code": "Booking code",
+    "address": "Access",
+    "phoneL": "Restaurant phone",
+    "successMsg": "Demo done — nothing was submitted. Demo restaurants are fictional, with no affiliation.",
+    "goTabelog": "Visit Tabelog",
+    "addCal": "Add to calendar (.ics)",
+    "googleCal": "Google Calendar",
+    "cancelBtn": "Cancel booking",
+    "changeBtn": "Change time",
+    "again": "Find another",
+    "cancelQ": "Cancel this demo booking?",
+    "cancelYes": "Yes, cancel",
+    "cancelNo": "Keep booking",
+    "cancelled": "Cancelled (demo). Find another?",
+    "changeQ": "Pick a new time; the old booking stays until it is confirmed.",
+    "unknown": "This demo has three scenarios ready — tap one, or say it like this:",
+    "info": "About",
+    "close": "Close",
+    "peopleUnit": "people",
+    "seatOnlyTotal": "Order and pay at the restaurant",
+    "free": "Free cancellation (demo)",
+    "arrive": "Please arrive 10 minutes early; dining time per restaurant policy.",
+    "iwSub": "Tap send below to try the demo, or copy the command straight to your Muse.",
+    "iwCopy": "Copy install command",
+    "iwCopied": "Copied",
+    "copyToast": "Copied — paste it to your Muse to install",
+    "gotIt": "Got it — {d}. Give me a moment to look.",
+    "peopleOpt": {
+      "one": "{n} people",
+      "many": "5 or more"
+    },
+    "found": "Found <b>{n} restaurants</b>, ranked for you:",
+    "availAt": "Open at {t}",
+    "picked": "I picked <b>{name}</b>: {why}.",
+    "changed": "Changed to <b>{t}</b>. Updated card below (demo).",
+    "installBox": {
+      "title": "Install command",
+      "copy": "Copy",
+      "copied": "Copied",
+      "footer": {
+        "about": "About",
+        "faq": "Q&A",
+        "changelog": "What’s new",
+        "privacy": "Privacy",
+        "support": "Support"
+      }
+    }
+  },
+  "extra": {
+    "booked": "Booking confirmed (demo)",
+    "mapOpen": "Open in Google Maps",
+    "notes": "Notes",
+    "phrases": [
+      "I'm Tabi!",
+      "Hungry?",
+      "Tabetai!",
+      "I'm awake!",
+      "Yakiniku today?",
+      "zz… oh, awake!"
+    ],
+    "caption": "Hungry? Just say the word.",
+    "skip": "Skip",
+    "vEarn": "V points you will earn",
+    "vNote": "V points arrive about 9 days after your visit (eligible restaurants, booked while logged in)",
+    "vFmt": {
+      "lunch": "lunch",
+      "dinner": "dinner",
+      "template": "{total} V points ({meal} {per} × {people})"
+    },
+    "vMsg": "You will earn <b>{total} V points</b> after this visit."
+  },
+  "mode": {
+    "idle": "Idle",
+    "search": "Search",
+    "wait": "Wait",
+    "happy": "Happy",
+    "success": "Booked",
+    "idleS": "Tabi is idle",
+    "searchS": "Tabi is searching",
+    "waitS": "Tabi is waiting",
+    "happyS": "Tabi is happy",
+    "successS": "Booking confirmed"
+  },
+  "metaKw": "tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant, worldwide dining, Japan travel, Korea travel, Taiwan travel, Tabelog, OpenTable, CatchTable, Resy, Yelp, waitlist, table availability",
+  "metaDesc": "Muse skill that compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore.",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: December 22, 2026",
+    "close": "Close",
+    "sections": [
+      [
+        "1. Scope",
+        "<p>This policy covers the tabetai website and interactive demo, and the tabetai skill you install in your own Muse (your personal AI assistant workspace). tabetai helps you find restaurants in Japan and book through Tabelog. tabetai is not affiliated with Tabelog.</p>"
+      ],
+      [
+        "2. No tabetai server or account",
+        "<p>tabetai does not operate a backend server that receives your booking data. tabetai runs inside your own Muse workspace. There is no tabetai account, and your booking records are never uploaded to tabetai. Restaurant names, dates, party sizes, amounts, and booking numbers are your private information and stay in your Muse.</p>"
+      ],
+      [
+        "3. What you share in chat",
+        "<p>To search and book, you may share in conversation:</p><ul><li>Area, cuisine, date, time, party size, and budget</li><li>Seating preferences, occasion, notes, allergies, and foods you avoid</li><li>The name and phone number for the booking, only when they are not already saved in your Tabelog account and are actually needed</li></ul>"
+      ],
+      [
+        "4. What is stored in your workspace",
+        "<p>Favorite restaurants, waitlist monitoring, seating preferences, booking details, and cached restaurant data are stored in your own Muse workspace so you can look up, change, or cancel bookings later. This data is not sent to tabetai. You can ask your Muse to show or delete it at any time. Uninstalling tabetai may leave the data files behind; ask your Muse to delete those too if you want them gone.</p>"
+      ],
+      [
+        "5. What is sent to Tabelog and the restaurant",
+        "<p>When you search, your conditions (area, cuisine, date, party size, and similar) are sent to Tabelog to fetch restaurants and availability. When you book, the details the reservation needs (name, phone, date and time, party size, course, notes, allergy information, V points redemption, and similar) are sent through Tabelog to the restaurant. Tabelog and the restaurant handle that data under their own privacy policies.</p>"
+      ],
+      [
+        "6. Sign-in, payment, and V points",
+        "<p>Sign-in happens only on official Tabelog pages or through its official linked sign-in (Apple, Google, LINE). tabetai never asks for your password in chat and never receives or stores it. Card details are entered by you only on the official page; tabetai never sees or stores your card number. Your V points balance is read only within your signed-in Tabelog session, to ask whether you want to redeem points, and is not sent to tabetai.</p>"
+      ],
+      [
+        "7. Third-party services",
+        "<p>Using tabetai may involve these third parties, each handling data under its own privacy policy:</p><ul><li><b>Tabelog</b>: restaurant search, availability, booking, cancellation, changes, and V points</li><li><b>GitHub</b>: install downloads and hosting of this website; GitHub may log IP addresses and browser information</li><li><b>Google Maps and Calendar</b>: address or booking details are included in the link only when you tap it</li><li><b>Google Analytics</b>: website visit statistics and anonymous install statistics (country, device type, version)</li><li><b>The Muse platform</b>: your conversations are handled by Muse under its policies</li></ul>"
+      ],
+      [
+        "8. This website and demo",
+        "<p>The restaurants, addresses, phone numbers, and photos in the demo are fictional, and no real booking is made. What you type in the demo stays in the page and is not sent to tabetai. This page uses Google Analytics to understand visits and sets analytics cookies. After you install tabetai, your first search sends one anonymous install report (country, device type, version, and language; country is derived by your Muse from timezone and language, and no IP address is sent), and updating sends one more. No searches or bookings are included, and you can say “turn off stats” to Tabi anytime. Language follows your browser settings, and a language you pick on the page is kept only in page memory and resets on reload.</p>"
+      ],
+      [
+        "9. Sharing",
+        "<p>tabetai does not sell or rent your personal data. Your data is shared only as described above, as needed to search and book, or where required by law.</p>"
+      ],
+      [
+        "10. Your choices and rights",
+        "<p>You can ask your Muse at any time to view, correct, or delete data stored in your workspace, and you can change or cancel a booking through tabetai. Data inside your Tabelog account is managed through Tabelog itself. Questions about this policy are welcome via <a href=\"https://github.com/wayneclub/tabetai/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>, where you can also report a problem.</p>"
+      ],
+      [
+        "11. Security and changes",
+        "<p>Keep your Muse and Tabelog accounts secure, and never send passwords or full card numbers in chat. If this policy changes, this page and the date above will be updated, and significant changes will be clearly noted here.</p>"
+      ]
+    ]
+  },
+  "theme": [
+    "Switch to dark mode",
+    "Switch to light mode"
+  ],
+  "install": {
+    "guide": "Tap send to install Tabetai",
+    "installing": "Installing Tabetai…",
+    "done": "Installed"
+  }
+}

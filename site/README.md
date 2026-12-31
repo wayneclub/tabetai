@@ -27,6 +27,25 @@ fictional demo data.
   listed in `window.__TABETAI_IMGS__`. Do not embed them as base64.
 - `body.intro-playing` turns off blur and motion hidden behind the intro.
 
+## Copy and translations
+
+Public copy is generated from single sources; see
+`docs/development/content-i18n.md`. In short:
+
+- Homepage strings live in `i18n/site/home-<lang>.json` and are generated
+  into `assets/i18n.js` by `python3 tools/build_content.py`. `index.html`
+  loads that file; do not paste translations back into it.
+- `about/**/index.html` are generated from
+  `content/site/about-template.html` plus `i18n/site/about-<lang>.json`.
+- `llms.txt` is generated from `i18n/site/llms.json` plus
+  `content/facts.json` (countries, platforms, install commands, slogans).
+- Demo card translations in `assets/cards.js` are fictional demo data and
+  are still maintained in that file.
+
+Edit the sources, run `python3 tools/build_content.py`, and commit sources
+and generated files together. `tests/test_build_content.py` fails when a
+generated file was hand-edited or a translation lost a key.
+
 ## Syncing the page
 
 This folder is the source of truth. A design made elsewhere, such as in Muse, is
@@ -45,7 +64,8 @@ or accessibility support is lost, it stops and the previous site stays live.
 
 - `about/`, `about/zh-cn/`, `about/en/`, `about/ja/`, and `about/ko/` hold the
   static product description and single-source FAQ (`#faq`), readable without
-  JavaScript. Keep them in step with `README.md` and `llms.txt`.
+  JavaScript. They are generated (see above), so they stay in step with
+  `README.md` and `llms.txt` by construction.
 - `robots.txt`, `sitemap.xml`, and `llms.txt` point crawlers to the public pages.
   Update `sitemap.xml` when adding a page or changing its content.
 - `changelog/` is written during the deploy by `tools/changelog_pages.py`, from

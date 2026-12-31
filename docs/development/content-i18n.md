@@ -1,0 +1,50 @@
+# Content and translations: one source, generated pages
+
+Public copy exists in five languages (English, Traditional Chinese,
+Simplified Chinese, Japanese, Korean). It is never edited in five places.
+Each surface is generated from one structure plus translation data, and
+`tests/test_build_content.py` fails when a generated file was hand-edited
+or a translation lost a key.
+
+## Where to edit
+
+| Surface | Edit | Generated (do not hand-edit) |
+|---|---|---|
+| Shared facts: countries, platforms, install commands, slogans, install hint | `content/facts.json` | — |
+| README structure | `content/readme/template.md` | `README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`, `README.ko.md` |
+| README English text | `content/readme/en.json` | (same) |
+| README translations | `i18n/readme/<lang>.json` | (same) |
+| About pages | `content/site/about-template.html`, `i18n/site/about-<lang>.json` | `site/about/**/index.html` |
+| Homepage strings | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
+| llms.txt | `i18n/site/llms.json` (+ facts) | `site/llms.txt` |
+| Changelog page | `CHANGELOG.md` | `site/changelog/**` at deploy time (`tools/changelog_pages.py`) |
+
+After editing any source, regenerate and commit sources and generated
+files together:
+
+```sh
+python3 tools/build_content.py
+python3 tools/build_content.py --check   # what the test runs
+```
+
+## Rules
+
+- Adding a README block: add the key to `content/readme/en.json`, every
+  `i18n/readme/*.json`, and a `{{key}}` placeholder in the template. A
+  missing translation fails the test instead of silently shrinking that
+  language's README.
+- Adding a country or platform: edit `content/facts.json` once. README,
+  about pages and llms.txt all render from it; capability labels live in
+  each locale file under `caps`.
+- Install commands in `content/facts.json` are the approved sentence
+  users paste into their Muse. They must stay byte-for-byte identical
+  across README, about and the homepage install box; the generator is
+  what guarantees that. Do not reword them casually.
+- The homepage install box hint is one line ("copy this and paste it").
+  Install-statistics disclosure lives in the privacy section, not in the
+  install box.
+- Demo card translations in `site/assets/cards.js` are still maintained
+  in that file; they are fictional demo data, not product copy.
+- `tools/changelog_pages.py` borrows the about pages' head, header and
+  footer with regular expressions. Keep the about template's tag and
+  attribute order; `tests/test_changelog_pages.py` guards the contract.

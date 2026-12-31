@@ -78,10 +78,12 @@ class ChangelogPagesTest(unittest.TestCase):
             self.assertIn(f'<a href="{path}" aria-current="page">', html.split("<footer>")[1])
 
     def test_the_site_links_to_the_page_in_every_language(self):
-        home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        # Homepage strings (including the footer links) live in the generated i18n.js.
+        home = ((ROOT / "site/index.html").read_text(encoding="utf-8")
+                + (ROOT / "site/assets/i18n.js").read_text(encoding="utf-8"))
         for folder in changelog_pages.FOLDERS.values():
             link = f'<a href="/changelog/{folder}">'
-            self.assertIn(link, home)
+            self.assertTrue(link in home or link.replace('"', '\\"') in home, link)
             self.assertIn(link, (ROOT / "site/about" / folder / "index.html").read_text(encoding="utf-8"))
 
     def test_a_release_updates_the_website(self):
