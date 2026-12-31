@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of, with_gallery,
 )
@@ -365,6 +366,53 @@ class OpenRiceCatalog(ReviewList):
             row.update(_menu_fields(poi, raw_reviews))
         return row
 
+    search_shows_times = False
+    days_probed = 1  # each day is a search
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party, or why there are none. A failed read raises."""
+        target = str(target_of(venue, "url", "id"))
+        ident = client.restaurant_id(target)
+        if not ident:
+            return [], None
+
+        def listed(name, **when):
+            rows = client.search(what=name, rows=15, opener=self._opener, **when)["restaurants"]
+            return next((row for row in rows if str(row.get("poiId")) == ident), None)
+
+        # A search for a day leaves out some places without a table. The plain one tells whether it takes bookings.
+        dated = row = None
+        if name := venue.get("name") or client.name_hint(target):
+            dated = listed(name, day=day, people=people)
+            row = dated or listed(name)
+        if not row:  # the words of a link are not always the name
+            poi = client.restaurant(ident, opener=self._opener)
+            if name := poi.get("nameUI") or poi.get("name"):
+                dated = listed(name, day=day, people=people)
+                row = dated or listed(name)
+        if not row:
+            return [], None
+        widget = row.get("tmBookingWidget")
+        if not widget:
+            return [], "no_online_booking"
+        # The site lists times even for a party or a day that it does not take.
+        rules = widget.get("poiBookingInfo") or {}
+        if people < (rules.get("minSeatPerBook") or 1):
+            return [], "party_too_small"
+        if people > (rules.get("maxSeatPerBook") or people):
+            return [], "party_too_large"
+        if day > (rules.get("maxBookingDate") or day):
+            return [], "not_open_yet"
+        slots = widget.get("timeSlots") or [] if dated else []
+        times = sorted({slot["timeSlot"] for slot in slots if not slot.get("isDisabled") and (slot.get("bookableSeats") or 0) >= people})
+        return times, "sold_out" if slots and not times else None
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        return self.day_times(page, day, people)[0]
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
+
     @staticmethod
     def area_scope(area: str | None) -> str | None:
         """The host may choose here too. No regional food is on file for this scope."""
@@ -437,6 +485,10 @@ class OpenRiceCatalog(ReviewList):
             "photos": photos,
             "count": len(photos),
         }
+
+
+def booking_check(args, *, catalog: OpenRiceCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or OpenRiceCatalog(), "openrice")
 
 
 def create_catalog() -> OpenRiceCatalog:

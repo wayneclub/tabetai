@@ -2,7 +2,7 @@
 
 OpenRice is the default Hong Kong catalog. Search, named lookup and `recommend`
 read public ratings, reviews, menus and photos. An OpenRice restaurant URL
-opens the same catalog. It does not compare seats or book.
+opens the same catalog. It checks free tables and joins the seat comparison. It does not book.
 
 Google Maps joins named lookup and combined discovery. Tripadvisor and OpenTable also join discovery. To query Maps alone use
 `--provider google_maps`. OpenRice's rating is judged by its own scale, never
@@ -53,10 +53,20 @@ photos, restaurant photos and review photos.
 A Hong Kong sushi sample on 2026-12-28 had OpenRice ratings from 3.95 to 4.78,
 median 4.55. The profile scale is `(4.1, 4.8)`.
 
+## Free times
+
+The list search takes `bookingDate=YYYY-MM-DD` and `seat=<people>`. Each place that takes bookings then has a
+`tmBookingWidget` with the `timeSlots` of that day. Checked on 2026-12-31 with 30 restaurants:
+
+- A slot counts when `isDisabled` is false and `bookableSeats` is at least the party.
+- The answer lists times even for 20 people where `maxSeatPerBook` is 12, and for a day after `maxBookingDate`. Read
+  `poiBookingInfo` first.
+- A place without a widget takes no online booking. A place that is missing from the dated search is unknown, not full.
+- The restaurant page itself answers a program with a check for visitors, so only the search is read.
+
 ## Commands
 
-`search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is
-no booking check.
+`search`, `detail`, `card`, `gallery`, `recommend`, `vacancy` and `booking-check` are enabled.
 
 `www.openrice.com` starts at most one call every 0.5 s on
 the whole machine.

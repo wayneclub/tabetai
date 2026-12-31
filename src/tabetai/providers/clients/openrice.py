@@ -204,9 +204,12 @@ def search(
     start: int = 0,
     rows: int = 15,
     sort: str | None = None,
+    day: str | None = None,
+    people: int | None = None,
     locale: str = "tw",
     opener: Callable | None = None,
 ) -> dict[str, Any]:
+    """`day` and `people` fill `tmBookingWidget.timeSlots` of each place that takes bookings."""
     payload = api_get(
         "/api/v2/search",
         {
@@ -217,6 +220,7 @@ def search(
             "startAt": max(0, int(start)),
             "rows": max(1, int(rows)),
             "sortBy": sort_key(sort),
+            **({"bookingDate": day, "seat": people} if day else {}),
         },
         locale=locale,
         opener=opener,

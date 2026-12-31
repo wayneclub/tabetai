@@ -189,7 +189,9 @@
         {
           "caps": [
             "find",
-            "ratings"
+            "ratings",
+            "seats",
+            "booking_link"
           ],
           "names": [
             "OpenRice"

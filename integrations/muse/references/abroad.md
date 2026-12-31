@@ -10,7 +10,7 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Taiwan | Google Maps, inline, iFoodie, OpenTable and Tripadvisor where supported | On the card, from inline |
 | Korea | Naver Place, Kakao Map and Tripadvisor where supported | On the card, from Catchtable. Naver with `--also all` |
 | Thailand | Wongnai, Google Maps, OpenTable and Tripadvisor where supported | Hungry Hub, Chope, Eatigo, OpenTable |
-| Hong Kong | OpenRice, Google Maps, OpenTable and Tripadvisor where supported | inline, Eatigo, OpenTable |
+| Hong Kong | OpenRice, Google Maps, OpenTable and Tripadvisor where supported | OpenRice, inline, Eatigo, OpenTable |
 | China | Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
 | Any other | Google Maps and, where supported, OpenTable and Tripadvisor | Its booking platforms (TheFork in Europe), else its page or phone |
 

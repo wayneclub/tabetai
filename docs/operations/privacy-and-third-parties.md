@@ -35,7 +35,8 @@ Third parties:
   phone. The user's own details go to the booking system only after the user approves the final
   confirmation and Muse sends the form.
 - Search, recommend and seat checks read the local platforms of the asked market, signed out: Tabelog, TableCheck, Ikyu,
-  Hot Pepper, OMAKASE and OpenTable in Japan, inline in Taiwan, Hong Kong and Singapore, Hungry Hub, Chope, Eatigo and
+  Hot Pepper, OMAKASE and OpenTable in Japan, OpenRice in Hong Kong, inline in
+  Taiwan, Hong Kong and Singapore, Hungry Hub, Chope, Eatigo and
   Grab Dine Out in Southeast Asia, TheFork in Europe, Yelp in North America, Europe and Australia, Zomato and Eat App in
   the Emirates, and Reztoran in Turkey. They see the area, the words searched or the restaurant id. A seat check adds the
   date, time and party size. None of them gets a name, a phone number or an allergy before the user confirms a booking
@@ -55,7 +56,7 @@ Third parties:
 - Search and recommend in Korea also read Kakao Map places from Daum search HTML and the unsigned place API. Daum and Kakao see the area, the words searched, the place id and an ordinary request, but nothing about the user or the visit.
 - After a pick in Korea, and `search --provider catchtable`, Catchtable's public API is read signed out. Catchtable sees the shop name, the restaurant id, and with a date the party size, but nothing about the user.
 - Search and recommend in Thailand read Wongnai's public HTML pages, signed out. Wongnai sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
-- Search and recommend in Hong Kong read OpenRice's public JSON search and review APIs, signed out. OpenRice sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user or the visit.
+- Search and recommend in Hong Kong read OpenRice's public JSON search and review APIs, signed out. OpenRice sees the area, the words searched, the restaurant id and an ordinary request, but nothing about the user. A seat check adds the date and party size.
 - `recommend`, `favorite add` and `favorite maps` look restaurants up on Google Maps over plain HTTP, signed out and
   without cookies. A chosen place may also read Google Search's public review pages the same way. Google sees the
   restaurant's name, address or phone, its coordinates or feature id and an ordinary request, but nothing about the

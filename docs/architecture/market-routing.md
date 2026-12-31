@@ -46,7 +46,7 @@ China has no platform with seats, so both commands refuse and nothing is saved.
 | The twelve TheFork countries | TheFork, OpenTable where supported |
 | AU and other OpenTable markets | OpenTable |
 | TW | inline, OpenTable |
-| HK | inline, Eatigo, OpenTable |
+| HK | OpenRice, inline, Eatigo, OpenTable |
 | KR | Catchtable, Naver |
 | SG | Chope, Hungry Hub, Eatigo, inline, OpenTable |
 | TH | Hungry Hub, Chope, Eatigo, OpenTable |
@@ -55,7 +55,7 @@ China has no platform with seats, so both commands refuse and nothing is saved.
 | ID | Chope, OpenTable |
 | PH | Eatigo, OpenTable |
 
-No free times could be read from Yelp or OpenRice. They stay discovery sources.
+No free times could be read from Yelp, so it stays a discovery source.
 
 Grab Dine Out sells the tables that Chope keeps. A Grab page names its `chope_merchant_id`, and Chope answers for that
 id in all five countries (20 of 20 places on 2026-12-31). In SG, TH and ID the comparison asks Chope itself, and a Grab

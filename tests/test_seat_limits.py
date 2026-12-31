@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
-from tabetai.providers.adapters import chope, grab_dineout, opentable
+from tabetai.providers.adapters import chope, grab_dineout, openrice, opentable
 from tabetai.providers.clients import chope as chope_client
 
 DAY = "2027-01-08"
@@ -126,6 +126,53 @@ class GrabSeatsTest(unittest.TestCase):
     def test_malaysia_and_vietnam_ask_grab(self):
         for market in ("MY", "VN"):
             self.assertIn("grab_dineout", registry.booking_sources("google_maps", market=market))
+
+
+OPENRICE = "https://www.openrice.com/en/hongkong/r-sample-kitchen-r541080"
+
+
+def openrice_check(slots=(), *, widget=True, dated=True, **changed):
+    """`slots` are (time, seats left, disabled). `dated=False`: the search of that day leaves the place out."""
+    sent = []
+    row = {"poiId": 541080, "name": "Sample Kitchen"}
+    if widget:
+        row["tmBookingWidget"] = {
+            "poiBookingInfo": {"minSeatPerBook": 2, "maxSeatPerBook": 12, "maxBookingDate": "2027-01-30"},
+            "timeSlots": [{"timeSlot": t, "bookableSeats": left, "isDisabled": off} for t, left, off in slots]}
+
+    def opener(request, _):
+        sent.append(request.full_url)
+        rows = [row] if dated or "bookingDate" not in request.full_url else []
+        return json.dumps({"paginationResult": {"results": [{"poiId": 1, "name": "Other"}, *rows]}}).encode()
+
+    args = Namespace(**{"url": OPENRICE, "date": DAY, "time": "19:00", "people": 2, "locale": "en", **changed})
+    found = openrice.booking_check(args, catalog=openrice.OpenRiceCatalog(opener=opener))
+    return found["slot_available"], found.get("availability_status"), found.get("availability_reason"), [s["time"] for s in found["slots"]], sent
+
+
+class OpenRiceSeatsTest(unittest.TestCase):
+    def test_the_day_and_the_party_are_asked(self):
+        *answer, sent = openrice_check([("18:30", 9, False), ("19:00", 1, False), ("20:00", 9, True), ("20:30", 2, False)])
+        self.assertEqual(answer, [False, None, None, ["18:30", "20:30"]])
+        self.assertIn("bookingDate=2027-01-08", sent[0])
+        self.assertIn("seat=2", sent[0])
+        self.assertEqual(len(sent), 1)
+
+    def test_times_beyond_its_own_limits_are_not_offered(self):
+        free = [("19:00", 99, False)]
+        self.assertEqual(openrice_check(free)[0], True)
+        self.assertEqual(openrice_check(free, people=20)[1:4], ("unavailable", "party_too_large", []))
+        self.assertEqual(openrice_check(free, people=1)[1:4], ("unavailable", "party_too_small", []))
+        self.assertEqual(openrice_check(free, date="2027-09-08")[1:4], ("not_open_yet", "after_the_last_day_on_sale", []))
+
+    def test_no_time_is_full_only_when_the_times_are_marked_taken(self):
+        self.assertEqual(openrice_check([("19:00", 0, True)])[:2], (False, "unavailable"))
+        self.assertEqual(openrice_check()[:2], (None, "unknown"))
+        self.assertEqual(openrice_check(dated=False)[:2], (None, "unknown"))
+        self.assertEqual(openrice_check(widget=False)[2], "no_online_booking")
+
+    def test_hong_kong_asks_openrice(self):
+        self.assertIn("openrice", registry.booking_sources("google_maps", market="HK"))
 
 
 class ChopeCityTest(unittest.TestCase):

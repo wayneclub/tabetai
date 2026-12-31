@@ -157,7 +157,7 @@ class OpenRiceCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("detail"))
         self.assertTrue(provider.supports("gallery"))
         self.assertTrue(provider.supports("recommend"))
-        self.assertFalse(provider.supports("booking-check"))
+        self.assertTrue(provider.supports("booking-check"))
         self.assertIn("openrice", registry.names("search"))
 
     def test_detail_without_reviews_uses_the_url_name(self):

@@ -26,6 +26,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Restaurants and free tables from Reztoran in Turkey, and from Zomato and Eat App in the United Arab Emirates.
 - Free tables from the booking page on a restaurant's own site also work with Zenchef, CoverManager, DISH, ResDiary, SevenRooms, TheFork, OpenTable, Resy and more.
 - Free tables on Grab Dine Out in Malaysia, Vietnam, Singapore, Thailand and Indonesia. They join the comparison and the waiting list, and can be booked on a web page without the app.
+- Free tables on OpenRice in Hong Kong. They join the comparison and the waiting list.
 
 ### Changed
 

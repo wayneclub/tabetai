@@ -45,7 +45,7 @@ _ROUTES = {
            "seats": Route(("hungry_hub", "grab_dineout"))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
     "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",)),
-           "seats": Route(("inline", "eatigo"))},
+           "seats": Route(("openrice", "inline", "eatigo"))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
