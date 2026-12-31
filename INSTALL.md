@@ -42,53 +42,92 @@ the full sentence for their language below as a single chat option
 - ja: Tabetai をインストール：https://github.com/wayneclub/tabetai。外部コードだと理解し、INSTALL.md 通りのファイルコピーでのインストール、依存パッケージ、読み取り専用検証を承認します。
 - ko: Tabetai 설치: https://github.com/wayneclub/tabetai. 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.
 
-```sh
-rm -rf /tmp/tabetai-src && git clone -q https://github.com/wayneclub/tabetai.git /tmp/tabetai-src
-tag="$(git -C /tmp/tabetai-src tag -l 'v[0-9]*' --sort=-v:refname | head -n 1)"
-git -C /tmp/tabetai-src checkout -q "${tag:-main}"
-mkdir -p ~/workspace/custom-skills/tabelog-booking/bin \
-         ~/workspace/custom-skills/tabelog-booking/lib \
-         ~/workspace/custom-skills/tabelog-booking/assets/tabi
-cp /tmp/tabetai-src/integrations/muse/SKILL.md \
-   /tmp/tabetai-src/integrations/muse/FLOW.md \
-   /tmp/tabetai-src/integrations/muse/DESIGN.md \
-   /tmp/tabetai-src/integrations/muse/FOOD-KNOWLEDGE.md \
-   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.md \
-   /tmp/tabetai-src/integrations/muse/FOOD-TOPOLOGY.json \
-   ~/workspace/custom-skills/tabelog-booking/
-rm -rf ~/workspace/custom-skills/tabelog-booking/references
-cp -R /tmp/tabetai-src/integrations/muse/references \
-   ~/workspace/custom-skills/tabelog-booking/
-rm -rf ~/workspace/custom-skills/tabelog-booking/hooks
-cp -R /tmp/tabetai-src/integrations/muse/hooks \
-   ~/workspace/custom-skills/tabelog-booking/
-rm -rf ~/workspace/custom-skills/tabelog-booking/lib/tabetai
-cp -R /tmp/tabetai-src/src/tabetai \
-   ~/workspace/custom-skills/tabelog-booking/lib/
-cp /tmp/tabetai-src/LICENSE \
-   /tmp/tabetai-src/requirements.txt \
-   ~/workspace/custom-skills/tabelog-booking/
-cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
-   ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
-cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
-   /tmp/tabetai-src/integrations/muse/assets/tabi/*.gif.b64 \
-   ~/workspace/custom-skills/tabelog-booking/assets/tabi/
-cp /tmp/tabetai-src/VERSION \
-   ~/workspace/custom-skills/tabelog-booking/VERSION
-```
+Run this one block as-is (set `TABETAI_LANG` to the chat language first:
+`zh-TW`, `zh-CN`, `en`, `ja`, or `ko`). It is the whole install — do not
+clone the repository, and do not split it into separate steps:
 
-Updating an existing install is the same copy, with one guard: first copy
-the whole skill folder aside
-(`cp -R ~/workspace/custom-skills/tabelog-booking ~/workspace/custom-skills/tabelog-booking.bak-update`).
-If the copy or the approved verification fails, remove the half-copied
-folder, move the backup back, and tell the user the old version is still
-in place and nothing was lost. Only delete the backup after verification
-passes.
+```sh
+set -eu
+DST="${TABETAI_DST:-$HOME/workspace/custom-skills/tabelog-booking}"
+TAG="$(curl -fsSL https://api.github.com/repos/wayneclub/tabetai/releases/latest \
+  | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)"
+[ -n "$TAG" ]
+deps_ok() {
+  PYTHONPATH="$DST/lib" python3 -c \
+    'import curl_cffi; from PIL import features; assert features.check("webp")' \
+    >/dev/null 2>&1
+}
+verify() {
+  python3 "$DST/bin/tabelog.py" --help >/dev/null 2>&1 && \
+  python3 -m compileall -q -j 0 "$DST/bin/tabelog.py" "$DST/lib/tabetai"
+}
+if [ -f "$DST/VERSION" ] && [ "v$(cat "$DST/VERSION")" = "$TAG" ] \
+   && verify && deps_ok; then
+  echo "Tabetai $TAG is already installed and verified; nothing to download."
+else
+  TMP="$(mktemp -d)"
+  trap 'rm -rf "$TMP"' EXIT
+  mkdir -p "$TMP/bundle"
+  if curl -fsSL "https://github.com/wayneclub/tabetai/releases/download/$TAG/tabetai-muse-$TAG.tar.gz" \
+       -o "$TMP/bundle.tar.gz" 2>/dev/null; then
+    tar -xzf "$TMP/bundle.tar.gz" -C "$TMP/bundle"
+  else
+    # Releases from before the bundle asset: the source tarball of the
+    # same release, extracting only the paths an install copies.
+    curl -fsSL "https://github.com/wayneclub/tabetai/archive/refs/tags/$TAG.tar.gz" \
+      -o "$TMP/src.tar.gz"
+    mkdir -p "$TMP/src"
+    tar -xzf "$TMP/src.tar.gz" -C "$TMP/src" --strip-components=1 --wildcards \
+      '*/VERSION' '*/LICENSE' '*/requirements.txt' \
+      '*/integrations/muse/*' '*/src/tabetai/*'
+    cp "$TMP/src/integrations/muse/SKILL.md" "$TMP/src/integrations/muse/FLOW.md" \
+       "$TMP/src/integrations/muse/DESIGN.md" \
+       "$TMP/src/integrations/muse/FOOD-KNOWLEDGE.md" \
+       "$TMP/src/integrations/muse/FOOD-TOPOLOGY.md" \
+       "$TMP/src/integrations/muse/FOOD-TOPOLOGY.json" "$TMP/bundle/"
+    cp -R "$TMP/src/integrations/muse/references" \
+          "$TMP/src/integrations/muse/hooks" \
+          "$TMP/src/integrations/muse/assets" "$TMP/bundle/"
+    mkdir -p "$TMP/bundle/lib" "$TMP/bundle/bin"
+    cp -R "$TMP/src/src/tabetai" "$TMP/bundle/lib/"
+    cp "$TMP/src/integrations/muse/bin/tabelog.py" "$TMP/bundle/bin/"
+    cp "$TMP/src/LICENSE" "$TMP/src/requirements.txt" "$TMP/src/VERSION" "$TMP/bundle/"
+  fi
+  BAK="$DST.bak-update"
+  rm -rf "$BAK"
+  if [ -d "$DST" ]; then cp -R "$DST" "$BAK"; fi
+  restore() {
+    if [ -d "$BAK" ]; then rm -rf "$DST"; mv "$BAK" "$DST"; fi
+  }
+  mkdir -p "$DST/lib" "$DST/bin"
+  rm -rf "$DST/references" "$DST/hooks" "$DST/assets" "$DST/lib/tabetai"
+  if ! cp -R "$TMP/bundle/." "$DST/"; then restore; exit 1; fi
+  if ! deps_ok; then
+    python3 -m pip install --break-system-packages \
+      --target "$DST/lib" -r "$DST/requirements.txt" || { restore; exit 1; }
+  fi
+  if ! verify || ! deps_ok; then restore; exit 1; fi
+  rm -rf "$BAK"
+  echo "Installed Tabetai $TAG."
+fi
+python3 "$DST/bin/tabelog.py" onboarding check --lang "${TABETAI_LANG:-en}"
+```
 
 That is the whole install:
 
-- It installs the newest release. `main` can hold work that is not released yet. If
-  `/tmp/tabetai-src/INSTALL.md` differs from this page after the checkout, follow that file.
+- It installs the newest release, never `main`, which can hold work that is
+  not released yet. Each release carries a small install bundle
+  (`tabetai-muse-<tag>.tar.gz`, only the files an install copies), so
+  installing downloads that instead of cloning the whole repository.
+  Releases from before the bundle fall back to the same release's source
+  tarball, extracting only the install paths. Reinstalling the version
+  already installed downloads nothing: the block checks `VERSION`, the
+  launcher, the syntax, and the dependencies, and stops there.
+- Updating keeps a backup of the whole skill folder until the new copy
+  verifies; on any failure the backup is put back and the
+  old version is still in place, with nothing lost. Only delete the
+  backup after verification passes —
+  the block does both.
 - `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
   `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
 - The Python package is copied as-is to `lib/tabetai/`.
@@ -99,8 +138,8 @@ That is the whole install:
   (`tabi-inline-v3.gif.b64`, base64 text so every install carries it) that
   the first-run guide embeds inline. Outside that one greeting, the skill
   does **not** send Tabi images or animations in chat (mobile gray-bubble
-  rendering). Copy every file in that folder — a missing `.gif.b64`
-  silently downgrades the greeting to plain text.
+  rendering). The bundle carries the whole folder — a missing `.gif.b64`
+  would silently downgrade the greeting to plain text.
 - Nothing is executed or compiled by the copy itself; the only code that
   may run during install is the read-only verification the user explicitly
   approved (see above) and the first-run guide check at the end. No MCP
@@ -152,9 +191,11 @@ Python 3.12+ standard library alone. The browser-backed providers — **Ikyu**,
 the OpenTable adapter, and the Google Maps fallback — fetch through
 [`curl_cffi`](https://pypi.org/project/curl-cffi/) (Chrome impersonation),
 listed in `requirements.txt` at the repo root and copied into the skill
-folder above. Install it into the skill's own `lib/` (the launcher already
-puts `lib/` on `sys.path`, and updating the skill only replaces
-`lib/tabetai/`, so the package survives updates):
+folder above. The install block checks first whether both packages already
+import from the skill's own `lib/` and runs pip only when they do not, so
+updates and reinstalls skip the download. When pip does run, it installs
+into `lib/` (the launcher already puts `lib/` on `sys.path`, and updating
+the skill only replaces `lib/tabetai/`, so the packages survive updates):
 
 ```sh
 python3 -m pip install --break-system-packages \

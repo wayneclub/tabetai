@@ -163,28 +163,16 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(git(*find.split()[1:]), prepared)
 
     def test_the_install_takes_the_newest_release_and_not_main(self):
-        lines = (ROOT / "INSTALL.md").read_text(encoding="utf-8").split("```sh\n")[1].splitlines()
-        pick = "\n".join(line for line in lines if line.startswith(("tag=", "git -C")))
-        self.assertIn("checkout", pick)
-        repo = self.root / "repo"
-
-        def git(*args):
-            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-C", str(repo), *args],
-                                  check=True, capture_output=True, text=True).stdout.strip()
-
-        def installed():
-            subprocess.run(["bash", "-ec", re.sub(r"/tmp/tabetai-src", str(repo), pick)], check=True, capture_output=True)
-            return git("log", "-1", "--format=%s")
-
-        repo.mkdir()
-        git("init", "-q", "-b", "main")
-        git("commit", "-q", "--allow-empty", "-m", "before any release")
-        self.assertEqual(installed(), "before any release")
-        for tag in ("v1.9.0", "v1.10.0"):
-            git("commit", "-q", "--allow-empty", "-m", tag)
-            git("tag", tag)
-        git("commit", "-q", "--allow-empty", "-m", "not released")
-        self.assertEqual(installed(), "v1.10.0")
+        install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        # The newest release is asked from GitHub, and both downloads are
+        # pinned to that tag: the install bundle, or the same release's
+        # source tarball for releases from before the bundle.
+        self.assertIn("api.github.com/repos/wayneclub/tabetai/releases/latest",
+                      install)
+        self.assertIn("releases/download/$TAG/tabetai-muse-$TAG.tar.gz", install)
+        self.assertIn("archive/refs/tags/$TAG.tar.gz", install)
+        self.assertNotIn("git clone", install)
+        self.assertNotIn("archive/refs/heads/main", install)
 
 
 if __name__ == "__main__":

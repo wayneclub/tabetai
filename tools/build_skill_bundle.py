@@ -5,18 +5,6 @@ from pathlib import Path
 from shutil import copy2, copytree, ignore_patterns
 
 ROOT = Path(__file__).resolve().parents[1]
-LAUNCHER = """#!/usr/bin/env python3
-from pathlib import Path
-import sys
-
-if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
-    from tabetai.entry import main
-
-    main()
-"""
-
-
 def build(out: Path, *, host: str) -> None:
     if host not in {"muse"}:
         raise ValueError("Unsupported skill host")
@@ -40,7 +28,10 @@ def build(out: Path, *, host: str) -> None:
              ignore=ignore_patterns("__pycache__", "*.pyc"))
     bin_dir = out / "bin"
     bin_dir.mkdir()
-    (bin_dir / "tabelog.py").write_text(LAUNCHER, encoding="utf-8")
+    # The launcher ships in the repo; copy it verbatim so a bundle install
+    # and a file-copy install run exactly the same file.
+    copy2(ROOT / "integrations" / host / "bin" / "tabelog.py",
+          bin_dir / "tabelog.py")
 
 
 def main() -> None:

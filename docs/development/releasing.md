@@ -14,6 +14,12 @@ Only commits that change what an install gets count: `src/`, `integrations/`, `r
 `INSTALL.md`. The website is published on every push. A commit that `git revert` undid before its release
 does not count either.
 
+Each release also carries the install bundle `tabetai-muse-v<version>.tar.gz`
+(built by `tools/build_skill_bundle.py --host muse` in the workflow): only the
+files an install copies. `INSTALL.md` downloads that asset, so installing
+never clones the whole repository; releases from before the bundle fall back
+to the source tarball's install paths.
+
 Users hear only of releases: the update check and the default proactive-notice hook compare the installed `VERSION`
 against the latest GitHub Release, never against `main`. So **a commit on `main` must be ready for users**.
 
