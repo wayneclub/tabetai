@@ -32,6 +32,8 @@ REQUIRED = (
     ("deferred card data", r"function loadCards\("),
     ("image file list", r"window\.__TABETAI_IMGS__=\["),
     ("reduced work behind the intro", r"body\.intro-playing "),
+    ("no-JavaScript copy hidden on phones while scripts load",
+     r"html\[data-theme\] #introExtra>p\{display:none\}"),
     ("visible keyboard focus", r":focus-visible\{outline:\dpx solid var\(--focus\)"),
     ("info sheet dialog role", r'id="sheet" role="dialog" aria-modal="true"'),
     ("dialog background made inert", r"\.inert=true"),

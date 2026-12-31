@@ -39,6 +39,11 @@ class CheckSiteTest(unittest.TestCase):
         self.assertIn("base64", problems)
         self.assertIn("limit", problems)
 
+    def test_lost_layout_shift_guard_is_reported(self):
+        self.edit("html[data-theme] #introExtra>p{display:none}", "")
+        problems = " ".join(check_site.check(self.site))
+        self.assertIn("no-JavaScript copy hidden on phones", problems)
+
     def test_missing_files_are_reported(self):
         (self.site / "assets/cards.js").unlink()
         (self.site / "about/index.html").unlink()

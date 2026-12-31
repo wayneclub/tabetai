@@ -1085,6 +1085,10 @@ html[data-theme="dark"]{--red:#f97066}html[data-theme="dark"] .inputbar{border-c
      the header, the command bar to the bottom stack, and the footer
      row to the very bottom — all against the layout box. */
   .intro #introExtra,.intro .sec,.intro .installbox,.intro .installhead{display:contents}
+  /* theme.js sets data-theme in <head>, so this only applies with JavaScript on.
+     The no-JavaScript copy would push the chat window down until applyLang()
+     replaces it, which is a large layout shift. */
+  html[data-theme] #introExtra>p{display:none}
   .intro .installhead b,.intro .installhint{display:none}
   .intro .cmdbar{position:absolute;z-index:45;left:16px;right:16px;
     bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
