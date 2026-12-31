@@ -332,7 +332,7 @@ _SIGN_CODES = {
     "円": "JPY", "원": "KRW", "บาท": "THB", "baht": "THB",
 }
 _LOCAL_SIGNS = {"CNY": r"(?:CN|RMB)?[¥￥]|元", "SEK": r"\bkr\b\.?", "DKK": r"\bkr\b\.?", "NOK": r"\bkr\b\.?", "PLN": "zł", "CZK": "Kč",
-                "HUF": r"\bFt\b"}
+                "HUF": r"\bFt\b", "CHF": r"\bS?Fr\b\.?"}
 _NUM = r"\d[\d,]*(?:\.\d+)?"
 _MONEY = re.compile(
     rf"(?P<bound>≤|≥|<|>|under|below|up to|over|above|ต่ำกว่า|ไม่เกิน|มากกว่า)?\s*"

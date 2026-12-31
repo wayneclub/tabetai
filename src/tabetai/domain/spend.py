@@ -189,6 +189,8 @@ def normalize_price(row, market, meal=None, provider=None):
         symbols["¥"] = currency
     if market in ("DK", "NO", "SE", "IS"):
         symbols.update({"kr.": currency, "kr": currency})
+    if market in ("CH", "LI"):
+        symbols.update({"Fr.": currency, "Fr": currency})
     if market == "GT":
         symbols["Q"] = currency
     if currency == "USD" or model == "local_dollar":
