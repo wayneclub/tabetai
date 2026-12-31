@@ -31,6 +31,14 @@ class DishWordsTest(TestCase):
         for word, cuisine in (("oyakodon", "yakitori"), ("Chirashi", "sushi"), ("규카츠", "tonkatsu"), ("sara udon", "champon"), ("寿喜锅", "sukiyaki")):
             self.assertEqual(settle(None, word)[0], cuisine, word)
 
+    def test_japanese_dishes_in_chinese(self):
+        for word, cuisine, name in (("素麵", "udon", "そうめん"), ("流水素麵", "udon", "流しそうめん"), ("蕎麥冷麵", "soba", None),
+                                    ("海膽飯", "kaisendon", None), ("雞翅", "yakitori", "手羽先"), ("魩仔魚", None, "しらす"), ("山豬", "nabe", None)):
+            kind, names = settle(word)
+            self.assertEqual(kind, cuisine, word)
+            if name:
+                self.assertEqual(names[0], name)
+
 
 class NotOfferedTest(TestCase):
     def test_a_name_that_says_the_shop_is_gone(self):

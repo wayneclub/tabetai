@@ -40,6 +40,7 @@ Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 �
 - More towns can be searched by name, such as 高円寺, 清澄白河, 草津温泉, 小豆島 and 屋久島, in Chinese, Japanese, Korean and English.
 - A restaurant more than about 30 minutes from its station shows the distance in kilometres instead of the minutes on foot.
 - A search for a dish that no platform has a category for, such as 牛肉湯 in Tainan or bak kut teh in Singapore, puts places named after it first. A bar or a hotel restaurant could lead before.
+- Japanese dishes typed in Chinese, such as 素麵, 蕎麥冷麵, 海膽飯, 雞翅 and 魩仔魚, find the right food in Japan. 素麵 gave ramen before.
 - Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31

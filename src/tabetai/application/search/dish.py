@@ -51,8 +51,9 @@ def _local_version(typed):
 
 # How visitors write Japanese dishes: in Latin letters, Korean or Simplified Chinese, by the name on the menu.
 _SPOKEN = {word.replace("_", " "): name for name, words in (row.split("=") for row in """
-ちらし寿司=chirashi,chirashi_sushi,chirashizushi,지라시스시,지라시 親子丼=oyakodon,오야코동 天丼=tendon,tempura_bowl かつ丼=katsudon,katsu_don,가츠동,카츠동,炸猪排饭,猪排饭
-牛カツ=gyukatsu,gyu_katsu,beef_katsu,규카츠 ざるそば=zaru_soba,cold_soba,자루소바 神戸牛=kobe_beef,kobe_steak,고베규 うに=uni,sea_urchin,우니 いくら=ikura,salmon_roe,이쿠라
+ちらし寿司=chirashi,chirashi_sushi,chirashizushi,지라시스시,지라시 親子丼=oyakodon,오야코동 天丼=tendon,tempura_bowl かつ丼=豬排丼,猪排丼,katsudon,katsu_don,가츠동,카츠동,炸猪排饭,猪排饭
+牛カツ=gyukatsu,gyu_katsu,beef_katsu,규카츠 ざるそば=蕎麥冷麵,荞麦冷面,zaru_soba,cold_soba,자루소바 神戸牛=kobe_beef,kobe_steak,고베규 そうめん=somen,素麺,素麵,素面,소면 流しそうめん=nagashi_somen,流水素麵,流水素面 うに丼=uni_don,海膽飯,海膽丼,海胆饭,우니동
+いか=ika,魷魚,鱿鱼,花枝 ほたるいか=螢火蟲魷魚,萤火虫鱿鱼,螢烏賊 しらす=shirasu,魩仔魚,吻仔魚 手羽先=tebasaki,雞翅,鸡翅,닭날개 ぼたん鍋=山豬,山豬肉,山豬鍋,野豬肉,野猪肉 メロン=哈密瓜,蜜瓜 うに=uni,sea_urchin,우니 いくら=ikura,salmon_roe,이쿠라
 まぐろ=toro,otoro,chutoro,maguro,tuna,bluefin_tuna,참치,오토로 わらび餅=warabimochi,warabi_mochi,와라비모찌 カステラ=castella,長崎蛋糕,长崎蛋糕,카스테라 弁当=bento,벤토,便當 卵焼き=tamagoyaki,玉子燒,계란말이
 茶碗蒸し=chawanmushi,자완무시 納豆=natto,낫토 湯葉=yuba,유바 皿うどん=sara_udon,사라우동 冷麺=cold_noodles,reimen,冷麵,冷面,레이멘 たまごサンド=tamago_sando,egg_sando,egg_sandwich,雞蛋三明治,타마고산도
 カツサンド=katsu_sando,katsu_sandwich,豬排三明治,猪排三明治,카츠산도 明太子=mentaiko,명란,멘타이코 うな重=unaju,우나쥬,우나주,장어덮밥 かき氷=kakigori,빙수,카키고리 つけ麺=沾面,蘸面,츠케멘 すき焼き=寿喜锅,寿喜烧
