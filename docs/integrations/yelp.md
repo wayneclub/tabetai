@@ -55,7 +55,10 @@ drops rows below the floor after the listing is hydrated.
 recommendation reads `listing`, which is the same GraphQL search with a
 wider page. Detail and `menus` keep every item from the Yelp menu page.
 When that page is missing, they keep the popular dishes Yelp lists for the
-restaurant. There is no booking check.
+restaurant. There is no booking check. The reservation page
+reads its times from `GET /reservations/{alias}/search_availability` (`date`, `time`, `covers`, `biz_id`), not from
+GraphQL. It answers a visitor's browser, but a plain request without its cookies got 403 on 2026-12-31. So the times stay
+unknown, never full.
 
 Each Yelp host starts at most one call every 0.5 s on
 the whole machine. The pace lock and the 429 pause live in the account cache
