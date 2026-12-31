@@ -19,6 +19,7 @@
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Module design and reduction plan](architecture/module-design.md) (steps 1–8 built): the whole project, what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.
+- [Adding a platform](development/new-platform.md): order of work, known traps and the live audit for a new platform.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
 - [Releasing](development/releasing.md): version numbers, the changelog and the steps of a release.

@@ -5,6 +5,9 @@ which cards show a field. Use the provider guides under `docs/integrations/` for
 specifics. The shared renderer under `src/tabetai/presentation/muse/` owns HTML.
 An adapter supplies evidence even when its website orders the sections differently.
 
+For a new platform, start with [adding a platform](../development/new-platform.md): the
+order of work, the mistakes earlier platforms made and the live audit. This guide is the reference for each field.
+
 ## At a glance
 
 Start here. Each rule below has one owner that every platform shares, so a new
