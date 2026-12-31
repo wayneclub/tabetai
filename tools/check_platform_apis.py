@@ -80,7 +80,7 @@ def probe(provider, market: str, area: str, fields: tuple[str, ...]) -> str:
 
 
 def check(provider) -> tuple[str, str]:
-    """`ok`, `blocked` or `changed`, and why. A failure counts only when it happens twice."""
+    """`ok`, `blocked`, `timeout` or `changed`, and why. A failure counts only when it happens twice."""
     from tabetai.providers.transport.cooldown import refusal
 
     if provider.name not in PROBES:
@@ -89,6 +89,7 @@ def check(provider) -> tuple[str, str]:
     for attempt in range(2):
         if attempt:
             time.sleep(RETRY_AFTER)
+        state = "changed"
         try:
             problem = probe(provider, *PROBES[provider.name])
         except Exception as error:  # Any crash on a live reply is what this check looks for.
@@ -97,10 +98,12 @@ def check(provider) -> tuple[str, str]:
                 return "blocked", f"HTTP {status}"
             if "API_KEY" in str(error):
                 return "blocked", "needs a key"
+            if isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError):
+                state = "timeout"
             problem = f"{type(error).__name__}: {error}"
         if not problem:
             return "ok", ""
-    return "changed", " ".join(problem.split())[:300]
+    return state, " ".join(problem.split())[:300]
 
 
 def main(arguments: list[str], results_file: Path | None = None) -> int:
@@ -113,7 +116,7 @@ def main(arguments: list[str], results_file: Path | None = None) -> int:
     lines, failed, results = [], False, {}
     with ThreadPoolExecutor(6) as pool:
         for provider, (state, reason) in zip(providers, pool.map(check, providers)):
-            failed |= state == "changed"
+            failed |= state in {"changed", "timeout"}
             results[provider.name] = [state, reason]
             lines.append(f"| {provider.name} | {state} | {reason.replace('|', '/')} |")
             print(f"{state:8} {provider.name:13} {reason}", flush=True)

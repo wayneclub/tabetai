@@ -49,5 +49,10 @@ class CheckPlatformApisTest(TestCase):
     def test_one_passing_failure_is_forgiven(self):
         self.assertEqual(self.check(TimeoutError(), [GOOD]), (("ok", ""), 2))
 
+    def test_timeout_retries_without_reporting_schema_change(self):
+        self.assertEqual(self.check(TimeoutError(), TimeoutError())[0][0], "timeout")
+        self.assertEqual(self.check(TimeoutError(), [GOOD]), (("ok", ""), 2))
+        self.assertEqual(self.check(TimeoutError(), [])[0][0], "changed")
+
     def test_a_refusal_is_blocked_and_not_repeated(self):
         self.assertEqual(self.check(status_error("", 403, "no")), (("blocked", "HTTP 403"), 1))

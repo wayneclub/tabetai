@@ -17,6 +17,9 @@ const env={LEARN_KEY:crypto.randomUUID(),DB:{
   },
   batch:ops=>ops.map(op=>op.run())
 }};
+const pair=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",hash:"SHA-256",
+  modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,["sign","verify"]);
+env.APP_PKCS8=Buffer.from(await crypto.subtle.exportKey("pkcs8",pair.privateKey)).toString("base64");
 const now=Date.now();
 const request=(path,data={},auth=env.LEARN_KEY)=>{
   const body=JSON.stringify(data);
@@ -30,10 +33,19 @@ const panel={providers:make(manifest.providers,"ok"),menus:make(manifest.sources
     branches:[{provider:"kakao",id:"123",title:"Pie",basis:"menu",rank:1}]})};
 assert.equal((await request("claim",{},"bad")).status,401);
 await plan(env,now,true,async(url,opts)=>{
+  if(url.endsWith("/access_tokens")) {
+    const [header,payload,signature]=opts.headers.Authorization.slice(7).split(".");
+    assert.ok(await crypto.subtle.verify("RSASSA-PKCS1-v1_5",pair.publicKey,Buffer.from(signature,"base64url"),
+      Buffer.from(header+"."+payload)));
+    assert.deepEqual(JSON.parse(opts.body),{repositories:["tabetai"],permissions:{actions:"write"}});
+    return Response.json({token:"ephemeral",permissions:{actions:"write"}});
+  }
+  assert.equal(opts.headers.Authorization,"Bearer ephemeral");
   assert.ok(url.endsWith("/platform-apis.yml/dispatches"));
   assert.equal(JSON.parse(opts.body).ref,"main");
   return new Response(null,{status:204});
 });
+panel.providers.kakao="timeout";
 const job=await (await request("claim")).json();
 assert.ok(job.lease);
 assert.equal((await (await request("claim")).json()).pending,false);
@@ -43,6 +55,9 @@ assert.equal((await request("complete",{...job,...panel})).status,409);
 assert.equal(db.prepare("SELECT count(*) n FROM candidates").get().n,13);
 assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,7);
 const report=JSON.parse(db.prepare("SELECT report FROM daily").get().report);
+assert.equal(report.providers.kakao,"timeout");
+assert.equal(report.errors,1);
+panel.providers.kakao="ok";
 assert.ok(report.gaps.some(g=>g.reason==="temperature"));
 assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,26);
 db.exec("UPDATE daily SET day='2000-01-01'; UPDATE revisions SET day='2000-01-01'");

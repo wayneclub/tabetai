@@ -1,3 +1,4 @@
+import {installationToken} from "./app.mjs";
 import manifest from "./manifest.json" with {type:"json"};
 
 const workflow = "https://api.github.com/repos/wayneclub/tabetai/actions/workflows/platform-apis.yml/dispatches";
@@ -18,9 +19,9 @@ export function summarize(input) {
   let errors=0;
   for (const name of manifest.providers) {
     const state=input.providers[name];
-    requireValid(["ok","changed","blocked"].includes(state));
+    requireValid(["ok","changed","blocked","timeout"].includes(state));
     providers[name]=state;
-    if(state==="changed") errors++;
+    if(state==="changed" || state==="timeout") errors++;
   }
   for (const key of manifest.cases) {
     const row=input.quality[key];
@@ -70,8 +71,8 @@ export function summarize(input) {
 }
 
 async function trigger(env,url,send=fetch) {
-    const response=await send(url,{method:"POST",headers:{
-      "User-Agent":"Tabetai-Learn","Authorization":"Bearer "+env.GH_DISPATCH,
+    const response=await send(url,{method:"POST",redirect:"manual",headers:{
+      "User-Agent":"Tabetai-Learn","Authorization":"Bearer "+await installationToken(env,send),
       "Accept":"application/vnd.github+json","Content-Type":"application/json"
     },body:JSON.stringify({ref:"main"})});
     if(!response.ok) throw new Error("dispatch HTTP "+response.status);
@@ -180,9 +181,9 @@ export default {
     const path=new URL(request.url).pathname;
     const now=Date.now();
     if(path==="/health" && request.method==="GET") {
-      const job=await env.DB.prepare("SELECT day,completed,attempts,report FROM daily ORDER BY day DESC LIMIT 1").first();
+      const job=await env.DB.prepare("SELECT day,scheduled,completed,attempts,report FROM daily ORDER BY day DESC LIMIT 1").first();
       const report=JSON.parse(job?.report??"null");
-      const stale=!job || job.day<dayOf(now-97*60000) || (!job.completed && now>Date.parse(job.day+"T03:00:00Z"));
+      const stale=!job || job.day<dayOf(now-97*60000) || (!job.completed && now>job.scheduled+60*60000);
       return json({day:job?.day,completed:job?.completed,attempts:job?.attempts,stale,
         errors:report?.errors,totals:report?.totals,states:report?.providers},stale?503:200);
     }
