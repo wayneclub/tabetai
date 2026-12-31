@@ -14,6 +14,16 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+Summary (zh-TW): 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。
+Summary (zh-CN): 平台比较卡片上，Zenchef、CoverManager、ResDiary、DISH 等订位系统也会显示自己的图标，TheFork、Zomato、SevenRooms 和 Reztoran 换成正式图标。
+Summary (en): Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too.
+Summary (ja): サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。
+Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요.
+
+### Fixed
+
+- Zenchef, CoverManager, ResDiary, DISH, Resty and Toreta show their own icon on cards instead of a single letter. TheFork, Zomato, SevenRooms and Reztoran show their real icon instead of initials.
+
 ## [1.3.0] - 2026-12-31
 
 Summary (zh-TW): Google 地圖優先用當地語言找壽司，符合的店太少時會再查一次。搜尋火鍋、牛肉麵、牛肉湯、咖哩等料理的結果更準，也不會再因為重複的餐廳而失敗；更多小卡會顯示平均消費、24 小時營業和假期的營業時間，也會用 Google 地圖的時間判斷當時有沒有開，人數不能線上訂位時也會標明；小卡的空位月曆能切換週、月和年月；TheFork 的小卡會標出哪幾天、哪些時段有折扣，也看得到評論；也能用更多日本城鎮的名字搜尋；日本以外比較空位時，也會查餐廳官網的訂位頁；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。

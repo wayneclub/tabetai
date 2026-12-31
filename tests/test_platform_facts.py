@@ -67,7 +67,11 @@ class PlatformFactsTest(TestCase):
     def test_an_installed_package_carries_every_logo(self):
         from tabetai.presentation.muse.assets import platform_icon_data_uri
         logos = {p.stem for p in (PACKAGE / "presentation/muse/platforms").glob("*.webp")}
-        self.assertEqual(logos, {name for name, rule in PLATFORMS.items() if rule.logo_bg})
+        # The booking systems of own sites are no platforms of ours, so only their picture is kept.
+        from tabetai.presentation.muse.sellers import _DIRECT_LABELS
+        from tabetai.providers.adapters.official_site import SYSTEMS
+        self.assertEqual(logos, {name for name, rule in PLATFORMS.items() if rule.logo_bg} | set(_DIRECT_LABELS))
+        self.assertEqual((NAMES | set(SYSTEMS)) - logos, set(), "a card would show a letter instead of the logo")
         for name in logos:
             self.assertTrue(platform_icon_data_uri(name).startswith("data:image/webp;base64,"))
 
