@@ -5,8 +5,8 @@ from argparse import Namespace
 from threading import Condition, Thread
 from time import monotonic
 
-from tabetai.domain.local_calendar import destination_for
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.local_calendar import destination_for, market_of
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
 from tabetai.application.integration.records import (
     booking_record,
     plans_from_check,
@@ -16,7 +16,7 @@ from tabetai.application.integration.venue_lookup import confirmed_match, linked
 from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue import names, similar_name
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, identity_conflict, names, related_names, same_listing, same_phone, similar_name
 from tabetai.domain.venue_data import combine
 from tabetai.ports.catalog import SearchQuery
 
@@ -112,7 +112,63 @@ def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None
     return None
 
 
-def _stand_in(name, area, providers, primary, locale):
+def _same_abroad(place, row):
+    """The same restaurant outside Japan. Two pages that name one Google place need no other proof."""
+    pid = place.get("google_place_id")
+    if pid and pid == row.get("google_place_id") or same_listing(place, row):
+        return True
+    # "Morton's The Steakhouse" and "Morton's The Steakhouse - Hong Kong" on one spot, each with its own spelling of the address.
+    phones = place.get("telephone"), row.get("telephone")
+    apart = distance_m(place.get("geo"), row.get("geo"))
+    spots = [{k: v for k, v in one.items() if k not in ("address", "address_ko")} for one in (place, row)]
+    return (apart is not None and apart <= SAME_SPOT_M and not identity_conflict(*spots)
+            and (not all(phones) or same_phone(*phones)) and any(_begins(a, b) for a in names(place) for b in names(row)))
+
+
+def _begins(a, b):
+    """Whether one name is the other with more words after it. A single word is too little for that."""
+    a, b = sorted((re.findall(r"\w+", label.casefold()) for label in (a, b)), key=len)
+    return a == b or len(a) > 1 and b[:len(a)] == a
+
+
+def _named_abroad(cat, name, area, market, locale):
+    """The one place of this name. Several are named in the error, for the caller to choose from."""
+    rows = cat.search(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=5))
+    plausible = [row for row in rows if similar_name(row.get("name"), name)]
+    if not plausible:  # a list may print the name in the local script. The page has the other one
+        pages = [{**cat.detail(row["url"], locale), "url": row["url"], "venue_alias": row["name"]} for row in rows[:2]]
+        plausible = [page for page in pages if similar_name(page.get("name"), name)]
+    exact = [row for row in plausible if row["name"].casefold() == name.casefold()]
+    if len(found := exact if len(exact) == 1 else plausible) == 1:
+        return found[0]
+    error = ValueError("Use a specific restaurant URL to confirm the branch" if found else f"Restaurant {name!r} was not found")
+    error.payload = {"error": str(error), "places": [{key: row.get(key) for key in ("name", "address", "url")} for row in plausible or rows],
+                     "next_step": "Run it again with --url of the right one and the same --area. Ask the user only when the "
+                                  "address does not settle it. No match here is not proof of no seats."}
+    raise error
+
+
+def _find_abroad(target, cat, area, market, locale):
+    """The platform's page of this restaurant, by its own way to find a known place, else by name."""
+    if callable(own := getattr(cat, "counterpart", None)):
+        found = own(target, market, locale)
+        if found and found.get("url"):
+            return found
+    if not callable(getattr(cat, "search", None)):
+        return None  # only a known link leads there
+    for name in list(dict.fromkeys(filter(None, (target["name"], *names(target)))))[:2]:
+        rows = cat.search(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=10))
+        if found := next((row for row in rows if _same_abroad(target, row)), None):
+            return found
+        # A list may leave out the address. The page of a place with this name has it.
+        for row in [row for row in rows if related_names(target, row)][:2]:
+            page = {**row, **{k: v for k, v in cat.detail(row["url"], locale).items() if v not in (None, "", [], {})}, "url": row["url"]}
+            if _same_abroad(target, page):
+                return page
+    return None
+
+
+def _stand_in(name, area, providers, primary, locale, market="JP"):
     """The one place of this name on another platform, when the asked page cannot be read.
 
     The name is all there is, so nothing proves the branch. More than one match proves nothing at all."""
@@ -122,7 +178,7 @@ def _stand_in(name, area, providers, primary, locale):
         if other == primary:
             continue
         try:
-            rows = catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5))
+            rows = catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
             plausible = [row for row in rows if similar_name(row.get("name"), name)]
             if len(plausible) > 1:
                 return None
@@ -194,7 +250,8 @@ def compare_booking(args, *, providers: dict, primary: str = DEFAULT, link_looku
                     patience=PATIENCE_S) -> dict:
     """Compare availability slots and exclusive plans for one restaurant across providers.
 
-    `links` are pages that an earlier search matched, by provider. They are proven again, without a new search."""
+    `links` are pages that an earlier search matched, by provider. They are proven again, without a new search.
+    A provider without a check sells no seats: as `primary` it only tells which restaurant this is."""
     return _BookingComparison(args, providers, primary, link_lookup, links, patience).execute()
 
 
@@ -221,7 +278,9 @@ class _BookingComparison:
             raise ValueError(f"Unknown provider: {self.primary}")
         primary_cat, _ = self.providers[self.primary]
         self.args = Namespace(**{**vars(self.args), "people": getattr(self.args, "people", None) or 2})
-        self.locale = getattr(self.args, "locale", "tw")
+        self.market = market_of(self.args) or "JP"
+        # Abroad the names and addresses are compared, so every page is read in one language.
+        self.locale = getattr(self.args, "locale", "tw") if self.market == "JP" else "kr" if self.market == "KR" else "en"
         self.area = getattr(self.args, "area", None)
         url = getattr(self.args, "url", None)
         name = getattr(self.args, "name", None)
@@ -236,7 +295,7 @@ class _BookingComparison:
             except (OSError, RuntimeError) as error:
                 self.failure, known = error, getattr(self.args, "place", None)
                 # Facts read earlier still prove the same restaurant. A name alone does not.
-                found = (None, known) if known else _stand_in(name, self.area, self.providers, self.primary, self.locale)
+                found = (None, known) if known else _stand_in(name, self.area, self.providers, self.primary, self.locale, self.market)
                 if not found:
                     raise
                 self.lead, self.info = found
@@ -247,6 +306,13 @@ class _BookingComparison:
                 "geo": self.info.get("geo"),
             }
             self.primary_url = self.info.get("url") or url
+        elif self.market != "JP":
+            picked = _named_abroad(primary_cat, name, self.area, self.market, self.locale)
+            page = primary_cat.detail(picked["url"], self.locale)
+            alias = picked["name"] if picked["name"] != page.get("name") else picked.get("venue_alias")
+            self.info = {**picked, **{k: v for k, v in page.items() if v not in (None, "", [], {})}, **({"venue_alias": alias} if alias else {})}
+            self.target = {key: self.info.get(key) for key in ("name", "address", "telephone", "geo")}
+            self.primary_url = picked["url"]
         else:
             rows = primary_cat.search(SearchQuery(area=self.area, keyword=name, locale=self.locale, limit=5))
             if not rows:
@@ -267,6 +333,31 @@ class _BookingComparison:
         self.target.update(
             {key: self.info[key] for key in ("branch", "ward", "floor", "venue_alias", "name_ja") if self.info.get(key)}
         )
+        if self.market != "JP":
+            self.target.update({key: self.info[key] for key in ("google_place_id", "name_ko", "name_zh", "name_en", "name_th", "address_ko")
+                                if self.info.get(key)})
+            if self.lead == MAP_SOURCE:
+                self.target["google_place_id"] = self.info.get("id")
+
+    def _known_link(self, pname, cat):
+        """A page of this platform that an earlier search, or the restaurant's own page, already named."""
+        if link := (self.links or {}).get(pname):
+            return link
+        named = (self.info.get(f"{pname}_url"), self.info.get("official_url"), self.info.get("website")) if self.market != "JP" else ()
+        return next((url for url in named if isinstance(url, str) and url.startswith("https://") and cat.restaurant_id(url)), None)
+
+    def _match(self, pname, cat, link):
+        known = link or self._known_link(pname, cat)
+        if self.market == "JP":
+            found = linked_match(self.target, cat, known, self.locale) if known else None
+            return found if found or link else _find_match(self.target, cat, self.area, self.locale)
+        found = linked_match(self.target, cat, known, self.locale, proven=_same_abroad) if known else None
+        found = found or _find_abroad(self.target, cat, self.area, self.market, self.locale)
+        return {**found, **self._own_id(cat, found["url"]), "provider": pname, "proven": "page"} if found else None
+
+    def _own_id(self, cat, url):
+        """The id that the seat check answers with. Some lists number a place in another way than its link does."""
+        return {} if self.market == "JP" else {"id": cat.restaurant_id(url)}
 
     def _run_one(self, pname, link=None):
         cat, check_fn = self.providers[pname]
@@ -274,9 +365,12 @@ class _BookingComparison:
         try:
             if self.failure and pname == self.primary:
                 raise self.failure
+            if check_fn is None:
+                return pname, {"status": "identity_only", "provider": pname, "url": self.primary_url, "slots": [], "plans": []}, {
+                    **self.info, **self.target, "url": self.primary_url}, None
             if pname == self.lead:
                 own = pname == self.primary  # a plan id and cookies belong to the page the user asked about
-                matched = {**self.info, **self.target, "url": self.primary_url}
+                matched = {**self.info, **self.target, "url": self.primary_url, **self._own_id(cat, self.primary_url)}
                 sub = Namespace(
                     url=self.primary_url,
                     venue=_read_page(self.info),
@@ -291,10 +385,7 @@ class _BookingComparison:
                     cookie_stdin=getattr(self.args, "cookie_stdin", False) if own else False,
                 )
             else:
-                known = (self.links or {}).get(pname)
-                matched = linked_match(self.target, cat, link or known, self.locale) if link or known else None
-                if not matched and not link:
-                    matched = _find_match(self.target, cat, self.area, self.locale)
+                matched = self._match(pname, cat, link)
                 if not matched:
                     return (
                         pname,
@@ -337,7 +428,9 @@ class _BookingComparison:
             )
 
     def gather(self):
-        self.ordered = [self.primary, *(p for p in self.providers if p != self.primary)]
+        # A platform without a search is asked only when a page of it is known.
+        self.ordered = [self.primary, *(p for p, (cat, _) in self.providers.items() if p != self.primary
+                                        and (callable(getattr(cat, "search", None)) or self._known_link(p, cat)))]
         self.reads = _gather(self.ordered, self._run_one, self.patience, required={self.primary, self.lead})
         self.reads, self.fallback = _retry_missing(self.reads, self.link_lookup, self.target, self.area, self.providers, self.primary_url, self._run_one, self.patience)
 
@@ -352,7 +445,7 @@ class _BookingComparison:
                 continue
             source = record(matched, {}, name, self.args)
             if checked is None:
-                source["state"] = result["state"]
+                source["state"] = result.get("state", "ok")
             else:
                 source["id"] = source.get("id") or checked.get("id") or checked.get("rst_id")
                 source = booking_record(source, checked, self.args, now)
@@ -385,6 +478,7 @@ class _BookingComparison:
                 raise self.failure
         main = self.records.pop(self.lead)
         self.data = combine(main, self.records.values())
+        self.data["offers"] = [offer for offer in self.data["offers"] if self.providers[offer["provider"]][1]]
         for name in self.records.keys() - self.data["sources"].keys():
             self.results[name] = {"status": "not_found", "provider": name, "slots": [], "plans": []}
         # A seat for sure comes before a request, one without a course before one that needs it, an unconfirmed time last.

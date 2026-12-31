@@ -14,14 +14,16 @@ from typing import Any
 
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.adapters import list_workflow
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.clients import naver as client
+from tabetai.providers.clients import naver_booking
 from tabetai.providers.clients.listing import point
 from tabetai.providers.menu_evidence import verify_shortlist
 from tabetai.providers.transport.cooldown import optional
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _PAGE = 20
+_KOREA = timezone(timedelta(hours=9))
 _THEMES = {"約會": "데이트", "约会": "데이트", "date night": "데이트", "デート": "데이트",
            "一人用餐": "혼밥", "獨食": "혼밥", "独食": "혼밥", "solo dining": "혼밥", "一人飯": "혼밥"}
 
@@ -414,6 +416,39 @@ class NaverCatalog:
             "photos": photos,
             "count": len(photos),
         }
+
+    search_shows_times = False
+    days_probed = 1  # each day is a request for every kind of table
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
+        if not ident:
+            return [], None
+        business = client.booking_business(ident, opener=self._opener)
+        items = naver_booking.table_items(business, opener=self._opener) if business else []
+        if not items:
+            return [], "no_online_booking"
+        fitting = [item for item in items if item["most"] and item["least"] <= people <= item["most"]]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            slots = [slot for found in pool.map(lambda item: naver_booking.day_schedule(
+                business, item["id"], day, opener=self._opener), fitting) for slot in found]
+        now = datetime.now(_KOREA).strftime("%Y-%m-%d %H:%M")
+        slots = [slot for slot in slots if f"{day} {slot['time']}" > now]
+        times = sorted({slot["time"] for slot in slots if slot["left"] >= people})
+        # A kind of table that asks for the size on its page only may still be free.
+        full = any(slot["on_sale"] for slot in slots) and all(item["most"] for item in items)
+        return times, "sold_out" if full and not times else None
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        return self.day_times(page, day, people)[0]
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
+
+
+def booking_check(args, *, catalog: NaverCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or NaverCatalog(), "naver")
 
 
 def create_catalog() -> NaverCatalog:

@@ -20,6 +20,8 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Searches ask more platforms in more places: TheFork and Yelp in Europe, Yelp in Australia and Canada, Resy in Canada, Eatigo in Malaysia and the Philippines, and inline bookings in Singapore and Hong Kong. Tripadvisor covers many more cities.
 - Ask for a free table by name in Singapore, Thailand, Indonesia, Malaysia and Vietnam without naming a platform.
 - Ask for a free table by name in Taiwan and Hong Kong (inline) and in Korea (Catchtable), for your party size. A shop that takes no online booking, or has not opened that day yet, is never called full.
+- Free tables outside Japan are now compared across platforms on one card: Resy and OpenTable in the United States, Catchtable and Naver in Korea, inline, Eatigo and OpenTable in Hong Kong, TheFork in Europe, and Hungry Hub, Chope and Eatigo in Southeast Asia. China is not covered.
+- The waiting list can watch one platform or all of them outside Japan too. When no platform there shows seats, it says so and saves nothing.
 
 ### Changed
 
@@ -35,6 +37,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- The card that compares platforms keeps the time you asked for in view on a day with many free times.
 - Korean, Thai and Chinese addresses no longer appear half translated on cards when Google Maps knows the same restaurant.
 - The booking card and the itinerary show the same address as the recommendation card.
 - A Korean card without its own photo shows the cover from another platform that lists the same restaurant, and Kakao menus now give a menu price range.

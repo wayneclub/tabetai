@@ -17,7 +17,6 @@ class Profile:
     images: tuple[str, ...] = ()
     card_label: str | None = None
     joins: bool = False
-    compares: bool = True  # asked for seats beside the others. False: its seats come from the host
     booking_module: str | None = None
     snapshots: bool = False
     markets: tuple[str, ...] | None = ("JP",)  # countries whose restaurants it lists. None: every one
@@ -150,7 +149,6 @@ PROFILES = (
         rating_scale=(4.1, 4.9),
         markets=tuple(MARKET_DIRECTORY),
         images=("resizer.otstatic.com", "images.otstatic.com"),
-        compares=False,
         session={
             "name": "OpenTable",
             "domain": "www.opentable.jp",
@@ -168,7 +166,6 @@ PROFILES = (
         card_label="Yelp",
         images=tuple(f"s3-media{n}.fl.yelpcdn.com" for n in range(5)),
         joins=True,  # where its country's route names it
-        compares=False,
         own_limits=True,
         markets=None,
         rating_scale=(3.5, 4.7),
@@ -182,7 +179,6 @@ PROFILES = (
         card_label="Google",
         joins=True,
         images=("lh3.googleusercontent.com", "streetviewpixels-pa.googleapis.com"),
-        compares=False,
         own_limits=True,
         markets=None,
         # 12 lists in 6 cities (2026-12-28): 4.0-5.0, medians 4.55-4.8.
@@ -193,13 +189,13 @@ PROFILES = (
         "resy",
         "Resy",
         frozenset({"resy.com", "www.resy.com"}),
-        commands=frozenset({"search", "detail", "card", "gallery"}),
+        commands=frozenset({"search", "detail", "card", "gallery", "vacancy"}),
+        booking_module="resy",
         markets=("US", "CA"),
         images=("image.resy.com",),
         joins=True,
         requires_area=True,
         rating_scale=(3.8, 4.8),
-        compares=False,
     ),
     Profile(
         "inline",
@@ -210,7 +206,6 @@ PROFILES = (
         images=("inline.imgix.net",),
         markets=("TW", "SG", "HK", "JP"),
         joins=True,
-        compares=False,
         own_limits=True,
         rating_scale=(4.2, 5.0),
     ),
@@ -237,7 +232,6 @@ PROFILES = (
         images=("dynamic-media-cdn.tripadvisor.com", "media-cdn.tripadvisor.com"),
         joins=True,
         requires_area=True,
-        compares=False,
         markets=None,
         rating_scale=(3.8, 4.8),
     ),
@@ -253,7 +247,6 @@ PROFILES = (
         ),
         joins=True,
         requires_area=True,
-        compares=False,
         markets=("TW",),
         rating_scale=(3.8, 4.8),
     ),
@@ -266,7 +259,8 @@ PROFILES = (
             "place.naver.com",
             "nmap.place.naver.com",
         }),
-        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        commands=VENUE_COMMANDS,
+        booking_module="naver",
         card_label="Naver",
         images=(
             "search.pstatic.net",  # smaller copies of the photos below
@@ -276,7 +270,6 @@ PROFILES = (
             "blogfiles.pstatic.net",
         ),
         joins=False,
-        compares=False,
         markets=("KR",),
         # 50 Seongsu restaurants on 2026-12-28: 4.49-4.99, median 4.89.
         rating_scale=(4.5, 5.0),
@@ -299,7 +292,6 @@ PROFILES = (
             "blogfiles.pstatic.net",
         ),
         joins=True,  # where its country's route names it: Korea, beside Naver Place
-        compares=False,
         markets=("KR",),
         # Daum place rows on 2026-12-28: 2.7-4.9, most 3.8-4.6.
         rating_scale=(3.8, 4.7),
@@ -321,7 +313,6 @@ PROFILES = (
         directory_partner=True,
         images=("ugc-images.catchtable.co.kr", "images.catchtable.co.kr"),
         joins=False,
-        compares=False,
         markets=("KR",),
         # Keyword sample on 2026-12-28: 3.2-5.0, busy shops 4.6-4.8.
         rating_scale=(4.2, 4.9),
@@ -335,7 +326,6 @@ PROFILES = (
         card_label="Wongnai",
         images=("img.wongnai.com", "img1.wongnai.com"),
         joins=True,
-        compares=False,
         markets=("TH",),
         # Bangkok popular sample on 2026-12-28: 3.56-5.0, median 4.25.
         rating_scale=(3.8, 4.8),
@@ -349,7 +339,6 @@ PROFILES = (
         card_label="OpenRice",
         images=tuple(f"static{n}.orstatic.com" for n in range(1, 9)),
         joins=False,
-        compares=False,
         markets=("HK",),
         # Hong Kong sushi sample on 2026-12-28: 3.95-4.78, median 4.55.
         rating_scale=(4.1, 4.8),
@@ -359,11 +348,11 @@ PROFILES = (
         "eatigo",
         "Eatigo",
         frozenset({"eatigo.com", "www.eatigo.com"}),
-        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        commands=VENUE_COMMANDS,
+        booking_module="eatigo",
         card_label="Eatigo",
         images=("cdn.myfunnow.com",),
         joins=True,
-        compares=False,
         markets=("SG", "HK", "TH", "MY", "PH"),
         # Buffet samples on 2026-12-30: SG 4.1-4.8 (med 4.4), HK 3.9-4.9 (med 4.4), TH-BKK 4.1-4.9 (med 4.5).
         rating_scale=(4.0, 4.9),
@@ -378,7 +367,6 @@ PROFILES = (
         images=("images.hungryhub.com", "img-service-v3.hungryhub.com", "hungryhub.com"),
         booking_module="hungry_hub",
         joins=True,
-        compares=False,
         markets=("TH", "SG", "MY", "VN"),
         # Bangkok/Singapore/KL search samples on 2026-12-30: 4.2-5.0, medians ~4.6-4.7.
         rating_scale=(4.0, 4.9),
@@ -393,7 +381,6 @@ PROFILES = (
         images=("static.chope.co",),
         booking_module="chope",
         joins=True,
-        compares=False,
         markets=("SG", "TH", "ID", "CN"),
         # SG/BKK search samples on 2026-12-30: rating 3.8-5.0, medians ~4.5-4.8.
         rating_scale=(3.8, 5.0),
@@ -407,7 +394,6 @@ PROFILES = (
         card_label="Grab Dine Out",
         images=("huawei-food-cms.grab.com", "assets-mobile.grab.com"),
         joins=True,
-        compares=False,
         markets=("SG", "MY", "TH", "ID", "PH", "VN"),
         # 6-country area samples on 2026-12-30 (n=64): 3.5-5.0, median 4.70.
         rating_scale=(4.2, 5.0),
@@ -423,7 +409,6 @@ PROFILES = (
         booking_module="sevenrooms",
         directory_markets=("US",),  # known venue links only
         joins=False,
-        compares=False,
         markets=None,
         connects=("www.sevenrooms.com",),
     ),
@@ -452,7 +437,6 @@ PROFILES = (
         booking_module="thefork",
         directory_markets=("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL"),
         joins=True,
-        compares=False,
         markets=("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL"),
         # 10-point scale observed in Paris SeoCrossSellRestaurants sample: 7.6-9.8.
         rating_scale=(7.5, 9.8),

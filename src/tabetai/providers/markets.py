@@ -21,30 +21,31 @@ _WORLD = {
     "compare": Route(),
     "after_pick": Route(),
     "partners": Route(),
-    "seats": Route(),  # readers that `vacancy` may choose by itself. A reader that ignores the party size is not one
+    "seats": Route(),  # readers that `vacancy` may choose by itself. OpenTable follows them, see `route`
 }
 _ROUTES = {
     "CN": {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))},
     "AU": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "yelp"))},
-    "CA": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "resy", "yelp"))},
+    "CA": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "resy", "yelp")), "seats": Route(("resy",))},
     # TheFork answers with the places nearest to a city centre, so it adds places but finds no names.
-    **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "thefork", "yelp"))}
+    **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "thefork", "yelp")), "seats": Route(("thefork",))}
        for market in ("FR", "ES", "IT", "GB", "DE", "NL", "BE", "CH", "PT", "AT", "SE", "PL")},
     "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
-           "partners": Route(("inline",)), "seats": Route(("chope", "hungry_hub"))},
+           "partners": Route(("inline",)), "seats": Route(("chope", "hungry_hub", "eatigo", "inline"))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
     "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout")),
-           "seats": Route(("hungry_hub", "chope"))},
+           "seats": Route(("hungry_hub", "chope", "eatigo"))},
     "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout")),
            "seats": Route(("chope",))},
     "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo")),
-           "seats": Route(("hungry_hub",))},
-    "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "eatigo"))},
+           "seats": Route(("hungry_hub", "eatigo"))},
+    "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "eatigo")),
+           "seats": Route(("eatigo",))},
     "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub")),
            "seats": Route(("hungry_hub",))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
     "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",)),
-           "seats": Route(("inline",))},
+           "seats": Route(("inline", "eatigo"))},
     "JP": {
         "discover": Route(_JAPAN + ("opentable", "tripadvisor")),
         "name": Route(_JAPAN),
@@ -57,12 +58,12 @@ _ROUTES = {
     "US": {**_WORLD, "discover": Route(("google_maps", "opentable", "resy", "tripadvisor", "yelp")),
            "name": Route(("google_maps", "opentable", "yelp")), "after_pick": Route(host=("opentable",)),
            # Asked for the page of one known place, to complete its card.
-           "partners": Route(("opentable", "yelp", "resy"))},
+           "partners": Route(("opentable", "yelp", "resy")), "seats": Route(("resy",))},
     "TW": {**_WORLD, "discover": Route(("google_maps", "inline", "ifoodie", "tripadvisor")), "partners": Route(("inline",)),
            "seats": Route(("inline",))},
     # Naver Place is the restaurant catalog people in Korea actually open. Kakao Map joins beside it.
     "KR": {**_WORLD, "discover": Route(("naver", "kakao", "tripadvisor")), "name": Route(("naver", "kakao")),
-           "partners": Route(("catchtable",)), "seats": Route(("catchtable",))},
+           "partners": Route(("catchtable",)), "seats": Route(("catchtable", "naver"))},
 }
 
 
@@ -72,6 +73,11 @@ def route(market, task):
     if task not in policy:
         raise ValueError(f"Unsupported task: {task}")
     selection = policy[task]
+    if task == "compare" and market != HOME:
+        seats = route(market, "seats").direct  # whoever sells a table there. SevenRooms has no search, so only a known page asks it
+        return Route(seats + ("sevenrooms",) if seats else ())
+    if task == "seats" and market in MARKET_DIRECTORY and market not in (HOME, "KR", "CN"):
+        return Route(selection.direct + ("opentable",), selection.host)
     # Seoul returned a distant namesake only. Keep explicit lookup there.
     if task == "discover" and market in MARKET_DIRECTORY and market != "KR" and "opentable" not in selection.direct:
         return Route(selection.direct + ("opentable",), selection.host)

@@ -163,13 +163,19 @@ def rating_scales():
 def booking_sources(primary=None, *, market="JP"):
     """Both waitlist monitoring and direct comparisons use the same readers.
 
-    With `primary`, the others are only extras: one that refused us lately is not asked again."""
+    With `primary`, the others are only extras: one that refused us lately is not asked again. A `primary` that sells
+    no seats abroad only tells which restaurant it is, so it comes without a reader."""
     sources = {}
-    for name in route(market, "compare").direct:
+    names = route(market, "compare").direct
+    if primary and primary not in names and names and market != HOME:
+        names = (primary, *names)
+    for name in names:
         if name not in _PROVIDERS:
             continue
         p = _PROVIDERS[name]
-        if p.profile.compares and p.supports("booking-check") and {"search", "detail"} <= p.profile.commands:
+        if name == primary and not p.supports("booking-check"):
+            sources[name] = (p.catalog(), None)
+        elif p.supports("booking-check") and "detail" in p.profile.commands:
             catalog = p.catalog()
             if primary and p.name != primary and isinstance(catalog, _Watched) and Cooldown(p.name).refused():
                 catalog.refused = p._named(status_error("", 403, "Refused access recently", None))
@@ -274,6 +280,24 @@ def zone(row):
     if not name and not linked_place(row.get("url")):
         return time_zone(None, HOME)  # only a name: records from before other countries
     return time_zone(None, markets[0]) if markets and len(markets) == 1 else None
+
+
+def seat_market(row):
+    """The country whose platforms can hold a table at this place: from its area, else from the platform of its page.
+
+    None when the page belongs to a platform of several countries, so only an area can tell."""
+    if row.get("area"):
+        return place_country(row["area"]) or HOME
+    name = row.get("provider") or owner(row.get("url"))
+    if not name:
+        return None if linked_place(row.get("url")) else HOME
+    markets = _PROVIDERS[name].profile.markets
+    return HOME if markets and HOME in markets else markets[0] if markets and len(markets) == 1 else None
+
+
+def identity_source(market):
+    """Who tells which restaurant a bare name is, before its seats are asked for."""
+    return DEFAULT if market == HOME else "naver" if market == "KR" else "google_maps"
 
 
 def resolve(name=None, url=None):

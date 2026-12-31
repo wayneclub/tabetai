@@ -16,11 +16,13 @@ GOOGLE = "https://www.google.com/maps/search/?api=1&query=x&query_place_id=ChIJQ
 class NoSeatsTest(TestCase):
     def test_a_page_without_seats_names_the_next_step(self):
         options = Namespace(url=GOOGLE, provider=None, also="all")
-        for ask in (_Commands().check_availability, _Commands()._booking_check):
-            with self.assertRaises(ValueError) as caught:
-                ask(options)
-            self.assertIn("Google Maps shows no seats", caught.exception.payload["error"])
-            self.assertIn("booking platform", caught.exception.payload["next_step"])
+        with self.assertRaises(ValueError) as caught:
+            _Commands().check_availability(options)
+        self.assertIn("Google Maps shows no seats", caught.exception.payload["error"])
+        self.assertIn("booking platform", caught.exception.payload["next_step"])
+        with self.assertRaises(ValueError) as caught:  # every platform of its country can be asked, once that is known
+            _Commands()._booking_check(options)
+        self.assertIn("--area", caught.exception.payload["next_step"])
 
     def test_a_link_no_platform_owns_is_not_sent_to_the_default_one(self):
         with self.assertRaises(ValueError) as caught:

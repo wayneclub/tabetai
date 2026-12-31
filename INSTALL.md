@@ -311,7 +311,7 @@ Taiwan:
 
 South Korea:
 
-- Naver Place: `m.place.naver.com`, `api.place.naver.com`,
+- Naver Place: `m.place.naver.com`, `api.place.naver.com`, `booking.naver.com`,
   `*.pstatic.net` (photos)
 - Kakao Map: `search.daum.net`, `place.map.kakao.com`,
   `place-api.map.kakao.com`, `t1.kakaocdn.net`, `img1.kakaocdn.net`,

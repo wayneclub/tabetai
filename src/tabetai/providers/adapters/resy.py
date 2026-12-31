@@ -9,7 +9,9 @@ from __future__ import annotations
 from typing import Any
 
 from tabetai.domain.market_food import search_word
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.review_list import ReviewList
+from tabetai.providers.transport.cooldown import optional
 
 from tabetai.domain.venue import linked_listing
 from tabetai.ports.catalog import SearchQuery
@@ -285,12 +287,34 @@ class ResyCatalog(ReviewList):
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
-        if not page.get("resy_id"):
-            return []
-        raw = client.find_slots(page["resy_id"], day=day, party_size=people, api_key=self._api_key, opener=self._opener)
+        return self._times(page["resy_id"], day, people) if page.get("resy_id") else []
+
+    def _times(self, ident, day: str, people: int) -> list[str]:
+        raw = client.find_slots(ident, day=day, party_size=people, api_key=self._api_key, opener=self._opener)
         venues = (raw.get("results") or {}).get("venues") or []
         starts = [(slot.get("date") or {}).get("start") or "" for venue in venues for slot in venue.get("slots") or []]
         return sorted({start[11:16] for start in starts if start.startswith(day)})
+
+    search_shows_times = False
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        target = str(venue.get("url") or venue.get("id") or "")
+        ident = venue.get("resy_id") or (target if target.isdigit() else self.detail(target)["resy_id"])
+        if not ident:
+            return [], None
+        if times := self._times(ident, day, people):
+            return times, None
+        calendar, _ = optional(lambda: client.calendar(ident, start_date=day, end_date=day, num_seats=people,
+                                                       api_key=self._api_key, opener=self._opener), {})
+        last = calendar.get("last_calendar_day")
+        if last and day > last:
+            return [], "not_open_yet"
+        states = [(row.get("inventory") or {}).get("reservation") for row in calendar.get("scheduled") or [] if row.get("date") == day]
+        return [], {"sold-out": "sold_out", "closed": "closed"}.get(next(iter(states), None))
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
 
     def detail(self, url: str, locale: str = "tw") -> dict[str, Any]:
         parsed = client.parse_venue_url(url)
@@ -324,6 +348,10 @@ class ResyCatalog(ReviewList):
         info = self.detail(url, locale)
         photos = info.get("images") or []
         return {"provider": "resy", "url": info.get("url") or url, "photos": photos, "count": len(photos)}
+
+
+def booking_check(args, *, catalog: ResyCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or ResyCatalog(), "resy")
 
 
 def create_catalog() -> ResyCatalog:

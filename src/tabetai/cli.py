@@ -26,6 +26,31 @@ def _bookable(options, command, outcome="so there is nothing to check"):
     raise refused
 
 
+def _every_seat(options):
+    """(country, platform that says which restaurant this is, the readers of its seats) for `--also all`.
+
+    No readers: only the named platform can answer."""
+    market = registry.seat_market(vars(options))
+    if not market:
+        error = ValueError("--also all needs --area for this page, to know the country")
+        error.payload = {"error": str(error), "next_step": "Run it again at once with the city and its country in --area. Do not ask the user."}
+        raise error
+    if market == HOME:
+        name = registry.resolve(options.provider, options.url).name
+        sources = registry.booking_sources(name)
+        return market, name, sources if name in sources else {}
+    named = options.provider if options.url or registry.resolve(options.provider).supports("search") else None
+    name = registry.resolve(named, options.url).name if named or options.url else registry.identity_source(market)
+    sources = registry.booking_sources(name, market=market)
+    if not sources:
+        error = ValueError(f"No platform that this program can ask has seats in {market}")
+        error.payload = {"error": str(error), "reason": "no_seat_source",
+                         "next_step": "Give the restaurant's own page or phone. Never say that it is full."}
+        raise error
+    options.market = market
+    return market, name, sources
+
+
 class _Commands:
     """CLI wiring. Load each workflow only for its selected command."""
 
@@ -185,11 +210,13 @@ class _Commands:
         from tabetai.application.workspace import waitlist
         from tabetai.application.workspace.waitlist import one_platform
 
-        if options.wait_cmd == "add" and options.url and options.also != "all":
-            _bookable(options, "vacancy", "so this page cannot be watched. Nothing was saved")
+        if options.wait_cmd == "add":
+            if options.also == "all":
+                _every_seat(argparse.Namespace(**vars(options)))  # a watch that can never be checked is refused now
+            elif options.url:
+                _bookable(options, "vacancy", "so this page cannot be watched. Nothing was saved")
 
         def _check_also(entry, locale):
-            primary = registry.resolve(entry.get("provider"), entry.get("url")).name
             sub = argparse.Namespace(
                 name=entry.get("name"),
                 url=entry.get("url"),
@@ -199,8 +226,10 @@ class _Commands:
                 people=entry.get("people") or 2,
                 locale=locale,
                 place=entry.get("place"),
+                provider=entry.get("provider"),
             )
-            return compare_booking(sub, providers=registry.booking_sources(primary), primary=primary)
+            _, primary, sources = _every_seat(sub)
+            return compare_booking(sub, providers=sources, primary=primary)
 
         def _check(entry):
             """The booking check knows the time, a course-only seat and a day not on sale yet.
@@ -258,11 +287,13 @@ class _Commands:
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(self, options):
-        provider = _bookable(options, "booking-check")
-        if getattr(options, "also", None) == "all" and provider.name in registry.booking_sources(provider.name):
+        market, primary, sources = _every_seat(options) if getattr(options, "also", None) == "all" else (None, None, {})
+        if market in (None, HOME):
+            provider = _bookable(options, "booking-check")
+        if sources:
             from tabetai.application.integration.booking_compare import compare_booking
             from tabetai.presentation.muse.sellers import write_sellers
-            primary, links = provider.name, {}
+            links = {}
             if options.summary and options.url:
                 rows = json.loads(options.summary.read_text(encoding="utf-8"))
                 rows = rows["restaurants"] + rows["more_restaurants"]
@@ -271,11 +302,11 @@ class _Commands:
                 links = {link["provider"]: link["url"] for link in picked.get("also_on") or []}
 
             lookup = None
-            if os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":
+            if market == HOME and os.environ.get("TABETAI_ALLOW_CHROME") == "1" and os.environ.get("TABETAI_MAPS_FALLBACK") != "0":
                 from tabetai.providers.clients.google_booking_menu import booking_links
 
                 lookup = partial(booking_links, resolve=registry.resolve)
-            found = compare_booking(options, providers=registry.booking_sources(primary), primary=primary,
+            found = compare_booking(options, providers=sources, primary=primary,
                                     link_lookup=lookup, links=links)
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
             return {**found, "card": card} if card else found

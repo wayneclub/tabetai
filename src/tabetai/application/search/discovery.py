@@ -160,8 +160,9 @@ def preview(catalog: Catalog, venue: dict, query: SearchQuery, days: int, *,
             # the restaurant is full (it stays unknown, never "sold out") and
             # falls back to any slot the list itself showed.
             try:
-                times = meal_window(catalog.availability_slots(
-                    venue, day, query.people, query.locale), query.vacancy_time)
+                hour = {"time": query.vacancy_time} if query.vacancy_time and getattr(catalog, "times_near_hour", False) else {}
+                slots = catalog.availability_slots(venue, day, query.people, query.locale, **hour)
+                times = meal_window([slot["time"] if isinstance(slot, dict) else slot for slot in slots], query.vacancy_time)
                 stamp = utc_now_iso() if times else venue.get("checked_at")
                 times = times or seed_times
                 return {"date": day, "times": times, **({"checked_at":stamp} if stamp else {}),

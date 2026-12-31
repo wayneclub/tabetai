@@ -9,6 +9,7 @@ from tabetai.domain.values import large_party_feedback
 # Why a day has no time, when the platform tells. Anything else stays unknown and is never "full".
 REASONS = {
     "sold_out": ("unavailable", None),
+    "closed": ("unavailable", "closed_that_day"),
     "not_open_yet": ("not_open_yet", "after_the_last_day_on_sale"),
     "no_online_booking": ("unsupported", "no_online_booking"),
 }
@@ -28,14 +29,16 @@ def booking_check(args, catalog, provider: str) -> dict[str, Any]:
     slots = [{"time": time, "form_url": page} for time in times]
     result = {
         "provider": provider, "id": ident, "date": args.date, "time": wanted, "people": people, "slots": slots,
-        "slot_available": wanted in times if wanted and (times or why == "sold_out") else None,
-        "times_status": "shown" if times else "times_not_shown",
+        "slot_available": wanted in times if wanted and (times or REASONS.get(why, ("",))[0] == "unavailable") else None,
+        "times_status": "shown" if times or REASONS.get(why, ("",))[0] == "unavailable" else "times_not_shown",
         "form_url": page,
         "form": {"note": "Courses, deposits and sign-in are shown on the booking page."},
     }
     if not times:
         status, reason = REASONS.get(why, ("unknown", "slots_not_listed"))
         result.update(availability_status=status, **({"availability_reason": reason} if reason else {}))
+        if why == "no_online_booking":
+            result["reason"] = why  # a watch would never end
     if feedback := large_party_feedback(people, slots):
         result["large_party"] = feedback
     return result

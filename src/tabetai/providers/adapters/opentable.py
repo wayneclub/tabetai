@@ -1282,14 +1282,16 @@ class OpenTableCatalog(VenueCatalog):
             out["menu_url"] = menu_url
         return out
 
-    def availability_slots(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
+    times_near_hour = True  # it names only the times beside the asked one
+
+    def availability_slots(self, url: str | dict, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
+        url = url.get("url") or url.get("id") if isinstance(url, dict) else url
         rid = restaurant_id(url)
         if not rid or not _RID_RE.match(rid):
             return []
         host, region, lang = _region_and_lang(url, locale)
-        if not region:  # The site language does not identify an inventory database.
-            return []
-        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region)
+        # Every region answered the same for restaurants in eight countries (2026-12-30).
+        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region or "NA")
         # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
         # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
         payload, ok = optional(

@@ -6,12 +6,13 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 | Country | Finds places | Seats after a pick |
 |---|---|---|
 | Japan | Tabelog and the platforms beside it | The same platforms, then OpenTable |
-| United States | Google Maps, OpenTable, Yelp, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy |
+| United States | Google Maps, OpenTable, Yelp, Resy and Tripadvisor where supported | On the card, from OpenTable or Resy. `--also all` compares them |
 | Taiwan | Google Maps, inline, iFoodie, OpenTable and Tripadvisor where supported | On the card, from inline |
-| Korea | Naver Place, Kakao Map and Tripadvisor where supported | On the card, from Catchtable |
-| Thailand | Wongnai, Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
-| Hong Kong | OpenRice, Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
-| Any other | Google Maps and, where supported, OpenTable and Tripadvisor | The restaurant's own page or phone |
+| Korea | Naver Place, Kakao Map and Tripadvisor where supported | On the card, from Catchtable. Naver with `--also all` |
+| Thailand | Wongnai, Google Maps, OpenTable and Tripadvisor where supported | Hungry Hub, Chope, Eatigo, OpenTable |
+| Hong Kong | OpenRice, Google Maps, OpenTable and Tripadvisor where supported | inline, Eatigo, OpenTable |
+| China | Google Maps, OpenTable and Tripadvisor where supported | The restaurant's own page or phone |
+| Any other | Google Maps and, where supported, OpenTable and Tripadvisor | Its booking platforms (TheFork in Europe), else its page or phone |
 
 - Name the source shown for each rating, and never compare it with a Tabelog number.
 - In Taiwan a card gets the inline link, price band and photos when the place books there.
@@ -21,7 +22,7 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
 - With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy, inline or Catchtable sells. OpenTable names only times
   near the hour. No time shown means unknown, not full.
-- To check another time in Taiwan, Hong Kong or Korea: `vacancy --area Taipei --name "<name>" --date --time --people`, or `--url` with the booking link.
+- To check another time: `vacancy --area Taipei --name "<name>" --date --time --people`, or `--url` with the booking link. All platforms at once: `booking-check --also all` (`references/platforms.md`). Watch for an opening: `waitlist add --also all`.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.
 - To check another time or book on OpenTable: `references/opentable.md`, with the city as OpenTable writes it, such as `New York`.

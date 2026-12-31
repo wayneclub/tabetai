@@ -213,7 +213,7 @@ may read a fresh code from the user's connected email and fill it in.
 
 ## Waiting list
 
-- Add: `waitlist add --name <name> --url <url> --area <area> --date <date> --time <time> --people <n>` (supports `--provider` for Tabelog/TableCheck/Ikyu/Hot Pepper, and `--also all` to watch all connected platforms for an opening).
+- Add: `waitlist add --name <name> --url <url> --area <area> --date <date> --time <time> --people <n>` (`--also all` watches every platform of the country, abroad too, and needs `--area` there. An error means nothing was saved).
 - Schedule `waitlist check`, more often as the date gets closer, at polite intervals. It only
   reads availability and never books. Do what `action` says.
 - `ask_user_to_choose_course`: seats are open only with a course. Show the courses and prices

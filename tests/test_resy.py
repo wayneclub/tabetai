@@ -144,7 +144,7 @@ class ResyAdapterAndRegistryTest(unittest.TestCase):
         self.assertEqual(registry.resolve(url=SAMPLE_URL).name, "resy")
         self.assertEqual(registry.resolve(url="https://www.resy.com/cities/ny/venues/sample").name, "resy")
         self.assertTrue(provider.supports("detail"))
-        self.assertFalse(provider.supports("booking-check"))
+        self.assertTrue(provider.supports("booking-check"))
         self.assertFalse(provider.supports("session-sync"))
         self.assertNotIn("resy", registry.booking_sources("tabelog"))
 

@@ -56,7 +56,7 @@ def _state(error):
 
 
 IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address", "address_ko",
-            "provider", "market", "namespace", "id", "name_ko", "name_zh", "name_en", "name_th", "name_fr")
+            "provider", "market", "namespace", "id", "name_ko", "name_zh", "name_en", "name_th", "name_fr", "google_place_id")
 
 
 def identity(row, info):

@@ -55,6 +55,9 @@ def _compared(compared, entry):
     request = next((c for c in compared.get("choices") or [] if c.get("request")), None)
     if request:  # the restaurant decides, which a watch for open seats did not agree to
         found.update(request=True, booking_url=request.get("form_url") or entry.get("url"))
+    asked = [result for result in providers.values() if result.get("status") != "identity_only"]
+    if len(asked) < len(providers) and all(result.get("status") == "not_found" for result in asked):
+        return {**found, "availability_status": "unsupported", "availability_reason": "no_booking_page_found"}
     if answered:
         return {**found, "availability_status": "unavailable", "availability_reason": "slots_not_listed"}
     failed = any(result.get("status") == "error" for result in providers.values())
@@ -218,7 +221,7 @@ def waitlist(
                     else "wait_for_opening"
                     if r["availability_status"] == "not_open_yet"
                     else "tell_user_and_remove_watch"
-                    if r["availability_reason"] in _NEVER_ONLINE
+                    if r["availability_reason"] in (*_NEVER_ONLINE, "no_booking_page_found")
                     else "keep_watching",
                 }
             )
@@ -232,7 +235,7 @@ def waitlist(
             "user's upfront waitlist authorization, book immediately "
             "without re-confirming when action says so, then notify. "
             "An action that starts with ask_user needs the user first; "
-            "tell_user_and_remove_watch means this shop never opens seats online: say whether to queue or call; "
+            "tell_user_and_remove_watch means this shop never opens seats online, or no platform here lists it: say whether to queue or call; "
             "close the watch with waitlist remove after "
             "booking/expiry.",
         }

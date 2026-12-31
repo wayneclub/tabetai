@@ -316,25 +316,13 @@ class SeatsAbroadTest(TestCase):
         Cooldown("chope").start(60)
         self.assertEqual(select_provider("SG", None, command="vacancy"), ("SG", "hungry_hub"))
         with self.assertRaises(ValueError):
-            select_provider("PH", "Manila", command="vacancy")
+            select_provider("CN", "Shanghai", command="vacancy")
 
     def test_chope_slots_are_clock_times(self):
         with patch("tabetai.providers.clients.chope.get_times", return_value=[{"time": "19:00", "label": "7:00 pm"}]):
             slots = ChopeCatalog().availability_slots(
                 {"url": "https://www.chope.co/singapore-restaurants/restaurant/demo", "rid": "x"}, "2027-02-01")
         self.assertEqual(slots, ["19:00"])
-
-    def test_times_without_the_party_size_are_not_a_free_table(self):
-        catalog = TheForkCatalog()
-        url = "https://www.thefork.com/restaurant/demo-r4712"
-        with patch.object(catalog, "availability_slots", return_value=["19:00"]), \
-                patch.object(catalog, "detail", return_value={"name": "Demo"}), patch.object(catalog, "search", return_value=[]):
-            found = vacancy(Namespace(name=None, url=url, id=None, area="Paris", date="2027-02-01", time="19:00",
-                                      people=6, locale="en"), catalog=catalog)
-        self.assertFalse(found["available"])
-        self.assertEqual(found["availability_reason"], "party_size_not_checked")
-        self.assertEqual(found["matches"][0]["available_times"], ["19:00"])
-        self.assertIn("not checked for 6 people", found["note"])
 
     def test_a_link_or_a_name_reaches_the_platform_with_seats(self):
         from tabetai.cli import _Commands
@@ -344,7 +332,7 @@ class SeatsAbroadTest(TestCase):
         with patch("tabetai.application.search.by_name.find", return_value={"found": True, "places": [place], "possible": []}) as find, \
                 patch("tabetai.application.search.availability.vacancy", return_value={"available": True}) as check:
             self.assertEqual(_Commands().check_availability(options), {"available": True, "provider": "hungry_hub", "name": "Demo"})
-        self.assertEqual(set(find.call_args.args[2]), {"chope", "hungry_hub"})
+        self.assertEqual(set(find.call_args.args[2]), {"chope", "hungry_hub", "eatigo", "inline", "opentable"})
         self.assertEqual(check.call_args.args[0].url, place["url"])
 
     def test_a_chain_names_the_branch_that_was_checked(self):

@@ -3,7 +3,8 @@
 Naver Place (네이버 플레이스) is the default restaurant catalog in Korea, the
 same role Google Maps has in other countries outside Japan. Search, named
 lookup and `recommend` use it. A Naver Place or Naver Map restaurant URL reads
-public ratings, reviews and photos. It does not compare seats or book.
+public ratings, reviews and photos. It checks free
+times on Naver Booking and joins the seat comparison. It does not book.
 
 Naver Search, Place and Map share the same numeric place id. Search HTML for
 `성수 담린` contained `2020387835`, the same id as
@@ -110,6 +111,12 @@ the business ID in the existing query. A Place HTML read also returned 429.
   They do not reproduce the personalized feed.
 - Four Seongsu booking pages returned HTTP 200 and matched the listed names.
   The numeric booking business ID differs from the Place ID. Only hand off
-  the booking page. No date, party size, seat, deposit or confirmation was
-  validated. [Naver booking instructions](https://help.naver.com/service/11713/contents/3751)
+  the booking page. No deposit or confirmation was validated. [Naver booking instructions](https://help.naver.com/service/11713/contents/3751)
   begin with sign-in.
+
+## Free times
+
+The place page gives `naverBooking { bookingBusinessId }`. `clients/naver_booking.py` then asks `booking.naver.com` for the
+items of that business and the hours of one day. Only table items count, so cakes and pickup are left out. An hour is free
+when the places left in it fit the party. An item that counts tables instead of people gives no answer on the party
+size, so it stays unknown. Checked on 2026-12-30 with one restaurant that Catchtable also sells: both listed 19:00.

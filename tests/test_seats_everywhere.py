@@ -1,0 +1,274 @@
+"""Every platform with tables answers for the day and the party, and joins one comparison and one watch abroad."""
+
+from argparse import Namespace
+from datetime import datetime
+import json
+import unittest
+from unittest.mock import patch
+
+from tabetai.application.integration.booking_compare import _same_abroad, compare_booking
+from tabetai.application.workspace.waitlist import _compared
+from tabetai.presentation.muse.sellers import _TIMES, write_sellers
+from tabetai.providers import registry
+from tabetai.providers.adapters import eatigo, naver, resy
+from tabetai.providers.transport.cooldown import failure
+
+DAY = "2027-01-06"
+NAVER = "https://m.place.naver.com/restaurant/2000000001/home"
+RESY = "https://resy.com/cities/new-york-ny/venues/sample-bistro"
+EATIGO = "https://eatigo.com/en/branches/3371411033005"
+
+
+def asked(url, **changed):
+    return Namespace(**{"url": url, "id": None, "date": DAY, "time": "19:00", "people": 2, "locale": "tw", **changed})
+
+
+def answers(*rules):
+    """An opener that answers by the first part found in the address or body."""
+    def opener(request, _):
+        text = f"{request.full_url} {(request.data or b'').decode()}"
+        found = next(answer for part, answer in rules if part in text)
+        if isinstance(found, Exception):
+            raise found
+        return json.dumps(found).encode()
+    return opener
+
+
+def item(ident, least, most, kind="PERSON", sub="RESTAURANT_VISIT", **more):
+    return {"bizItemId": ident, "bizItemSubType": sub, "bookingCountType": kind, "isClosedBooking": False,
+            "bookingCountSettingJson": {"minBookingCount": least, "maxBookingCount": most}, **more}
+
+
+def hour(clock, stock=20, taken=0, sale=True):
+    return {"unitStartTime": f"{DAY} {clock}:00", "unitStock": stock, "unitBookingCount": taken, "stock": 100, "bookingCount": taken,
+            "occupiedBookingCount": 0, "isBusinessDay": sale, "isSaleDay": sale, "isUnitBusinessDay": sale, "isUnitSaleDay": sale,
+            "isHoliday": False}
+
+
+def naver_check(items, hours=(), business="1000001", **changed):
+    rows = {"data": {"schedule": {"bizItemSchedule": {"hourly": list(hours)}}}} if not isinstance(hours, Exception) else hours
+    catalog = naver.NaverCatalog(opener=answers(
+        ("bookingBusinessId", [{"data": {"business": {"base": {"id": "1"}, "naverBooking": {"bookingBusinessId": business}}}}]),
+        ("opName=bizItems", {"data": {"bizItems": items}}), ("opName=hourlySchedule", rows)))
+    return naver.booking_check(asked(NAVER, **changed), catalog=catalog)
+
+
+class NaverSeatsTest(unittest.TestCase):
+    def setUp(self):
+        clock = patch.object(naver, "datetime", wraps=datetime)
+        clock.start().now.return_value = datetime(2027, 1, 1, 12)
+        self.addCleanup(clock.stop)
+
+    def test_the_people_that_still_fit_decide(self):
+        hours = [hour("18:00", 20, 19), hour("19:00", 20, 18), hour("20:00", 20, 20)]
+        self.assertEqual([slot["time"] for slot in naver_check([item("1", 2, 8)], hours)["slots"]], ["19:00"])
+        full = naver_check([item("1", 2, 8)], [hour("19:00", 20, 20)])
+        self.assertEqual((full["slot_available"], full["availability_status"]), (False, "unavailable"))
+
+    def test_a_table_for_another_party_says_nothing_about_the_day(self):
+        found = naver_check([item("1", 4, 8)], [hour("19:00")])
+        self.assertEqual((found["slot_available"], found["availability_status"]), (None, "unknown"))
+
+    def test_a_count_of_tables_is_never_read_as_people(self):
+        found = naver_check([item("1", 0, 0, "ARRANGEMENT"), item("2", 1, 3)], [hour("19:00", 2, 2)])
+        self.assertEqual((found["slots"], found["availability_status"]), ([], "unknown"))
+
+    def test_cakes_and_pickup_are_not_tables(self):
+        found = naver_check([item("1", 1, 1, sub=None), item("2", 1, 4, bookableSettingJson={"isPaused": True})])
+        self.assertEqual((found["availability_reason"], found["reason"]), ("no_online_booking", "no_online_booking"))
+        self.assertEqual(naver_check([], business=None)["reason"], "no_online_booking")
+
+    def test_a_day_that_is_not_on_sale_is_not_full(self):
+        self.assertEqual(naver_check([item("1", 1, 8)], [hour("19:00", sale=False)])["availability_status"], "unknown")
+
+    def test_a_failed_read_raises(self):
+        with self.assertRaises(OSError):
+            naver_check([item("1", 1, 8)], OSError("reset"))
+
+    def test_a_time_that_has_passed_in_korea_is_not_offered(self):
+        naver.datetime.now.return_value = datetime(2027, 1, 6, 18, 30)
+        found = naver_check([item("1", 1, 8)], [hour("18:00"), hour("19:00")])
+        self.assertEqual([slot["time"] for slot in found["slots"]], ["19:00"])
+
+
+class ResyAndEatigoSeatsTest(unittest.TestCase):
+    def resy(self, slots=(), state="available", last="2027-02-01", **changed):
+        catalog = resy.ResyCatalog(api_key="k", opener=answers(
+            ("/4/find", {"results": {"venues": [{"slots": [{"date": {"start": f"{DAY} {clock}:00"}} for clock in slots]}]}}),
+            ("calendar", {"last_calendar_day": last, "scheduled": [{"date": DAY, "inventory": {"reservation": state}}]}),
+            ("/3/venue", {"id": {"resy": 7}, "name": "Sample Bistro", "url_slug": "sample-bistro", "location": {"url_slug": "new-york-ny"}})))
+        found = resy.booking_check(asked(RESY, **changed), catalog=catalog)
+        return found["slot_available"], found.get("availability_status"), found.get("availability_reason")
+
+    def test_resy_says_why_a_day_has_no_time(self):
+        self.assertEqual(self.resy(("19:00",)), (True, None, None))
+        self.assertEqual(self.resy(("17:00",)), (False, None, None))
+        self.assertEqual(self.resy(state="sold-out"), (False, "unavailable", None))
+        self.assertEqual(self.resy(state="closed"), (False, "unavailable", "closed_that_day"))
+        self.assertEqual(self.resy(last="2027-01-02"), (None, "not_open_yet", "after_the_last_day_on_sale"))
+        self.assertEqual(self.resy(), (None, "unknown", "slots_not_listed"))
+
+    def eatigo(self, data, **changed):
+        catalog = eatigo.EatigoCatalog(opener=answers(("arrivaltimes", {"code": 0, "data": data}), ("/restaurant/", {"code": 0, "data": {"pid": "9"}})))
+        found = eatigo.booking_check(asked(EATIGO, **changed), catalog=catalog)
+        return [slot["time"] for slot in found["slots"]], found.get("availability_status")
+
+    def test_eatigo_reads_the_day_and_the_party(self):
+        data = {"end_day": "2027-01-29 00:00", "slots": [{"slot": f"{DAY} 19:00", "discount": 50}, {"slot": "2027-01-07 12:00", "discount": 10}]}
+        self.assertEqual(self.eatigo(data), (["19:00"], None))
+        self.assertEqual(self.eatigo(data, date="2027-01-08"), ([], "unavailable"))
+        self.assertEqual(self.eatigo(data, date="2027-03-01"), ([], "not_open_yet"))
+        self.assertEqual(self.eatigo(None, people=20), ([], "unknown"))  # a party it does not take
+
+
+HERE = {"lat": 22.2951, "lng": 114.1726}
+
+
+class Pages:
+    """A platform with one page, or a map that knows the place."""
+
+    def __init__(self, rows, details=None):
+        self.rows, self.details, self.asked = rows, details or {}, []
+
+    def restaurant_id(self, url):
+        return url.rsplit("/", 1)[-1] if any(url == row["url"] for row in self.rows) else None
+
+    def search(self, query):
+        self.asked.append(query.keyword)
+        return [dict(row) for row in self.rows]
+
+    def detail(self, url, locale="tw"):
+        return {**next(row for row in self.rows if row["url"] == url), **self.details.get(url, {})}
+
+
+class Known(Pages):
+    search = None  # it is asked by a known page only
+
+
+def row(name, url, **facts):
+    return {"name": name, "url": url, "id": "other-number", "geo": HERE, "telephone": None, "address": None, **facts}
+
+
+def seats(*times):
+    return lambda args: {"provider": args.provider, "id": args.url.rsplit("/", 1)[-1], "date": args.date, "time": args.time,
+                         "people": args.people, "slots": [{"time": t} for t in times], "slot_available": args.time in times,
+                         "times_status": "shown", "form_url": args.url, **({} if times else {"availability_status": "unavailable"})}
+
+
+def compared(providers, primary, **changed):
+    return compare_booking(Namespace(**{"url": None, "name": None, "area": "Hong Kong", "market": "HK", "date": DAY, "time": "19:00",
+                                        "people": 2, "locale": "tw", "card": None, **changed}), providers=providers, primary=primary)
+
+
+MAP_URL, INLINE, OPEN = "https://maps.example/1", "https://inline.example/a", "https://open.example/3483"
+
+
+class CompareAbroadTest(unittest.TestCase):
+    def providers(self, *extra, check=seats("18:30", "19:00")):
+        return {"google_maps": (Pages([row("Sample The Steakhouse", MAP_URL, telephone="+852 2000 2343", id="ChIJ1", address="20 Nathan Rd, Tsim Sha Tsui")]), None),
+                "inline": (Pages([row("Sample The Steakhouse 尖沙咀", INLINE, google_place_id="ChIJ1", geo=None)]), check),
+                "opentable": (Pages([row("Sample The Steakhouse - Hong Kong", OPEN, address="4th Level, 20 Nathan Road")]), check), **dict(extra)}
+
+    def test_a_map_names_the_place_and_the_platforms_show_seats(self):
+        found = compared(self.providers(), "google_maps", url=MAP_URL)
+        self.assertEqual([choice["provider"] for choice in found["choices"]], ["inline", "opentable"])
+        self.assertEqual(found["providers"]["google_maps"]["status"], "identity_only")
+        self.assertNotIn("google_maps", [offer["provider"] for offer in found["venue"]["offers"]])
+        self.assertTrue(found["identity"]["confirmed"])
+
+    def test_a_name_with_two_branches_lists_them(self):
+        providers = self.providers()
+        providers["google_maps"][0].rows.append(row("Sample The Steakhouse East", MAP_URL + "2", address="1 East Rd"))
+        providers["google_maps"][0].rows[0]["name"] += " West"
+        with self.assertRaises(ValueError) as caught:
+            compared(providers, "google_maps", name="Sample The Steakhouse")
+        self.assertEqual([place["url"] for place in failure(caught.exception)["places"]], [MAP_URL, MAP_URL + "2"])
+
+    def test_a_list_in_the_local_script_is_proven_by_its_page(self):
+        thai = Pages([row("แซมเปิล", MAP_URL)], {MAP_URL: {"name": "Sample The Steakhouse"}})
+        found = compared({**self.providers(), "google_maps": (thai, None)}, "google_maps", name="Sample The Steakhouse")
+        self.assertIn("opentable", found["available_providers"])
+
+    def test_another_restaurant_there_is_not_asked(self):
+        other = (Pages([row("Different Grill", OPEN)]), lambda args: self.fail("asked another restaurant"))
+        found = compared(self.providers(("opentable", other)), "google_maps", url=MAP_URL)
+        self.assertEqual(found["providers"]["opentable"]["status"], "not_found")
+
+    def test_a_platform_without_a_search_is_asked_only_by_a_known_page(self):
+        page = "https://seven.example/sample"
+        seven = ("sevenrooms", (Known([row("Sample The Steakhouse", page, id="sample")]), seats("19:00")))
+        self.assertNotIn("sevenrooms", compared(self.providers(seven), "google_maps", url=MAP_URL)["providers"])
+        providers = self.providers(seven)
+        providers["google_maps"][0].rows[0]["official_url"] = page
+        self.assertIn("sevenrooms", compared(providers, "google_maps", url=MAP_URL)["available_providers"])
+
+    def test_one_spot_with_the_same_name_is_one_place_unless_the_phones_differ(self):
+        a, b = row("Sample The Steakhouse", "a", telephone="+852 2000 2343"), row("Sample The Steakhouse - Hong Kong", "b")
+        self.assertTrue(_same_abroad(a, b))
+        self.assertFalse(_same_abroad(a, {**b, "telephone": "+852 2999 9999"}))
+        self.assertFalse(_same_abroad(a, {**b, "geo": {"lat": 22.3051, "lng": 114.1726}}))
+        self.assertFalse(_same_abroad({**a, "name": "Sample"}, {**b, "name": "Sample Sushi Counter"}))
+
+    def test_the_watch_reads_every_platform(self):
+        entry = {"url": MAP_URL}
+        full = _compared(compared(self.providers(check=seats()), "google_maps", url=MAP_URL), entry)
+        self.assertEqual((full["available"], full["availability_status"]), (False, "unavailable"))
+        free = _compared(compared(self.providers(), "google_maps", url=MAP_URL), entry)
+        self.assertEqual((free["available"], free["booking_url"]), (True, INLINE))
+        nobody = {**self.providers(), "inline": (Pages([]), None), "opentable": (Pages([]), seats("19:00"))}
+        nobody["inline"] = (Pages([]), seats("19:00"))
+        gone = _compared(compared(nobody, "google_maps", url=MAP_URL), entry)
+        self.assertEqual((gone["available"], gone["availability_reason"]), (False, "no_booking_page_found"))
+
+    def test_the_card_keeps_the_asked_time_in_view(self):
+        import tempfile
+        from pathlib import Path
+        day = [f"{h}:{m}" for h in range(10, 22) for m in ("00", "30")]
+        found = compared(self.providers(check=seats(*day)), "google_maps", url=MAP_URL)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "card.html"
+            self.assertTrue(write_sellers(Namespace(lang="en"), found, {"inline": "inline"}, path))
+            page = path.read_text(encoding="utf-8")
+        self.assertEqual(page.count('<span class="avchip'), 2 * _TIMES)
+        self.assertEqual(page.count('class="avchip sel"'), 2)
+
+
+class CommandsTest(unittest.TestCase):
+    def test_a_search_reads_times_that_come_with_terms(self):
+        from types import SimpleNamespace
+        from tabetai.application.search.discovery import preview
+        from tabetai.ports.catalog import SearchQuery
+        asked_for = []
+
+        def slots(venue, day, people, locale, time):
+            asked_for.append(time)
+            return [{"time": "19:00", "terms": {}}]
+        catalog = SimpleNamespace(times_near_hour=True, availability_slots=slots)
+        query = SearchQuery(area="London", market="GB", vacancy_date=DAY, vacancy_time="19:00", people=2)
+        self.assertEqual(preview(catalog, {"id": "1"}, query, 1)[0]["times"], ["19:00"])
+        self.assertEqual(asked_for, ["19:00"])
+
+    def test_the_country_of_a_page(self):
+        for given, market in (({"area": "Bangkok", "url": MAP_URL}, "TH"), ({"url": NAVER}, "KR"), ({"url": EATIGO}, None),
+                              ({"url": "https://tabelog.com/tokyo/A1301/A130101/13000001/"}, "JP"), ({"name": "x"}, "JP")):
+            self.assertEqual(registry.seat_market(given), market, given)
+
+    def test_every_platform_with_seats_is_compared_somewhere(self):
+        from tabetai.providers.markets import route
+        from tabetai.providers.profiles import PROFILES
+        for profile in PROFILES:
+            if profile.booking_module and "vacancy" in profile.commands:
+                markets = [m for m in profile.markets or ("US",) if m not in ("CN",)]
+                self.assertTrue(any(profile.name in route(m, "compare").direct for m in markets), profile.name)
+
+    def test_a_watch_that_no_platform_can_check_is_not_saved(self):
+        from tabetai.cli import _Commands
+        options = Namespace(wait_cmd="add", name="x", url=None, area="上海", date=DAY, time="19:00", people=2, also="all", provider=None,
+                            plan=None, note=None, file="/nonexistent/never.json", locale="tw")
+        with self.assertRaises(ValueError) as caught:
+            _Commands()._waitlist(options)
+        self.assertEqual(caught.exception.payload["reason"], "no_seat_source")
+
+
+if __name__ == "__main__":
+    unittest.main()

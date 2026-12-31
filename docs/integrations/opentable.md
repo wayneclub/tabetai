@@ -21,7 +21,8 @@ A directory entry permits lookup and does not guarantee inventory.
 Use `search --provider opentable --area Berlin --market DE --limit 5` or mixed
 `recommend --also all`. Japan uses the Japanese site. Other markets pass their
 country code and location to the global site. Only JP and US use the existing
-price filter bands. Only JP and US retain the automatic OpenTable seat reader.
+price filter bands. Every market
+with OpenTable except JP, KR and CN asks it in `vacancy` and in the seat comparison. It names only times near the hour, so an empty answer is unknown, never full.
 Regional links preserve their hosts. No additional transaction support is implied.
 
 The staged Muse bundle ran signed-out CLI searches with a limit of five.

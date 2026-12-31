@@ -12,6 +12,7 @@ import re
 from typing import Any
 
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of,
 )
@@ -386,6 +387,30 @@ class EatigoCatalog(ReviewList):
         return _extract_menu(menu_block)
 
     progressive_detail = True
+    search_shows_times = False
+    days_probed = 1
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        ident = client.restaurant_id(str(target_of(venue, "url", "id")))
+        product = client.branch_detail(ident, opener=self._opener).get("pid") if ident else None
+        if not product:
+            return [], None
+        found = client.arrival_times(ident, product, people, opener=self._opener)
+        if not found:
+            return [], None  # it sells no table of this size, which says nothing about the day
+        starts = [str(slot.get("slot") or "") for slot in found.get("slots") or [] if isinstance(slot, dict)]
+        times = sorted({start[11:16] for start in starts if start.startswith(day)})
+        last = str(found.get("end_day") or "")[:10]
+        if times or not starts:
+            return times, None
+        return [], "not_open_yet" if last and day > last else "sold_out"
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        return self.day_times(page, day, people)[0]
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "en") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
 
     def enrich(
         self,
@@ -420,6 +445,10 @@ class EatigoCatalog(ReviewList):
             "photos": photos,
             "count": len(photos),
         }
+
+
+def booking_check(args, *, catalog: EatigoCatalog | None = None) -> dict[str, Any]:
+    return day_times.booking_check(args, catalog or EatigoCatalog(), "eatigo")
 
 
 def create_catalog() -> EatigoCatalog:

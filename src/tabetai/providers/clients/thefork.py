@@ -7,6 +7,7 @@ contract. No login session or stored cookies are used.
 
 from __future__ import annotations
 
+from datetime import date
 import json
 import re
 import zlib
@@ -470,48 +471,20 @@ QUERY_PHOTOS = """query RestaurantAndDinersPhotos($restaurantId: IntOrUUID!, $pa
   }
 }"""
 
+# The gateway names no type for a date or a party size, so both stand in the text: see `fetch_availability`.
 QUERY_AVAILABILITY_DATES = """query AvailabilityDatesSlots($restaurantId: IntOrUUID!) {
-  availabilityDates(restaurantId: $restaurantId) {
+  availabilityDates(restaurantId: $restaurantId, partySize: %(people)d) {
     date
-    yumsAvailable
-    bestOffer {
-      id
-      discountPercentage
-      label
-      presetMenu { type }
-    }
+    bestOffer { discountPercentage label }
   }
 }"""
 
-QUERY_BOOKABLE_INTERVALS = """query BookableIntervals($restaurantId: IntOrUUID!, $nDays: PositiveInt) {
-  restaurant(restaurantId: $restaurantId) {
-    id
-    name
-    bookableIntervals(nDays: $nDays) {
-      date
-      isToday
-      intervals {
-        start
-        end
-      }
-    }
-  }
+QUERY_AVAILABILITY_TIMES = """query AvailabilityTimeSlots($restaurantId: IntOrUUID!) {
+  availabilityTimeSlots(restaurantId: $restaurantId, date: "%(day)s", partySize: %(people)d) { dateTime hasNormalStock }
 }"""
 
-QUERY_OPTIMAL_DHP = """query AvailabilityOptimalDhp($restaurantId: IntOrUUID!, $dateTime: DateTimeTz!) {
-  restaurant(restaurantId: $restaurantId) {
-    id
-    isBookable
-    hasStock
-    bestPromotion {
-      id
-      discountPercentage
-    }
-  }
-  optimalDhp(restaurantId: $restaurantId, date: $dateTime) {
-    dateTime
-    partySize
-  }
+QUERY_PARTY_SIZES = """query AvailabilityPartySizes($restaurantId: IntOrUUID!) {
+  availabilityPartySizes(restaurantId: $restaurantId)
 }"""
 
 QUERY_SEO_LIST = """query SeoCrossSellRestaurants($params: SeoCrossSellRestaurantsParams!) {
@@ -676,36 +649,6 @@ def is_cdn_photo(url: str | None) -> bool:
         return False
     host = (urlsplit(url).hostname or "").lower()
     return host in IMAGE_HOSTS
-
-
-def minutes_to_hhmm(minutes: int) -> str:
-    """Convert minutes-from-midnight (e.g. ``675``) to ``HH:MM`` (``11:15``)."""
-    h, m = divmod(max(0, int(minutes)), 60)
-    return f"{h % 24:02d}:{m:02d}"
-
-
-def expand_intervals(intervals: list[dict] | None, *, step: int = 30, meal: str | None = None) -> list[str]:
-    """Expand ``[{start, end}]`` minute intervals into sorted unique ``HH:MM`` slots."""
-    if not intervals:
-        return []
-    want = (meal or "").strip().lower()
-    slots: set[str] = set()
-    for block in intervals:
-        start = block.get("start")
-        end = block.get("end")
-        if not isinstance(start, int) or not isinstance(end, int) or end < start:
-            continue
-        for t in range(start, end + 1, max(15, step)):
-            if want == "breakfast" and t >= 660:
-                continue
-            if want == "brunch" and not (600 <= t < 900):
-                continue
-            if want == "lunch" and not (660 <= t < 960):
-                continue
-            if want == "dinner" and t < 990:
-                continue
-            slots.add(minutes_to_hhmm(t))
-    return sorted(slots)
 
 
 # What TheFork files a cuisine under where its label does not hold the word itself.
@@ -919,34 +862,19 @@ class TheForkClient:
             referer=restaurant_url(rid),
         )
 
-    def fetch_availability(
-        self,
-        rid: str,
-        *,
-        date_time: str | None = None,
-        n_days: int = 3,
-        locale: str = "en",
-        timezone: str = "Europe/Paris",
-    ) -> dict[str, Any]:
-        ops: list[dict[str, Any]] = [
-            {
-                "operationName": "AvailabilityDatesSlots",
-                "query": QUERY_AVAILABILITY_DATES,
-                "variables": {"restaurantId": rid},
-            },
-            {
-                "operationName": "BookableIntervals",
-                "query": QUERY_BOOKABLE_INTERVALS,
-                "variables": {"restaurantId": rid, "nDays": max(1, min(int(n_days), 14))},
-            },
-        ]
-        if date_time:
-            ops.append({
-                "operationName": "AvailabilityOptimalDhp",
-                "query": QUERY_OPTIMAL_DHP,
-                "variables": {"restaurantId": rid, "dateTime": date_time},
-            })
-        return self.batch(ops, locale=locale, timezone=timezone, referer=restaurant_url(rid))
+    def fetch_availability(self, rid: str, day: str, people: int, *, timezone: str = "Europe/Paris") -> dict[str, Any]:
+        """The days and the start times on sale for a party of this size, and the sizes the restaurant takes."""
+        asked = {"day": date.fromisoformat(day).isoformat(), "people": int(people)}
+        return self.batch(
+            [
+                {"operationName": name, "query": query, "variables": {"restaurantId": rid}}
+                for name, query in (("AvailabilityDatesSlots", QUERY_AVAILABILITY_DATES % asked),
+                                    ("AvailabilityTimeSlots", QUERY_AVAILABILITY_TIMES % asked),
+                                    ("AvailabilityPartySizes", QUERY_PARTY_SIZES))
+            ],
+            timezone=timezone,
+            referer=restaurant_url(rid),
+        )
 
     def fetch_seo_list(
         self,

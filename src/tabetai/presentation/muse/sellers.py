@@ -8,6 +8,9 @@ from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, rende
 from tabetai.presentation.muse.common import _esc, cancel_terms, day_strip, icon, venue_title
 
 
+_TIMES = 8  # start times of a platform on the card
+
+
 def _points(args, earned):
     if not earned:
         return None
@@ -28,6 +31,9 @@ def _row(args, found, choice, label):
     free, login = choice.get("free_until"), choice.get("login_required")
     earned = _points(args, choice.get("points"))
     times = _slot_times(found, provider)
+    if wanted in times and len(times) > _TIMES:  # the asked one must not be off the edge of the card
+        first = max(0, min(times.index(wanted) - 2, len(times) - _TIMES))
+        times = times[first:first + _TIMES]
     if choice.get("request"):
         state = _pill(_t(args, "seller_request"), "caution")
     elif choice.get("day_only"):

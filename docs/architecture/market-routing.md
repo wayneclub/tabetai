@@ -10,20 +10,20 @@ places require clarification before provider calls. A user's language, location 
 | Destination | Discovery and named lookup | Seat comparison | After selection |
 | --- | --- | --- | --- |
 | JP | Tabelog by default, TableCheck, Ikyu, Hot Pepper and OpenTable as additional catalogs. Existing OMAKASE eligibility still applies. Mixed discovery adds Tripadvisor where verified. | Direct readers with booking checks, preserving alert-only results | Muse OpenTable connector as fallback |
-| US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | None | Muse OpenTable connector. A Resy page that Google names is given as a link |
-| TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | None | `vacancy` asks inline. inline page with matching place ID |
-| FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | Maps for names. Discovery adds TheFork, Yelp, OpenTable, and Tripadvisor in supported cities | None | The restaurant’s own page or phone. A TheFork link shows times without the party size |
-| CA | Maps for names. Discovery adds Resy (Toronto, Montreal, Vancouver), Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
-| AU | Maps for names. Discovery adds Yelp, OpenTable and Tripadvisor | None | The restaurant’s own page or phone |
+| US | Google Maps and OpenTable. Discovery adds Yelp, Resy and Tripadvisor in verified areas | Every platform of the `seats` table below | Muse OpenTable connector. A Resy page that Google names is given as a link |
+| TW | Google Maps, inline, iFoodie, OpenTable and Tripadvisor discovery in supported areas. Named lookup uses Maps | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms. inline page with matching place ID |
+| FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | Maps for names. Discovery adds TheFork, Yelp, OpenTable, and Tripadvisor in supported cities | Every platform of the `seats` table below | The restaurant’s own page or phone. `vacancy` asks TheFork and OpenTable |
+| CA | Maps for names. Discovery adds Resy (Toronto, Montreal, Vancouver), Yelp, OpenTable and Tripadvisor | Every platform of the `seats` table below | The restaurant’s own page or phone |
+| AU | Maps for names. Discovery adds Yelp, OpenTable and Tripadvisor | Every platform of the `seats` table below | The restaurant’s own page or phone |
 | CN | Maps for names. Discovery adds OpenTable and Tripadvisor in Beijing and Shanghai | None | The restaurant’s own page or phone |
-| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | `vacancy` asks Chope and Hungry Hub. inline page with matching place ID |
-| TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | None | `vacancy` asks Hungry Hub and Chope |
-| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | None | `vacancy` asks Hungry Hub |
-| ID | Maps, Chope and Grab Dine Out | None | `vacancy` asks Chope |
-| PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | None | Platform page when provided |
-| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | None | `vacancy` asks inline. inline page with matching place ID, else the restaurant’s own page or phone |
-| KR | Naver Place, with Kakao Map and Tripadvisor beside it | None | `vacancy` asks Catchtable, whose seats are on the card, else the restaurant's own page or phone |
-| Other supported markets | Google Maps plus OpenTable for discovery | None | The restaurant's own page or phone |
+| SG | Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms. inline page with matching place ID |
+| TH | Wongnai, Maps, Eatigo, Hungry Hub, Chope, Grab Dine Out | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms |
+| MY, VN | Maps, Grab Dine Out, Hungry Hub in Kuala Lumpur or Ho Chi Minh City, and Eatigo in Kuala Lumpur or Johor Bahru | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms |
+| ID | Maps, Chope and Grab Dine Out | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms |
+| PH | Maps, Grab Dine Out, and Eatigo in Manila, Cebu or Davao | Every platform of the `seats` table below | Platform page when provided |
+| HK | OpenRice, Eatigo and Maps for names, plus Tripadvisor and OpenTable for discovery | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms. inline page with matching place ID, else the restaurant’s own page or phone |
+| KR | Naver Place, with Kakao Map and Tripadvisor beside it | Every platform of the `seats` table below | `vacancy` asks the `seats` platforms, whose seats are on the card, else the restaurant's own page or phone |
+| Other supported markets | Google Maps plus OpenTable for discovery | Every platform of the `seats` table below | The restaurant's own page or phone |
 
 Southeast Asian discovery also considers Tripadvisor and OpenTable where
 supported. A link to a booking page does not confirm a time or a seat. For each
@@ -32,8 +32,31 @@ and render the shortlisted cards with embedded photos.
 
 The `seats` task lists the readers that `vacancy` may choose without `--provider`. With a name it looks the place up on
 each of them, then asks the pages found until one has the time. A paused platform does not stop the next one. With a
-link and an area it asks the platform that owns the link. TheFork is not in this list: its `BookableIntervals` query takes
-no party size, so a link gives times with the reason `party_size_not_checked`, never `available`.
+link and an area it asks the platform that owns the link.
+
+The `compare` task serves `booking-check --also all` and `waitlist --also all`. Abroad it is every `seats` platform plus
+SevenRooms, which is asked only when a page of it is known. Google Maps (Naver Place in Korea) tells which restaurant it
+is, with the status `identity_only`. A page of another platform joins only when it is proven to be the same place: the
+same Google place ID, `same_listing`, or a name that continues the other one within 50 m without a different phone.
+China has no platform with seats, so both commands refuse and nothing is saved.
+
+| Country | `seats` |
+| --- | --- |
+| US, CA | Resy, OpenTable |
+| The twelve TheFork countries | TheFork, OpenTable where supported |
+| AU and other OpenTable markets | OpenTable |
+| TW | inline, OpenTable |
+| HK | inline, Eatigo, OpenTable |
+| KR | Catchtable, Naver |
+| SG | Chope, Hungry Hub, Eatigo, inline, OpenTable |
+| TH | Hungry Hub, Chope, Eatigo, OpenTable |
+| MY | Hungry Hub, Eatigo, OpenTable |
+| VN | Hungry Hub, OpenTable |
+| ID | Chope, OpenTable |
+| PH | Eatigo, OpenTable |
+
+No free times could be read from Yelp or OpenRice, and Grab Dine Out sells tables only in its app. They stay
+discovery sources.
 
 `tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
 needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:

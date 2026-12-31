@@ -8,13 +8,12 @@ availability checks. Never submits, changes, or cancels reservations.
 
 from __future__ import annotations
 
-from datetime import date as _date, datetime
 import re
 from typing import Any
-from zoneinfo import ZoneInfo
 
+from tabetai.domain.venue import related_names, same_listing
+from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
-from tabetai.providers.adapters import list_workflow
 from tabetai.providers.clients import listing, thefork as client
 
 
@@ -26,7 +25,8 @@ def restaurant_id(value: str | None) -> str | None:
 def booking_link(value: str | None, locale: str = "en") -> str | None:
     """Return the canonical HTTPS TheFork restaurant URL."""
     rid = client.restaurant_id(value)
-    return client.restaurant_url(rid) if rid else None
+    named = re.search(r"/restaurant/([a-z0-9-]+)-r\d+", value or "")
+    return client.restaurant_url(rid, named and named[1]) if rid else None
 
 
 def _clean_text(value: Any) -> str | None:
@@ -105,30 +105,6 @@ def _extract_menu(menu_data: dict | None) -> tuple[list[dict], list[str], int]:
         if isinstance(p, dict)
     )
     return sections, menu_photos, pdf_pages
-
-
-def _format_local_datetime(date_str: str | None, timezone: str = "Europe/Paris") -> str | None:
-    """Build an ISO-8601 midday timestamp with the destination's real UTC/DST offset."""
-    if not date_str:
-        return None
-    try:
-        parsed = _date.fromisoformat(date_str)
-        tz = ZoneInfo(timezone)
-        return datetime(parsed.year, parsed.month, parsed.day, 12, 0, tzinfo=tz).isoformat()
-    except (ValueError, KeyError):
-        return f"{date_str}T12:00:00Z"
-
-
-def _days_ahead(date_str: str | None, timezone: str = "Europe/Paris") -> int:
-    """How many days of ``bookableIntervals`` to request (clamped to 1..14)."""
-    if not date_str:
-        return 3
-    try:
-        today = datetime.now(ZoneInfo(timezone)).date()
-        delta = (_date.fromisoformat(date_str) - today).days + 1
-        return max(1, min(delta, 14))
-    except (ValueError, KeyError):
-        return 3
 
 
 def _flatten_dishes(sections: list[dict]) -> list[dict]:
@@ -330,81 +306,6 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
     return info
 
 
-def normalize_availability(
-    rid: str,
-    bundle: dict[str, Any],
-    *,
-    date: str | None = None,
-    people: int = 2,
-    meal: str | None = None,
-    locale: str = "en",
-) -> dict[str, Any]:
-    """Normalize ``AvailabilityDatesSlots``, ``BookableIntervals``, and ``AvailabilityOptimalDhp``."""
-    dates_raw = ((bundle.get("AvailabilityDatesSlots") or {}).get("availabilityDates")) or []
-    intervals_rest = ((bundle.get("BookableIntervals") or {}).get("restaurant")) or {}
-    intervals_list = intervals_rest.get("bookableIntervals") or []
-    dhp_data = bundle.get("AvailabilityOptimalDhp") or {}
-    dhp_rest = dhp_data.get("restaurant") if isinstance(dhp_data.get("restaurant"), dict) else {}
-    optimal = dhp_data.get("optimalDhp") if isinstance(dhp_data.get("optimalDhp"), dict) else None
-
-    available_dates: list[str] = []
-    offers_by_date: dict[str, dict] = {}
-    for entry in dates_raw:
-        if not isinstance(entry, dict) or not entry.get("date"):
-            continue
-        d_str = str(entry["date"])
-        available_dates.append(d_str)
-        offer = entry.get("bestOffer") if isinstance(entry.get("bestOffer"), dict) else None
-        if offer:
-            offers_by_date[d_str] = {
-                "id": offer.get("id"),
-                "discount_percentage": offer.get("discountPercentage"),
-                "label": _clean_text(offer.get("label")),
-                "preset_menu_type": ((offer.get("presetMenu") or {}).get("type")),
-            }
-
-    matched_intervals: list[dict] = []
-    date_covered_by_intervals = date is None
-    for block in intervals_list:
-        if not isinstance(block, dict):
-            continue
-        if date is None or block.get("date") == date:
-            matched_intervals.extend(block.get("intervals") or [])
-            if date and block.get("date") == date:
-                date_covered_by_intervals = True
-                break
-
-    slots = client.expand_intervals(matched_intervals, meal=meal)
-    date_ok = (date in available_dates) if (date and available_dates) else None
-    is_bookable = dhp_rest.get("isBookable")
-    has_stock = dhp_rest.get("hasStock")
-    if date_covered_by_intervals:
-        available = bool(slots) and (date_ok is not False) and (has_stock is not False)
-    else:
-        available = bool(date_ok) and (has_stock is not False)
-
-    return {
-        "provider": client.PROVIDER,
-        "restaurant_id": str(rid),
-        "booking_url": client.restaurant_url(rid),
-        "date": date,
-        "people": people,
-        "meal": meal,
-        "locale": client.accept_language(locale),
-        "available": available,
-        "date_covered_by_intervals": date_covered_by_intervals,
-        "is_bookable": is_bookable,
-        "has_stock": has_stock,
-        "date_available": date_ok,
-        "slots": slots,
-        "available_dates": available_dates,
-        "best_offer": offers_by_date.get(date) if date else None,
-        "best_promotion": dhp_rest.get("bestPromotion"),
-        "optimal_dhp": optimal,
-        "intervals": matched_intervals,
-    }
-
-
 _PAGE_SIZE = 20
 
 
@@ -413,18 +314,19 @@ class TheForkCatalog(ReviewList):
 
     accepts_preferences = True
     detail_has_photos = True
-    slots_ignore_party = True  # `BookableIntervals` takes no party size
+    search_shows_times = False
+    days_probed = 1
 
     def __init__(self, thefork_client: client.TheForkClient | None = None):
         self._client = thefork_client or client.TheForkClient()
         self._photos_cache: dict[tuple[str, str], list[str]] = {}
+        self.offers: dict[tuple[str, str], dict[str, Any]] = {}  # (place, day): the best discount seen there
 
     def restaurant_id(self, value: str | None) -> str | None:
         return client.restaurant_id(value)
 
     def booking_link(self, value: str | None, locale: str = "en") -> str | None:
-        rid = client.restaurant_id(value)
-        return client.restaurant_url(rid) if rid else None
+        return booking_link(value, locale)
 
     def supports_area(self, market: str | None, area: str | None) -> bool:
         return client.listed_city(area, market) is not None
@@ -517,26 +419,51 @@ class TheForkCatalog(ReviewList):
             self._photos_cache[key] = list(urls)
         return urls
 
-    def availability_slots(
-        self,
-        venue: dict | str,
-        date: str,
-        people: int = 2,
-        locale: str = "en",
-        meal: str | None = None,
-    ) -> list[str]:
-        target = venue.get("url") or venue.get("id") if isinstance(venue, dict) else venue
-        rid = client.restaurant_id(str(target))
+    def counterpart(self, place: dict[str, Any], market: str, locale: str = "en") -> dict[str, Any] | None:
+        """TheFork's page of a known restaurant. It finds no names, so the places around that spot are compared."""
+        point, geo = client.resolve_city_point(None, market), place.get("geo")
+        if not point or not geo:
+            return None
+        found, _ = self._nearest((point[0], geo["lat"], geo["lng"], point[3]), "en", 1)
+        rows = list(map(normalize_seo_row, found))
+        if row := next((row for row in rows if same_listing(place, row)), None):
+            return row
+        # A station or a square has no house number, and its pin can be 100 m off. The page has the phone.
+        for row in [row for row in rows if related_names(place, row)][:1]:
+            page = {**row, **self.detail(row["url"], locale), "url": row["url"]}
+            if same_listing(place, page):
+                return page
+        return None
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale for this party size, or why there are none. A failed read raises."""
+        target = str(list_workflow.target_of(venue, "url", "id"))
+        rid = client.restaurant_id(target)
         if not rid:
-            return []
-        area = venue.get("area") if isinstance(venue, dict) else None
-        market = (venue.get("country") if isinstance(venue, dict) else None) or client.market_from_url(str(target))
-        point = client.resolve_city_point(area, market)
-        tz = point[3] if point else "Europe/Paris"
-        n_days = _days_ahead(date, timezone=tz)
-        bundle = self._client.fetch_availability(rid, n_days=n_days, locale=locale, timezone=tz)
-        result = normalize_availability(rid, bundle, date=date, people=people, meal=meal, locale=locale)
-        return result["slots"]
+            return [], None
+        point = client.resolve_city_point(venue.get("area"), venue.get("country") or client.market_from_url(target))
+        found = self._client.fetch_availability(rid, day, people, timezone=point[3] if point else "Europe/Paris")
+        slots = (found.get("AvailabilityTimeSlots") or {}).get("availabilityTimeSlots")
+        if not isinstance(slots, list):
+            raise ValueError(f"TheFork gave no times for {rid}")
+        days = {row["date"]: row for row in (found.get("AvailabilityDatesSlots") or {}).get("availabilityDates") or []
+                if isinstance(row, dict) and row.get("date")}
+        offer = (days.get(day) or {}).get("bestOffer")
+        if isinstance(offer, dict) and offer.get("discountPercentage"):
+            self.offers[rid, day] = {"discount_percentage": offer["discountPercentage"], "label": _clean_text(offer.get("label"))}
+        sizes = (found.get("AvailabilityPartySizes") or {}).get("availabilityPartySizes")
+        if sizes and people not in sizes:
+            return [], None  # it says nothing about the day
+        times = sorted({slot["dateTime"][11:16] for slot in slots if isinstance(slot, dict) and slot.get("hasNormalStock")
+                        and str(slot.get("dateTime") or "").startswith(day)})
+        # Later days are on sale, so this one is full or closed. The last day listed may just be the last on sale.
+        return times, "sold_out" if not times and days and day not in days and day < max(days) else None
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        return self.day_times(page, day, people)[0]
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "en") -> list[str]:
+        return self.day_times(venue, date, people or 2)[0]
 
 
 def create_catalog(thefork_client: client.TheForkClient | None = None) -> TheForkCatalog:
@@ -544,24 +471,7 @@ def create_catalog(thefork_client: client.TheForkClient | None = None) -> TheFor
 
 
 def booking_check(args, *, catalog: TheForkCatalog | None = None) -> dict[str, Any]:
-    """Read-only availability check for ``tabetai_cli.py booking-check --provider thefork``."""
-    target = getattr(args, "url", None) or getattr(args, "restaurant_id", None)
-    rid = client.restaurant_id(str(target or ""))
-    if not rid:
-        raise ValueError(f"Not a TheFork restaurant URL or ID: {target!r}")
-    date = getattr(args, "date", None)
-    people = int(getattr(args, "people", 2) or 2)
-    meal = getattr(args, "meal", None)
-    locale = getattr(args, "locale", "en") or "en"
-    area = getattr(args, "area", None)
-    market = getattr(args, "market", None) or client.market_from_url(str(target or ""))
-    point = client.resolve_city_point(area, market)
-    tz = point[3] if point else "Europe/Paris"
-    dt = _format_local_datetime(date, timezone=tz)
-    n_days = _days_ahead(date, timezone=tz)
-    fork_client = catalog._client if catalog is not None else client.TheForkClient()
-    bundle = fork_client.fetch_availability(rid, date_time=dt, n_days=n_days, locale=locale, timezone=tz)
-    result = normalize_availability(rid, bundle, date=date, people=people, meal=meal, locale=locale)
-    if isinstance(target, str) and target.startswith("https://"):
-        result["booking_url"] = target.split("?", 1)[0].split("#", 1)[0]
-    return result
+    catalog = catalog or TheForkCatalog()
+    checked = day_times.booking_check(args, catalog, client.PROVIDER)
+    offer = catalog.offers.get((checked["id"], checked["date"]))
+    return {**checked, "best_offer": offer} if offer else checked

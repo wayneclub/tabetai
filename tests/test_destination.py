@@ -140,7 +140,7 @@ class DestinationTest(TestCase):
         self.assertEqual(choose("銀座", provider="opentable", command="recommend"), ("JP", "opentable"))
 
     def test_seats_abroad_are_never_called_full(self):
-        for area, step in (("New York", "OpenTable connector"), ("Paris", "Never say that it is full")):
+        for area, step in (("上海", "Never say that it is full"),):
             with self.assertRaises(ValueError) as refused:
                 choose(area, command="vacancy")
             self.assertIn(step, refused.exception.payload["next_step"])

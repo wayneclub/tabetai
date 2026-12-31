@@ -70,20 +70,14 @@ class _FakeClient:
         self.calls.append(("photos", {"rid": rid, "locale": locale}))
         return {"RestaurantAndDinersPhotos": _load("photos.json")}
 
-    def fetch_availability(
-        self,
-        rid: str,
-        *,
-        date_time: str | None = None,
-        n_days: int = 3,
-        locale: str = "en",
-        timezone: str = "Europe/Paris",
-    ) -> dict:
-        self.calls.append(("availability", {"rid": rid, "date_time": date_time, "locale": locale}))
+    def fetch_availability(self, rid: str, day: str, people: int, *, timezone: str = "Europe/Paris") -> dict:
+        self.calls.append(("availability", {"rid": rid, "day": day, "people": people, "timezone": timezone}))
+        times = {("2027-01-06", 2): ("12:00", "19:00", "19:15"), ("2027-01-06", 6): ("12:00",)}.get((day, people), ())
         return {
             "AvailabilityDatesSlots": _load("availability_dates.json"),
-            "BookableIntervals": _load("bookable_intervals.json"),
-            "AvailabilityOptimalDhp": _load("optimal_dhp.json"),
+            "AvailabilityTimeSlots": {"availabilityTimeSlots": [
+                {"dateTime": f"{day} {clock}:00", "hasNormalStock": clock != "19:15"} for clock in times]},
+            "AvailabilityPartySizes": {"availabilityPartySizes": list(range(1, 9))},
         }
 
     def fetch_seo_list(
@@ -136,17 +130,6 @@ class TheForkClientTests(unittest.TestCase):
         cents = {"value": 660, "currency": {"isoCurrency": "EUR", "decimalPosition": 2}}
         self.assertEqual(client.format_money(cents), "€6.60")
 
-    def test_expand_intervals_by_meal(self):
-        intervals = [{"start": 675, "end": 885}, {"start": 1140, "end": 1350}]
-        lunch = client.expand_intervals(intervals, meal="lunch")
-        dinner = client.expand_intervals(intervals, meal="dinner")
-        self.assertIn("11:15", lunch)
-        self.assertIn("14:45", lunch)
-        self.assertNotIn("19:00", lunch)
-        self.assertIn("19:00", dinner)
-        self.assertIn("22:30", dinner)
-        self.assertNotIn("11:15", dinner)
-
     def test_registry_wiring(self):
         self.assertEqual(registry.owner("https://www.thefork.com/restaurant/le-train-bleu-r4712"), "thefork")
         provider = registry.resolve(url="https://www.thefork.fr/restaurant/le-train-bleu-r4712")
@@ -186,25 +169,6 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertEqual(info["area_genre"], "Paris / French")
         self.assertIn("menu_description", info["dishes"][0])
 
-    def test_booking_check_timezone_and_far_future_date(self):
-        self.assertTrue(adapter._format_local_datetime("2026-12-31", "Europe/London").endswith("+00:00"))
-        self.assertTrue(adapter._format_local_datetime("2026-12-31", "Europe/Paris").endswith("+01:00"))
-        self.assertTrue(adapter._format_local_datetime("2027-07-15", "Europe/Paris").endswith("+02:00"))
-
-        checked = adapter.booking_check(
-            SimpleNamespace(
-                url="https://www.thefork.com/restaurant/le-train-bleu-r4712",
-                date="2027-01-10",
-                people=2,
-                locale="en",
-                market="FR",
-            ),
-            catalog=self.catalog,
-        )
-        self.assertTrue(checked["date_available"])
-        self.assertFalse(checked["date_covered_by_intervals"])
-        self.assertTrue(checked["available"])
-
     def test_gallery_returns_official_shop_photos(self):
         urls = self.catalog.gallery({"url": "https://www.thefork.com/restaurant/le-train-bleu-r4712"})
         self.assertEqual(len(urls), 9)
@@ -239,26 +203,44 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertEqual(adapter._format_address({"street": "Av. Sample 29", "zipCode": "1250-139", "locality": "Lisboa",
                                                   "country": "Portugal"}), "Av. Sample 29, 1250-139 Lisboa, Portugal")
 
-    def test_availability_and_booking_check(self):
-        slots = self.catalog.availability_slots(
-            "https://www.thefork.com/restaurant/le-train-bleu-r4712",
-            "2026-12-31",
-            people=2,
-            meal="dinner",
-        )
-        self.assertIn("19:00", slots)
-        self.assertNotIn("11:15", slots)
+    def _check(self, day, people=2, time="19:00", url="https://www.thefork.com/restaurant/le-train-bleu-r4712"):
+        return adapter.booking_check(SimpleNamespace(url=url, date=day, time=time, people=people, locale="en"), catalog=self.catalog)
 
-        checked = adapter.booking_check(
-            SimpleNamespace(url="https://www.thefork.com/restaurant/le-train-bleu-r4712", date="2026-12-31", people=2, meal="lunch", locale="en"),
-            catalog=self.catalog,
-        )
-        self.assertEqual(checked["provider"], "thefork")
-        self.assertTrue(checked["is_bookable"])
-        self.assertTrue(checked["has_stock"])
-        self.assertGreater(len(checked["available_dates"]), 30)
-        self.assertIn("11:15", checked["slots"])
-        self.assertEqual(checked["optimal_dhp"]["partySize"], 2)
+    def test_the_times_are_for_the_size_of_the_party(self):
+        two, six, twelve = (self._check("2027-01-06", people) for people in (2, 6, 12))
+        self.assertEqual(([slot["time"] for slot in two["slots"]], two["slot_available"]), (["12:00", "19:00"], True))
+        self.assertEqual(([slot["time"] for slot in six["slots"]], six["slot_available"]), (["12:00"], False))
+        self.assertEqual((twelve["slot_available"], twelve["availability_status"]), (None, "unknown"))  # it takes eight at most
+
+    def test_a_day_off_the_list_is_full_only_when_later_days_are_on_it(self):
+        listed = _load("availability_dates.json")
+        listed["availabilityDates"] = [row for row in listed["availabilityDates"] if row["date"] != "2027-01-20"]
+        found = {**self.fake.fetch_availability("4712", "2027-01-20", 2), "AvailabilityDatesSlots": listed}
+        with patch.object(self.fake, "fetch_availability", return_value=found):
+            self.assertEqual(self._check("2027-01-20")["availability_status"], "unavailable")
+        self.assertEqual(self._check("2029-01-06")["availability_status"], "unknown")
+
+    def test_the_link_keeps_the_name_of_the_place(self):
+        self.assertEqual(self._check("2027-01-06")["form_url"], "https://www.thefork.com/restaurant/le-train-bleu-r4712")
+
+    def test_an_answer_without_times_is_a_failed_read(self):
+        with patch.object(self.fake, "fetch_availability", return_value={}), self.assertRaises(ValueError):
+            self._check("2027-01-06")
+
+    def test_a_known_place_is_found_by_its_spot(self):
+        listed = _load("seo_list.json")
+        entry = listed["seoCrossSellRestaurants"]["list"][0]["restaurant"]
+        entry.update(geolocation={"latitude": 48.8450, "longitude": 2.3730},
+                     address={"street": "1 rue Exemple", "zipCode": "75012", "locality": "Paris", "country": "France"})
+        place = {"name": entry["name"], "geo": {"lat": 48.8450, "lng": 2.3730}, "address": "1 rue Exemple, 75012 Paris"}
+        with patch.object(self.fake, "fetch_seo_list", return_value={"SeoCrossSellRestaurants": listed}):
+            self.assertEqual(self.catalog.counterpart(place, "FR")["id"], str(entry["legacyId"]))
+            self.assertIsNone(self.catalog.counterpart({**place, "name": "Somewhere Else"}, "FR"))
+            # Another pin and no house number: only the phone on its page tells.
+            far = {**place, "geo": {"lat": 48.8460, "lng": 2.3730}, "address": "Place Exemple, 75012 Paris", "telephone": "01 99 00 00 01"}
+            for phone, found in (("+33199000001", True), ("+33199000002", False)):
+                with patch.object(self.catalog, "detail", return_value={"name": entry["name"], "telephone": phone}):
+                    self.assertEqual(bool(self.catalog.counterpart(far, "FR")), found, phone)
 
     def test_catalog_methods_expose_id_and_booking_link(self):
         self.assertEqual(self.catalog.restaurant_id("https://www.thefork.com/restaurant/le-train-bleu-r4712"), "4712")
@@ -289,8 +271,8 @@ class TheForkAdapterTests(unittest.TestCase):
                     payload.append({"data": _load("tracking.json")})
                 elif name == "AvailabilityDatesSlots":
                     payload.append({"data": _load("availability_dates.json")})
-                elif name == "BookableIntervals":
-                    payload.append({"data": _load("bookable_intervals.json")})
+                else:
+                    payload.append({"data": {}})
             return 200, json.dumps(payload)
 
         c1 = client.TheForkClient(opener=fake_opener, cache=cache)
@@ -300,12 +282,12 @@ class TheForkAdapterTests(unittest.TestCase):
         # Detail + Menu + Photos sent once in a single batched POST, then served from cache.
         self.assertEqual(sent, [["RestaurantDetail", "RestaurantMenuOverview", "RestaurantAndDinersPhotos"]])
 
-        c1.fetch_availability("4712", locale="en")
-        c2.fetch_availability("4712", locale="en")
+        c1.fetch_availability("4712", "2027-01-06", 2)
+        c2.fetch_availability("4712", "2027-01-06", 2)
         # Availability is always live (two batched POSTs).
         self.assertEqual(len(sent), 3)
-        self.assertEqual(sent[1], ["AvailabilityDatesSlots", "BookableIntervals"])
-        self.assertEqual(sent[2], ["AvailabilityDatesSlots", "BookableIntervals"])
+        self.assertEqual(sent[1], ["AvailabilityDatesSlots", "AvailabilityTimeSlots", "AvailabilityPartySizes"])
+        self.assertEqual(sent[2], ["AvailabilityDatesSlots", "AvailabilityTimeSlots", "AvailabilityPartySizes"])
 
     def test_challenge_json_reports_429_without_writing_cooldown(self):
         def fake_opener(referer, url, *, method, headers, body):
@@ -314,7 +296,7 @@ class TheForkAdapterTests(unittest.TestCase):
         c = client.TheForkClient(opener=fake_opener, cache=_MemoryCache())
         with patch("tabetai.providers.transport.web.limited") as limited:
             with self.assertRaises(Exception) as ctx:
-                c.fetch_availability("4712")
+                c.fetch_availability("4712", "2027-01-06", 2)
             limited.assert_called_once_with("thefork")
             self.assertEqual(getattr(ctx.exception, "status", None) or getattr(ctx.exception, "code", None), 429)
 
@@ -333,7 +315,7 @@ class TheForkAdapterTests(unittest.TestCase):
         fake_session = _FakeSession()
         c = client.TheForkClient(cache=_MemoryCache())
         with patch("tabetai.providers.transport.browser_http.get_session", return_value=fake_session):
-            c.fetch_availability("4712", locale="fr")
+            c.fetch_availability("4712", "2027-01-06", 2)
         self.assertEqual(len(fake_session.calls), 1)
         self.assertEqual(fake_session.calls[0][1], client.GRAPHQL_URL)
         self.assertEqual(fake_session.calls[0][2], "POST")
@@ -351,12 +333,8 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertEqual(client.market_from_url("https://www.thefork.it/restaurant/bar-r55"), "IT")
         self.assertIsNone(client.market_from_url("https://www.thefork.com/restaurant/le-train-bleu-r4712"))
 
-        checked = adapter.booking_check(
-            SimpleNamespace(url="https://www.thefork.co.uk/restaurant/foo-r123", date="2026-12-31", people=2, locale="en"),
-            catalog=self.catalog,
-        )
-        last_dt = self.fake.calls[-1][1]["date_time"]
-        self.assertTrue(last_dt.endswith("+00:00"), f"expected Europe/London offset, got {last_dt}")
+        self._check("2027-01-06", url="https://www.thefork.co.uk/restaurant/foo-r123")
+        self.assertEqual(self.fake.calls[-1][1]["timezone"], "Europe/London")
 
 
 if __name__ == "__main__":

@@ -445,6 +445,14 @@ def menu_items(
     return data if isinstance(data, dict) else {}
 
 
+def arrival_times(branch_id: str, product_id: str | int, people: int, *, opener: Callable | None = None) -> dict[str, Any] | None:
+    """What ``GET /v2/eatigo/restaurant/{bid}/arrivaltimes`` sells to a party of this size, or None for a size it does not take."""
+    payload = api_get(f"/restaurant/{branch_id}/arrivaltimes", {"pid": product_id, "headcount": int(people)}, opener=opener)
+    if "data" not in payload:
+        raise ValueError(f"Eatigo gave no times for {branch_id}")
+    return payload["data"] if isinstance(payload["data"], dict) else None
+
+
 def comments(
     product_id: str | int,
     *,

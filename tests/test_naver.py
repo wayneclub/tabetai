@@ -175,7 +175,7 @@ class NaverCatalogTest(unittest.TestCase):
         self.assertTrue(provider.supports("search"))
         self.assertTrue(provider.supports("detail"))
         self.assertTrue(provider.supports("gallery"))
-        self.assertFalse(provider.supports("booking-check"))
+        self.assertTrue(provider.supports("booking-check"))
         self.assertTrue(provider.supports("recommend"))
         self.assertIn("naver", registry.names("search"))
         self.assertIn("naver", registry.names("recommend"))

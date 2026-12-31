@@ -27,10 +27,10 @@ No login session or stored cookies are used.
   - `RestaurantDetail`, `RestaurantMenuOverview`: 900 s (`reading.PAGE_S`)
   - `RestaurantAndDinersPhotos`, `SeoCrossSellRestaurants`: 3600 s
     (`reading.LIST_S`)
-- Availability operations (`AvailabilityDatesSlots`, `BookableIntervals`,
-  `AvailabilityOptimalDhp`) are never cached.
+- Availability operations (`AvailabilityDatesSlots`, `AvailabilityTimeSlots`,
+  `AvailabilityPartySizes`) are never cached.
 - Detail + menu + photos are sent in one batched GraphQL POST; availability
-  dates + bookable intervals + optimal DHP are sent in one batched POST.
+  dates + times + party sizes are sent in one batched POST.
 
 ## Multi-language
 
@@ -51,7 +51,7 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 | Detail | `RestaurantDetail` | Address, phone, coordinates (`geo`), `description`, `chefName`, `foodRequirements`, `style`, `isBookable`, `hasStock`, TheFork & Tripadvisor ratings, `avgPrice`, `awardsV2`, `topChart`, and `distinctions`. |
 | Menu | `RestaurantMenuOverview` | Structured `aLaCarte.sections[].items[]` with `name`, `description` / `menu_description`, `isMainDish`, `priceAmount` (`value`, `isoCurrency`, `decimalPosition`), `menuPhotos`, `foodPhotos`, `presetMenus`, and `pdfMenus` page count. |
 | Photos | `RestaurantAndDinersPhotos` | Official shop `photos` and paginated `customerPhotos` on `cdn.thefork.com`. |
-| Availability | `AvailabilityDatesSlots`, `BookableIntervals`, `AvailabilityOptimalDhp` | Bookable dates and offers, minute-from-midnight intervals expanded to sorted `HH:MM` slots (filtered by `meal`), and `isBookable` / `hasStock` / `optimalDhp`. `n_days` is computed dynamically (`1..14`) and local timestamps use `zoneinfo.ZoneInfo` with regional URL TLD fallback. |
+| Availability | `AvailabilityDatesSlots`, `AvailabilityTimeSlots`, `AvailabilityPartySizes` | Dates and offers, start times for one day and party size, and the party sizes that the place takes. |
 
 ## Badge and markets
 
@@ -69,8 +69,9 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 - Ratings are out of ten (`rating_max` in `platforms.json`). Cards show `9.4/10`, and shared rules read them with
   `five_point` and `meets` in `domain/platforms.py`. The average price fills `price_min` and `price_max`.
 - `enrich_shortlist` comes from `ReviewList`: ranking uses the list row, and only the chosen places are read in full.
-- It is not a `seats` source: `BookableIntervals` takes no party size. `vacancy`
-  with a TheFork link lists the times with `party_size_not_checked`.
+- It is a `seats` source in its twelve countries. `AvailabilityTimeSlots` takes the day and the party size, and a time
+  counts only with `hasNormalStock`. A party size that the place does not take says nothing about the day.
+- `counterpart` finds a known restaurant by its position and name, since TheFork cannot search by name.
 
 ## Verification
 
@@ -81,6 +82,6 @@ translated); `zh-TW` and `ja-JP` fall back to English.
   resolution, filtering/sorting/limits, menu & photo extraction, zero-extra-call
   gallery reuse, disk caching vs live-only availability, default
   `browser_http.get_session().fetch_text` wiring, challenge/429 handling,
-  timezone/DST offsets, far-future date handling, and regional URL TLD market
-  inference.
+  times for the party size, days that are full or not on the list, and regional
+  URL TLD market inference.
 - Probe entry registered in `tools/check_platform_apis.py`.

@@ -100,6 +100,10 @@ DETAIL_QUERY = """query getDetail($id: String!, $deviceType: String) {
   }
 }"""
 
+BOOKING_QUERY = """query getDetail($id: String!, $deviceType: String) {
+  business: placeDetail(input: { id: $id, isNx: false, deviceType: $deviceType }) { base { id } naverBooking { bookingBusinessId } }
+}"""
+
 NAME_QUERY = """query getDetail($id: String!, $deviceType: String) {
   business: placeDetail(input: { id: $id, isNx: false, deviceType: $deviceType }) { base { id name roadAddress address } }
 }"""
@@ -395,6 +399,15 @@ def local_identity(ident: str, *, opener: Callable | None = None) -> dict:
     """The name on the door. A page read in another language gives a translation, which nobody else lists."""
     data = gql_many([("getDetail", NAME_QUERY, {"id": ident, "deviceType": "mobile"})], locale="kr", opener=opener, together=True)[0]
     return (data.get("business") or {}).get("base") or {}
+
+
+def booking_business(ident: str, *, opener: Callable | None = None) -> str | None:
+    """The number of a place on Naver Booking, or None when it takes no bookings there."""
+    data = gql("getDetail", BOOKING_QUERY, {"id": ident, "deviceType": "mobile"}, locale="kr", opener=opener)
+    if not isinstance(data.get("business"), dict):
+        raise ValueError("Naver Place detail payload is missing")
+    found = str((data["business"].get("naverBooking") or {}).get("bookingBusinessId") or "")
+    return found if found.isdigit() else None
 
 
 def restaurants(idents: list[str], *, locale: str = "tw", opener: Callable | None = None) -> dict[str, dict[str, Any]]:

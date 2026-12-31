@@ -176,6 +176,9 @@ def combine(main, others):
     for row in sorted(others, key=lambda r: _priority(r, CONTACT)):
         if any(r["provider"] == row["provider"] for r in rows):
             continue
+        if row.get("proven") == "page":  # its own page settled it, so another spelling of the address is no conflict
+            rows.append(row)
+            continue
         if identity_conflict(main, row):
             continue
         if (row.get("proven") or same_place(main, row) is True) and all(same_place(other, row) is not False for other in rows[1:]):

@@ -42,8 +42,10 @@ class Markets(TestCase):
             self.assertEqual(route(market, "discover").direct, ("google_maps", "grab_dineout", "eatigo", "tripadvisor", "opentable"))
             self.assertEqual(route(market, "name").direct, ("google_maps", "grab_dineout", "eatigo"))
         self.assertEqual(route("HK", "name").direct, ("openrice", "google_maps", "eatigo"))
-        for market in ("US", "TW", "KR", "BR"):
-            self.assertEqual(route(market, "compare").direct, ())
+        for market, seats in (("US", ("resy", "opentable")), ("TW", ("inline", "opentable")), ("KR", ("catchtable", "naver")), ("BR", ("opentable",))):
+            self.assertEqual(route(market, "seats").direct, seats)
+            self.assertEqual(route(market, "compare").direct, (*seats, "sevenrooms"))
+        self.assertEqual(route("CN", "compare").direct, ())
         self.assertEqual(route("US", "after_pick").host, ("opentable",))
         self.assertEqual(route("KR", "after_pick").host, ())
         self.assertEqual(route("US", "name").direct, ("google_maps", "opentable", "yelp"))
@@ -61,7 +63,7 @@ class Markets(TestCase):
         catalogs, states = registry.beside("google_maps", market="US")
         self.assertEqual(set(catalogs), {"opentable", "resy", "tripadvisor", "yelp"})
         self.assertFalse({"tabelog", "tablecheck", "ikyu", "hotpepper", "omakase"} & states.keys())
-        self.assertEqual(registry.booking_sources(market="US"), {})
+        self.assertEqual(set(registry.booking_sources(market="US")), {"resy", "opentable", "sevenrooms"})
 
     def test_unverified_district_does_not_widen_to_a_city(self):
         catalogs, states = registry.beside("google_maps", market="US", area="Paris, TX")
