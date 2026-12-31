@@ -64,6 +64,12 @@ _ROUTES = {
     # Naver Place is the restaurant catalog people in Korea actually open. Kakao Map joins beside it.
     "KR": {**_WORLD, "discover": Route(("naver", "kakao", "tripadvisor")), "name": Route(("naver", "kakao")),
            "partners": Route(("catchtable",)), "seats": Route(("catchtable", "naver"))},
+    # Reztoran lists curated Turkish restaurants with live reservation widgets.
+    "TR": {**_WORLD, "discover": Route(("reztoran", "google_maps", "tripadvisor")), "name": Route(("reztoran", "google_maps")),
+           "seats": Route(("reztoran",))},
+    # Zomato and Eat App cover Dubai / Abu Dhabi with live reservation availability.
+    "AE": {**_WORLD, "discover": Route(("zomato", "eatapp", "google_maps", "tripadvisor")), "name": Route(("zomato", "eatapp", "google_maps")),
+           "seats": Route(("zomato", "eatapp"))},
 }
 
 

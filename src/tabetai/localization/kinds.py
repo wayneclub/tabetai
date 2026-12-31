@@ -233,6 +233,16 @@ _ALIASES = """
 海鮮|Fish and seafood
 海鮮市場|Seafood Markets
 亞洲料理|아시아
+肉類料理|Et
+燒烤餐廳|Kebap,Ocakbaşı
+土耳其料理|Türk Mutfağı
+海鮮|Balık ve Deniz Ürünleri
+地中海料理|Akdeniz Mutfağı
+亞洲料理|Asya Mutfağı
+日本料理|Japon Mutfağı
+義大利料理|İtalyan Mutfağı
+多國菜|Dünya Mutfağı
+純素|Vegan
 """
 # Chinese names that a Chinese reader keeps, for the other languages only.
 _CHINESE_ALIASES = """

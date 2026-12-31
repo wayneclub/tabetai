@@ -34,5 +34,8 @@
   "chope": {"price_model": "ordinal", "rating": "Chope", "badge": "Chope", "mine_reviews": false, "logo_bg": "transparent", "logo_size": "cover"},
   "grab_dineout": {"price_model": "ordinal", "rating": "Grab Dine Out", "badge": "Grab Dine Out", "mine_reviews": false, "logo_bg": "#ffffff", "logo_size": "cover"},
   "sevenrooms": {"price_model": "none", "badge": "SevenRooms", "mine_reviews": false, "verified_map_link": true, "logo_bg": "#111111", "logo_size": "cover"},
-  "thefork": {"name_lookup_priority": 2, "price_model": "price_bounds", "rating": "TheFork", "rating_max": 10, "badge": "TheFork", "mine_reviews": false, "logo_bg": "#00665C", "logo_size": "cover"}
+  "thefork": {"name_lookup_priority": 2, "price_model": "price_bounds", "rating": "TheFork", "rating_max": 10, "badge": "TheFork", "mine_reviews": false, "logo_bg": "#00665C", "logo_size": "cover"},
+  "reztoran": {"name_lookup_priority": 2, "price_model": "ordinal", "rating": "Reztoran", "badge": "Reztoran", "mine_reviews": false, "logo_bg": "#1B2A4A", "logo_size": "cover"},
+  "eatapp": {"name_lookup_priority": 2, "price_model": "ordinal", "rating": "Eat App", "badge": "Eat App", "mine_reviews": false, "logo_bg": "transparent", "logo_size": "cover"},
+  "zomato": {"name_lookup_priority": 2, "price_model": "text", "rating": "Zomato", "badge": "Zomato", "mine_reviews": false, "logo_bg": "#E23744", "logo_size": "cover"}
 }

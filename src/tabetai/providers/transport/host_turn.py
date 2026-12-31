@@ -36,6 +36,10 @@ RULES = {
     "api.place.naver.com": Rule(0.1, alone=True),  # only measured without overlap
     "tabelog.com": Rule(0.1),  # account and booking pages. The client in `http` brings its own interval
     "www.thefork.com": Rule(0.5, alone=True),  # public GraphQL gateway
+    "www.reztoran.com": Rule(0.3, alone=True),  # directory and detail HTML
+    "widget.reztoran.com": Rule(0.3, alone=True),  # booking widget and availability API
+    "eatapp.co": Rule(0.3, alone=True),  # directory, detail, and live reserve HTML
+    "www.zomato.com": Rule(0.4, alone=True),  # webroutes JSON API
 }
 SLOWER_S = 1800  # a host that limited requests is asked more slowly for this long
 SLOWEST_INTERVAL_S = 1.0

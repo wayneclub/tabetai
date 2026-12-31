@@ -22,6 +22,8 @@ NOT_ROUTED = {
     ("inline", "JP"): "Japan's route has no Google place id for an exact match",
     ("chope", "CN"): "listing rows carry no rating or address to rank or match by",
     ("opentable", "KR"): "Seoul returned a distant namesake only",
+    ("reztoran", "NL"): "single city (Amsterdam) for explicit lookup only",
+    ("reztoran", "ES"): "single city (Barcelona) for explicit lookup only",
 }
 
 

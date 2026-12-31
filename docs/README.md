@@ -39,6 +39,9 @@
 - [OpenRice integration](integrations/openrice.md): signed-out JSON search, ratings, reviews, menus and photos.
 - [SevenRooms integration](integrations/sevenrooms.md): pure-HTTP venue details, photos, upgrades and live availability.
 - [TheFork integration](integrations/thefork.md): signed-out GraphQL discovery, locales, menus, photos, filtering/sorting and read-only availability.
+- [Reztoran integration](integrations/reztoran.md): pure-HTTP directory search, filtering/sorting, awards, photos, ordering menus, widget locales and live availability.
+- [Zomato integration](integrations/zomato.md): pure-HTTP webroutes search, sorting, filtering, menus, photos, reviews, locales and live availability for UAE.
+- [Eat App integration](integrations/eatapp.md): pure-HTTP Dubai/UAE directory search, filtering/sorting, photos, menu links, 12-locale reserve widget and live availability.
 - [Official-site booking](integrations/official-site-booking.md): seats on the restaurant's own booking page when the platforms are full.
 - [Google Maps favorites](integrations/google-maps-favorites.md): batch save into a named list from the signed-in tab, and what is verified.
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.

@@ -78,6 +78,9 @@ missing here or its price or countries differ from the code.
 | grab_dineout | SG, MY, TH, ID, PH, VN | ordinal | As listed, from the detail page |
 | sevenrooms | any | none | As listed |
 | thefork | FR, ES, IT, GB, DE, NL, BE, CH, PT, AT, SE, PL | price_bounds | As listed |
+| reztoran | TR, NL, ES | ordinal | Turkish / local address from the detail page |
+| zomato | AE | text | English / local UAE address from the detail page |
+| eatapp | AE | ordinal | English / Arabic address from JSON-LD |
 
 ## Connect the source
 

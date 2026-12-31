@@ -146,6 +146,20 @@ def samples():
         "attributes": {"formattedShortAddress": "75012 Paris", "deals": [], "distinctions": []},
         "mainPhotoUrl": "https://cdn.thefork.com/tf-lab/image/upload/restaurant/sample/cover.jpg",
     })]
+    import json
+    from pathlib import Path
+    from tabetai.providers.clients import eatapp as eatapp_client
+    from tabetai.providers.clients import reztoran as reztoran_client
+    from tabetai.providers.clients import zomato as zomato_client
+    yield "reztoran", reztoran_client.parse_directory(
+        (Path(__file__).parent / "fixtures" / "reztoran" / "directory.html").read_text(encoding="utf-8")
+    )[:1]
+    yield "eatapp", eatapp_client.parse_directory_html(
+        (Path(__file__).parent / "fixtures" / "eatapp" / "directory_dubai.html").read_text(encoding="utf-8")
+    )[0][:1]
+    yield "zomato", zomato_client.parse_search_response(
+        json.loads((Path(__file__).parent / "fixtures" / "zomato" / "search_dubai.json").read_text(encoding="utf-8"))
+    )[0][:1]
 
 
 class CatalogRowTest(TestCase):
@@ -175,7 +189,7 @@ class CatalogRowTest(TestCase):
                         self.assertLessEqual({"rating", "excerpt"}, set(review))
 
     def test_the_ranking_reads_ratings_and_counts_of_each(self):
-        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88, "eatigo": 88, "hungry_hub": 88, "chope": 88, "grab_dineout": 88, "thefork": 12851}
+        counts = {"tabelog": 1234, "ikyu": 41, "yelp": 900, "google_maps": 109, "resy": 212, "inline": 120, "opentable": 12, "tripadvisor": 88, "ifoodie": 88, "naver": 88, "kakao": 88, "catchtable": 88, "wongnai": 88, "openrice": 88, "eatigo": 88, "hungry_hub": 88, "chope": 88, "grab_dineout": 88, "thefork": 12851, "reztoran": 4824, "zomato": 105}
         for platform, rows in samples():
             reputation(rows, platform)
             for row in rows:

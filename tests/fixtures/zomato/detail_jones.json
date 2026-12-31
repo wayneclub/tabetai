@@ -1,0 +1,478 @@
+{
+  "page_info": {
+    "pageTitle": "Jones The Grocer, Al Barsha, Dubai | Zomato "
+  },
+  "page_data": {
+    "sections": {
+      "SECTION_BASIC_INFO": {
+        "res_id": 20383335,
+        "name": "Jones The Grocer",
+        "cuisine_string": "Salad, Continental, European, Fast Food, Desserts, Beverages",
+        "rating": {
+          "has_fake_reviews": 0,
+          "aggregate_rating": "4.5",
+          "rating_text": "4.5",
+          "rating_subtitle": "Excellent",
+          "rating_color": "3F7E00",
+          "votes": 105,
+          "subtext": "REVIEWS",
+          "is_new": false
+        },
+        "rating_new": {
+          "newlyOpenedObj": null,
+          "suspiciousReviewObj": null,
+          "ratings": {
+            "DINING": {
+              "rating_type": "DINING",
+              "rating": "4.5",
+              "reviewCount": "105",
+              "reviewTextSmall": "105 Reviews",
+              "subtext": "105 Dining Reviews",
+              "color": "#1C1C1C",
+              "ratingV2": "4.5",
+              "subtitle": "DINING",
+              "sideSubTitle": "Dining Ratings",
+              "bgColorV2": {
+                "type": "green",
+                "tint": "800"
+              },
+              "newOnDining": false
+            },
+            "DELIVERY": {
+              "rating_type": "DELIVERY",
+              "rating": "",
+              "reviewCount": "0",
+              "reviewTextSmall": "0 Reviews",
+              "subtext": "Does not offer Delivery",
+              "color": "",
+              "ratingV2": "-",
+              "subtitle": "DELIVERY",
+              "sideSubTitle": "Delivery Ratings",
+              "bgColorV2": {
+                "type": "green",
+                "tint": "100"
+              },
+              "textColorV2": {
+                "type": "green",
+                "tint": "500"
+              },
+              "newOnDelivery": false
+            }
+          }
+        },
+        "res_status_text": "Closed",
+        "timing": {
+          "timing_desc": "Opens at 8am",
+          "customised_timings": {
+            "opening_hours": [
+              {
+                "timing": "8am – 12midnight",
+                "days": "Sun-Sat"
+              }
+            ]
+          },
+          "show_open_now": true,
+          "show_timing_info": true
+        },
+        "is_delivery_only": false,
+        "is_perm_closed": false,
+        "is_temp_closed": false,
+        "is_opening_soon": 0,
+        "should_ban_ugc": false,
+        "is_shelled": false,
+        "media_alert": 0,
+        "learn_more_text": "Learn More",
+        "res_thumb": "https://b.zmtcdn.com/data/pictures/chains/7/203107/d8ff3f78888526b17ac1b5a4e94dd349_featured_v2.jpg",
+        "disclaimer_text": "",
+        "resUrl": "/dubai/jones-the-grocer-al-barsha",
+        "enableClientSideAds": false,
+        "is_partner": false
+      },
+      "SECTION_RES_CONTACT": {
+        "city_id": 51,
+        "city_name": "Dubai",
+        "country_id": 214,
+        "country_name": "UAE",
+        "zipcode": "",
+        "is_dark_kitchen": false,
+        "locality_verbose": "Al Barsha, Dubai",
+        "latitude": "25.1178809731",
+        "longitude": "55.1988553628",
+        "static_map_url": "https://maps.zomato.com/php/staticmap?center=25.1178809731,55.1988553628&maptype=zomato&markers=25.1178809731,55.1988553628,pin_res32&sensor=false&scale=2&zoom=16&language=en&size=240x150&size=400x240",
+        "address": "Opposite Food Court, Level 1, Mall Of The Emirates, Al Barsha, Dubai",
+        "is_phone_available": 1,
+        "phoneDetails": {
+          "title": "Phone Numbers",
+          "phoneStr": "8006636255"
+        },
+        "res_chain_text": "See all 11 Jones The Grocer outlets in Dubai",
+        "res_group_text": "See all 92 outlets in Mall of the Emirates, Al Barsha",
+        "res_chain_url": "https://www.zomato.com/dubai/restaurants/jones-the-grocer",
+        "res_group_url": "https://www.zomato.com/dubai/restaurants/in/mall-of-the-emirates-al-barsha",
+        "show_res_map": true
+      },
+      "SECTION_RES_DETAILS": {
+        "KNOWN_FOR": [],
+        "CUISINES": {
+          "title": "Cuisines",
+          "cuisines": [
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiOTk4XCJdfSJd",
+              "url": "https://www.zomato.com/dubai/restaurants/salad/",
+              "name": "Salad"
+            },
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiMzVcIl19Il0%3D",
+              "url": "https://www.zomato.com/dubai/restaurants/continental/",
+              "name": "Continental"
+            },
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiMzhcIl19Il0%3D",
+              "url": "https://www.zomato.com/dubai/restaurants/european/",
+              "name": "European"
+            },
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiNDBcIl19Il0%3D",
+              "url": "https://www.zomato.com/dubai/restaurants/fast-food/",
+              "name": "Fast Food"
+            },
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiMTAwXCJdfSJd",
+              "url": "https://www.zomato.com/dubai/restaurants/desserts/",
+              "name": "Desserts"
+            },
+            {
+              "deeplink": "zomato://search?deeplink_filters=WyJ7XCJjb250ZXh0XCI6XCJhbGxcIn0iLCJ7XCJjdWlzaW5lX2lkXCI6W1wiMjcwXCJdfSJd",
+              "url": "https://www.zomato.com/dubai/restaurants/beverages/",
+              "name": "Beverages"
+            }
+          ]
+        },
+        "LOCALITY": [],
+        "IMAGE_MENUS": {
+          "title": "Menu",
+          "menus": [
+            {
+              "label": "Kids Menu",
+              "subtitle": "1 page",
+              "thumb": "https://b.zmtcdn.com/data/dining_catalog/ffd/21f6471b9d0b08878f9b58d6a3a3fffd.jpeg?h=200&impolicy=newfitandcrop&w=200"
+            },
+            {
+              "label": "Food",
+              "subtitle": "9 pages",
+              "thumb": "https://b.zmtcdn.com/data/menus/335/20383335/209477928010ae70a998dd7779ad8faa.jpg?h=200&impolicy=newfitandcrop&w=200"
+            },
+            {
+              "label": "Business Lucnh",
+              "subtitle": "2 pages",
+              "thumb": "https://b.zmtcdn.com/data/dining_catalog/7ac/d357b97356b62c9ce6b9c5218716e7ac.jpeg?h=200&impolicy=newfitandcrop&w=200"
+            },
+            {
+              "label": "Breakfast Menu",
+              "subtitle": "2 pages",
+              "thumb": "https://b.zmtcdn.com/data/dining_catalog/bf6/f380bac49a99e0e10628639d4ae7cbf6.jpeg?h=200&impolicy=newfitandcrop&w=200"
+            },
+            {
+              "label": "Beverages",
+              "subtitle": "5 pages",
+              "thumb": "https://b.zmtcdn.com/data/menus/335/20383335/509e599997ea6590bf6f667dedb4c0f7.jpg?h=200&impolicy=newfitandcrop&w=200"
+            }
+          ]
+        },
+        "PEOPLE_LIKED": [],
+        "TOP_DISHES": [],
+        "CFT_DETAILS": {
+          "title": "Average Cost",
+          "cfts": [
+            {
+              "title": "AED 270 for two people (approx.)",
+              "subtitle": ""
+            },
+            {
+              "title": "AED 39 for a pint of beer (approx.)",
+              "subtitle": ""
+            }
+          ],
+          "tooltip_text": "The cost for two is computed as follows: Average of 2 appetizers + 2 mains + 2 beverages + 1 dessert. The actual cost you incur at a restaurant might change depending on your appetite, or with changes in restaurant menu prices.",
+          "accepted_payments": "Cash and Cards accepted",
+          "cost_text_min_info": "AED 270 for two"
+        },
+        "HIGHLIGHTS": {
+          "title": "More Info",
+          "highlights": [
+            {
+              "type": "AVAILABLE",
+              "text": "Dinner"
+            },
+            {
+              "type": "AVAILABLE",
+              "text": "Lunch"
+            },
+            {
+              "type": "AVAILABLE",
+              "text": "Home delivery"
+            },
+            {
+              "type": "AVAILABLE",
+              "text": "Takeaway available"
+            },
+            {
+              "type": "AVAILABLE",
+              "text": "Indoor seating"
+            }
+          ]
+        },
+        "FIRE_SAFETY": [],
+        "CHEF_DETAILS": [],
+        "MAGIC_CELLS": []
+      },
+      "SECTION_IMAGE_CAROUSEL": {
+        "entities": [
+          {
+            "entity_type": "IMAGES",
+            "entity_ids": [
+              "r_NzQ4Nzc0NTU4ND",
+              "r_MDU2ODM2NTM1Nj",
+              "r_yODAzMDkwMzYwN",
+              "r_zY3NzY5NTYxNzA",
+              "r_NTY4NDY3MjI1MD",
+              "r_ODM1NTM0NTQ0Nj"
+            ]
+          }
+        ],
+        "has_more_photo": true
+      },
+      "SECTION_DINING_OFFERS_V2": {
+        "offers": [
+          {
+            "heading": "PRE-BOOK OFFER",
+            "highlighted": true,
+            "offer_value": 15,
+            "start_time": "2027-01-02 08:00:00",
+            "end_time": "2027-01-02 11:00:00",
+            "title": "Flat 15% OFF",
+            "subtitle": "Valid from 8AM to 11AM 02 Jan\nBooking required",
+            "image": "https://b.zmtcdn.com/data/o2_assets/269ef11cfada31e728b1c918fc9688db1681449709.png",
+            "offerType": "dining_benefit",
+            "offerDetails": {
+              "offerVal": 15,
+              "startTime": "2027-01-02 08:00:00",
+              "endTime": "2027-01-02 11:00:00",
+              "offerType": "dining_benefit"
+            }
+          },
+          {
+            "heading": "INSTANT OFFER",
+            "highlighted": false,
+            "offer_value": 15,
+            "title": "Flat 15% OFF",
+            "subtitle": "All day offer\nNo booking required",
+            "image": "https://b.zmtcdn.com/data/o2_assets/b6462b4eb638a34c6ece48590599eba41681175248.png",
+            "offerType": "dining_gold",
+            "welcomeOffer": "gold_offer",
+            "mtv": 0,
+            "offerDetails": {
+              "offerVal": 15,
+              "offerType": "Gold offer",
+              "mtv": 0
+            }
+          },
+          {
+            "heading": "SURPRISE",
+            "highlighted": false,
+            "title": "Get a\nscratch card",
+            "subtitle": "after every transaction",
+            "image": "https://b.zmtcdn.com/data/o2_assets/da0bceaf521f81a7e9cb064bd2bc80281697623406.png",
+            "offerType": "cashback",
+            "offerDetails": {
+              "offerVal": "100% cashback",
+              "offerType": "cashback"
+            }
+          }
+        ],
+        "bank_offers": [],
+        "banner_section": {
+          "heading": "Flat 15% OFF",
+          "sub_heading": "+ 2 more offers",
+          "subtitle": "",
+          "button_text": "Book now"
+        }
+      }
+    },
+    "navbarSection": [
+      {
+        "name": "restaurant",
+        "pageTitle": "Jones The Grocer, Al Barsha, Dubai | Zomato ",
+        "pageDescription": "Jones The Grocer Dubai, Al Barsha; View reviews, menu, contact, location, and more for Jones The Grocer Restaurant.",
+        "resId": 20383335,
+        "pageUrl": "/dubai/jones-the-grocer-al-barsha",
+        "canonicalUrl": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha",
+        "title": "Overview",
+        "subType": "restaurant",
+        "key": "restaurant",
+        "ogTitle": "Jones The Grocer, Al Barsha, Dubai | Zomato ",
+        "ogDescription": "Jones The Grocer Dubai, Al Barsha; View reviews, menu, contact, location, and more for Jones The Grocer Restaurant.",
+        "ogUrl": "/dubai/jones-the-grocer-al-barsha",
+        "ampHtmlUrl": "/dubai/jones-the-grocer-al-barsha?amp=1",
+        "isFloodReliefRes": false,
+        "isNoIndex": false
+      },
+      {
+        "name": "restaurant",
+        "pageTitle": "Reviews of Jones The Grocer, Al Barsha, Dubai | Zomato ",
+        "pageDescription": "Reviews of Jones The Grocer Al Barsha; see all unbiased reviews of Jones The Grocer Dubai for delivery and dining on Zomato.",
+        "resId": 20383335,
+        "pageUrl": "/dubai/jones-the-grocer-al-barsha/reviews",
+        "canonicalUrl": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/reviews",
+        "title": "Reviews",
+        "subType": "reviews",
+        "key": "reviews",
+        "ogTitle": "Reviews of Jones The Grocer, Al Barsha, Dubai | Zomato ",
+        "ogDescription": "Reviews of Jones The Grocer Al Barsha; see all unbiased reviews of Jones The Grocer Dubai for delivery and dining on Zomato.",
+        "ogUrl": "/dubai/jones-the-grocer-al-barsha/reviews",
+        "ampHtmlUrl": "/dubai/jones-the-grocer-al-barsha/reviews?amp=1",
+        "isFloodReliefRes": false,
+        "isNoIndex": false
+      },
+      {
+        "name": "restaurant",
+        "pageTitle": "Photos of Jones The Grocer, Pictures of Jones The Grocer, Dubai | Zomato ",
+        "pageDescription": "Photos of Jones The Grocer, Al Barsha, Dubai; View pictures of food and ambience Jones The Grocer, Dubai.",
+        "resId": 20383335,
+        "pageUrl": "/dubai/jones-the-grocer-al-barsha/photos",
+        "canonicalUrl": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/photos",
+        "title": "Photos",
+        "subType": "photos",
+        "key": "photos",
+        "ogTitle": "Photos of Jones The Grocer, Pictures of Jones The Grocer, Dubai | Zomato ",
+        "ogDescription": "Photos of Jones The Grocer, Al Barsha, Dubai; View pictures of food and ambience Jones The Grocer, Dubai.",
+        "ogUrl": "/dubai/jones-the-grocer-al-barsha/photos",
+        "ampHtmlUrl": "/dubai/jones-the-grocer-al-barsha/photos?amp=1",
+        "isFloodReliefRes": false,
+        "isNoIndex": false
+      },
+      {
+        "name": "restaurant",
+        "pageTitle": "Menu of Jones The Grocer, Al Barsha, Dubai ",
+        "pageDescription": "Menu - Check out the Menu of Jones The Grocer Al Barsha, Dubai at Zomato for Delivery, Dine-out or Takeaway. BOOK a table for FREE now!",
+        "resId": 20383335,
+        "pageUrl": "/dubai/jones-the-grocer-al-barsha/menu",
+        "canonicalUrl": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/menu",
+        "title": "Menu",
+        "subType": "menu",
+        "key": "menu",
+        "ogTitle": "Menu of Jones The Grocer, Al Barsha, Dubai ",
+        "ogDescription": "Menu - Check out the Menu of Jones The Grocer Al Barsha, Dubai at Zomato for Delivery, Dine-out or Takeaway. BOOK a table for FREE now!",
+        "ogUrl": "/dubai/jones-the-grocer-al-barsha/menu",
+        "ampHtmlUrl": "/dubai/jones-the-grocer-al-barsha/menu?amp=1",
+        "isFloodReliefRes": false,
+        "isNoIndex": false
+      },
+      {
+        "name": "restaurant",
+        "pageTitle": "Book table and online reservation at Jones The Grocer, Al Barsha, Dubai",
+        "pageDescription": "Book a table online at Jones The Grocer. Quick, easy and free table reservation at Jones The Grocer, Al Barsha, Dubai.",
+        "resId": 20383335,
+        "pageUrl": "/dubai/jones-the-grocer-al-barsha/book",
+        "canonicalUrl": "https://www.zomato.com/dubai/jones-the-grocer-al-barsha/book",
+        "title": "Book a Table",
+        "subType": "booking",
+        "key": "booking",
+        "ogTitle": "Book table and online reservation at Jones The Grocer, Al Barsha, Dubai",
+        "ogDescription": "Book a table online at Jones The Grocer. Quick, easy and free table reservation at Jones The Grocer, Al Barsha, Dubai.",
+        "ogUrl": "/dubai/jones-the-grocer-al-barsha/book",
+        "ampHtmlUrl": "",
+        "isFloodReliefRes": false,
+        "isNoIndex": false
+      }
+    ]
+  },
+  "entities": {
+    "IMAGES": {
+      "r_NzQ4Nzc0NTU4ND": {
+        "photoId": "r_NzQ4Nzc0NTU4ND",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/b50e2019b843d73d7382fe08702f1a0a.png",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/b50e2019b843d73d7382fe08702f1a0a.png?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 21, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      },
+      "r_MDU2ODM2NTM1Nj": {
+        "photoId": "r_MDU2ODM2NTM1Nj",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/8488e6c4f2c8e476813c11e455b6bbb5.jpg",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/8488e6c4f2c8e476813c11e455b6bbb5.jpg?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 03, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      },
+      "r_yODAzMDkwMzYwN": {
+        "photoId": "r_yODAzMDkwMzYwN",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/4c7a4be3c3db1fe649d207fbd52c96c0.jpg",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/4c7a4be3c3db1fe649d207fbd52c96c0.jpg?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 03, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      },
+      "r_zY3NzY5NTYxNzA": {
+        "photoId": "r_zY3NzY5NTYxNzA",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/60d5f0d4f148d9bf81a8e1d523f7ddf3.jpg",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/60d5f0d4f148d9bf81a8e1d523f7ddf3.jpg?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 03, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      },
+      "r_NTY4NDY3MjI1MD": {
+        "photoId": "r_NTY4NDY3MjI1MD",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/a78001a27fc78106501f22c5ce5d7c8c.jpg",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/a78001a27fc78106501f22c5ce5d7c8c.jpg?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 03, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      },
+      "r_ODM1NTM0NTQ0Nj": {
+        "photoId": "r_ODM1NTM0NTQ0Nj",
+        "url": "https://b.zmtcdn.com/data/pictures/chains/7/203107/bf934d784e5f53f682b896308a8d68f8.jpg",
+        "thumbUrl": "https://b.zmtcdn.com/data/pictures/chains/7/203107/bf934d784e5f53f682b896308a8d68f8.jpg?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A",
+        "uploaderName": "Zomato",
+        "uploaderProfilePic": "https://b.zmtcdn.com/images/square_zomato_logo_new.svg",
+        "uploaderProfileUrl": "",
+        "timestamp": "Aug 03, 2021",
+        "likeCount": 0,
+        "commentCount": 0,
+        "comments": [],
+        "isLiked": 0,
+        "hash": ""
+      }
+    }
+  }
+}

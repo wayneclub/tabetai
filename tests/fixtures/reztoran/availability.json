@@ -1,0 +1,57 @@
+{
+  "status": "ok",
+  "tarih": "2027-01-05",
+  "kisi": 2,
+  "areas": [
+    {
+      "salon_id": 186,
+      "name": "SALON",
+      "available_count": 3,
+      "waitlist_active": false,
+      "show_end_time": false,
+      "oturum_suresi": 120,
+      "slots": [
+        {
+          "time": "12:00",
+          "end_time": "14:00",
+          "status": "available"
+        },
+        {
+          "time": "13:30",
+          "end_time": "15:30",
+          "status": "full"
+        },
+        {
+          "time": "19:00",
+          "end_time": "21:00",
+          "status": "available"
+        },
+        {
+          "time": "20:30",
+          "end_time": "22:30",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "salon_id": 187,
+      "name": "TERAS",
+      "available_count": 0,
+      "waitlist_active": true,
+      "show_end_time": false,
+      "oturum_suresi": 120,
+      "slots": [
+        {
+          "time": "20:00",
+          "end_time": "22:00",
+          "status": "full"
+        }
+      ]
+    }
+  ],
+  "ayarlarMeta": {
+    "min_kisi": 2,
+    "max_kisi": 10,
+    "max_gun": 90
+  }
+}

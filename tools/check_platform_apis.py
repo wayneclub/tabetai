@@ -46,6 +46,9 @@ PROBES = {
     "chope": ("SG", "Singapore", ("rating", "reviews", "address")),
     "grab_dineout": ("SG", "Singapore", ("rating", "reviews")),
     "thefork": ("FR", "Paris", ("rating", "reviews")),
+    "reztoran": ("TR", "Istanbul", ("rating", "reviews")),
+    "eatapp": ("AE", "Dubai", ("area", "photo_url")),
+    "zomato": ("AE", "Dubai", ("rating", "reviews")),
 }
 # An unsorted Ikyu search reads only suggested names. A sorted one uses its restaurant API.
 SORT = {"ikyu": "rating"}
