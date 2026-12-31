@@ -94,6 +94,8 @@ def render_readme(lang, data=None):
     text = readme_texts(lang)
     require_same_keys(f"readme {lang}", readme_texts("en"), text)
     values = dict(text)
+    if data.get("known_venue"):
+        values["countries_note"] = text["countries_note"] + " " + data["known_venue"]["note"][lang]
     values.update(
         lang_links=lang_links(lang, data),
         slogan=data["slogan"][lang],
@@ -150,10 +152,11 @@ def render_llms(data=None):
         "English, Japanese, and Korean.",
         "",
         f"Supported countries and main platforms: {countries_sentence(data)}, plus optional "
-        f"{data['optional_supplement']} food-note lookup. Japan, Korea, Taiwan and the US are the most "
-        "complete; Thailand, Hong Kong and Singapore use their local platforms; most other regions "
-        "worldwide can still find and compare restaurants, with booking only where a local platform "
-        "allows it and never guaranteed. Features include AI review summaries (pros, cons, and "
+        f"{data['optional_supplement']} food-note lookup. {data['known_venue']['note']['en']} "
+        "Japan, Korea, Taiwan and the US are the most "
+        "complete; Southeast Asia, Europe, Canada and Australia use their local platforms, with "
+        "booking only where a local platform allows it and never guaranteed. "
+        "Features include AI review summaries (pros, cons, and "
         "must-order dishes), seasonal, time-of-day and weather aware recommendations, open-now "
         "filtering, waitlist watching, cross-platform seat, points and cancellation comparison, trip "
         "meal planning, and favorites export.",
@@ -210,6 +213,10 @@ def about_countries(lang, data, caps):
             groups.append(f"{names}（{words}）" if lang != "en" else f"{names} ({words})")
         rows.append(f'<section class="country"><h3>{esc(country["names"][lang])}</h3>'
                     f"<p>{group_sep.join(groups)}</p></section>")
+    if data.get("known_venue"):
+        venue = data["known_venue"]
+        rows.append(f'<section class="country"><h3>{esc(venue["name"])}</h3>'
+                    f"<p>{esc(venue['note'][lang])}</p></section>")
     return "\n".join(rows)
 
 

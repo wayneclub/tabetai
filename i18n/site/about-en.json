@@ -1,8 +1,8 @@
 {
   "title": "About tabetai × Muse",
   "keywords": "tabetai, Muse, restaurant finder, restaurant recommendations, restaurant booking, dining, AI assistant",
-  "description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore. Features, installation, and FAQ.",
-  "og_description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore. Features, installation, and FAQ.",
+  "description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada and Australia. Features, installation, and FAQ.",
+  "og_description": "Hungry? Just say the word. tabetai × Muse compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada and Australia. Features, installation, and FAQ.",
   "nav_about": "About",
   "lang_switch": "Language",
   "languages_label": "Languages",
@@ -51,7 +51,7 @@
     }
   ],
   "countries_h": "Countries and platforms",
-  "countries_intro": "Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore, using each place’s main local platforms. Japan, Korea, Taiwan and the US are the most complete; Thailand, Hong Kong and Singapore focus on finding, comparing ratings and booking links. Most other regions worldwide can still find and compare restaurants via Google Maps and OpenTable, with booking only where a local platform allows it and never guaranteed. What each platform can do is noted after it:",
+  "countries_intro": "25 countries across Asia, North America, Europe and Australia, using each place's main local platforms. Japan, Korea, Taiwan and the US are the most complete; elsewhere the focus is finding, comparing ratings and booking links, and a booking is never guaranteed. What each platform can do is noted after it:",
   "caps": {
     "find": "find",
     "ratings": "ratings",

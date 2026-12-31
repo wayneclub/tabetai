@@ -23,6 +23,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Changed
 
+- The README, website and llms.txt now list every supported market: 25 countries including Europe (TheFork), Canada, Australia, Malaysia, Vietnam, Indonesia and the Philippines, plus SevenRooms for a booking link you bring.
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.
 - The website's changelog page shows each version as a card with counts of what was added, changed and fixed, and the full notes expand in place.
 - The README now comes in all five languages including Simplified Chinese, and every language lists the same supported countries and platforms.

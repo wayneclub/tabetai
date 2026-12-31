@@ -14,7 +14,7 @@
 
 **Hungry? Just say the word.**
 
-Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares, and books restaurants in **Japan, Korea, Taiwan, and the US** — in your language. Meet Tabi, the little sushi who does the legwork.
+Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares, and books restaurants in **Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada, and Australia** — in your language. Meet Tabi, the little sushi who does the legwork.
 
 Try the [interactive demo](https://tabetai.wayneclub.com/) to see how it works, or read the [Q&A](https://tabetai.wayneclub.com/#faq).
 
@@ -56,8 +56,26 @@ Your Muse could, in principle, check restaurants one by one in a browser. Tabeta
 - **Hong Kong**: OpenRice (find and ratings); Eatigo (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
 - **Singapore**: Hungry Hub, Chope (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
 - **Thailand**: Wongnai (find and ratings); Hungry Hub, Chope (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
+- **Malaysia**: Hungry Hub (find, ratings, seats and booking link); Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
+- **Vietnam**: Hungry Hub (find, ratings, seats and booking link); Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
+- **Indonesia**: Chope (find, ratings, seats and booking link); Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
+- **Philippines**: Eatigo, Grab Dine Out (find, ratings and booking link); Google Maps, Tripadvisor, OpenTable (find and ratings)
+- **Canada**: Resy (find and seats); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Australia**: Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **France**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Spain**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Italy**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **United Kingdom**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Germany**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Netherlands**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Belgium**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Switzerland**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Portugal**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Austria**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Sweden**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
+- **Poland**: TheFork (find, ratings and booking link); Yelp, OpenTable, Tripadvisor, Google Maps (find and ratings)
 
-Optional food-note supplement: RedNote (public note lookup).
+Optional food-note supplement: RedNote (public note lookup). SevenRooms: bring a restaurant's booking link and Tabi reads its details and free tables, then gives you the booking link (no search).
 
 ## Limits and privacy
 

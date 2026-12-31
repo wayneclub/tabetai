@@ -1,8 +1,8 @@
 {
   "title": "关于 tabetai × Muse",
   "keywords": "tabetai, Muse, 找餐厅, 餐厅推荐, 餐厅订位, 美食推荐, AI 助手",
-  "description": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、泰国、香港、新加坡帮你订位。功能、安装方式与常见问题。",
-  "og_description": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、泰国、香港、新加坡帮你订位。功能、安装方式与常见问题。",
+  "description": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、东南亚、欧洲、加拿大和澳洲帮你订位。功能、安装方式与常见问题。",
+  "og_description": "饿了吗？说一声就好。tabetai × Muse 跨 Tabelog、OpenTable、CatchTable 等平台比较真实空位、套餐价格与评分，满位帮你盯候补取消，在日本、韩国、台湾、美国、东南亚、欧洲、加拿大和澳洲帮你订位。功能、安装方式与常见问题。",
   "nav_about": "关于",
   "lang_switch": "切换语言",
   "languages_label": "语言",
@@ -51,7 +51,7 @@
     }
   ],
   "countries_h": "支持国家与平台",
-  "countries_intro": "支援日本、韩国、台湾、美国、泰国、香港、新加坡，并依国家使用当地主要平台。日韩台美最完善；泰国、香港、新加坡以找店、评分比较与订位链接为主。全球多数其他地区也能用 Google Maps 与 OpenTable 找店比评分，订位依当地平台是否开放，不保证一定订得到。每个平台能做的事标在后面：",
+  "countries_intro": "支持亚洲、北美、欧洲与澳洲共 25 国，并依国家使用当地主要平台。日韩台美最完善；其他地区以找店、评分比较与订位链接为主，订位不保证一定订得到。每个平台能做的事标在后面：",
   "caps": {
     "find": "找店",
     "ratings": "评分",

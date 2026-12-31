@@ -52,6 +52,12 @@ class GeneratedContentTest(unittest.TestCase):
             self.assertIn(data["install_command"][lang], about, lang)
             for country in data["countries"]:
                 self.assertIn(country["names"][lang], about, lang)
+            readme = (ROOT / build_content.README_FILES[lang]).read_text(encoding="utf-8")
+            for surface in (about, readme):
+                self.assertIn("TheFork", surface, lang)
+                self.assertIn(data["known_venue"]["name"], surface, lang)
+                self.assertIn(data["known_venue"]["note"][lang], surface, lang)
+        self.assertIn(data["known_venue"]["note"]["en"], llms)
 
     def test_homepage_keeps_no_demo_translations(self):
         home = (ROOT / "site/index.html").read_text(encoding="utf-8")

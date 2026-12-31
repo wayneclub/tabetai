@@ -32,7 +32,7 @@
   "get_started_after": "Your Muse copies the skill files into its own custom skills. The sentence above already includes your approval for that copy, for installing the listed dependencies, and for a read-only check afterwards, so it should not need to ask you again. Nothing is installed by running an installer from this repository, and your favorites, waitlist, and booking data stay in your own Muse. After installing, a short first-run guide appears; then ask for restaurants in your language.",
   "get_started_h": "Get started",
   "get_started_intro": "Copy this to your Muse:",
-  "intro": "Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares, and books restaurants in **Japan, Korea, Taiwan, and the US** — in your language. Meet Tabi, the little sushi who does the legwork.",
+  "intro": "Tabetai is an AI restaurant finder and booking assistant built for Muse. It recommends, compares, and books restaurants in **Japan, Korea, Taiwan, the US, Southeast Asia, Europe, Canada, and Australia** — in your language. Meet Tabi, the little sushi who does the legwork.",
   "limits": [
     "Restaurant platforms do not offer a public way for other apps to connect, so Tabetai reads their public pages. If a platform changes those pages, some information may stop showing until Tabetai catches up.",
     "The times and prices on the cards are a first look, not a promise. Your booking is only real once it is confirmed on the platform's official page, and the final price and cancellation rules there are the ones that count.",

@@ -14,7 +14,7 @@
 
 **餓了嗎？說一聲就好。**
 
-Tabetai 是為 Muse 打造的餐廳推薦與訂位 AI 助理，支援**日本、韓國、台灣和美國**，用你的語言找店、比較、訂位。跑腿的是小壽司 Tabi。
+Tabetai 是為 Muse 打造的餐廳推薦與訂位 AI 助理，支援**日本、韓國、台灣、美國、東南亞、歐洲、加拿大和澳洲**，用你的語言找店、比較、訂位。跑腿的是小壽司 Tabi。
 
 先玩[互動 demo](https://tabetai.wayneclub.com/)看看它怎麼運作，或看[常見問題 Q&A](https://tabetai.wayneclub.com/#faq)。
 
@@ -56,8 +56,26 @@ Tabetai 是為 Muse 打造的餐廳推薦與訂位 AI 助理，支援**日本、
 - **香港**: OpenRice (找店、評分); Eatigo (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
 - **新加坡**: Hungry Hub, Chope (找店、評分、空位、訂位連結); Eatigo, Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
 - **泰國**: Wongnai (找店、評分); Hungry Hub, Chope (找店、評分、空位、訂位連結); Eatigo, Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
+- **馬來西亞**: Hungry Hub (找店、評分、空位、訂位連結); Eatigo, Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
+- **越南**: Hungry Hub (找店、評分、空位、訂位連結); Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
+- **印尼**: Chope (找店、評分、空位、訂位連結); Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
+- **菲律賓**: Eatigo, Grab Dine Out (找店、評分、訂位連結); Google Maps, Tripadvisor, OpenTable (找店、評分)
+- **加拿大**: Resy (找店、空位); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **澳洲**: Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **法國**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **西班牙**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **義大利**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **英國**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **德國**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **荷蘭**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **比利時**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **瑞士**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **葡萄牙**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **奧地利**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **瑞典**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
+- **波蘭**: TheFork (找店、評分、訂位連結); Yelp, OpenTable, Tripadvisor, Google Maps (找店、評分)
 
-另外可選美食筆記補充：RedNote（公開筆記查詢）。
+另外可選美食筆記補充：RedNote（公開筆記查詢）。 SevenRooms：把餐廳的訂位連結給 Tabi，它會查詳情和空位，再把訂位連結給你（不能用來找店）。
 
 ## 限制與隱私
 

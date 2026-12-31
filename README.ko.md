@@ -14,7 +14,7 @@
 
 **배고프세요? 한마디면 돼요.**
 
-Tabetai는 Muse를 위한 레스토랑 찾기·예약 AI 어시스턴트입니다. **일본, 한국, 대만, 미국**을 지원하며, 당신의 언어로 맛집을 찾고, 비교하고, 예약합니다. 발로 뛰는 건 작은 초밥 Tabi예요.
+Tabetai는 Muse를 위한 레스토랑 찾기·예약 AI 어시스턴트입니다. **일본, 한국, 대만, 미국, 동남아시아, 유럽, 캐나다, 호주**을 지원하며, 당신의 언어로 맛집을 찾고, 비교하고, 예약합니다. 발로 뛰는 건 작은 초밥 Tabi예요.
 
 먼저 [인터랙티브 데모](https://tabetai.wayneclub.com/)로 어떻게 작동하는지 보거나, [Q&A](https://tabetai.wayneclub.com/#faq)를 읽어 보세요.
 
@@ -56,8 +56,26 @@ Muse가 skill 파일을 자신의 custom skills에 복사합니다. 위 문장�
 - **홍콩**: OpenRice (찾기、평점); Eatigo (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
 - **싱가포르**: Hungry Hub, Chope (찾기、평점、빈자리、예약 링크); Eatigo, Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
 - **태국**: Wongnai (찾기、평점); Hungry Hub, Chope (찾기、평점、빈자리、예약 링크); Eatigo, Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
+- **말레이시아**: Hungry Hub (찾기、평점、빈자리、예약 링크); Eatigo, Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
+- **베트남**: Hungry Hub (찾기、평점、빈자리、예약 링크); Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
+- **인도네시아**: Chope (찾기、평점、빈자리、예약 링크); Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
+- **필리핀**: Eatigo, Grab Dine Out (찾기、평점、예약 링크); Google Maps, Tripadvisor, OpenTable (찾기、평점)
+- **캐나다**: Resy (찾기、빈자리); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **호주**: Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **프랑스**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **스페인**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **이탈리아**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **영국**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **독일**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **네덜란드**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **벨기에**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **스위스**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **포르투갈**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **오스트리아**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **스웨덴**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
+- **폴란드**: TheFork (찾기、평점、예약 링크); Yelp, OpenTable, Tripadvisor, Google Maps (찾기、평점)
 
-선택 사항인 맛집 노트 보충: RedNote(공개 노트 조회).
+선택 사항인 맛집 노트 보충: RedNote(공개 노트 조회). SevenRooms: 가게 예약 링크를 주면 상세 정보와 빈자리를 확인해 예약 링크를 드려요(검색은 안 돼요).
 
 ## 제한과 개인정보
 

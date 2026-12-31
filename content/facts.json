@@ -309,6 +309,638 @@
           ]
         }
       ]
+    },
+    {
+      "id": "malaysia",
+      "names": {
+        "en": "Malaysia",
+        "ja": "マレーシア",
+        "ko": "말레이시아",
+        "zh-CN": "马来西亚",
+        "zh-TW": "馬來西亞"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "Hungry Hub"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "Eatigo",
+            "Grab Dine Out"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vietnam",
+      "names": {
+        "en": "Vietnam",
+        "ja": "ベトナム",
+        "ko": "베트남",
+        "zh-CN": "越南",
+        "zh-TW": "越南"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "Hungry Hub"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "Grab Dine Out"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "indonesia",
+      "names": {
+        "en": "Indonesia",
+        "ja": "インドネシア",
+        "ko": "인도네시아",
+        "zh-CN": "印度尼西亚",
+        "zh-TW": "印尼"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "Chope"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "Grab Dine Out"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "philippines",
+      "names": {
+        "en": "Philippines",
+        "ja": "フィリピン",
+        "ko": "필리핀",
+        "zh-CN": "菲律宾",
+        "zh-TW": "菲律賓"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "Eatigo",
+            "Grab Dine Out"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "canada",
+      "names": {
+        "en": "Canada",
+        "ja": "カナダ",
+        "ko": "캐나다",
+        "zh-CN": "加拿大",
+        "zh-TW": "加拿大"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "seats"
+          ],
+          "names": [
+            "Resy"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "australia",
+      "names": {
+        "en": "Australia",
+        "ja": "オーストラリア",
+        "ko": "호주",
+        "zh-CN": "澳大利亚",
+        "zh-TW": "澳洲"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "france",
+      "names": {
+        "en": "France",
+        "ja": "フランス",
+        "ko": "프랑스",
+        "zh-CN": "法国",
+        "zh-TW": "法國"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spain",
+      "names": {
+        "en": "Spain",
+        "ja": "スペイン",
+        "ko": "스페인",
+        "zh-CN": "西班牙",
+        "zh-TW": "西班牙"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "italy",
+      "names": {
+        "en": "Italy",
+        "ja": "イタリア",
+        "ko": "이탈리아",
+        "zh-CN": "意大利",
+        "zh-TW": "義大利"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "united_kingdom",
+      "names": {
+        "en": "United Kingdom",
+        "ja": "イギリス",
+        "ko": "영국",
+        "zh-CN": "英国",
+        "zh-TW": "英國"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "germany",
+      "names": {
+        "en": "Germany",
+        "ja": "ドイツ",
+        "ko": "독일",
+        "zh-CN": "德国",
+        "zh-TW": "德國"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "netherlands",
+      "names": {
+        "en": "Netherlands",
+        "ja": "オランダ",
+        "ko": "네덜란드",
+        "zh-CN": "荷兰",
+        "zh-TW": "荷蘭"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "belgium",
+      "names": {
+        "en": "Belgium",
+        "ja": "ベルギー",
+        "ko": "벨기에",
+        "zh-CN": "比利时",
+        "zh-TW": "比利時"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switzerland",
+      "names": {
+        "en": "Switzerland",
+        "ja": "スイス",
+        "ko": "스위스",
+        "zh-CN": "瑞士",
+        "zh-TW": "瑞士"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portugal",
+      "names": {
+        "en": "Portugal",
+        "ja": "ポルトガル",
+        "ko": "포르투갈",
+        "zh-CN": "葡萄牙",
+        "zh-TW": "葡萄牙"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "austria",
+      "names": {
+        "en": "Austria",
+        "ja": "オーストリア",
+        "ko": "오스트리아",
+        "zh-CN": "奥地利",
+        "zh-TW": "奧地利"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sweden",
+      "names": {
+        "en": "Sweden",
+        "ja": "スウェーデン",
+        "ko": "스웨덴",
+        "zh-CN": "瑞典",
+        "zh-TW": "瑞典"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poland",
+      "names": {
+        "en": "Poland",
+        "ja": "ポーランド",
+        "ko": "폴란드",
+        "zh-CN": "波兰",
+        "zh-TW": "波蘭"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
+            "TheFork"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Yelp",
+            "OpenTable",
+            "Tripadvisor",
+            "Google Maps"
+          ]
+        }
+      ]
     }
   ],
   "install_command": {
@@ -353,6 +985,16 @@
     "Ikyu": {
       "zh-TW": "一休",
       "zh-CN": "一休"
+    }
+  },
+  "known_venue": {
+    "name": "SevenRooms",
+    "note": {
+      "en": "SevenRooms: bring a restaurant's booking link and Tabi reads its details and free tables, then gives you the booking link (no search).",
+      "ja": "SevenRooms：お店の予約リンクを渡すと、詳細と空席を確認して予約リンクをお渡しします（検索はできません）。",
+      "ko": "SevenRooms: 가게 예약 링크를 주면 상세 정보와 빈자리를 확인해 예약 링크를 드려요(검색은 안 돼요).",
+      "zh-CN": "SevenRooms：把餐厅的订位链接给 Tabi，它会查详情和空位，再把订位链接给你（不能用来找店）。",
+      "zh-TW": "SevenRooms：把餐廳的訂位連結給 Tabi，它會查詳情和空位，再把訂位連結給你（不能用來找店）。"
     }
   }
 }
