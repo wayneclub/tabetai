@@ -478,6 +478,26 @@ def _expanded_name(a, b, apart):
     return all(numbers) and numbers[0][0] == numbers[1][0] and expanded_label(a, b)
 
 
+def _named_by_its_street(a, b):
+    """Whether one name is the other plus the street of their one door: "El Social - Hernan Cortes" and "El Social"."""
+    def plain(text):
+        return _label(without_accents(str(text or "")).casefold())
+
+    def door(row):  # Europe writes the number first or last: "Calle de Hernán Cortés, 19, 28004 Madrid"
+        found = re.search(r"\b\d{1,4}[a-z]?\b", str(row.get("address") or "").casefold())
+        return found and found[0]
+
+    if not door(a) or door(a) != door(b):
+        return False
+    for row, other in ((a, b), (b, a)):
+        for name in names(row):
+            head, dash, street = name.rpartition(" - ")
+            if dash and len(plain(street)) >= 5 and all(plain(street) in plain(x.get("address")) for x in (a, b)) and any(
+                    plain(head) == plain(known) for known in names(other)):
+                return True
+    return False
+
+
 def same_place(a, b):
     """True when proven, False for conflicts, None when only possible."""
     if identity_conflict(a, b):
@@ -514,6 +534,9 @@ def same_place(a, b):
         hotel = any(_SHARED_DESK.search(f"{names(row)} {row.get('address')}") for row in (a, b))
         door = same_street and left[3] == right[3] and apart is not None and apart <= SAME_SPOT_M
         return True if phones_equal and door and not hotel else None
+    if (apart is not None and apart <= SAME_PIN_M and "JP" not in (a.get("market"), b.get("market"))
+            and _named_by_its_street(a, b)):
+        return True  # one door and one pin: a booking site often lists a number of its own
     if same_street and left[3] != right[3]:
         # Listings misprint the last number. The same full name on the same spot is one shop.
         misprint = (

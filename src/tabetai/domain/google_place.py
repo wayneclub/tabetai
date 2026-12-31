@@ -147,8 +147,11 @@ def match_place(row, candidates):
     return ("unsure", possible[:3]) if possible else ("not_found", [])
 
 
-def find_place(row, search):
-    """Look one restaurant up and stop once it is proven. `row` holds its identity facts."""
+def find_place(row, search, latin=None):
+    """Look one restaurant up and stop once it is proven. `row` holds its identity facts.
+
+    `latin` searches in English, for a country whose map names are in another script: "Goji Kitchen + Bar" is
+    "โกจิคิทเช่น + บาร์" in Thai, which no comparison of names can prove."""
     near = row.get("geo") if (row.get("geo") or {}).get("lat") is not None else None
     label = row.get("name_ja") or row.get("name_ko") or row.get("name")
     found, state = {}, ("not_found", [])
@@ -158,6 +161,8 @@ def find_place(row, search):
             continue
         found.update((place["feature"], place) for place in search(query, around))
         state = match_place(row, list(found.values()))
+    if latin and state[0] == "not_found" and label and label.isascii():
+        state = match_place(row, latin(label, near))
     return state
 
 

@@ -66,6 +66,19 @@ class AddressTest(TestCase):
             row = dict(name="Sample", address=address)
             self.assertIsNone(same_place(row, row))
 
+class StreetInTheNameTest(TestCase):
+    def test_a_name_with_its_own_street_is_the_place_at_that_door(self):
+        listed = {"name": "Casa Sol - Hernan Cortes", "geo": {"lat": 40.423486, "lng": -3.6993623}, "telephone": "910 00 00 01",
+                  "address": "C. de Hernán Cortés, 19, Madrid", "market": "ES"}
+        found = {"name": "Casa Sol", "geo": {"lat": 40.4234762, "lng": -3.6993593}, "telephone": "910 00 00 02",
+                 "address": "C. de Hernán Cortés, 19, Centro, 28004 Madrid", "market": "ES"}
+        self.assertTrue(same_place(listed, found) and same_place(found, listed))
+        for change in ({"name": "La Sol"}, {"address": "C. de Hernán Cortés, 21, Centro, 28004 Madrid"},
+                       {"address": "Calle Mayor, 19, 28004 Madrid"}, {"geo": {"lat": 40.4240, "lng": -3.6993}}):
+            self.assertIsNot(same_place(listed, {**found, **change}), True, change)
+        self.assertIsNot(same_place({**listed, "name": "Casa Sol - Chueca"}, found), True)
+
+
 class SecondaryMarketsTest(TestCase):
     def test_secondary_areas(self):
         from tabetai.providers.adapters.tripadvisor import TripadvisorCatalog

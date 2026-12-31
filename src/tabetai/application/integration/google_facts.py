@@ -54,9 +54,10 @@ def _joined(first, second):
 class GoogleFacts:
     """Looks places up in the background. A late or failed lookup only leaves its line out."""
 
-    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None, album=None, is_menu=None):
+    def __init__(self, search, highlights, reviews=None, union=None, stars=None, counts=None, album=None, is_menu=None, latin=None):
         """`counts` keeps review counts between commands: `read_json(feature)` and `write_json(feature, value, ttl)`."""
         self._counts = counts
+        self._latin = latin
         self._search, self._highlights, self._reviews = search, highlights, reviews
         self._union_reader, self._stars_reader, self._album = union, stars, album
         self._is_menu, self._menus = is_menu, {}
@@ -81,7 +82,7 @@ class GoogleFacts:
             return None  # the search has ended
 
     def _find(self, url, place, listed=None):
-        state, found = ("found", [listed]) if listed else find_place(place, self._search)
+        state, found = ("found", [listed]) if listed else find_place(place, self._search, self._latin)
         if state != "found":
             return None
         feature = found[0]["feature"]

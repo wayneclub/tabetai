@@ -388,6 +388,16 @@ class Match(unittest.TestCase):
         self.assertEqual(find_place(saved(MAIN)["place"], search)[0], "found")
         self.assertEqual(asked, [MAIN["name"], MAIN["telephone"]])
 
+    def test_a_latin_name_is_asked_again_in_english_where_the_map_writes_another_script(self):
+        shop = {"name": "Sample Kitchen", "address": "199 Sukhumvit Soi 22, Bangkok 10110", "geo": {"lat": 13.7304, "lng": 100.5657}, "market": "TH"}
+        thai = {**MAIN, "name": "แซมเปิลคิทเช่น", "address": "199 ซ. สุขุมวิท 22 กรุงเทพมหานคร 10110", "telephone": None, "lat": 13.7304, "lng": 100.5657}
+        latin = {**thai, "name": "Sample Kitchen", "address": "199 Sukhumvit 22 Alley, Bangkok 10110"}
+        self.assertNotEqual(find_place(shop, lambda q, near: [thai])[0], "found")
+        self.assertEqual(find_place(shop, lambda q, near: [thai], lambda q, near: [latin]), ("found", [latin]))
+        asked = []
+        find_place({**shop, "name": "แซมเปิล"}, lambda q, near: [], lambda q, near: asked.append(q) or [])
+        self.assertEqual(asked, [])  # a Thai name needs no English search
+
     def test_a_wrong_floor_on_google_does_not_hide_the_same_shop(self):
         shop = {"name": "見本亭 新宿本店", "address": "東京都渋谷区代々木2-99-3 見本ビルB1F", "geo": {"lat": 35.6869, "lng": 139.6967},
                 "telephone": "03-0000-0000"}

@@ -158,10 +158,12 @@ def _google_facts(options, market):
         return {**{key: found[key] for key in ("histogram", "photos", "covers", "street_url") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 
+    named = google_places.SHOP_NAMES.get(market, "en")
     return GoogleFacts(
-        google_places.search if market == HOME else partial(google_places.search, lang=google_places.SHOP_NAMES.get(market, "en"), country=market.lower()),
+        google_places.search if market == HOME else partial(google_places.search, lang=named, country=market.lower()),
         google_places.highlights,
         partial(google_places.reviews, lang=options.lang or "ja", sort="newest", include_meta=False),
+        latin=partial(google_places.search, lang="en", country=market.lower()) if market != HOME and named != "en" else None,
         union=partial(google_places.reviews_chosen, lang=options.lang or "ja", include_meta=False),
         stars=stars,
         album=google_places.album,
