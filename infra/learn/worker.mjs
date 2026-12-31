@@ -1,3 +1,5 @@
+import food from "../../src/tabetai/knowledge/food-v2.json" with {type:"json"};
+import {publishTrends,readTrends} from "./trends.mjs";
 import {release,latest} from "./release.mjs";
 import {installationToken} from "./app.mjs";
 import manifest from "./manifest.json" with {type:"json"};
@@ -185,6 +187,13 @@ export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     const now=Date.now();
+    if(request.method==="GET" && path==="/v2/food") {
+      const headers={ETag:'"food-v2-'+food.revision+'"',"Cache-Control":"public, max-age=0, must-revalidate"};
+      return request.headers.get("If-None-Match")===headers.ETag
+        ? new Response(null,{status:304,headers}) : Response.json(food,{headers});
+    }
+    if(request.method==="GET" && /^\/trends\/(jp|kr|tw|us)$/.test(path))
+      return readTrends(env.DB,path.slice(-2),dayOf(now));
     if(request.method==="GET" && ["/menus","/learning"].includes(path))
       return release(path,env.DB,dayOf(now));
     if(path==="/health" && request.method==="GET") {
@@ -202,6 +211,7 @@ export default {
     if(request.method==="GET" && path==="/changes")
       return json((await env.DB.prepare("SELECT * FROM revisions ORDER BY day DESC LIMIT 20").all()).results);
     if(request.method!=="POST") return json({},405);
+    if(path==="/trends") return publishTrends(request,env.DB,dayOf(now));
     if(path==="/study" || path==="/simulate-withdrawal") return release(path,env.DB,dayOf(now));
     if(path==="/evaluate") {
       if(Number(request.headers.get("Content-Length")??Infinity)>60000) return json({},413);

@@ -255,7 +255,7 @@ The offline Japanese guide still owns seasons and festivals.
   ingredients and cross-contact still require confirmation with the venue.
 
 Increment the positive integer revision with every published change.
-The index Worker packages the same public file at `GET /v2/food`.
+The learning Worker serves the public vocabulary for Muse and the index Worker supports older clients at `GET /v2/food`.
 `--refresh` sends only a revision validator. A 304 reuses the bundled data.
 A newer validated pack applies for the current command. Invalid graphs,
 older versions, missing IDs, timeouts and unsupported responses fall back

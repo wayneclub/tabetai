@@ -6,9 +6,10 @@ from urllib.request import Request
 
 from tabetai.domain.menu_release import BUNDLED, RULES
 from tabetai.providers.transport.disk_cache import DiskCache
+from tabetai.providers import knowledge_service
 from tabetai.providers.venue_index import urlopen
 
-URL = "https://tabetai-learn.throbbing-morning-8c2b.workers.dev/menus"
+URL = knowledge_service.MENUS
 CACHE = DiskCache("menu-release")
 LIMIT = 128 * 1024
 

@@ -306,9 +306,9 @@ the searches were that high in two of the last four reports. Its weekly Google s
 of the best quarter of the year. This check is skipped when Google refuses or has too few searches. `waiting` holds the other dishes with high searches. The program does not use them. A trend adds one direction and
 never removes a usual one. The file expires after 45 days. The data covers Japan as a whole, not one city.
 
-`.github/workflows/food-trends.yml` runs it every Wednesday and puts the file on the `food-trends` branch, never on
-`main`. An installed copy reads that file at most once a day, checks every row and uses the newer of it and the
-packaged file. To stop it, disable the workflow: the trends are gone after 45 days.
+The learning Worker dispatches `.github/workflows/food-trends.yml` on Wednesdays. The runner validates
+each successful market and posts it to D1 through the authenticated Worker. Muse and daily learning
+read `GET /trends/{market}` at most once a day per cache. Feeds expire after 45 days.
 
 ### Trends in Taiwan, Korea and the US
 

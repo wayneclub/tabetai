@@ -4,9 +4,10 @@ import json
 from urllib.request import Request
 
 from tabetai.providers.transport.disk_cache import DiskCache
+from tabetai.providers import knowledge_service
 from tabetai.providers.venue_index import urlopen
 
-URL = "https://raw.githubusercontent.com/wayneclub/tabetai/food-trends/food-trends-{}.json"
+URL = knowledge_service.TRENDS
 LIMIT = 64 * 1024
 _ANSWERS = DiskCache("food-trends")
 

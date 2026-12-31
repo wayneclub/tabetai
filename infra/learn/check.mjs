@@ -108,3 +108,15 @@ const back=await release("/evaluate",env.DB,tomorrow,{day:tomorrow,revision:1,ve
 assert.equal((await back.json()).decision,"rollback");
 assert.deepEqual((await (await release("/menus",env.DB,tomorrow)).json()).entries,{});
 console.log("Paired panel, promotion, rejection, withdrawal and restored serving checks passed");
+const getFeed=(path,headers={})=>worker.fetch(new Request("https://example.org/"+path,{headers}),env);
+const vocab=await getFeed("v2/food");
+assert.equal((await getFeed("v2/food",{"If-None-Match":vocab.headers.get("ETag")})).status,304);
+const feed={schema_version:1,market:"TW",learned:day,expires:new Date(now+45*86400000).toISOString().slice(0,10),trends:[]};
+assert.equal((await request("trends",feed,"wrong")).status,401);
+assert.equal((await request("trends",{...feed,market:"XX"})).status,400);
+assert.equal((await request("trends",feed)).status,200);
+const older={...feed,learned:new Date(now-86400000).toISOString().slice(0,10),expires:new Date(now+44*86400000).toISOString().slice(0,10)};
+assert.equal((await (await request("trends",older)).json()).updated,false);
+assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
+assert.equal((await getFeed("trends/us")).status,404);
+console.log("Unified vocabulary and market feeds passed");

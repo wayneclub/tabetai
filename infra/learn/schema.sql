@@ -20,3 +20,6 @@ CREATE TABLE IF NOT EXISTS learning_release (
  revision INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL UNIQUE,
  decision TEXT NOT NULL, entries TEXT NOT NULL, evaluation TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS food_trends (
+ market TEXT PRIMARY KEY, learned TEXT NOT NULL, expires TEXT NOT NULL, payload TEXT NOT NULL
+);

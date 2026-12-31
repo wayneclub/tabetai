@@ -4,7 +4,6 @@ import contextlib
 import importlib.util
 import io
 from pathlib import Path
-import subprocess
 from tempfile import TemporaryDirectory
 import time
 from unittest import TestCase
@@ -140,32 +139,11 @@ class FeedTest(TestCase):
 
 
 class PublishTest(TestCase):
-    def test_only_the_data_branch_changes_and_history_grows(self):
-        script = Path(__file__).resolve().parents[1] / "tools/publish_food_trends.sh"
-
-        def git(*words, cwd=None):
-            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *words], cwd=cwd,
-                                  check=True, capture_output=True, text=True).stdout.strip()
-        with TemporaryDirectory() as folder:
-            root = Path(folder)
-            git("init", "-q", "--bare", "-b", "main", str(root / "origin"))
-            git("clone", "-q", str(root / "origin"), str(root / "work"))
-            (root / "work/code.py").write_text("1")
-            git("add", ".", cwd=root / "work")
-            git("commit", "-qm", "code", cwd=root / "work")
-            git("push", "-q", "origin", "HEAD:main", cwd=root / "work")
-            main = git("rev-parse", "main", cwd=root / "origin")
-            for turn, (market, text) in enumerate((("jp", "one"), ("jp", "one"), ("jp", "two"), ("tw", "three"))):
-                learned = root / f"learned{turn}"
-                learned.mkdir()
-                (learned / f"food-trends-{market}.json").write_text(text)
-                subprocess.run(["sh", str(script), str(learned), str(root / f"out{turn}")],
-                               cwd=root / "work", check=True, capture_output=True)
-            self.assertEqual(git("show", "food-trends:food-trends-jp.json", cwd=root / "origin"), "two")
-            self.assertEqual(git("ls-tree", "--name-only", "food-trends", cwd=root / "origin"),
-                             "food-trends-jp.json\nfood-trends-tw.json")
-            self.assertEqual(git("rev-list", "--count", "food-trends", cwd=root / "origin"), "3")
-            self.assertEqual(git("rev-parse", "main", cwd=root / "origin"), main)
+    def test_muse_uses_one_knowledge_service(self):
+        from tabetai.providers import food_release, knowledge_service, learned_menu
+        for url in (food_release.URL, learned_menu.URL, food_trend_feed.URL):
+            self.assertTrue(url.startswith(knowledge_service.BASE + "/"))
+        self.assertTrue(food_trend_feed.URL.format("tw").endswith("/trends/tw"))
 
 
 class DirectionTest(TestCase):

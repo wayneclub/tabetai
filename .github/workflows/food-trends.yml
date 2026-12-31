@@ -9,10 +9,11 @@ jobs:
   learn:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    permissions:
-      contents: write
+    if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
@@ -27,10 +28,9 @@ jobs:
             python tools/learn_market_trends.py "$market" --out "$RUNNER_TEMP/learned/food-trends-$(echo "$market" | tr A-Z a-z).json" \
               || echo "$market" >> "$RUNNER_TEMP/failed"
           done
-      - name: Publish the result on its own branch
-        run: |
-          if ls "$RUNNER_TEMP"/learned/food-trends-*.json; then
-            tools/publish_food_trends.sh "$RUNNER_TEMP/learned" "$RUNNER_TEMP/data"
-          fi
+      - name: Publish validated trends to D1
+        env:
+          LEARN_KEY: ${{ secrets.TABETAI_LEARN_KEY }}
+        run: python tools/publish_food_trends.py "$RUNNER_TEMP/learned"
       - name: Report a market that failed
         run: test ! -e "$RUNNER_TEMP/failed" || { cat "$RUNNER_TEMP/failed"; exit 1; }

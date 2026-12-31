@@ -7,7 +7,7 @@ The learning Worker owns scheduled dispatch. The Python runner reads the same ca
 |01:37 daily|Run platform probes and a fixed market panel, then recheck evidence gaps|
 |03:37 daily|Retry missing reports or evaluations|
 |06:23 daily|Verify restaurant directory links|
-|05:41 Wednesday|Update the food-trends data branch|
+|05:41 Wednesday|Validate and replace each successful D1 trend feed|
 
 ## Evidence and identity
 
@@ -26,3 +26,8 @@ The public GET /menus endpoint serves one bounded release. The CLI sends no sear
 ## Verification
 
 Run node infra/learn/check.mjs and python3 tools/run_tests.py test_menu_release.py test_daily_learning.py. Apply schema.sql to the configured D1 binding before deployment. Keep the Python panel, manifest.json and Worker patterns aligned. Deploy the Worker before enabling the workflow. The scheduled runner needs LEARN_KEY and the Worker also needs APP_PKCS8 for scoped installation tokens.
+
+Muse uses the learning Worker for all food updates. GET /v2/food serves the packaged vocabulary with an ETag.
+GET /trends/{jp,tw,kr,us} serves unexpired D1 feeds. Authenticated POST /trends updates one market and
+rejects invalid data. Older dates cannot replace newer data. GET /menus serves verified branch titles.
+The topology and lexical catalog remain local references for discovery.

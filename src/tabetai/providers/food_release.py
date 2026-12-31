@@ -3,9 +3,10 @@ from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.request import Request
 
+from tabetai.providers import knowledge_service
 from tabetai.providers.venue_index import urlopen
 
-URL = "https://tabetai-index.throbbing-morning-8c2b.workers.dev/v2/food"
+URL = knowledge_service.FOOD
 LIMIT = 256 * 1024
 
 
