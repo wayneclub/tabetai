@@ -254,7 +254,6 @@ _CARD_HREF_ALT_RE = re.compile(
     r'href="(/[a-z]{2}/[a-z]{2}/restaurants/[a-z0-9-]+--(\d+-[A-Z0-9]+))"'
 )
 _MERCHANT_START_RE = re.compile(r'"merchant":(\{"id":"\d+-[A-Z0-9]+")')
-_FOUND_START_RE = re.compile(r'[\[,](\{"id":"\d+-[A-Z0-9]+","name":)')  # a search by name lists them bare
 _NEXT_REDIRECT_RE = re.compile(r'NEXT_REDIRECT;[^;]+;(/[^;\\"]+);')
 
 _default_open = reader("grab_dineout", _MAX_BODY, compressed=True)
@@ -499,7 +498,7 @@ def parse_list_page(html: str, *, market: str = "SG") -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
 
-    for match in list(_MERCHANT_START_RE.finditer(rsc)) or _FOUND_START_RE.finditer(rsc):
+    for match in _MERCHANT_START_RE.finditer(rsc):
         obj = _balanced_json_object(rsc, match.start(1))
         if not obj:
             continue
@@ -656,11 +655,31 @@ def fetch_list(
     cuisine_slug: str | None = None,
     page: int = 1,
     lang: str = "en",
-    name: str | None = None,
     opener=None,
 ) -> list[dict[str, Any]]:
-    url = list_url(market, area_slug=area_slug, cuisine_slug=cuisine_slug, page=page, lang=lang, name=name)
+    url = list_url(market, area_slug=area_slug, cuisine_slug=cuisine_slug, page=page, lang=lang)
     return parse_list_page(get_html(url, opener=opener, lang=lang), market=market)
+
+
+def find_places(market: str, name: str, *, lang: str = "en", opener=None) -> list[dict[str, Any]]:
+    """What the site finds by this name, each branch of a chain as its own row with its address and position."""
+    page = get_html(list_url(market, lang=lang, name=name), opener=opener, lang=lang)
+    text, links, found = extract_rsc_text(page), _extract_href_map(page), {}
+    for match in re.finditer(r'\{"merchant_id":"', text):
+        place = _balanced_json_object(text, match.start()) or {}
+        for one in (place, *(place.get("branch_merchants") or ())):
+            ident = str(one.get("merchant_id") or "")
+            if not re.fullmatch(r"\d+-[A-Z0-9]+", ident) or ident in found:
+                continue
+            reviews, photos = one.get("reviews") or {}, one.get("display_photos") or [None]
+            found[ident] = {
+                "id": ident, "name": one.get("name"), "cuisine": ", ".join(one.get("cuisine") or ()), "rating": reviews.get("rating"),
+                "voteCount": reviews.get("voteCount"), "imageUrl": photos[0], "latlng": one.get("latlng"),
+                "address": (one.get("address") or {}).get("full_address"),
+                "chope_merchant_id": (one.get("reservation_info") or {}).get("chope_merchant_id"), "_market": market.upper(),
+                # The site finds a place by its number and corrects the words before it.
+                "_url": links.get(ident) or f"{WEB_BASE}/{market.lower()}/{lang}/restaurants/restaurant--{ident}"}
+    return list(found.values())
 
 
 def fetch_detail(url: str, opener=None, *, locale: str | None = None) -> dict[str, Any]:

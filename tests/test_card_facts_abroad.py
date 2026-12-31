@@ -11,7 +11,7 @@ from tabetai.providers.clients.tripadvisor import _HIGHLIGHT
 
 class PhoneTest(TestCase):
     def test_a_number_with_its_country_code_is_the_number_without(self):
-        for full, home in (("+886 7 241 8888", "07 241 8888"), ("+44 20 7592 1600", "020 7592 1600"), ("+81 6-1234-5667", "06-1234-5667")):
+        for full, home in (("+886 7 241 8888", "07 241 8888"), ("+84 0901 234 567", "+84 901 234 567"), ("+44 20 7592 1600", "020 7592 1600"), ("+81 6-1234-5667", "06-1234-5667")):
             self.assertTrue(same_phone(full, home), full)
         for one, other in (("+886 7 241 8888", "04 241 8888"), ("07 241 8888", "07 241 8889"), (None, "07 241 8888"), ("12345", "12345"), ("", "")):
             self.assertFalse(same_phone(one, other), (one, other))

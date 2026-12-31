@@ -5,6 +5,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+from tabetai.application.integration import booking_compare
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import chope, grab_dineout, openrice, opentable
@@ -112,20 +113,66 @@ class GrabSeatsTest(unittest.TestCase):
             sent.append(request.full_url)
             if "query=" not in request.full_url:
                 return b""
-            rows = [{"id": ident, "name": name} for ident, name in (
-                ("1-C2UAFFKHSAU2AJ", "Hanare Japanese Restaurant - Intermark"), ("1-C4MKVY6KTAEAT2", "Cafe Jeliro"))]
+            first, second, cafe = ({"merchant_id": ident, "name": name, "address": {"full_address": address}, "latlng": {"latitude": 3.1617, "longitude": 101.7198}}
+                                   for ident, name, address in (("1-C2UAFFKHSAU2AJ", "Hanare Japanese Restaurant - Intermark", "182 Jalan Tun Razak"),
+                                                                ("1-C2UAFFKHSAU2AK", "Hanare Japanese Restaurant - Bangsar", "1 Jalan Maarof"),
+                                                                ("1-C4MKVY6KTAEAT2", "Cafe Jeliro", "2 Jalan Ampang")))
+            rows = [{**first, "branch_merchants": [first, second]}, cafe]
             chunk = json.dumps(json.dumps({"merchants": rows}, separators=(",", ":")))
-            links = "".join(f'<a data-merchant-id="{row["id"]}" href="/my/en/restaurants/place--{row["id"]}">' for row in rows)
-            return f"{links}<script>self.__next_f.push([1,{chunk}])</script>".encode()
+            link = '<a data-merchant-id="1-C2UAFFKHSAU2AJ" href="/my/en/restaurants/hanare--1-C2UAFFKHSAU2AJ">'
+            return f"{link}<script>self.__next_f.push([1,{chunk}])</script>".encode()
+        catalog = grab_dineout.GrabDineOutCatalog(opener=opener)
         # A name on the map may carry its advertising.
-        found = grab_dineout.GrabDineOutCatalog(opener=opener).search(
+        found = catalog.search(
             SearchQuery(keyword="Hanare Japanese | Intermark Mall | Omakase", market="MY", area="KLCC", limit=5))
         self.assertIn("https://dineout.grab.com/my/en?query=Hanare+Japanese", sent)
-        self.assertEqual([row["name"] for row in found], ["Hanare Japanese Restaurant - Intermark"])
+        self.assertEqual([(row["name"][29:], row["address"], row["url"].rsplit("/", 1)[1]) for row in found], [
+            ("Intermark", "182 Jalan Tun Razak", "hanare--1-C2UAFFKHSAU2AJ"), ("Bangsar", "1 Jalan Maarof", "restaurant--1-C2UAFFKHSAU2AK")])
+        # The comparison asks only for the name, and the address picks the branch.
+        sent.clear()
+        place = {"name": "Hanare Japanese Restaurant", "address": "1 Jalan Maarof", "geo": {"lat": 3.1617, "lng": 101.7198}, "market": "MY"}
+        booking_compare._find_abroad(place, catalog, "KLCC", "MY", "en")
+        self.assertEqual(sent, ["https://dineout.grab.com/my/en?query=Hanare+Japanese+Restaurant"])
+
+    def test_a_booking_number_from_the_search_saves_the_page(self):
+        sent = []
+
+        def opener(request, _):
+            sent.append(request.full_url)
+            return json.dumps({"code": 200, "data": '<option reservation_charge="0" value="7:00 pm">7:00 pm</option>'}).encode()
+
+        url = GRAB.format("my")
+        found = grab_dineout.booking_check(
+            Namespace(url=url, date=DAY, time="19:00", people=2, locale="en", matched={"url": url, "chope_merchant_id": "sampleplace0326my"}),
+            catalog=grab_dineout.GrabDineOutCatalog(opener=opener))
+        self.assertTrue(found["slot_available"])
+        self.assertFalse([one for one in sent if "dineout.grab.com" in one])
 
     def test_malaysia_and_vietnam_ask_grab(self):
         for market in ("MY", "VN"):
             self.assertIn("grab_dineout", registry.booking_sources("google_maps", market=market))
+
+
+class VietnamMatchTest(unittest.TestCase):
+    """Grab gives a pin with three decimals, a phone of the head office and the address in its own order."""
+
+    def same(self, there, grab, phones=("+84 901 000 001", "+84901000002")):
+        rows = [{"name": name, "address": address, "telephone": phone, "market": "VN", "geo": geo} for (name, address), phone, geo in zip(
+            (there, grab), phones, ({"lat": 10.8017, "lng": 106.7484}, {"lat": 10.802, "lng": 106.749}))]
+        return booking_compare._same_abroad(*rows)
+
+    def test_one_door_and_the_main_part_of_the_name_are_one_restaurant(self):
+        for there, grab in (
+                (("Sample Fusion", "1F 16 Thảo Điền, An Khánh, Hồ Chí Minh"), ("Bếp Mẫu - Sample Fusion - Thảo Điền", "Lầu 1, Số 16 Đường Thảo Điền, P.An Khánh")),
+                (("Sample Kitchen Estella Place", "88 Song Hành Xa Lộ Hà Nội, Bình Trưng"), ("Sample Kitchen - Estella Place", "L3-02 Tầng 3 Estella Place, 88 Song Hành")),
+                (("Sample Bar - Sky Villas", "259 Điện Biên Phủ, Xuân Hòa"), ("Sample Bar - Điện Biên Phủ", "Sky Villas, 259 Điện Biên Phủ"))):
+            self.assertTrue(self.same(there, grab), grab[0])
+
+    def test_another_door_or_another_shop_of_the_building_is_not(self):
+        door = "171 Đồng Khởi, Sài Gòn"
+        for there, grab in ((("Grand Hotel - Benkay", door), ("Grand Hotel - Hiroba", door)), (("Sample Bar", door), ("Other Bar", door)),
+                            (("Sample Bar - Pasteur", "1 Phạm Ngọc Thạch, Sài Gòn"), ("Sample Bar", "39 Nguyễn Thị Minh Khai, Sài Gòn"))):
+            self.assertFalse(self.same(there, grab), grab[0])
 
 
 OPENRICE = "https://www.openrice.com/en/hongkong/r-sample-kitchen-r541080"

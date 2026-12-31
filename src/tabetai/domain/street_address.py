@@ -59,6 +59,20 @@ def _street(raw):
     return line, unit and unit[1], floor and floor[1]
 
 
+_VN_DOOR = re.compile(r"(?:^|[\s/])(?:số\s+)?(\d+[a-z]?(?:/\d+[a-z]?)*)\s+(?:đường\s+|phố\s+)?((?:[^\W\d]+\s*){2,})$")
+
+
+def _vietnamese_doors(address):
+    parts = unicodedata.normalize("NFC", str(address or "")).casefold().split(",")
+    return [(found[1], found[2].split()) for part in parts if (found := _VN_DOOR.search(part.strip()))]
+
+
+def same_vietnamese_door(a, b):
+    """One house number on one street: "Lầu 1, Số 16 Đường Thảo Điền" and "1F 16 Thảo Điền"."""
+    return any(one == other and (street[:len(road)] == road or road[:len(street)] == street)
+               for one, street in _vietnamese_doors(a) for other, road in _vietnamese_doors(b))
+
+
 def street_evidence(a, b):
     """True for the same numbered street line, False for conflicting doors."""
     if not a or not b:

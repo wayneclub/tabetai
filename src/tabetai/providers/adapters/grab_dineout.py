@@ -236,12 +236,14 @@ def _normalize_row(raw: dict[str, Any], *, area: str | None = None, market: str 
             if resolved_area and cuisine_first
             else (cuisine_first or resolved_area)
         ),
-        "address": None,
+        "address": raw.get("address") or None,
         "telephone": None,
         "geo": _geo(raw.get("latlng")),
         "photo_url": cover,
         "reviews_recent": [],
     }
+    if raw.get("chope_merchant_id"):
+        out["chope_merchant_id"] = raw["chope_merchant_id"]
     mkt = (market or raw.get("_market") or "").upper()
     if mkt:
         out["market"] = mkt
@@ -255,6 +257,11 @@ def _normalize_row(raw: dict[str, Any], *, area: str | None = None, market: str 
     if deals:
         out["deals"] = deals
     return out
+
+
+def _plain_name(name: str | None) -> str:
+    """Map names may go on with advertising: "Hanare | Intermark Mall | Omakase"."""
+    return re.split(r"[|｜]", name or "")[0].strip()
 
 
 def _matches_keyword(row: dict[str, Any], keyword: str | None) -> bool:
@@ -375,14 +382,18 @@ class GrabDineOutCatalog(ReviewList):
         """Places of the area, else the ones that the site finds by this name anywhere in the country."""
         return self._browse(query) or self._named(query)
 
-    def _named(self, query: SearchQuery) -> list[dict[str, Any]]:
-        # Map names may go on with advertising: "Hanare | Intermark Mall | Omakase".
-        market, name = self._market(query), re.split(r"[|｜]", query.keyword or "")[0].strip()
+    def by_name(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """Every place that the site finds by this name, in one request. The address tells the branches apart."""
+        market, name = self._market(query), _plain_name(query.keyword)
         if not market or not name or (query.area and not client.supports_area(market, query.area)):
             return []
-        rows = [self._admit(raw, query, area=None, market=market, keyword_filter=None) for raw in client.fetch_list(
-            market, name=name, lang=client.resolve_lang(market, query.locale), opener=self._opener)]
-        return [row for row in rows if row and (similar_name(row["name"], name) or _matches_keyword(row, name))][:limit(query)]
+        rows = [self._admit(raw, query, area=None, market=market, keyword_filter=None) for raw in client.find_places(
+            market, name, lang=client.resolve_lang(market, query.locale), opener=self._opener)]
+        return [row for row in rows if row]
+
+    def _named(self, query: SearchQuery) -> list[dict[str, Any]]:
+        name = _plain_name(query.keyword)
+        return [row for row in self.by_name(query) if similar_name(row["name"], name) or _matches_keyword(row, name)][:limit(query)]
 
     def _browse(self, query: SearchQuery) -> list[dict[str, Any]]:
         market = self._market(query)
@@ -519,12 +530,13 @@ class GrabDineOutCatalog(ReviewList):
 
     def _chope_page(self, venue: Any) -> tuple[str | None, str | None, bool]:
         """The Chope booking id that the page names, the city of its clock, and whether the place takes bookings."""
-        page = self.detail(target_of(venue, "url") if isinstance(venue, dict) else venue)
+        known = isinstance(venue, dict) and venue.get("url") and venue.get("chope_merchant_id")  # from the search by name
+        page = venue if known else self.detail(target_of(venue, "url") if isinstance(venue, dict) else venue)
         rid, country = page.get("chope_merchant_id"), urlsplit(page["url"]).path.split("/")[1].upper()
         lng = (page.get("geo") or {}).get("lng")
         city = {"SG": "singapore", "MY": "singapore", "TH": "bangkok", "VN": "bangkok",  # one clock for each pair
                 "ID": "bali" if lng and lng > _BALI_LNG else "jakarta"}.get(country)
-        return rid, chope.clock_city(rid) or city, page["accepts_reservations"]
+        return rid, chope.clock_city(rid) or city, bool(known or page["accepts_reservations"])
 
     def _day(self, venue: Any, day: str, people: int) -> tuple[list[str], str | None, str | None]:
         rid, city, accepts = self._chope_page(venue)
@@ -607,7 +619,8 @@ def booking_check(args, *, catalog: GrabDineOutCatalog | None = None) -> dict[st
 
         @staticmethod
         def day_times(venue, day, people):
-            times, why, form = catalog._day(venue, day, people)
+            known = getattr(args, "matched", None) or {}
+            times, why, form = catalog._day({**known, **venue}, day, people)
             forms.append(form)
             return times, why
 

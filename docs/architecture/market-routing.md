@@ -62,6 +62,12 @@ id in all five countries (20 of 20 places on 2026-12-31). In SG, TH and ID the c
 link still answers on its own. Chope writes the times in the clock of the city in the address: `singapore` for SG and MY,
 `bangkok` for TH and VN, `jakarta` or `bali` for ID. The wrong city shifts every time by an hour.
 
+One search by name (`?query=`) returns every branch of a chain with its address, exact position and
+`chope_merchant_id`, so the comparison needs no list of the area and no restaurant page. A branch without a link opens by
+its number. The restaurant page rounds the position to three decimals, up to 80 m off, and often has the phone of the
+head office. In Vietnam the house number and street therefore prove a place together with the main part of its name. Of 11 bookable places in Ho Chi Minh
+City on 2026-12-31, 10 matched. The other one had a different street on Google.
+
 `tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
 needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:
 

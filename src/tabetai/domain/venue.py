@@ -176,6 +176,8 @@ def _intl_parts(phone):
     digits = re.sub(r"\D", "", cleaned)
     if raw.startswith("00") and digits.startswith("00"):
         digits = digits[2:]
+    if is_intl:  # "+84 0902 745 748" keeps the zero that is only dialled inside Vietnam
+        digits = re.sub(r"^840(?=\d{9,10}$)", "84", digits)
     return is_intl, digits
 
 

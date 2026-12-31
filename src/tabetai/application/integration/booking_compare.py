@@ -1,6 +1,7 @@
 """Cross-provider single-venue booking availability and plan comparison."""
 
 import re
+import unicodedata
 from argparse import Namespace
 from threading import Condition, Thread
 from time import monotonic
@@ -15,6 +16,7 @@ from tabetai.application.integration.records import (
 from tabetai.application.integration.venue_lookup import confirmed_match, linked_match
 from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
+from tabetai.domain.street_address import same_vietnamese_door
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue import SAME_SPOT_M, distance_m, identity_conflict, names, related_names, same_listing, same_phone, similar_name
 from tabetai.domain.venue_data import combine
@@ -120,6 +122,9 @@ def _same_abroad(place, row):
     # "Morton's The Steakhouse" and "Morton's The Steakhouse - Hong Kong" on one spot, each with its own spelling of the address.
     phones = place.get("telephone"), row.get("telephone")
     apart = distance_m(place.get("geo"), row.get("geo"))
+    if (place.get("market") or row.get("market")) == "VN" and same_vietnamese_door(place.get("address"), row.get("address")) and any(
+            _begins(a, b) or _main_part(a, b, f"{place.get('address')} {row.get('address')}") for a in names(place) for b in names(row)):
+        return True
     spots = [{k: v for k, v in one.items() if k not in ("address", "address_ko")} for one in (place, row)]
     return (apart is not None and apart <= SAME_SPOT_M and not identity_conflict(*spots)
             and (not all(phones) or same_phone(*phones)) and any(_begins(a, b) for a in names(place) for b in names(row)))
@@ -127,8 +132,22 @@ def _same_abroad(place, row):
 
 def _begins(a, b):
     """Whether one name is the other with more words after it. A single word is too little for that."""
-    a, b = sorted((re.findall(r"\w+", label.casefold()) for label in (a, b)), key=len)
+    a, b = sorted((_words(label) for label in (a, b)), key=len)
     return a == b or len(a) > 1 and b[:len(a)] == a
+
+
+def _main_part(a, b, addresses):
+    """Whether the names share a part between dashes and every part after it only tells where the place is.
+
+    "Bếp Đài Loan - Yeshi Fusion - Thảo Điền" is "Yeshi Fusion", but "Hotel - Benkay" is not "Hotel - Hiroba"."""
+    here = set(_words(addresses))
+    a, b = ([_words(part) for part in re.split(r"\s+[-–—|]\s+", label)] for label in (a, b))
+    return any(len(part) > 1 and part in b and all(set(rest) <= here for rest in (*a[i + 1:], *b[b.index(part) + 1:]))
+               for i, part in enumerate(a))
+
+
+def _words(text):
+    return re.findall(r"\w+", unicodedata.normalize("NFC", text).casefold())
 
 
 def _named_abroad(cat, name, area, market, locale):
@@ -157,7 +176,8 @@ def _find_abroad(target, cat, area, market, locale):
     if not callable(getattr(cat, "search", None)):
         return None  # only a known link leads there
     for name in list(dict.fromkeys(filter(None, (target["name"], *names(target)))))[:2]:
-        rows = cat.search(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=10))
+        look = getattr(cat, "by_name", None) or cat.search  # its own search by name, without the lists of the area
+        rows = look(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=10))
         if found := next((row for row in rows if _same_abroad(target, row)), None):
             return found
         # A list may leave out the address. The page of a place with this name has it.
@@ -404,6 +424,7 @@ class _BookingComparison:
                     url=matched["url"],
                     id=matched.get("id"),
                     venue=_read_page(matched),
+                    matched=matched,  # a search may already know what the check would read again
                     date=self.args.date,
                     time=getattr(self.args, "time", None),
                     people=self.args.people,
