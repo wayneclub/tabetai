@@ -168,6 +168,15 @@ class VietnamMatchTest(unittest.TestCase):
                 (("Sample Bar - Sky Villas", "259 Điện Biên Phủ, Xuân Hòa"), ("Sample Bar - Điện Biên Phủ", "Sky Villas, 259 Điện Biên Phủ"))):
             self.assertTrue(self.same(there, grab), grab[0])
 
+    def test_a_corner_with_two_doors_is_known_by_its_exact_spot(self):
+        # The search by name gives an exact position and no phone. One side writes the name without the accent.
+        spot = {"lat": 10.78125, "lng": 106.6971}
+        there = {"name": "Sample Dining & Cafe - Pasteur", "address": "1Bis Pasteur, Sài Gòn", "telephone": "+84901000001", "geo": spot, "market": "VN"}
+        grab = {"name": "Sample Dining & Café", "address": "39 Nguyễn Thị Minh Khai", "geo": {**spot, "lat": 10.78145}, "market": "VN"}
+        self.assertTrue(booking_compare._same_abroad(there, grab))
+        self.assertFalse(booking_compare._same_abroad(there, {**grab, "geo": {**spot, "lat": 10.7822}}))
+        self.assertFalse(booking_compare._same_abroad(there, {**grab, "name": "Sample Bistro & Café"}))
+
     def test_another_door_or_another_shop_of_the_building_is_not(self):
         door = "171 Đồng Khởi, Sài Gòn"
         for there, grab in ((("Grand Hotel - Benkay", door), ("Grand Hotel - Hiroba", door)), (("Sample Bar", door), ("Other Bar", door)),

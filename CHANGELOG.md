@@ -34,6 +34,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Naver shows free times for many more restaurants: the party limits are now read from each start time, and a party takes one whole table where tables are sold. When the party is too small or too large, it says so.
 - Grab Dine Out restaurants are found by name faster and at the right branch, in Vietnam also when Grab and Google Maps write the name, phone or address differently.
 - Naver Booking says when a restaurant takes no online booking that day, or up to which day it is open for booking, instead of leaving it unknown.
+- Outside Japan, restaurants match across platforms when only accents in the name differ, such as "Café" and "Cafe".
 - The website's privacy policy now names the restaurant platforms used in each region, the three small services Tabetai runs, and what each of them receives. It also says that a problem report you approve is posted publicly on GitHub.
 - The README, website and llms.txt now list every supported market: 27 countries and regions including Europe (TheFork), Turkey, the United Arab Emirates, Canada, Australia, Malaysia, Vietnam, Indonesia and the Philippines, with the platforms that show free tables in each, plus SevenRooms for a booking link you bring.
 - The website's install box just says to copy the command; the install-statistics note lives in the privacy section.

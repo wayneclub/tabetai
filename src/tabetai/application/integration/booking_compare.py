@@ -147,7 +147,9 @@ def _main_part(a, b, addresses):
 
 
 def _words(text):
-    return re.findall(r"\w+", unicodedata.normalize("NFC", text).casefold())
+    """Words without the accents of Latin letters: "Café" and "Cafe" are one word."""
+    plain = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", unicodedata.normalize("NFD", text.casefold())).replace("đ", "d")
+    return re.findall(r"\w+", unicodedata.normalize("NFC", plain))
 
 
 def _named_abroad(cat, name, area, market, locale):
