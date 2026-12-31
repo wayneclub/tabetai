@@ -82,6 +82,7 @@ class Candidates:
     ayce_mode: str
     primary_name: str
     cuisine_match: Callable
+    price_tier: Callable
     sells_too: Callable
     quality_band: Callable
     matches_slot: Callable
@@ -168,6 +169,8 @@ class _Discovery:
         self.catalog = self.run.catalog
         self.others = self.run.others
         self.plan = plan_recommendation(self.args, self.catalog)
+        assistant = getattr(self.args, "muse_once", False) or self.run.selector or self.run.chosen
+        self.plan = replace(self.plan, prefers_budget=bool(self.args.budget) and not assistant)
         self.shortlist, self.meal = self.plan.shortlist, self.plan.meal
         self.page_limit, self.target_count = self.plan.page_limit, self.plan.target_count
         self.rating_floor = getattr(self.args, "min_rating", None)
@@ -243,7 +246,7 @@ class _Discovery:
         """Listed places just under the usual rating, best first, for when the ones above it are closed."""
         rows = [row for row in self.buffer_rows(self.pool_all)
                 if row["url"] not in known and meal_compatible(row, self.requested_meal) and not built_around(row, self.args)]
-        return sorted(rows, key=self.list_rank)
+        return sorted(rows, key=lambda row: (self.price_tier(row), self.list_rank(row)))
 
     def thresholds(self):
         return {
@@ -291,6 +294,7 @@ class _Discovery:
             for r in self.unseen(rows)
             if strong(r)
             and intent.matches(r)
+            and self.price_tier(r) == 0
             and self.qualified([r], self.rating_floor or 0, self.reviews_floor or 0)
             and meal_compatible(r, self.requested_meal)
         ]
@@ -324,6 +328,12 @@ class _Discovery:
         if self.wants_room and self.args.area and not self.run.chosen and getattr(self.catalog, "filters_rooms", False):
             rooms = self.reader.background(self.catalog.search, replace(self.discovery_query, private_room=True, pages=1, limit=20))
 
+        within = None
+        if self.plan.prefers_budget and self.args.area and getattr(self.catalog, "filters_prices", False):
+            # The best-rated places of a dear area fill every page, so the ones within the budget are asked for too.
+            within = self.reader.background(self.catalog.search, replace(
+                self.discovery_query, listed_within=self.plan.budget, meal=self.plan.meal, pages=2, limit=40))
+
         self.pool_all, self.page_history, self.direction, self.regional_rows, self.regional = discover_with_region(
             self.catalog,
             self.discovery_query,
@@ -342,6 +352,14 @@ class _Discovery:
             with_room = rooms.result() if rooms else []
         except (OSError, ValueError):
             with_room = []
+        try:
+            affordable = within.result() if within else []
+        except (OSError, ValueError):
+            affordable = []
+        for r in affordable:
+            if r["url"] not in known:
+                known[r["url"]] = r
+                self.pool_all.append(r)
         for r in with_room:
             if r["url"] not in known:
                 known[r["url"]] = r
@@ -479,6 +497,7 @@ class _Discovery:
         self.threshold, self.reviews_threshold, self.pool = self.base_rating, self.base_reviews, []
         for th, rv in self.ladder:
             self.pool = self.qualified(self.pool_all, th, rv)
+            fitting = [r for r in self.pool if self.fits_budget(r)]
             self.threshold, self.reviews_threshold = th, rv
             # AYCE-only: food-AYCE places rate lower; keep relaxing until the
             # pool holds enough AYCE candidates, else the hard filter starves
@@ -491,6 +510,7 @@ class _Discovery:
             )
             if (
                 len(self.pool) >= min(self.target_count, len(self.pool_all))
+                and len(fitting) >= min(self.args.limit, len(self.pool_all))
                 and (self.ayce_mode != "only" or _ayce_pot >= self.target_count)
             ):
                 break
@@ -552,12 +572,12 @@ class _Discovery:
         return seat_rank(row, self.matches_slot(row)) if not getattr(self.args, "now", False) else int(not self.matches_slot(row))
 
     def wishes_missed(self, row):
-        """Whether a requested private room is unconfirmed."""
-        return int(self.wants_room and not row.get("room_listed"))
+        """How many of the budget and the private room the list does not show for a place."""
+        return min(1, self.price_tier(row)) + (self.wants_room and not row.get("room_listed"))
 
     def asked_first(self):
-        """Prioritize places listing a requested private room."""
-        if self.wants_room:
+        """What the list already says about the budget and private rooms decides whose pages are read."""
+        if self.plan.prefers_budget or self.wants_room:
             self.pool.sort(key=self.wishes_missed)
 
     def spread_branches(self):
@@ -590,7 +610,7 @@ class _Discovery:
                 (
                     row
                     for row in self.watch_pool
-                    if "excellent" in _quality_tags(row) and row in self.pool
+                    if "excellent" in _quality_tags(row) and row in self.pool and self.fits_budget(row)
                 ),
                 None,
             )
@@ -610,6 +630,20 @@ class _Discovery:
         if self.threshold_relaxed:
             self.pool.sort(key=lambda row: self.quality_band(row) == "local_alternative")
             self.asked_first()
+
+    def price_tier(self, row, course=None):
+        """0 within the named budget. A cake shop or a bar is no cheap meal: it follows places up to double."""
+        tier = self.plan.price_tier(row, course)
+        return max(2, tier) if self.plan.prefers_budget and (self.only_sweets(row) or self.only_drinks(row)) else tier
+
+    def only_drinks(self, row):
+        """A bar, when the user named no food."""
+        labels = _genre_tokens(row)
+        return bool(labels) and cuisine_id(labels[0]) in ("bar", "wine_bar", "beer_bar") and not (
+            self.args.genre or getattr(self.args, "dish", None) or getattr(self.args, "keyword", None))
+
+    def fits_budget(self, row):
+        return self.price_tier(row) == 0
 
     def only_sweets(self, row):
         """A bakery or cake shop, and in the evening a cafe, when the user named no food and it is time for a meal."""
@@ -633,7 +667,9 @@ class _Discovery:
         other = int(other) + (3 if self.only_sweets(r) else 0)  # after every meal place, whichever platform lists it
         # Only these are likely to pass the all-you-can-eat check, so they are read first.
         buffet = self.ayce_mode == "only" and not (r.get("_ayce_candidate") or _is_ayce(r.get("name")))
-        return buffet, r.get("dish_rank", NO_DISH), int(other), self.wants_room and not r.get("room_listed"), self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
+        budget = self.price_tier(r)
+        # Another cuisine within the budget does not replace the asked one a little over it.
+        return max(1, budget), buffet, r.get("dish_rank", NO_DISH), int(other), budget, self.wants_room and not r.get("room_listed"), self.slot_rank(r) if self.args.date else 0, self.food_tier(r)
 
     def mix(self, rows):
         if not self.others or self.run.chosen:
@@ -680,7 +716,7 @@ class _Discovery:
                 places + rivals,
                 lambda r: r,
                 lambda r: best if r.get("rival") else -self.list_rank(r),
-                lambda r: (False, 0, 0, False, False, False) if r.get("rival") else self.tier(r),
+                lambda r: (1, False, 0, 0, 0, False, False, False) if r.get("rival") else self.tier(r),
                 self.args.limit,
             )
             for r in order[: self.args.limit]:
@@ -757,7 +793,7 @@ class _Discovery:
                         primary, options = (
                             [r for r in rows if not built_around(r, self.args)] for rows in (primary, options)
                         )
-                    self.pool = sorted(likely_rows(primary, options), key=lambda r: r.get("dish_rank", NO_DISH))
+                    self.pool = sorted(likely_rows(primary, options), key=lambda r: (self.price_tier(r), r.get("dish_rank", NO_DISH)))
                     if self.ranks_ten and self.rating_floor is None:
                         rated = [r for r in self.pool if (r.get("rating") or 0) >= 3.0 or r.get("diet_listed")]
                         self.pool = rated if len(rated) >= self.args.limit else self.pool
@@ -776,7 +812,7 @@ class _Discovery:
                         self.pool += [
                             {**r, "category_unclear": True}
                             for r in sorted(
-                                unclear.values(), key=lambda r: (self.direction.nearness(r), self.list_rank(r))
+                                unclear.values(), key=lambda r: (self.price_tier(r), self.direction.nearness(r), self.list_rank(r))
                             )
                         ]
                         self.regional["unclear"] = len(unclear)
@@ -803,7 +839,7 @@ class _Discovery:
                     self.regional["prefetch"] = {"started": started, "matched": len(self.speculative)}
                     self.selection_time = time.monotonic() - start
             else:
-                primary = [r for r in self.pool if meal_compatible(r, self.requested_meal)]
+                primary = sorted((r for r in self.pool if meal_compatible(r, self.requested_meal)), key=self.price_tier)
                 self.pool = compose(primary, options, self.args.limit, accepted)
             self.regional.update(eligible=len(options), primary_candidates=len(primary))
             if any(r.get("regional_dish") for r in self.pool) and not any(r.get("reputation") for r in self.pool):
@@ -825,6 +861,7 @@ class _Discovery:
                 for row in self.pool[self.plan.candidate_count :]
                 if row.get("unrated")
                 and self.others.lists_times(row["provider"])
+                and self.price_tier(row) == 0
                 and self.cuisine_match(row)
             ][:SLOT_PROBES]
         # Tiny vacancy reads overlap the detail pages. They confirm slots that the
@@ -884,7 +921,7 @@ class _Discovery:
             for self.threshold, self.reviews_threshold in self.ladder:
                 level = sorted(
                     (r for r in self.qualified(self.pool_all, self.threshold, self.reviews_threshold) if r not in checked),
-                    key=self.list_rank,
+                    key=lambda r: (self.price_tier(r), self.list_rank(r)),
                 )[: 30 - len(checked)]
                 if extra_seats and not checked:
                     # Reserve probes for independent listings without relaxing the exact slot.
@@ -1027,6 +1064,7 @@ class _Discovery:
             ayce_mode=self.ayce_mode,
             primary_name=self.primary_name,
             cuisine_match=self.cuisine_match,
+            price_tier=self.price_tier,
             sells_too=self.sells_too,
             quality_band=self.quality_band,
             matches_slot=self.matches_slot,

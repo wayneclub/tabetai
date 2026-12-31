@@ -206,11 +206,14 @@ class FifthProviderTest(Search):
             found = self.search(self.STRONG, Seller("fifth", *poor), scales={"tabelog": (3.4, 4.1), "fifth": (3.0, 4.8)})
             self.assertEqual([r["provider"] for r in found], ["tabelog", "tabelog", "tabelog", "fifth", "tabelog"], price)
 
-    def test_a_price_over_the_budget_does_not_move_a_place(self):
+    def test_prices_move_a_place_only_when_the_user_named_a_budget(self):
         rows = [dict(r, budget_lunch="JPY 900") for r in self.WEAK]
-        found = [self.search(rows, Seller("fifth", *(dict(r, budget_lunch=f"JPY {price:,}", budget_lunch_low=price) for r in self.GOOD)),
-                             budget=1000) for price in (900, 9000)]
-        self.assertEqual(*([r["url"] for r in slate] for slate in found))
+        def slate(price, **asked):
+            sold = (dict(r, budget_lunch=f"JPY {price:,}", budget_lunch_low=price) for r in self.GOOD)
+            return self.search(rows, Seller("fifth", *sold), **asked)
+        self.assertEqual(*([r["url"] for r in slate(price)] for price in (900, 9000)))
+        self.assertEqual({r["provider"] for r in slate(9000, budget=1000)}, {"tabelog"})
+        self.assertEqual({r["provider"] for r in slate(9000, budget=10000)}, {"tabelog", "fifth"})
 
     def test_registration_order_changes_nothing(self):
         sellers = [("x", self.GOOD[:3]), ("y", self.GOOD[:3]), ("z", [{}, {}])]

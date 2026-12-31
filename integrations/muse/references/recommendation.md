@@ -142,7 +142,7 @@ Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy
 - Every place rated 3.0 or more can be chosen in the two-command flow. 3.4 with 80 reviews
   only affects the order. The ordinary command starts at 3.5 with 100 reviews and loosens in steps.
 - An explicit minimum is never lowered. Show fewer than five when fewer qualify.
-- Budget never reorders. Prefer `budget_status` `within`; name the price of `over`.
+- A named budget puts places within it first. Name the price of any `budget_status` `over`.
 - To explain a rank, use `score_breakdown` and `score_weights`. Keep the order and weights.
 - Prices, courses and seats can change. The official booking page has the final word.
 - Unknown seats are not full seats. `requested_slot` separates exact, near and unknown times.

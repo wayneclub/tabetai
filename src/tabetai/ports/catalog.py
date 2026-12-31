@@ -40,6 +40,7 @@ class SearchQuery:
     budget_max: int | None = None
     meal: str | None = None
     private_room: bool = False
+    listed_within: int | None = None  # only places whose listed price for `meal` stays under this, where `filters_prices`
     non_smoking: bool | None = None
     counter: bool = False
     kid_friendly: bool = False

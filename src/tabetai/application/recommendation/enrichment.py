@@ -50,6 +50,7 @@ from .candidates import Candidates, order_candidates, group, seat_rank
 from .plan import Run, is_preview
 
 
+OVER_BUDGET_SPARES = 2  # places read in one more round when a page shows only dearer courses
 SLOT_WAIT_S = 1.0  # for seat calendars, after the detail pages have arrived
 SEATS_S = 2.0  # for seats still missing once the pages are read. The lookups start with the lists, long before
 DATES_S = 2.5  # for the map's hours of the asked day. The lookups start with the detail pages
@@ -406,12 +407,18 @@ class _Enrichment:
         """Of one restaurant's pages: a confirmed seat first, then the main platform."""
         return bool(self.args.date and self.candidates.matches_slot(row)), not row.get("unrated")
 
+    def _over_budget(self, items):
+        """Only the page shows that a place has no course within the budget."""
+        if not self.plan.prefers_budget or not self.pool[0].get("reputation"):
+            return 0
+        return min(OVER_BUDGET_SPARES, sum(self.candidates.price_tier(x[0], x[2]) > self.candidates.price_tier(x[0]) for x in items))
+
     def _start_spares(self, items, tried, failed):
-        """Begin the reads that will replace repeated or closed places, while the seats load."""
+        """Begin the reads that will replace repeated, closed or dearer places, while the seats load."""
         items = [x for x in items if not self.candidates.direction or meal_compatible(x[0], self.candidates.requested_meal, x[1])]
         kept = [x for x in items if not self._shut(*x[:2])]
         repeated = len(items) - len(distinct(kept, prefer=self._prefer, shown=self.shown))
-        spare = self._spares(repeated, tried, failed)
+        spare = self._spares(self._over_budget(items) + repeated, tried, failed)
         self.candidates.read_slots(spare)
         for r in spare:
             self.reader.start(r)
@@ -479,6 +486,12 @@ class _Enrichment:
                 if not self._ayce_fits(r, info):
                     continue
                 self.enriched.append(self._assess(r, info))
+            if self.plan.prefers_budget and self.candidates.ayce_mode == "any":
+                spare = self._read_spares(self._over_budget(self.enriched), tried, failed)
+                self.candidate_count += len(spare)
+                self.candidates.learn(spare)
+                self.enriched += [self._assess(r, info) for r, info in spare
+                                  if not self.candidates.direction or meal_compatible(r, self.candidates.requested_meal, info)]
             if not self.run.chosen:
                 self._learn_dates(self.enriched)
                 found = len(self.enriched)
@@ -633,6 +646,7 @@ class _Enrichment:
                 lambda x: x[4],
                 lambda x: (
                     bool(x[1].get("_enrich_failed")),
+                    self.candidates.price_tier(x[0], x[2]),
                     self.misses_diet(x),
                     not self.candidates.cuisine_match(x[0]) or self.candidates.sells_too(x[0]),
                     self.unasked(x),
@@ -648,7 +662,7 @@ class _Enrichment:
                     bool(x[0].get("regional_dish")),
                     0 if self.candidates.cuisine_match(x[0]) else 1,
                     self.misses_diet(x),
-                    room,
+                    min(1, self.candidates.price_tier(x[0], x[2])) + room,
                     self.candidates.quality_band(x[0]) == "local_alternative",
                     no_dish,
                     self.seat_order(x),

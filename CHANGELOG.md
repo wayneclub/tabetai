@@ -29,7 +29,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Every platform's card has the same header: name, original sign, area, one cuisine and the price, then rating, reviews, heat and average spend.
 - Dish names, options, areas and cuisines are translated too, with the original dish name below.
 - A budget search now says which places have a known price inside the budget, over it, or no known price. A place without a price is no longer treated as fitting.
-- Prices no longer change the order of recommendations, because platforms show them unevenly. With a budget, the assistant picks from the places that fit.
+- Prices change the order of recommendations only when you name a budget. Then places within it come first, and dearer ones only fill the places left.
 
 ### Fixed
 

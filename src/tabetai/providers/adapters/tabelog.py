@@ -136,6 +136,10 @@ _GENRES = {
 }
 
 
+# `LstCosT`, the highest usual spend in the site's own steps
+_PRICE_STEPS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 8000, 8: 10000, 9: 15000, 10: 20000, 11: 30000}
+
+
 def _search_filters(args):
     params = {}
     if getattr(args, "sort", None) == "rating":
@@ -165,6 +169,9 @@ def _search_filters(args):
         params["ChkTabehoudai"] = "1"
     if getattr(args, "private_room", False):
         params["ChkRoom"] = "1"
+    steps = [code for code, top in _PRICE_STEPS.items() if top <= (getattr(args, "listed_within", None) or 0)]
+    if steps:
+        params.update(RdoCosTp="1" if getattr(args, "meal", None) == "lunch" else "2", LstCosT=str(steps[-1]))
     return apath, params
 
 
@@ -800,6 +807,7 @@ class TabelogCatalog:
     list_names_inexact = True
     filters_ayce = True  # `ayce_food` lists only places marked 食べ放題
     filters_rooms = True  # `private_room` lists only places marked 個室
+    filters_prices = True  # `listed_within` lists only places whose usual spend stays under an amount
     search_matches_names = True  # only shops whose name or text has the word
 
     def __init__(self, search_fn=search, detail_fn=detail, card_fn=card, gallery_fn=gallery):

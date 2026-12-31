@@ -25,7 +25,17 @@ Adjustments after the sum:
 - Places without online booking lose 12.
 - An allergy adds a warning only.
 
-A budget changes neither the score nor the order, and it removes no place. Each candidate carries `budget_status` (`within`, `over`
+Without a budget, prices change nothing. With one, the score stays the same and no place is removed. What happens next depends on who chooses:
+
+- The assistant chooses: the list order stays, and it prefers the places within the budget.
+- The program chooses (`recommend` alone, `prefers_budget` in `plan.py`): places within the budget come first, then unknown prices
+  and up to double, then the rest by how far over they are. A place whose page shows only dearer courses counts by its cheapest
+  course, and up to two more places are read, so one that fits can take the card.
+  Lower ratings are tried before dearer places. On Tabelog one more list holds only places within the budget (`listed_within`),
+  because the best-rated places of a dear area fill every page. When the user named no food, cake shops, bakeries and bars
+  follow the places up to double: they are no cheap meal.
+
+Each candidate carries `budget_status` (`within`, `over`
 or `unknown`) and, when known, `budget_price` in the local currency. The assistant prefers the places within it when it chooses.
 A band that only starts at the budget, 5,000 to 5,999 for 5,000, is over it.
 
@@ -57,7 +67,7 @@ and the user set no minimum rating or review count.
    (`exact_point`). It is then measured from there with the position on each platform's page, for the
    places whose pages were read. For a district it is neutral for all. The other parts keep
    their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.
-2. Cuisine and the requested time come first, as tiers. Score never crosses a tier.
+2. A budget the user named (when the program chooses), cuisine and the requested time come first, as tiers. Score never crosses a tier.
    Within the time tier (`seat_rank`), a confirmed seat leads, but a place rated under 3.3 with a seat
    stays behind one rated 3.5 or more whose seats are unread. Many of the best bars take no bookings
    online. A search for right now keeps confirmed seats first.

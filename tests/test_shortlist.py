@@ -274,8 +274,10 @@ class PlanningTest(unittest.TestCase):
     def test_dinner_discovery_uses_dinner_budget(self):
         args = Namespace(meal=None, time="19:00", budget=3000, limit=5)
         plan = plan_recommendation(args, tabelog.create_catalog())
-        self.assertFalse(plan.near_budget({"budget_lunch_low": 1000, "budget_dinner": "JPY 9,000"}))
-        self.assertTrue(plan.near_budget({"budget_lunch_low": 10000, "budget_dinner": "JPY 4,000"}))
+        dear, near, fits = ({"budget_lunch_low": lunch, "budget_dinner": dinner}
+                            for lunch, dinner in ((1000, "JPY 9,000"), (10000, "JPY 4,000"), (10000, "JPY 2,000")))
+        self.assertEqual([plan.budget_rank(row) for row in (dear, near, fits)], [3, 1, 0])
+        self.assertEqual([plan.price_tier(row) for row in (dear, near, fits)], [0, 0, 0])  # the assistant chooses, or no budget
 
     def test_fallback_changes_evidence_without_adding_backup_cards(self):
         args = Namespace(meal=None, time=None, budget=None, limit=5, prefer="vegetarian")

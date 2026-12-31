@@ -82,18 +82,20 @@ def discover_pages(catalog, query, plan, filter_rows, *, require_menu_filter=Fal
         eligible = filter_rows(venues.values())
         exact = sum(classify_slot([row], query.vacancy_time)[0] == "available"
                     for row in eligible) if query.vacancy_date else None
+        fitting = sum(plan.price_tier(row) == 0 for row in eligible)
         history.append({"page": page, "received": len(batch), "unique": len(venues),
-                        "eligible": len(eligible), "matching_slots": exact})
+                        "eligible": len(eligible), "within_budget": fitting, "matching_slots": exact})
         if failed:
             history[-1]["failed_lists"] = failed
         buffered = buffer_rows(venues.values()) if buffer_rows else eligible
         history[-1]["within_tolerance"] = len(buffered)
         reason = None
-        if not require_menu_filter and len(eligible) >= plan.candidate_count:
+        if not require_menu_filter and len(eligible) >= plan.candidate_count and fitting >= plan.output_count:
             reason = "enough_matches"
         elif not active:
             reason = "last_page"
-        elif not require_menu_filter and len(buffered) >= plan.candidate_count:
+        elif (not require_menu_filter and len(buffered) >= plan.candidate_count
+              and sum(plan.price_tier(row) == 0 for row in buffered) >= plan.output_count):
             reason = "within_tolerance"
         elif page == plan.page_limit:
             reason = "page_limit"

@@ -25,6 +25,7 @@ class RecommendationPlan:
     visit: tuple = (None, None, None)  # day, time and party size
     dishes_decide: bool = False  # only a menu can prove what was asked for
     market: str | None = None
+    prefers_budget: bool = False  # the user named a budget and no assistant chooses: places within it come first
 
     def discovery_query(self, args, catalog):
         """Keep broad discovery for catalogs that apply preferences during ranking."""
@@ -73,10 +74,9 @@ class RecommendationPlan:
         price = _likely_price(row, self.meal, self.budget, getattr(self, "market", None))
         return bool(self.budget and price is not None and price > self.budget)
 
-    def near_budget(self, row):
-        """Enough plausible prices to stop paging. Not a filter for restaurants."""
-        price = _likely_price(row, self.meal, self.budget and 2 * self.budget, getattr(self, "market", None))
-        return not self.budget or (price is not None and price <= self.budget * 2)
+    def price_tier(self, row, course=None):
+        """`budget_rank` where the program chooses. 0 for all places without a budget, or when the assistant chooses."""
+        return self.budget_rank(row, course) if self.prefers_budget else 0
 
     def can_defer_menu(self, row, info):
         return (

@@ -26,11 +26,11 @@ class CourseBudgetTest(Search):
         self.read += other.read
         return [r["name"] for r in found]
 
-    def test_expensive_course_does_not_replace_a_ranked_venue(self):
+    def test_the_next_place_that_fits_replaces_it(self):
         names = self.dinner({"本店舗0": course(13200)})
         self.assertEqual(len(names), 5)
-        self.assertEqual(names, self.dinner({}))
-        self.assertEqual(len(self.read), 5)
+        self.assertNotIn("本店舗0", names)
+        self.assertEqual(len(self.read), 6)
 
     def test_nothing_more_is_read_when_the_courses_fit_or_no_budget_is_set(self):
         self.dinner({})
@@ -38,10 +38,10 @@ class CourseBudgetTest(Search):
         self.dinner({"本店舗0": course(13200)}, budget=None)
         self.assertEqual(len(self.read), 5)
 
-    def test_no_price_only_spares_when_every_course_exceeds_the_budget(self):
+    def test_it_stays_when_nothing_else_fits_and_few_more_pages_are_read(self):
         names = self.dinner({r["name"]: course(13200) for r in self.SHOPS})
         self.assertEqual(len(names), 5)
-        self.assertEqual(len(self.read), 5)
+        self.assertEqual(len(self.read), 7)
 
     def test_rank_uses_the_course_but_not_one_dish_from_the_menu(self):
         plan = SimpleNamespace(budget=8000, meal="dinner")
