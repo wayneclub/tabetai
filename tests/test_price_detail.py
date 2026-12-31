@@ -19,7 +19,7 @@ class DetailPrices(TestCase):
             price = _assessment_price({}, "lunch", course, amount)
             self.assertIsNone(price)
             self.assertEqual(_score_parts({}, args, price, ctx), _score_parts({}, args, None, ctx))
-            self.assertNotEqual(_score_parts({}, args, amount, ctx)["price_value"],
+            self.assertEqual(_score_parts({}, args, amount, ctx)["price_value"],
                                 _score_parts({}, args, price, ctx)["price_value"])
             self.assertEqual(course["price_jpy"], amount)
             self.assertEqual(_assessment_price(dict(budget_lunch_low=2400), "lunch", course, amount), 2400)

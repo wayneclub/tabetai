@@ -244,8 +244,8 @@ def _score_ctx(pool, meal="lunch"):
             "price_median": median, "prices": prices}
 
 
-# Value-first: Bayesian rating 35% + value 20% (price advantage 70% + rating
-# quality 30%; not simply cheapest-wins). Bookable slot is only 5%, and unknown
+# Bayesian rating 35% + value 20% (neutral baseline 70% + rating
+# quality 30%). Bookable slot is only 5%, and unknown
 # availability gets a neutral 0.5 instead of a penalty (unknown is not "full";
 # confirm on the Japanese site after picking). The view bonus is outside the
 # weights: +2 only when the user explicitly asks for a view/night view
@@ -264,7 +264,7 @@ def _clamp01(x): return max(0.0, min(1.0, x))
 def _score_parts(r, args, price=None, ctx=None, info=None):
     """Each component normalized to 0-1 (missing data = neutral 0.5, never
     invented), fixed weights summed x100: Bayesian rating .35 / log reviews .10 /
-    recent reviews .10 / value .20 (price advantage .7 + rating quality .3) /
+    recent reviews .10 / value .20 (neutral baseline .7 + rating quality .3) /
     distance decay .05 / bookable slot .05 (unknown availability neutral 0.5) /
     meal match .05 / cuisine match .05 / badges .05."""
     import math
@@ -278,30 +278,9 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     if evidence := r.get("reputation"):
         parts.update(bayes_rating=evidence["quality"], reviews_log=evidence["volume"])
         parts["recent_reviews"] = 0.5  # sampled on one platform only, so it cannot compare them
-    p = price if price is not None else _usual_price(r, _query_meal(args))
-    prices = ctx.get("prices") or []
-    if p and prices:
-        pct = sum(1 for x in prices if x < p) / len(prices)  # price percentile (higher = pricier)
-        value = 1 - pct
-    elif p and ctx.get("price_median"):
-        value = _clamp01(1.25 - 0.5 * (p / ctx["price_median"]))
-    else:
-        value = 0.5
-    if args.budget:
-        # A displayed lower bound cannot prove that the visit fits.
-        assessed = p
-        if price is None:
-            spend = listing_spend(r, _query_meal(args), getattr(args, "market", None))
-            if spend is not None:
-                assessed = spend.budget_price(args.budget)
-        fit = (1.0 if assessed and assessed <= args.budget else
-               max(0.0, 1 - 2 * (assessed - args.budget) / args.budget) if assessed else 0.2)
-        value = 0.8 * fit + 0.2 * value
-    # value is not cheapest-wins: price advantage 70% + Bayesian rating quality 30%
-    if evidence and not evidence.get("rating") and not args.budget:
-        # Low price alone does not prove value, so it counts half. A ceiling would tie whole platforms.
-        value = min(value, 0.5 + (value - 0.5) / 2)
-    parts["price_value"] = _clamp01(0.7 * value + 0.3 * parts["bayes_rating"])
+    # Hold the former price contribution at its missing-data baseline.
+    # Keep the original rating contribution and score scale for existing clients.
+    parts["price_value"] = 0.7 * 0.5 + 0.3 * parts["bayes_rating"]
     # Between platforms only `from_place_m` compares. The metres in a Tabelog label lead to any station.
     d = r.get("from_place_m") if r.get("reputation") else _dist(r)
     parts["distance"] = math.exp(-max(1, round(d/80)) / 10) if d is not None else 0.5

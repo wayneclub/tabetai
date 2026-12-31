@@ -6,7 +6,7 @@ import sys
 from tabetai.application import recommendation
 from tabetai.application.recommendation import candidates, enrichment
 from tabetai.domain.discovery_rank import diversify
-from tabetai.domain.ranking import _score, _usual_price
+from tabetai.domain.ranking import _assessment_price, _score, _usual_price
 
 if __package__:
     from .market_price import normalize_price
@@ -138,7 +138,7 @@ def instrument():
                 if mode == "base":
                     return score(x)
                 r = row(x)
-                p = enrichment._assessment_price(r, state["meal"], x[2], x[3])
+                p = _assessment_price(r, state["meal"], x[2], x[3])
                 if p is None:
                     p = _usual_price(r, state["meal"])
                 return round(score(x) - component(r, p, state["old"], "strict")

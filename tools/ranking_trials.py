@@ -6,7 +6,7 @@ from collections import Counter
 from tabetai.application import recommendation
 from tabetai.application.recommendation import candidates, enrichment
 from tabetai.domain.discovery_rank import diversify, reputation
-from tabetai.domain.ranking import _genre_tokens, _score, _score_ctx
+from tabetai.domain.ranking import _assessment_price, _genre_tokens, _score, _score_ctx
 
 FLOORS = (100, 50, 20, 0)
 STEPS = (6, 3, 1, 0)
@@ -170,7 +170,7 @@ def adjusted_points(slate, alternate, args):
         ref = refs.get(row["url"])
         if not ref or ref == row.get("reputation"):
             return original
-        price = enrichment._assessment_price(row, slate.plan.meal, course, price)
+        price = _assessment_price(row, slate.plan.meal, course, price)
         revised = dict(row, reputation=ref)
         delta = (_score(revised, args, price, slate.ctx, info)
                  - _score(row, args, price, slate.ctx, info))

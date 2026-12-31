@@ -118,7 +118,7 @@ class MarketPriceTests(TestCase):
         self.assertEqual(parts("JPY 1,000+"), parts(None))
         self.assertEqual(parts("JPY 1,000 - JPY 3,000"), parts(None))
         self.assertEqual(parts("≤JPY 2,000")[0], 0)
-        self.assertGreater(parts("JPY 2,000")[1], parts(None)[1])
+        self.assertEqual(parts("JPY 2,000")[1], parts(None)[1])
 
     def test_search_keeps_unknown_and_overlapping_prices(self):
         from types import SimpleNamespace

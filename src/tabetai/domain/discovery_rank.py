@@ -75,7 +75,6 @@ def tie_key(row):
         any(row.get(key) for key in keys)
         for keys in (
             ("rating", "source_rating"),
-            ("budget_lunch", "budget_dinner"),
             ("hero_photo_url", "photo_url"),
         )
     )

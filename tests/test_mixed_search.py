@@ -73,9 +73,11 @@ class TieTest(TestCase):
 
     def test_known_facts_lead_equal_scores(self):
         bare = dict(provider="a", name="甲", url="a", area_genre="駅 / 鮨")
-        for fact in ({"hero_photo_url": "p"}, {"budget_dinner": "JPY 3,000"}, {"source_rating": 4}):
+        for fact in ({"hero_photo_url": "p"}, {"source_rating": 4}):
             for name in ("乙", "丙", "丁"):
                 self.assertEqual(self.order([bare, dict(bare, provider="b", name=name, url="b", **fact)])[0], "b")
+        rows = [dict(bare, provider="b", name=name, url=name) for name in ("乙", "丙", "丁")]
+        self.assertEqual(self.order(rows), self.order([dict(r, budget_dinner="JPY 3,000") if r["url"] == "丁" else r for r in rows]))
 
 
 def listed(i, rating=3.6, reviews=200, genre="鮨", **more):
@@ -198,16 +200,17 @@ class FifthProviderTest(Search):
         self.assertTrue(found)
         self.assertTrue(all(r["provider"] == "other" and "19:00" in r["available_times"] for r in found))
 
-    def test_it_gets_no_place_that_it_does_not_earn(self):
-        poor = [{"rating": 2.0, "reviews": 900, "budget_lunch": "JPY 90,000", "budget_lunch_low": 90000}] * 8
-        found = self.search(self.STRONG, Seller("fifth", *poor), scales={"tabelog": (3.4, 4.1), "fifth": (3.0, 4.8)})
-        self.assertEqual({r["provider"] for r in found}, {"tabelog"})
+    def test_a_poor_platform_gets_one_place_for_variety_at_most_whatever_it_costs(self):
+        for price in (500, 90000):
+            poor = [{"rating": 2.0, "reviews": 900, "budget_lunch": f"JPY {price:,}", "budget_lunch_low": price}] * 8
+            found = self.search(self.STRONG, Seller("fifth", *poor), scales={"tabelog": (3.4, 4.1), "fifth": (3.0, 4.8)})
+            self.assertEqual([r["provider"] for r in found], ["tabelog", "tabelog", "tabelog", "fifth", "tabelog"], price)
 
-    def test_it_cannot_pass_a_better_tier(self):
+    def test_a_price_over_the_budget_does_not_move_a_place(self):
         rows = [dict(r, budget_lunch="JPY 900") for r in self.WEAK]
-        over = [dict(r, budget_lunch="JPY 9,000", budget_lunch_low=9000) for r in self.GOOD]
-        found = self.search(rows, Seller("fifth", *over), budget=1000)
-        self.assertEqual({r["provider"] for r in found}, {"tabelog"})
+        found = [self.search(rows, Seller("fifth", *(dict(r, budget_lunch=f"JPY {price:,}", budget_lunch_low=price) for r in self.GOOD)),
+                             budget=1000) for price in (900, 9000)]
+        self.assertEqual(*([r["url"] for r in slate] for slate in found))
 
     def test_registration_order_changes_nothing(self):
         sellers = [("x", self.GOOD[:3]), ("y", self.GOOD[:3]), ("z", [{}, {}])]

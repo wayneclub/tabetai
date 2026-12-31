@@ -32,14 +32,14 @@ class BudgetTextTest(TestCase):
         self.assertEqual(filter_budget_range([both], budget_max=5000, meal="dinner"), [])
         self.assertEqual(filter_budget_range([both], budget_max=5000, meal="lunch"), [both])
 
-    def test_a_dear_dinner_only_place_does_not_pass_as_unpriced(self):
+    def test_dinner_prices_do_not_change_scores(self):
         dinner_only = {"budget_dinner": "JPY 50,000 - JPY 59,999"}
         rows = [dinner_only, *({"budget_lunch_low": p} for p in (2000, 5000, 9000))]
         ctx = _score_ctx(rows, "lunch")
         args = Namespace(meal=None, time=None, budget=None, genre=None)
         value = [_score_parts(r, args, ctx=ctx)["price_value"] for r in (*rows, {})]
         self.assertEqual(min(value), value[0])
-        self.assertGreater(value[4], value[0])  # a place that shows no price at all stays neutral
+        self.assertEqual(len(set(value)), 1)
         # A dinner price does not say what lunch costs, so it settles no lunch budget.
         self.assertIsNone(_meal_budget_low(dinner_only, "lunch"))
 

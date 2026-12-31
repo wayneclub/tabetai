@@ -8,7 +8,7 @@ the result with these and never change it.
 | Part | Weight | Calculation |
 | --- | --- | --- |
 | Weighted rating | 35% | `v/(v+100)*R + 100/(v+100)*C`; v reviews, R rating, C pool mean. Few reviews move toward the mean |
-| Value | 20% | 70% price advantage, 30% rating quality. Not "cheapest wins". In a mixed search without a budget, a low price counts half for a place without a rating. A place that shows a price for the other meal only is compared by that one |
+| Value | 20% | A fixed 0.5 for 70% of it, rating quality for 30%. Prices never change a score: platforms show them unevenly, and a steak house and a snack bar have no common price |
 | Review count | 10% | Log scale, so large places do not dominate |
 | Sampled reviews | 10% | Mean of sampled ratings; 0.5 when unavailable. The choice waits at most 0.5 s for older review pages. When the first Tabelog list page already has 10 useful recent reviews, it does not wait for page 3. Page 3 is still read when the dates ask for it, and it is used if it has already arrived |
 | Bookable slot | 5% | Requested slot 1.0, other slots 0.4, unknown 0.5 |
@@ -25,11 +25,9 @@ Adjustments after the sum:
 - Places without online booking lose 12.
 - An allergy adds a warning only.
 
-With a budget, places within it come first, then unknown prices and up to double,
-then the rest by how far over they are. A band that only starts at the budget, 5,000 to 5,999 for 5,000, is over it.
-None are removed. In a mixed search, a place whose page
-shows only courses over the budget ranks by its cheapest course, not by the usual spend in the list.
-Up to two more places are then read, so one that fits can take the card.
+A budget changes neither the score nor the order, and it removes no place. Each candidate carries `budget_status` (`within`, `over`
+or `unknown`) and, when known, `budget_price` in the local currency. The assistant prefers the places within it when it chooses.
+A band that only starts at the budget, 5,000 to 5,999 for 5,000, is over it.
 
 ## Awards
 
@@ -59,7 +57,7 @@ and the user set no minimum rating or review count.
    (`exact_point`). It is then measured from there with the position on each platform's page, for the
    places whose pages were read. For a district it is neutral for all. The other parts keep
    their weights. The summary has `reputation` with the raw rating, and no `weighted_rating`.
-2. Budget, cuisine and the requested time come first, as tiers. Score never crosses a tier.
+2. Cuisine and the requested time come first, as tiers. Score never crosses a tier.
    Within the time tier (`seat_rank`), a confirmed seat leads, but a place rated under 3.3 with a seat
    stays behind one rated 3.5 or more whose seats are unread. Many of the best bars take no bookings
    online. A search for right now keeps confirmed seats first.
@@ -70,7 +68,7 @@ and the user set no minimum rating or review count.
    the same platform 6 points (at most 18) and from the same cuisine 4 (at most 8). A clearly
    better place still wins, so five cards may all come from one platform. The words of each
    platform for one cuisine count as one (`domain/cuisines.py`).
-4. `tie_key` settles equal scores: more known facts first (rating, price, photo), then a hash of
+4. `tie_key` settles equal scores: more known facts first (rating, photo), then a hash of
    the name. Provider order, arrival order and list position never decide. A list may start with
    an advertisement.
 5. A rating or position that only the restaurant's page shows counts once the page is read. It is measured

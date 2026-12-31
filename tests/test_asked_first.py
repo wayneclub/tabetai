@@ -1,4 +1,4 @@
-"""What the user asked for comes first: the dish, a private room, the budget. Unknown is not a refusal."""
+"""What the user asked for comes first: the dish, a private room, a free table. Unknown is not a refusal."""
 import sys
 import unittest
 from pathlib import Path
@@ -58,7 +58,7 @@ class PrivateRoomTest(Search):
         self.assertEqual(found[:2], ["本店舗4", "本店舗20"])
         self.assertNotIn("本店舗0", found)
 
-    def test_a_lower_rating_with_both_wishes_beats_a_higher_one_with_one(self):
+    def test_the_budget_does_not_lift_a_lower_rating_among_places_with_a_room(self):
         rows = [{**listed(i, 3.45, 300), "budget_dinner": "JPY 8,000 - JPY 9,999"} for i in range(5)]
         both = [{**listed(i, 3.32, 90), "budget_dinner": "JPY 4,000 - JPY 4,999"} for i in range(10, 13)]
         with patch.object(tabelog.TabelogCatalog, "search", lambda _, q: [dict(r) for r in rows + both]), \
@@ -67,7 +67,7 @@ class PrivateRoomTest(Search):
                 patch("tests.test_mixed_search.OtherSources", lambda *_, **__: None):
             found = self.search([], main_read=lambda *_, **__: {"online_booking": True, "private_room": "有"}, limit=4, budget=6000,
                                 meal="dinner", date="2027-01-15", time="19:00", prefer="private_room")
-        self.assertEqual({r["name"] for r in found[:3]}, {"本店舗10", "本店舗11", "本店舗12"})
+        self.assertEqual([r["name"] for r in found], ["本店舗0", "本店舗1", "本店舗2", "本店舗3"])
 
     def test_nobody_asked_for_a_room(self):
         self.assertEqual(self.names({4, 20}), ["本店舗0", "本店舗1", "本店舗2", "本店舗3"])
@@ -78,15 +78,16 @@ class PrivateRoomTest(Search):
         self.assertEqual(tabelog._search_filters(query)[1]["ChkRoom"], "1")
 
 
-class BudgetFirstTest(Search):
-    def test_a_free_table_does_not_make_a_dearer_place_the_better_answer(self):
+class BudgetEvidenceTest(Search):
+    def test_a_free_table_leads_and_a_dearer_place_is_marked(self):
         rows = [{**listed(i, 3.9 - i * .01), "budget_dinner": f"JPY {price} - JPY {price}", "available_times": ["19:00"] if price > "6" else []}
                 for i, price in enumerate(("8,000", "7,000", "5,000", "4,000", "9,000", "5,500", "7,500", "3,000"))]
         for prefer in (None, "quiet"):
             with patch("tests.test_mixed_search.OtherSources", lambda *_, **__: None), \
                     patch.object(tabelog.TabelogCatalog, "batch_availability_status", return_value={}):
                 found = self.search(rows, limit=4, budget=6000, meal="dinner", date="2027-01-15", time="19:00", prefer=prefer)
-            self.assertEqual({r["name"] for r in found}, {"本店舗2", "本店舗3", "本店舗5", "本店舗7"}, prefer)
+            self.assertEqual({r["name"] for r in found}, {"本店舗0", "本店舗1", "本店舗4", "本店舗6"}, prefer)
+            self.assertEqual({r["over_budget"] for r in found}, {True}, prefer)
 
 
 class BrandTest(Search):

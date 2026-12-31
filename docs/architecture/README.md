@@ -180,7 +180,7 @@ image support is an acceptance gate, not a provider guarantee.
 
 1. `application/recommendation/plan.py` resolves the meal, page cap, evidence requirements and output size once.
    A menu-sensitive query can widen the ranking pool without adding backup
-   cards. Budget checks use the same meal as ranking.
+   cards. Budget evidence uses the same meal as ranking.
 2. `application/recommendation/__init__.py` coordinates discovery,
    ranking and final artifacts. Tabelog owns page parsing and source
    completeness. The CLI injects renderers and the image prefetch callback.

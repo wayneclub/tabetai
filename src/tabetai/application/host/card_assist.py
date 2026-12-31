@@ -200,7 +200,7 @@ TASK_TEN = TASK.replace(
     "Return at least `least` ids. Only the first `show` appear now. ").replace(
     "for each selected id that has reviews_sample", "for each of the first `show` ids that has reviews_sample").replace(
     "listed under the selected candidates", "listed under the first `show` candidates")
-# The list is ordered by rating, distance and budget. None of them knows what the user said in the chat.
+# The list is ordered by rating and distance. None of them knows what the user said in the chat.
 BY_WISH = (
     "selection: `count` ids, best first. `wish` is what else the user said. Read what they mean by it, then weigh it "
     "against the list order: names, labels, prices, awards and reviews show who suits it. A lower place that suits it "
@@ -449,7 +449,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             context["destination"] = args.destination
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
         wish = " ".join((getattr(args, "wish", None) or "").split())
-        hint = TASK_NEEDS if wanted else AT_ONCE if load and not dish and not wish and fits >= batch["count"] else ""
+        hint = TASK_NEEDS if wanted else AT_ONCE if load and not args.budget and not dish and not wish and fits >= batch["count"] else ""
         if hint is AT_ONCE:
             batch = {**batch, "candidates": in_reach(batch["candidates"], batch["count"], intent.requested, len(eligible))}
         if args.budget:
@@ -471,6 +471,12 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         if wish:
             context["wish"] = wish
             task = task.replace(IN_ORDER if load else BEST_FIRST, BY_WISH)
+        if args.budget:
+            task = task.replace(IN_ORDER, "selection: choose up to `count` ids, best matches first. ").replace(
+                "A category equal to `genre` already fits: take it without checking.",
+                "A category equal to `genre` meets the cuisine request only.")
+            hint += (" Among matches prefer budget_status=within. Identify over-budget alternatives. "
+                     "Only a confirmed amount can establish a fit.")
         if any("reviews_basis" in candidate for candidate in batch["candidates"]):
             hint += TASK_BASIS
         if any("read" in candidate for candidate in batch["candidates"]):

@@ -252,23 +252,25 @@ class OverlapTest(TestCase):
         result = self.run_once(host, search=search, **options)
         if options.get("budget"):
             self.assertEqual(host.decision["budget_currency"], "JPY")
+            self.assertNotIn("Do not re-rank", host.decision["task"])
+            self.assertIn("prefer budget_status=within", host.decision["task"])
             for venue in result["restaurants"]:
                 status = {True: "over", False: "within", None: "unknown"}[venue.get("over_budget")]
                 self.assertEqual(venue["budget_status"], status)
                 self.assertEqual("budget_price" in venue, status != "unknown")
         return host.decision["candidates"]
 
-    def test_over_budget_restaurants_rank_lower_but_are_not_removed(self):
+    def test_muse_receives_budget_evidence_in_quality_order(self):
         # In price order: far over, slightly over, unknown, then within.
         offered = self.candidates([9000, 3000, None, 1000, 1500], budget=2000)
-        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (4, 5, 2, 3, 1)])
-        self.assertEqual([c.get("over_budget") for c in offered], [None, None, True, None, True])
+        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (1, 2, 3, 4, 5)])
+        self.assertEqual([c.get("over_budget") for c in offered], [True, True, None, None, None])
 
-        self.assertEqual([c["budget_status"] for c in offered], ["within", "unknown", "over", "unknown", "over"])
+        self.assertEqual([c["budget_status"] for c in offered], ["over", "over", "unknown", "within", "unknown"])
 
-    def test_far_over_budget_restaurants_order_by_excess(self):
+    def test_even_far_over_budget_does_not_override_quality_order(self):
         offered = self.candidates([60000, 20000, 9000, 1000, 1500], budget=2000)
-        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (4, 5, 3, 2, 1)])
+        self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (1, 2, 3, 4, 5)])
 
     def test_only_expensive_restaurants_still_give_results(self):
         self.assertEqual(len(self.candidates([9000] * 5, budget=2000)), 5)

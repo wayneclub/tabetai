@@ -405,8 +405,7 @@ class WholeRunTest(TestCase):
 
     def test_a_rating_that_only_the_page_shows_moves_the_place_up_before_the_choice(self):
         plain = self.ranked_with({})
-        self.assertEqual(plain.index("佐藤"), 4)
-        self.assertLess(self.ranked_with({"rating": 4.5, "reviews": 1100}).index("佐藤"), 4)
+        self.assertLess(self.ranked_with({"rating": 4.5, "reviews": 1100}).index("佐藤"), plain.index("佐藤"))
 
     def test_a_rating_on_the_page_does_not_lift_another_cuisine(self):
         found = self.ranked_with({"rating": 4.5, "reviews": 1100}, area_genre="上野 / 日本料理")

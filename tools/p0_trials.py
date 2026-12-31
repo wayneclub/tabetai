@@ -4,7 +4,7 @@ import math
 import sys
 from collections import Counter, defaultdict
 
-from tabetai.domain.ranking import _query_meal, _usual_price, _score
+from tabetai.domain.ranking import _assessment_price, _query_meal, _score, _usual_price
 from tabetai.domain.discovery_rank import diversify, reputation
 from tabetai.application import recommendation
 from tabetai.application.recommendation import candidates, enrichment
@@ -185,7 +185,7 @@ def instrument():
             def revised(x):
                 s = points(x)
                 if name in ("mid", "smooth"):
-                    p = enrichment._assessment_price(row(x), slate.plan.meal, x[2], x[3])
+                    p = _assessment_price(row(x), slate.plan.meal, x[2], x[3])
                     p = p if p is not None else _usual_price(row(x), _query_meal(args))
                     s += value_delta(row(x), p, slate.ctx.get("prices") or [], name)
                 return round(s, 1)
