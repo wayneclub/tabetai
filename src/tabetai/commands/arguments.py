@@ -8,6 +8,7 @@ from tabetai.domain.cuisines import CUISINES
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.ports.catalog import SUPPORTED_LOCALES
 from tabetai.providers import registry
+from tabetai.providers.accounts.point_programs import PROGRAMS
 
 
 class _Parser(argparse.ArgumentParser):
@@ -823,7 +824,13 @@ def _food(sub, name):
 def _points_options(sub, command_name):
     pt = sub.add_parser(
         command_name,
-        help="Tabelog V-point balance/expiry/history over plain HTTP (needs the user's own session cookie via TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored)",
+        help="points balance and expiry. Tabelog: plain HTTP with the user's own session cookie (TABETAI_TABELOG_COOKIE or --cookie-file; never cached or stored) or a browser page. Other platforms: a browser page only",
+    )
+    pt.add_argument(
+        "--provider",
+        choices=[registry.DEFAULT, *PROGRAMS],
+        default=registry.DEFAULT,
+        help="platform whose points to read; `session-sync --purpose points` plans the browser visit",
     )
     pt_src = pt.add_mutually_exclusive_group()
     pt_src.add_argument(

@@ -270,17 +270,16 @@ may read a fresh code from the user's connected email and fill it in.
 | Points | `points --envelope-stdin` |
 
 - If no envelope is possible, pass `innerText` with `--text-stdin` and say pages may be missing.
-- `--cookie-stdin` is for a host that hands over cookies. Muse does not.
 - Take the reviewer id from the profile link, never a guess.
 - If the user already has a cookie file or a saved page, use `--cookie-file` or
   `--html-file` once. Do not ask for one or suggest an exporter.
 
 ## Points
 
-- Report balance, limited balance, expiry and history exactly as returned.
+- Report the numbers and dates as returned, with `note`.
+- TableCheck, Ikyu, Hot Pepper, OpenTable: add `--provider <name>` to both commands.
 - When `expiry_alerts.remind` is true, tell the user now: amount, date, days left.
   Otherwise schedule a reminder for `remind_from`.
-- `login_required: true` means there is no session.
 
 ## Visit history
 

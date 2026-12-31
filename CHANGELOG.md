@@ -27,6 +27,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Free tables from the booking page on a restaurant's own site also work with Zenchef, CoverManager, DISH, ResDiary, SevenRooms, TheFork, OpenTable, Resy and more.
 - Free tables on Grab Dine Out in Malaysia, Vietnam, Singapore, Thailand and Indonesia. They join the comparison and the waiting list, and can be booked on a web page without the app.
 - Free tables on OpenRice in Hong Kong. They join the comparison and the waiting list.
+- Ask for your points on TableCheck, Ikyu, Hot Pepper (Recruit ID) and OpenTable, not only Tabelog. After you agree and sign in on the platform's own page, Tabi reads the balance and any expiry dates shown there.
 
 ### Changed
 

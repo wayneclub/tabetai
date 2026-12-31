@@ -23,6 +23,7 @@ This module is the deterministic state machine the host agent follows.
 It performs no I/O.
 """
 
+from tabetai.providers.accounts.point_programs import PROGRAMS
 from tabetai.providers.profiles import SESSION_SITES
 
 PURPOSES = {
@@ -176,6 +177,56 @@ def _browser_plan(purposes, host_cookie_handoff=False):
     }
 
 
+def _program_plan(provider, consent, browser_state, browser):
+    """The points plan of a platform other than Tabelog: same states, that platform's own pages."""
+    program, site = PROGRAMS[provider], SESSION_SITES[provider]
+    command = f"tabetai points --provider {provider} --envelope-stdin"
+    plan = {
+        "browser_tasks": 1,
+        "instruction": (
+            "Open start_url in the already-logged-in browser, follow only the listed links, and "
+            "return ONE JSON envelope {\"version\":1,\"pages\":[...]} with each page tagged points. "
+            "No screenshots, no cookie or token fields. Then pipe the envelope to after_return "
+            "(stdin, in memory only)."),
+        "pages": [{"purpose": "points", "start_url": program.start_url, "max_pages": 2,
+                   "return_fields": RETURN_FIELDS, "follow_links": list(program.follow_links)}],
+        "after_return": [command],
+        "fallback_commands": [f"tabetai points --provider {provider} --text-stdin"],
+        "stop_conditions": STOP_CONDITIONS[:4],
+    }
+    base = {"provider": provider, "purpose": "points", "purposes": ["points"],
+            "consent_scope": f"{program.name} balance/expiry read", "browser": browser,
+            "cookie_handling": "cookie never leaves the browser; only a structured "
+                               "page envelope is synced, nothing stored",
+            "read_only": True, "browser_plan": plan}
+    if not consent:
+        return {**base, "status": "consent_required", "next_action": "ask_consent", "browser_plan": None,
+                "steps": [f"Ask once whether Tabi may read the points in the user's {site['name']} account; "
+                          "it stays in their own Muse.",
+                          "Declined or no answer: do not open the browser."]}
+    if browser_state == "logged_out":
+        return {**base, "status": "login_required", "next_action": "ask_user_login",
+                "login_required": True, "login_url": program.login_url or program.start_url,
+                "steps": ["Ask the user to log in on the official page that login_url opens, in the same "
+                          "browser. Never ask for a password or code in chat.",
+                          "After login, continue the same browser_plan without asking for consent again.",
+                          "User declines: stop, and do not ask again in this conversation."],
+                "after_login": {"next_action": "continue_browser_plan_automatically",
+                                "browser_url": program.start_url}}
+    if browser_state == "unknown":
+        return {**base, "status": "check_login_in_browser", "next_action": "open_browser_check_login",
+                "browser_url": program.start_url,
+                "steps": ["Open browser_url in ONE background browser task. A login page, or a public page with a "
+                          "login link, means logged out.",
+                          "Logged in: finish browser_plan in the SAME task, then run after_return.",
+                          "Logged out: run session-sync again with --browser-state logged_out."]}
+    return {**base, "status": "ready_to_sync", "next_action": "run_browser_plan",
+            "browser_url": program.start_url, "sync_command": command, "sync_commands": [command],
+            "steps": ["Run browser_plan as ONE browser task and pipe the envelope to sync_command on stdin.",
+                      "If the browser can only return innerText, use fallback_commands."],
+            "stop_conditions": STOP_CONDITIONS[:4]}
+
+
 def plan_sync(purpose="history", consent=False, browser_state="unknown",
               browser="auto", host_cookie_handoff=False, provider="tabelog"):
     """Return the next step of the auto-sync flow as a JSON-ready dict.
@@ -190,10 +241,12 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
     if provider not in SESSION_SITES:
         raise ValueError(f"unknown provider: {provider}")
     purposes = parse_purposes(purpose)
-    if provider != "tabelog" and any(p not in ("login-state", "booking") for p in purposes):
-        raise ValueError(f"purpose {purpose!r} is only supported for tabelog")
     if browser_state not in ("unknown", "logged_in", "logged_out"):
         raise ValueError(f"unknown browser_state: {browser_state}")
+    if purposes == ["points"] and provider in PROGRAMS:
+        return _program_plan(provider, consent, browser_state, browser)
+    if provider != "tabelog" and any(p not in ("login-state", "booking") for p in purposes):
+        raise ValueError(f"purpose {purpose!r} is not supported for {provider}")
     site = SESSION_SITES[provider]
     first = dict(PURPOSES[purposes[0]])
     if provider != "tabelog":
@@ -301,7 +354,7 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
 
 
 def session_sync(args):
-    """CLI entry: `session-sync [--provider tabelog|ikyu|hotpepper|tablecheck]
+    """CLI entry: `session-sync [--provider NAME]
     --purpose history|points|points+history|login-state|booking
     [--consent] [--browser-state unknown|logged_in|logged_out]
     [--browser auto|device|cloud] [--host-cookie-handoff]`."""

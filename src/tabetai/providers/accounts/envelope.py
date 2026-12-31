@@ -12,7 +12,7 @@ pagination and visited-list discovery), and optional table/list rows
 (cell arrays, parsed before free text).
 
 The envelope is untrusted input. This module validates it before any
-parser sees it: Tabelog hosts only, HTTPS only, page/size caps,
+parser sees it: the platform's own hosts only, HTTPS only, page/size caps,
 purpose tagging, login-redirect detection, de-duplication. Unknown
 fields (including anything cookie/token/password-shaped) are dropped,
 never echoed. The raw envelope is never stored or logged; callers
@@ -38,7 +38,7 @@ PAGE_LIMITS = {"history": 5, "visited-list": 5, "points": 2,
 MAX_TOTAL_PAGES = 7  # history(5) + points(2) in one combined envelope
 
 LOGIN_PATH_MARKERS = ("/account/login", "/account/temp_login",
-                      "/login", "mail-auth", "verification")
+                      "/login", "/sign_in", "/oidclogin", "mail-auth", "verification")
 LOGGED_OUT_MARKERS = ("無料会員登録・ログイン", "無料会員登録",
                       "ログインしてください")
 LOGGED_IN_MARKERS = ("マイページ", "ログアウト", "予約一覧", "行った",
@@ -74,7 +74,14 @@ def _page_purpose(page):
     return purpose if purpose in PAGE_LIMITS else None
 
 
-def _normalize_links(raw_links, base_url):
+def _allowed(host, hosts):
+    """A listed host, or a subdomain of one written with a leading dot."""
+    return bool(host) and any(
+        host == h.lstrip(".") or h.startswith(".") and host.endswith(h)
+        for h in hosts)
+
+
+def _normalize_links(raw_links, base_url, hosts=ALLOWED_HOSTS):
     links, dropped, seen = [], 0, set()
     if not isinstance(raw_links, list):
         return links, dropped
@@ -93,7 +100,7 @@ def _normalize_links(raw_links, base_url):
             continue
         url = urljoin(base_url, href.strip())
         parsed = urlparse(url)
-        if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
+        if parsed.scheme != "https" or not _allowed(parsed.hostname, hosts):
             dropped += 1
             continue
         if url in seen:
@@ -157,8 +164,10 @@ def _extract_pages(data):
     raise EnvelopeError("envelope_invalid_shape")
 
 
-def parse_envelope(raw, purpose):
+def parse_envelope(raw, purpose, hosts=ALLOWED_HOSTS):
     """Validate + normalize one envelope for ``purpose``.
+
+    ``hosts`` are the platform's own; the default is Tabelog's.
 
     Returns ``{"pages": [...], "meta": {...}}`` with only the pages
     relevant to the purpose (untagged pages count as relevant, so a
@@ -204,7 +213,7 @@ def parse_envelope(raw, purpose):
             raise EnvelopeError("envelope_missing_final_url")
         parsed = urlparse(final_url.strip())
         if parsed.scheme != "https" \
-                or parsed.hostname not in ALLOWED_HOSTS:
+                or not _allowed(parsed.hostname, hosts):
             raise EnvelopeError("envelope_host_rejected")
         text = item.get("visible_text")
         if text is None:
@@ -214,7 +223,7 @@ def parse_envelope(raw, purpose):
         truncated = len(text) > MAX_TEXT_CHARS
         text = text[:MAX_TEXT_CHARS]
         links, dropped = _normalize_links(item.get("links"),
-                                          final_url.strip())
+                                          final_url.strip(), hosts)
         dropped_links += dropped
         rows = _normalize_rows(item.get("rows"))
         digest = hashlib.sha256(

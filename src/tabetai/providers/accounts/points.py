@@ -1,4 +1,10 @@
-"""Tabelog V-point balance lookup over plain HTTP (authenticated, read-only).
+"""Points balance lookup (authenticated, read-only).
+
+Tabelog V points are read here over plain HTTP or from a browser page.
+The other platforms in ``point_programs.py`` are read only from a page
+that the signed-in browser hands over; no request is sent for them.
+
+Tabelog:
 
 The balance/history page is https://tabelog.com/setting/tpoint/history/
 (linked from the official guide https://tabelog.com/tpoint/guide).
@@ -214,9 +220,72 @@ def expiry_alerts(result, today=None):
             "remind": any(a["remind"] for a in alerts), "alerts": alerts}
 
 
+def _program_alerts(result, today):
+    """The same reminder rule as Tabelog, one alert for each expiry date shown."""
+    from datetime import date as _date, datetime, timedelta
+    from zoneinfo import ZoneInfo
+    today = today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
+    alerts = []
+    for item in result["expiring"]:
+        # An unknown amount still needs its reminder, so only a known zero is silent.
+        known = item["points"] is not None
+        alert = _expiry_alert("expiring", item["points"] if known else 1, item["expiry"], today)
+        alert["balance"] = item["points"]
+        alert["remind_from"] = (_date.fromisoformat(item["expiry"])
+                                - timedelta(days=EXPIRY_SOON_DAYS)).isoformat()
+        alerts.append(alert)
+    return {"today_jst": today.isoformat(), "soon_days": EXPIRY_SOON_DAYS,
+            "urgent_days": EXPIRY_URGENT_DAYS,
+            "remind": any(a["remind"] for a in alerts), "alerts": alerts}
+
+
+LOGIN_LINKS = ("login", "log in", "sign in", "ログイン")
+
+
+def _program_points(provider, args, today, stdin):
+    """Balance of a platform other than Tabelog, from a page the browser returned."""
+    from tabetai.providers.accounts.envelope import (EnvelopeError, envelope_input, page_looks_logged_out,
+                                                     parse_envelope, public_meta)
+    from tabetai.providers.accounts.point_programs import PROGRAMS, parse_program
+    program = PROGRAMS[provider]
+    base = {"provider": provider, "program": program.name, "balance": None, "login_required": False,
+            "points_url": program.start_url, "guide_url": program.guide_url}
+    raw, logged_out = envelope_input(args, stdin), False
+    if raw is not None:
+        try:
+            env = parse_envelope(raw, "points", program.hosts)
+        except EnvelopeError as exc:
+            return {**base, "envelope_error": exc.code,
+                    "reason": "browser envelope failed validation; nothing was parsed or stored"}
+        base["sync"] = public_meta(env["meta"])
+        logged_out = any(page_looks_logged_out(page) for page in env["pages"])
+        lines = [line for page in env["pages"]
+                 for line in [" ".join(cells) for cells in page["rows"]] + page["visible_text"].splitlines() if line.strip()]
+    else:
+        page = _html_input(args, stdin)
+        if page is None:
+            return {**base, "browser_sync_required": True,
+                    "reason": "this platform is read from the user's signed-in browser page only",
+                    "next_command": f"tabetai session-sync --provider {provider} --purpose points"}
+        lines = _text(page)
+    result = {**base, **parse_program(program, lines), "note": program.note}
+    if result["balance"] is None and result["limited_balance"] is None and not result["linked_balances"]:
+        # A signed-out visit can also end on the public front page, where only a login link shows it.
+        if logged_out or any(line.strip().lower() in LOGIN_LINKS for line in lines):
+            return {**base, "login_required": True, "reason": "the page is signed out; session missing or expired"}
+        result["parse_warning"] = "balance not found on the page; do not invent a balance"
+    result["expiry_alerts"] = _program_alerts(result, today)
+    return result
+
+
 def points(args, today=None, stdin=None):
     """CLI entry: `points [--cookie-file F | --cookie-stdin |
-    --html-file F | --html-stdin | --text-stdin | --envelope-stdin]`."""
+    --html-file F | --html-stdin | --text-stdin | --envelope-stdin]`.
+
+    `--provider` names another platform, read from a browser page only."""
+    provider = getattr(args, "provider", None) or "tabelog"
+    if provider != "tabelog":
+        return _program_points(provider, args, today, stdin)
     from tabetai.providers.accounts.envelope import (EnvelopeError,
                                             envelope_input,
                                             parse_envelope, public_meta)
