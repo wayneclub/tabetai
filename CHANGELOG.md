@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Before a release, add one line for each language:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+## [1.1.0] - 2026-12-31
+
 Summary (zh-TW): 用目的地的當地貨幣設定每人預算，跨平台搜尋也能找到 Grab Dine Out 的餐廳。
 Summary (zh-CN): 用目的地的当地货币设置人均预算，跨平台搜索也能找到 Grab Dine Out 的餐厅。
 Summary (en): Set a per-person budget in the destination’s currency and find Grab Dine Out restaurants in multi-platform searches.
