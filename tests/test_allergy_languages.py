@@ -1,7 +1,10 @@
 """An allergen is found in the menu languages of every country Tabi searches."""
 import argparse
+from pathlib import Path
+import sys
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.domain.food_policy import check_text, constraint
 from tabetai.domain.signals import _allergy_warnings
 from tabetai.domain.signals.diet import _ALLERGENS

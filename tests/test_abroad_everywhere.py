@@ -1,6 +1,8 @@
 """What a search needs in every country: a direction for the host, a local time, labels it can read, and a pause at a check page."""
 import json
 import os
+from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
@@ -8,6 +10,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.providers.markets import market_of, resolve_destination
 from tabetai.application.search import regional
 from tabetai.domain.destination import resolve

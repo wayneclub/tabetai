@@ -1,6 +1,9 @@
 """Station directions and review sentences in the guest's language."""
+from pathlib import Path
+import sys
 from unittest import TestCase
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.localization.access import _count, render_access
 from tabetai.localization.i18n import _translate_text
 
