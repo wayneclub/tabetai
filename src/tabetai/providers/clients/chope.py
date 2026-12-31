@@ -635,6 +635,16 @@ def booking_rid_from_url(value: str | None) -> str | None:
     return m.group(1) if m else None
 
 
+# Chope writes the hours of a page in the clock of the city in its address, whatever restaurant is asked for.
+_CLOCK_CITIES = {"bkk": "bangkok", "vn": "bangkok", "jkt": "jakarta", "bali": "bali", "my": "singapore", "sg": "singapore"}
+
+
+def clock_city(rid: str | None) -> str | None:
+    """The city whose clock a booking id asks for, by the country at its end. Older ids do not have one."""
+    found = re.search(r"\d{4}(bkk|vn|jkt|bali|my|sg)$", rid or "", re.I)
+    return _CLOCK_CITIES[found.group(1).lower()] if found else None
+
+
 def sort_code(sort: str | None) -> int | None:
     return _SORTS.get((sort or "").strip().lower())
 

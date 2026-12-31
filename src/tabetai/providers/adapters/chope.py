@@ -429,7 +429,7 @@ def booking_check(args, *, catalog: ChopeCatalog | None = None) -> dict[str, Any
     # Allow passing a direct book.chope.co/booking?rid=... URL without slug lookup
     rid_from_url = client.booking_rid_from_url(str(raw_id))
     if rid_from_url:
-        city = client.resolve_city(None, getattr(args, "area", None)) or "singapore"
+        city = client.clock_city(rid_from_url) or client.resolve_city(None, getattr(args, "area", None)) or "singapore"
         slug = rid_from_url
         rid = rid_from_url
         page_url = client.booking_url(rid_from_url)

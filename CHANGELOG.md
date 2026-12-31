@@ -44,6 +44,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.
 - Chope restaurants show their rating, address, phone and menu again. Tabetai took every Chope restaurant page for a request limit and stopped asking Chope for a while.
 - The privacy policy no longer scrolls sideways on a phone in English, Japanese and Korean.
 - The website's privacy page in Simplified Chinese now names Google Analytics like the other languages do. That line had been on the Traditional Chinese page by mistake.

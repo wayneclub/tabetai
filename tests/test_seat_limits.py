@@ -5,7 +5,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tabetai.providers.adapters import opentable
+from tabetai.providers.adapters import chope, opentable
+from tabetai.providers.clients import chope as chope_client
 
 DAY = "2027-01-08"
 OPENTABLE = "https://www.opentable.com/restaurant/profile/4528"
@@ -61,3 +62,22 @@ class OpenTableDayTest(unittest.TestCase):
     def test_a_time_after_midnight_is_not_a_time_of_the_asked_day(self):
         found, _ = opentable_check({"23:00": [0, 90]}, time="23:00")
         self.assertEqual([s["time"] for s in found["slots"]], ["23:00"])
+
+
+class ChopeCityTest(unittest.TestCase):
+    def test_a_bare_booking_link_keeps_the_hours_of_its_country(self):
+        for rid, city in (("momombk2610bkk", "bangkok"), ("monthaichanghht2603vn", "bangkok"), ("grandcafe2011jkt", "jakarta"),
+                          ("sampleplace2011bali", "bali"), ("farmersbaravenuek0326my", "singapore"), ("alatidivinegreek1601adg", "singapore")):
+            self.assertEqual(chope_client.clock_city(rid) or "singapore", city)
+        sent = []
+
+        def opener(request, _):
+            sent.append(request.full_url)
+            return b'{"code": 200, "data": ""}'
+        chope.booking_check(Namespace(url="https://book.chope.co/booking?rid=momombk2610bkk", date=DAY, time="19:00", people=2),
+                            catalog=chope.ChopeCatalog(opener=opener))
+        self.assertIn("/bangkok-restaurants/", sent[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
