@@ -47,6 +47,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- Signing in to book on Ikyu, Hot Pepper, TableCheck, OMAKASE or OpenTable opens that platform's own login page. The Ikyu address works again.
 - A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.
 - Chope restaurants show their rating, address, phone and menu again. Tabetai took every Chope restaurant page for a request limit and stopped asking Chope for a while.
 - The privacy policy no longer scrolls sideways on a phone in English, Japanese and Korean.

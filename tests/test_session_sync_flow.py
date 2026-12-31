@@ -114,3 +114,11 @@ class EnvelopePlannerTest(unittest.TestCase):
             self.assertEqual(out["status"], "login_required")
             ready = plan_sync("booking", consent=True, browser_state="logged_in", provider=prov)
             self.assertEqual(ready["status"], "ready_to_sync")
+
+    def test_booking_login_points_to_the_platform_itself(self):
+        got = plan_sync("booking", consent=True, browser_state="logged_out", provider="ikyu")
+        self.assertEqual(got["login_url"], "https://my.ikyu.com/login/")
+
+    def test_words_on_signed_out_pages_do_not_count_as_signed_in(self):
+        self.assertEqual(detect_login_state("予約確認 会員登録 ログイン", "ikyu"), "logged_out")
+        self.assertNotEqual(detect_login_state("My Reservations Sign in", "tablecheck"), "logged_in")

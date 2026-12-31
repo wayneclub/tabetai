@@ -90,7 +90,6 @@ PURPOSES = {
     },
 }
 
-LOGIN_URL = "https://tabelog.com/"
 SSO_PROVIDERS = ("LINE", "Google", "Apple", "Yahoo! JAPAN", "X",
                  "docomo", "au", "SoftBank", "価格.com ID")
 
@@ -251,7 +250,7 @@ def plan_sync(purpose="history", consent=False, browser_state="unknown",
     if browser_state == "logged_out":
         return {**base, "status": "login_required",
                 "next_action": "ask_user_login",
-                "login_required": True, "login_url": LOGIN_URL,
+                "login_required": True, "login_url": site["login_url"],
                 # Tabelog has no account+password login, so there is
                 # nothing for a credential card to store: SSO or the
                 # email verification code, on Tabelog's own page only.
