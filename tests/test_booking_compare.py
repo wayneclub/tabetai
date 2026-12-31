@@ -69,7 +69,7 @@ class BookingCompareTest(unittest.TestCase):
         }
 
         res = compare_booking(
-            Namespace(url=tabelog_url, date="2027-01-10", time="19:00", people=2, locale="tw", area="Shinjuku"),
+            Namespace(url=tabelog_url, date="2099-01-10", time="19:00", people=2, locale="tw", area="Shinjuku"),
             providers=providers,
             primary="tabelog",
         )
@@ -102,7 +102,7 @@ class BookingCompareTest(unittest.TestCase):
             ),
         }
         res = compare_booking(
-            Namespace(name="焼肉かなう", area="Shinjuku", date="2027-01-10", time="19:00", people=2, locale="tw"),
+            Namespace(name="焼肉かなう", area="Shinjuku", date="2099-01-10", time="19:00", people=2, locale="tw"),
             providers=providers,
             primary="tabelog",
         )
@@ -116,7 +116,7 @@ class BookingCompareTest(unittest.TestCase):
             added = waitlist(
                 Namespace(
                     wait_cmd="add", file=wfile, name="焼肉かなう", url=None, area="Shinjuku",
-                    provider="ikyu", also="all", date="2027-01-10", time="19:00", people=2,
+                    provider="ikyu", also="all", date="2099-01-10", time="19:00", people=2,
                     plan=None, note=None, locale="tw",
                 ),
                 check_availability=lambda a: self.fail("should use check_also when also=all"),

@@ -34,7 +34,7 @@ def guide(*words):
 class FoodGuideTest(TestCase):
     def test_every_prefecture_has_a_region(self):
         for slug, names in PREFECTURES.items():
-            self.assertIn(slug.title(), guide("--area", names[0], "--date", "2027-01-05")["region"], slug)
+            self.assertIn(slug.title(), guide("--area", names[0], "--date", "2099-01-05")["region"], slug)
 
     def test_a_city_or_a_region_works_in_any_spelling(self):
         for area, region in {"博多": "Kyushu", "札幌": "Hokkaido", "金澤": "Chubu", "伊勢": "Kansai", "九州": "Kyushu",
@@ -45,22 +45,22 @@ class FoodGuideTest(TestCase):
         def titles(area, day):
             return " ".join(b.split("**")[1] for b in guide("--area", area, "--date", day)["local"])
 
-        self.assertIn("Strawberry", titles("福岡", "2027-01-05"))
-        self.assertNotIn("Strawberry", titles("福岡", "2027-08-05"))
-        self.assertIn("Hanasaki", titles("札幌", "2027-07-20"))
-        self.assertNotIn("Hanasaki", titles("札幌", "2027-01-20"))
+        self.assertIn("Strawberry", titles("福岡", "2099-01-05"))
+        self.assertNotIn("Strawberry", titles("福岡", "2099-08-05"))
+        self.assertIn("Hanasaki", titles("札幌", "2099-07-20"))
+        self.assertNotIn("Hanasaki", titles("札幌", "2099-01-20"))
 
     def test_every_month_has_its_season_and_new_year_spans_two_years(self):
         for month in range(1, 13):
-            self.assertTrue(guide("--date", f"2027-{month:02}-10")["in_season"], month)
-        for day in ("2026-12-31", "2027-01-02"):
+            self.assertTrue(guide("--date", f"2099-{month:02}-10")["in_season"], month)
+        for day in ("2099-12-31", "2099-01-02"):
             self.assertTrue(any("New Year" in b[:20] for b in guide("--date", day)["festivals"]), day)
 
     def test_an_answer_is_a_fraction_of_the_file(self):
         whole = FILE.stat().st_size
         for area in ("東京", "京都", "札幌", "福岡"):
             for month in range(1, 13):
-                size = len(json.dumps(guide("--area", area, "--date", f"2027-{month:02}-10"), ensure_ascii=False).encode())
+                size = len(json.dumps(guide("--area", area, "--date", f"2099-{month:02}-10"), ensure_ascii=False).encode())
                 self.assertLess(size, whole / 5, (area, month))
 
     def test_a_topic_is_one_section_and_every_topic_can_be_asked(self):

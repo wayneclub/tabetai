@@ -27,7 +27,7 @@ os.environ["TABETAI_GOOGLE"] = "0"  # no test may reach Google
 
 PIN = {"lat": 35.67, "lng": 139.76}
 FACTS = {"geo": PIN, "telephone": "03-1111-2222", "address": "中央区銀座7-5-5", "venue_alias": "架空亭"}
-WHEN = {"date": "2027-01-15", "time": "19:00", "people": 2, "locale": "tw", "area": "銀座"}
+WHEN = {"date": "2099-01-15", "time": "19:00", "people": 2, "locale": "tw", "area": "銀座"}
 
 
 def refused(code=403):

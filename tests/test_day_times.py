@@ -11,7 +11,7 @@ from tabetai.providers import markets, registry
 from tabetai.providers.adapters import catchtable, inline
 from tabetai.providers.adapters.day_times import REASONS
 
-DAY = "2027-01-14"
+DAY = "2099-01-14"
 INLINE_URL = "https://inline.app/booking/-SampleCompany1/-SampleBranch22"
 CATCH_URL = "https://www.catchtable.net/shop/sample_shop"
 
@@ -78,7 +78,7 @@ class DayTimesTest(unittest.TestCase):
         self.assertEqual(check("SOMETHING_NEW"), (None, "unknown", "slots_not_listed"))
 
     def test_inline_names_the_state_of_the_day(self):
-        def check(state=None, *, last="2027-01-10", two=(), people=5):
+        def check(state=None, *, last="2099-01-10", two=(), people=5):
             def opener(request, _):
                 if "bookable-timeslots" not in request.full_url:
                     return b'{"name": "Sample Bistro"}'
@@ -92,7 +92,7 @@ class DayTimesTest(unittest.TestCase):
         self.assertEqual(check("booking-off")[1:3], REASONS["no_booking_day"])
         self.assertEqual(check("open"), (False, "unavailable", None, None))
         self.assertEqual(check("open", two=["19:00"]), (False, "unavailable", "no_table_for_this_party", None))
-        self.assertEqual(check(), (None, "not_open_yet", "after_the_last_day_on_sale", "2027-01-10"))
+        self.assertEqual(check(), (None, "not_open_yet", "after_the_last_day_on_sale", "2099-01-10"))
         self.assertEqual(check(last=DAY)[1], "unknown")
 
     def test_booking_check_of_inline_links_the_page(self):

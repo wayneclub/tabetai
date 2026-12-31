@@ -52,7 +52,7 @@ class MuseContractTest(unittest.TestCase):
             state = str(Path(tmp) / "waitlist.json")
             prefix = ("waitlist", "--file", state)
             added = json.loads(run_cli(*prefix, "add", "--name", "Sample",
-                                      "--date", "2027-01-05", "--time", "12:00"))
+                                      "--date", "2099-01-05", "--time", "12:00"))
             self.assertEqual(added["added"]["status"], "watching")
             self.assertEqual(json.loads(run_cli(*prefix, "list"))["count"], 1)
             self.assertEqual(json.loads(run_cli(*prefix, "remove", "--index", "1"))["removed"], 1)
@@ -83,7 +83,7 @@ class MuseContractTest(unittest.TestCase):
             state = str(Path(tmp) / "watch.json")
             url = "https://tabelog.com/en/tokyo/A1301/A130101/12345678/"
             run_cli("waitlist", "--file", state, "add", "--name", "Sample", "--url", url,
-                    "--date", "2027-01-15", "--time", "19:00", "--people", "2")
+                    "--date", "2099-01-15", "--time", "19:00", "--people", "2")
             rows = [{"name": "Sample", "id": "12345679", "available_times": ["19:00"]},
                     {"name": "Sample", "id": "12345678", "available_times": ["19:30"]}]
             for expected in (False, True):
@@ -108,7 +108,7 @@ class MuseContractTest(unittest.TestCase):
     def test_vacancy_matches_restaurant_by_id(self, _):
         from argparse import Namespace
         args = Namespace(name="Sample", url="https://tabelog.com/en/tokyo/A1301/A130101/12345678/",
-                         id=None, area=None, date="2027-01-05", time="12:00", people=2, locale="en")
+                         id=None, area=None, date="2099-01-05", time="12:00", people=2, locale="en")
         with patch.object(tabelog, "search", return_value={"results": [{"id": "12345679"}]}):
             self.assertFalse(availability.vacancy(args, catalog=tabelog.create_catalog())["available"])
         with patch.object(tabelog, "search", return_value={"results": [{"id": "12345678", "available_times": ["12:00"]}]}):
@@ -187,15 +187,15 @@ class ProviderBoundaryTest(unittest.TestCase):
         from tabetai.application.search.discovery import candidate_pool
         from tabetai.ports.catalog import SearchQuery
         catalog = self.fake()
-        rows = candidate_pool(catalog, SearchQuery(vacancy_date="2027-01-05"), 10)
+        rows = candidate_pool(catalog, SearchQuery(vacancy_date="2099-01-05"), 10)
         self.assertEqual(len(rows), 6)
-        self.assertEqual([q.vacancy_date for q in catalog.queries], ["2027-01-05", None])
+        self.assertEqual([q.vacancy_date for q in catalog.queries], ["2099-01-05", None])
 
     def test_recommend_uses_fake_provider_and_skips_backup_probes(self):
         from argparse import Namespace
         catalog = self.fake()
         with tempfile.TemporaryDirectory() as tmp:
-            args = Namespace(area=None, keyword=None, genre=None, date="2027-01-05",
+            args = Namespace(area=None, keyword=None, genre=None, date="2099-01-05",
                              time="12:00", people=2, budget=5000, meal=None, limit=1, backup_limit=5,
                              out_dir=tmp, locale="en", lang="en")
             with patch.object(tabelog, "search", side_effect=AssertionError("legacy search called")), \
@@ -221,7 +221,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         for days in (7, 1):
             catalog = self.fake()
             with tempfile.TemporaryDirectory() as tmp:
-                args = Namespace(area=None, keyword=None, genre=None, date="2027-01-05",
+                args = Namespace(area=None, keyword=None, genre=None, date="2099-01-05",
                                  time="12:00", people=2, budget=5000, meal=None, limit=5,
                                  out_dir=tmp, locale="en", lang="en", availability_days=days)
                 result = recommendation.recommend(args, catalog=catalog, render_card=_render_card, write_compare=_write_compare)
@@ -256,7 +256,7 @@ class ProviderBoundaryTest(unittest.TestCase):
         from tabetai.application.search.discovery import preview
         from tabetai.ports.catalog import SearchQuery
         catalog = self.fake()
-        query = SearchQuery(vacancy_date="2027-01-05")
+        query = SearchQuery(vacancy_date="2099-01-05")
         venue = {"id": "missing", "name": "Sample"}
         row = preview(catalog, venue, query, 1)[0]
         self.assertEqual((row["status"], row["reason"]), ("unknown", "no_matching_result"))
@@ -273,10 +273,10 @@ class ProviderBoundaryTest(unittest.TestCase):
     def test_on_demand_preview_does_not_repeat_first_date(self):
         from argparse import Namespace
         catalog = self.fake()
-        args = Namespace(name="Sample 2", url=None, id="2", area=None, date="2027-01-05",
+        args = Namespace(name="Sample 2", url=None, id="2", area=None, date="2099-01-05",
                          time="12:00", people=2, locale="en", days=3)
         result = availability.vacancy(args, catalog=catalog)
         self.assertEqual([q.vacancy_date for q in catalog.queries],
-                         ["2027-01-05", "2027-01-06", "2027-01-07"])
+                         ["2099-01-05", "2099-01-06", "2099-01-07"])
         self.assertTrue(result["available"])
         self.assertEqual(len(result["availability_7d"]), 3)

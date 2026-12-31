@@ -11,8 +11,10 @@ from tabetai.domain.market_directory import MARKET_DIRECTORY
 class LocalCalendarTests(unittest.TestCase):
     def test_release_coverage(self):
         for market in MARKET_DIRECTORY:
-            for year in range(date.today().year, date.today().year + 2):
-                self.assertIsNotNone(public_holiday(date(year, 1, 1), market), (market, year))
+            year = date.today().year
+            self.assertIsNotNone(public_holiday(date(year, 1, 1), market), (market, year))
+            if market != "LK":  # Sri Lanka sets its Poya days only during the year before
+                self.assertIsNotNone(public_holiday(date(year + 1, 1, 1), market), (market, year + 1))
 
     def test_same_day_different_destinations(self):
         day = date(2027, 2, 9)
