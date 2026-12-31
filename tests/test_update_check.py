@@ -1,3 +1,6 @@
+import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -134,6 +137,55 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertFalse(result["proactive_notice"])
         self.assertEqual(proactive_status(state_file=self.state),
                          {"proactive_notices": "off"})
+
+
+    def test_a_choice_that_was_not_saved_is_not_confirmed(self):
+        folder = Path(self.dir.name) / "a-file"
+        folder.write_text("")
+        self.assertEqual(set_proactive(False, state_file=folder / "state.json"), {"proactive_notices": None})
+
+    def test_the_notice_shows_the_summary_as_text(self):
+        self.assertIn("a &lt;b&gt; &amp; c", notice_html("en", "v1.1.0", "a <b> & c"))
+
+
+@unittest.skipUnless(shutil.which("jq"), "the hook needs jq")
+class HookTest(unittest.TestCase):
+    """Runs the hook with a host and a GitHub that this test plays."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.skill = self.home / "workspace/custom-skills/tabelog-booking"
+        (self.home / "curl").write_text("#!/bin/sh\necho '{\"tag_name\":\"v1.10.0\"}'\n")
+        (self.home / "curl").chmod(0o755)
+        (self.home / "host.sh").write_text(
+            "log() { :; }\nsilent() { echo silent; exit 0; }\nwake() { echo \"wake $2\"; exit 0; }\n")
+
+    def poll(self, version=None, **env):
+        if version is not None:
+            self.skill.mkdir(parents=True, exist_ok=True)
+            (self.skill / "VERSION").write_text(version)
+        return subprocess.run(
+            ["bash", str(ROOT / "integrations/muse/hooks/tabetai-update-check.sh")], check=True, capture_output=True, text=True,
+            env={**os.environ, "HOME": str(self.home), "PATH": f"{self.home}{os.pathsep}{os.environ['PATH']}",
+                 "HATCH_HOOK_RUNTIME": str(self.home / "host.sh"), "HATCH_HOOK_STATE_DIR": str(self.home / "state"), **env},
+        ).stdout.strip()
+
+    def test_a_newer_version_is_announced_once(self):
+        self.assertIn("v1.10.0", self.poll("1.9.0", HATCH_HOOK_DRY_RUN="1"))  # a dry run does not count
+        self.assertIn("v1.10.0", self.poll("1.9.0"))
+        self.assertEqual(self.poll("1.9.0"), "silent")
+
+    def test_the_latest_or_a_later_version_is_silent(self):
+        self.assertEqual((self.poll("1.10.0"), self.poll("2.0.0")), ("silent", "silent"))
+
+    def test_an_install_without_a_version_is_old(self):
+        self.skill.mkdir(parents=True)
+        self.assertIn("wake", self.poll())
+
+    def test_nothing_is_announced_after_tabi_was_removed(self):
+        self.assertEqual(self.poll(), "silent")
 
 
 class ReleaseAssetsTest(unittest.TestCase):

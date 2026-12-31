@@ -12,6 +12,11 @@ source "$HATCH_HOOK_RUNTIME"
 VERSION_FILE="$HOME/workspace/custom-skills/tabelog-booking/VERSION"
 STATE_FILE="$HATCH_HOOK_STATE_DIR/last_notified"
 
+# The hook can outlive the skill. An install without VERSION still has the folder.
+if [[ ! -d "${VERSION_FILE%/*}" ]]; then
+  silent "Tabetai is not installed" '{"ok":true}'
+fi
+
 current=""
 if [[ -f "$VERSION_FILE" ]]; then
   current="$(tr -d '[:space:]' < "$VERSION_FILE")"

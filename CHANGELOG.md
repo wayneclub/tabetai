@@ -31,6 +31,7 @@ Summary (ko): 훠궈나 우육면 같은 음식 검색이 더 정확해지고, �
 - Restaurants whose platform writes only the plain name of a dish, such as 火鍋, 牛肉麵 or 韓式烤肉, count as a match for that dish. They were ranked behind the others.
 - A card says that your party size cannot be booked online when the restaurant takes only larger or smaller groups there.
 - Naver says that your party is too small or too large even when it cannot answer for the times of that table.
+- Update notices stop after Tabi is removed.
 
 ## [1.2.0] - 2026-12-31
 

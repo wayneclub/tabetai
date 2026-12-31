@@ -218,7 +218,8 @@ user can turn it off any time by asking (e.g. "stop update notices"):
 remove the hook, run
 `python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py update notices off`,
 and never recreate it or ask again. Turning it back on is the same ask in
-reverse (`update notices on`).
+reverse (`update notices on`). The command prints the saved choice: anything
+else than the one you asked for means that it was not saved, so tell the user.
 
 On a new install, after the first-run guide and its permission heads-up,
 create the hook (below), run `update notices on`, and say in the user's

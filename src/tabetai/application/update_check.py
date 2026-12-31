@@ -24,6 +24,7 @@ Installs from before semantic versions have a commit SHA (or nothing) in
 ``VERSION``: their version is unknown and certainly older, so they get the
 same notice on a longer weekly cooldown until they update once.
 """
+from html import escape
 import json
 import re
 import time
@@ -144,12 +145,12 @@ def _write_state(path, state):
 
 
 def set_proactive(enabled, state_file=None):
-    """Record the proactive-notice choice; "off" is never re-asked."""
+    """Record the proactive-notice choice; "off" is never re-asked. Returns what is saved, so a failed save shows."""
     path = Path(state_file) if state_file else default_state_file()
     state = _read_state(path)
     state["proactive"] = "on" if enabled else "off"
     _write_state(path, state)
-    return {"proactive_notices": state["proactive"]}
+    return proactive_status(path)
 
 
 def proactive_status(state_file=None):
@@ -225,7 +226,7 @@ def notice_html(lang="zh-TW", version=None, summary=None):
     """Small strip for the bottom of a card batch."""
     text = NOTICE.get(lang, NOTICE["en"]).format(version=version or "")
     if summary:
-        text = f"{text} {summary}"
+        text = f"{text} {escape(summary)}"
     return (
         '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;'
         'background:rgba(255,138,61,.14);font-size:13px;line-height:1.5">'
