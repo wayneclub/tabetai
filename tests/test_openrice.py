@@ -41,6 +41,18 @@ def _fake_opener(capture=None):
 
 
 class OpenRiceHelpersTest(unittest.TestCase):
+    def test_every_cuisine_of_a_place_counts(self):
+        from tabetai.domain.regional import FoodIntent
+        from tabetai.presentation.muse.recommendation import asked_first
+        from tabetai.providers.adapters.openrice import _normalize_row
+        row = _normalize_row({"poiId": 1, "name": "Sample", "categories": [{"name": "潮州菜"}, {"name": "火鍋"}]}, "銅鑼灣")
+        self.assertEqual((row["area_genre"], row["cuisine"]), ("銅鑼灣 / 潮州菜, 火鍋", "潮州菜"))
+        # Alone 火鍋 also names the Japanese kind, which the food catalog files under another dish.
+        intent = FoodIntent("hot_pot", {}, {"火鍋": "nabe"}, {})
+        self.assertTrue(intent.matches(row))
+        self.assertEqual(asked_first("潮州菜, 火鍋", "hot_pot"), "火鍋, 潮州菜")  # the header has room for one
+        self.assertFalse(intent.matches({**row, "area_genre": "銅鑼灣 / 潮州菜"}))
+
     def test_restaurant_ids_from_urls(self):
         self.assertEqual(openrice.restaurant_id(SAMPLE_URL), SAMPLE_ID)
         self.assertEqual(openrice.restaurant_id(SAMPLE_ID), SAMPLE_ID)

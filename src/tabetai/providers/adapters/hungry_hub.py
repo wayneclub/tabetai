@@ -151,11 +151,7 @@ def _normalize_row(item: dict[str, Any], area: str | None = None, locale: str = 
         "price_range": price_range,
         "categories": categories,
         "cuisine": categories[0] if categories else None,
-        "area_genre": (
-            f"{location} / {categories[0]}"
-            if location and categories
-            else (categories[0] if categories else location)
-        ),
+        "area_genre": listing.area_genre(location, categories),
         "address": address,
         "telephone": phone,
         "geo": listing.point(attrs.get("lat"), attrs.get("lng")),

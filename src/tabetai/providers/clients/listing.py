@@ -126,3 +126,8 @@ def photo(value: Any, owns: Callable[[str], bool]) -> str | None:
         return None
     trusted = parts.scheme == "https" and not parts.username and not parts.password and owns(parts.hostname or "")
     return value if trusted else None
+
+
+def area_genre(area: str | None, categories: list[str]) -> str | None:
+    """"Causeway Bay / Chiu Chow, Hot Pot". Every kind counts: a hot pot place may name its region first."""
+    return " / ".join(part for part in (area, ", ".join(categories)) if part) or None

@@ -6,6 +6,7 @@ import unicodedata
 
 from tabetai.domain.cuisines import CUISINES, DRINK_PLACES, FOREIGN, JAPANESE, LABELLED_AS, WIDER, cuisine_id
 from tabetai.domain.food_policy import whole_word
+from tabetai.domain.market_food import matches_label
 from tabetai.domain.ranking import _genre_tokens, _meal_service, _token_category, printed_labels
 
 # These are provider-searchable category IDs, never origin/destination pairs.
@@ -23,7 +24,8 @@ class FoodIntent:
 
     def category(self, token):
         # The asked cuisine's own names come before the food catalog, which files 海鮮蓋飯 under a wider dish.
-        if cuisine_id(token) == self.requested or {token, cuisine_id(token)} & LABELLED_AS.get(self.requested, frozenset()):
+        # 火鍋 is the hot pot that a guest in Hong Kong asked for, though alone it reads as the Japanese kind.
+        if matches_label(self.requested, token) or cuisine_id(token) == self.requested or {token, cuisine_id(token)} & LABELLED_AS.get(self.requested, frozenset()):
             return self.requested
         known = self.aliases.get(" ".join(unicodedata.normalize("NFKC", token).casefold().split()))
         if known:

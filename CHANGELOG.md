@@ -14,11 +14,11 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): 更多小卡會顯示平均消費；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
-Summary (zh-CN): 更多卡片会显示人均消费；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
-Summary (en): More cards show the average spend. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
-Summary (ja): 平均予算が出るカードも増えました。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
-Summary (ko): 평균 비용이 나오는 카드도 늘었어요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
+Summary (zh-TW): 搜尋火鍋、牛肉麵等料理的結果更準，更多小卡會顯示平均消費；Tabi 有新版時也會主動通知你，不要通知的話說一聲就好。
+Summary (zh-CN): 搜索火锅、牛肉面等料理的结果更准，更多卡片会显示人均消费；Tabi 有新版时也会主动通知你，不要通知的话说一声就好。
+Summary (en): Searches for a dish such as hot pot or beef noodles find better matches, and more cards show the average spend. Tabi also tells you as soon as a new version is out; say the word if you'd rather not be notified.
+Summary (ja): 火鍋や牛肉麺など料理での検索がより正確になり、平均予算が出るカードも増えました。Tabi の新しいバージョンが出たときもお知らせします。お知らせが不要な場合は言ってください。
+Summary (ko): 훠궈나 우육면 같은 음식 검색이 더 정확해지고, 평균 비용이 나오는 카드도 늘었어요. Tabi 새 버전이 나오면 바로 알려드리고, 알림을 원하지 않으면 말씀해 주세요.
 
 ### Changed
 
@@ -27,6 +27,8 @@ Summary (ko): 평균 비용이 나오는 카드도 늘었어요. Tabi 새 버전
 ### Fixed
 
 - Cards from Tripadvisor, Yelp, Eatigo and others show the average spend that guests state on Google Maps, also when the platform itself gives only a price level such as `$$`. When guests name different amounts, the card shows the middle one.
+- A restaurant that OpenRice, Eatigo, Wongnai, Hungry Hub or Grab Dine Out files under several cuisines is found by each of them, such as a Chiu Chow hot pot place in a search for hot pot.
+- Restaurants whose platform writes only the plain name of a dish, such as 火鍋, 牛肉麵 or 韓式烤肉, count as a match for that dish. They were ranked behind the others.
 
 ## [1.2.0] - 2026-12-31
 

@@ -231,11 +231,7 @@ def _normalize_row(raw: dict[str, Any], *, area: str | None = None, market: str 
         "price_range": price,
         "categories": categories,
         "cuisine": cuisine_first,
-        "area_genre": (
-            f"{resolved_area} / {cuisine_first}"
-            if resolved_area and cuisine_first
-            else (cuisine_first or resolved_area)
-        ),
+        "area_genre": listing.area_genre(resolved_area, categories),
         "address": raw.get("address") or None,
         "telephone": None,
         "geo": _geo(raw.get("latlng")),
@@ -497,7 +493,7 @@ class GrabDineOutCatalog(ReviewList):
             "price_range": _price_tag(schema.get("priceRange")),
             "categories": categories,
             "cuisine": categories[0] if categories else None,
-            "area_genre": categories[0] if categories else None,
+            "area_genre": listing.area_genre(None, categories),
             "address": _clean_address(addr_obj.get("streetAddress")),
             "telephone": str(schema.get("telephone") or "").strip() or None,
             "geo": _geo(schema.get("geo")) or _geo(parsed.get("latlng")),

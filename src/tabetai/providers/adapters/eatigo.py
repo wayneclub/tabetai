@@ -18,6 +18,7 @@ from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of,
 )
 from tabetai.providers.adapters.review_list import ReviewList
+from tabetai.providers.clients import listing
 from tabetai.providers.clients import eatigo as client
 from tabetai.providers.transport.cooldown import optional
 
@@ -224,7 +225,7 @@ def _normalize_row(row: dict[str, Any], area: str | None = None, locale: str = "
         "price_range": _price(row),
         "categories": categories,
         "cuisine": categories[0] if categories else None,
-        "area_genre": f"{area_text} / {categories[0]}" if area_text and categories else (categories[0] if categories else area_text),
+        "area_genre": listing.area_genre(area_text, categories),
         "address": _clean_address(address),
         "telephone": None,
         "geo": _geo(row),

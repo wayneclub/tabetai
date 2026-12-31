@@ -19,6 +19,7 @@ from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of, with_gallery,
 )
 from tabetai.providers.adapters.review_list import ReviewList
+from tabetai.providers.clients import listing
 from tabetai.providers.clients import openrice as client
 
 WEB_BASE = "https://www.openrice.com"
@@ -217,7 +218,7 @@ def _normalize_row(row: dict[str, Any], area: str | None = None, locale: str = "
         "price_range": _price(row),
         "categories": categories,
         "cuisine": categories[0] if categories else None,
-        "area_genre": f"{area} / {categories[0]}" if area and categories else (categories[0] if categories else area),
+        "area_genre": listing.area_genre(area, categories),
         "address": address if isinstance(address, str) else None,
         "telephone": _phone(row),
         "geo": _geo(row),

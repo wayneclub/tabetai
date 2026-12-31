@@ -14,6 +14,7 @@ from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.domain.labels import in_language
 from tabetai.domain.cuisines import cuisine_id
+from tabetai.domain.market_food import matches_label
 from tabetai.localization.kinds import kinds_text, known_kinds
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.localization.translate import to_simplified, to_traditional
@@ -692,7 +693,7 @@ def asked_first(kinds, genre, names=None):
     `names` are the same kinds in the guest's language, in the order of the listing."""
     split = lambda text: [label.strip() for label in re.split(r"[,、，]", text or "")]
     labels, shown = split(kinds), split(names or kinds)
-    asked = [i for i, label in enumerate(labels) if genre and cuisine_id(label) == cuisine_id(genre)]
+    asked = [i for i, label in enumerate(labels) if genre and (matches_label(genre, label) or cuisine_id(label) == cuisine_id(genre))]
     if not asked or len(shown) != len(labels):
         return names or kinds
     return ", ".join(shown[i] for i in [*asked, *(i for i in range(len(labels)) if i not in asked)])
