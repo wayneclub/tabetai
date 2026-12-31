@@ -146,6 +146,13 @@ class AreaNameTest(unittest.TestCase):
                 entry.main()
         self.assertEqual(json.loads(out.getvalue())["choices"], ["東京京橋", "大阪京橋"])
 
+    def test_a_town_has_its_own_position(self):
+        for text, name in {"高圓寺": "高円寺", "ochanomizu": "御茶ノ水", "清澄白河": "清澄白河", "美瑛": "美瑛",
+                           "草津溫泉": "草津", "草津駅": "草津市", "耶馬溪": None, "高野山": "高野山", "恩納村": "恩納"}.items():
+            place = locate(text)
+            self.assertEqual(place and place.name, name, text)
+            self.assertIsNone(place and place.near, text)
+
     def test_table_has_no_conflicts(self):
         names = [name for group in AREA_NAMES.values() for name in group]
         self.assertEqual(len(names), len(set(names)))
