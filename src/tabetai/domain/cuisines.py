@@ -146,7 +146,7 @@ LABELLED_AS = {
 # The kind a platform prints when it has no category for the cuisine: Tabelog files 懐石 under 日本料理.
 WIDER = {**dict.fromkeys(("kaiseki", "kappo", "kyoto_cuisine", "obanzai"), "washoku"),
          **dict.fromkeys(("cantonese", "shanghai", "beijing", "sichuan"), "chinese"),
-         "whisky_bar": "bar", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
+         "whisky_bar": "bar", "curry": "indian", **dict.fromkeys(("coffee", "matcha", "japanese_tea", "black_tea"), "cafe")}
 # Dishes of a Japanese kitchen. Abroad a platform files them all under 日本菜 or "Japanese".
 JAPANESE = frozenset({
     "sushi", "ramen", "yakiniku", "yakitori", "shabu", "sukiyaki", "izakaya", "teppanyaki", "tempura", "tonkatsu", "udon", "soba",

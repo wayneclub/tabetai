@@ -157,7 +157,7 @@ class CuisineNameTest(unittest.TestCase):
         self.assertEqual(whisky.nearness({**plain, "word_listed": True}), 0)
         self.assertEqual(whisky.nearness(plain), 1)
         for labels in ("蕎麥麵, 日本酒酒吧", "漢堡排, 酒吧, 西式料理"):
-            self.assertEqual(whisky.nearness({"area_genre": "池袋 / " + labels}), 2)
+            self.assertEqual(whisky.nearness({"area_genre": "池袋 / " + labels}), 3)
 
     def test_every_label_that_tabelog_prints_for_a_cuisine_is_known(self):
         features, aliases, _ = food_catalog()
@@ -181,7 +181,7 @@ class CuisineNameTest(unittest.TestCase):
     def test_a_restaurant_that_is_also_a_bar_comes_after_the_bars(self):
         features, aliases, _ = food_catalog()
         for genre, labels, near in (
-            ("bar", "酒吧, 咖啡店", 0), ("bar", "啤酒酒吧", 0), ("bar", "漢堡, 咖啡店, 啤酒酒吧", 1), ("bar", "漢堡", 2),
+            ("bar", "酒吧, 咖啡店", 0), ("bar", "啤酒酒吧", 0), ("bar", "漢堡, 咖啡店, 啤酒酒吧", 1), ("bar", "漢堡", 3),
             ("wine_bar", "葡萄酒酒吧, 義大利料理", 0), ("wine_bar", "義大利料理, 葡萄酒酒吧", 1),
             ("cafe", "咖啡館, 蛋糕", 0), ("cafe", "義大利料理, 咖啡店", 1), ("izakaya", "日本料理, 居酒屋 (酒館)", 0),
         ):

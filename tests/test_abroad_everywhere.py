@@ -72,7 +72,10 @@ class EveryCountryTest(TestCase):
         self.assertEqual([near(name, "日本菜") for name in ("鮨．齋藤", "寿し雲隠", "燒烤堂")], [0, 0, 1])
         self.assertEqual(near("Zuma", "Japanese"), 1)
         for label in ("泰國菜", "閩菜 (福建)", "粵菜 (廣東)", "意大利菜", "韓國菜"):
-            self.assertEqual(near("範例", label, genre_listed=True), 2, label)
+            self.assertEqual(near("範例", label, genre_listed=True), 3, label)
+        curry = regional._other_lists(SearchQuery(genre="curry"), "Manchester")[0]
+        kinds = {"Indian": 1, "British": 2}  # a text search for curry gives both
+        self.assertEqual({kind: curry.nearness({"name": "A", "area_genre": f"Manchester / {kind}", "genre_listed": True}) for kind in kinds}, kinds)
 
     def test_a_check_page_in_place_of_data_pauses_the_platform(self):
         class Page:

@@ -189,7 +189,7 @@ class CombinedListingTest(unittest.TestCase):
         tempura = listed("tempura", "和食")  # a page of places that serve it
         self.assertNotIn("word_listed", tempura)
         intent = FoodIntent("tempura", {}, {}, {})
-        self.assertEqual([intent.nearness(r) for r in (tempura, listed("tempura", "居酒屋"))], [1, 2])
+        self.assertEqual([intent.nearness(r) for r in (tempura, listed("tempura", "居酒屋"))], [1, 3])
 
     def test_a_list_without_a_page_count_is_one_page(self):
         catalog = hotpepper.HotPepperCatalog(web_fetch_fn=lambda url, locale: WEB_SEARCH_HTML)

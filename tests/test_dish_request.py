@@ -271,8 +271,8 @@ class NearnessTest(TestCase):
         self.assertEqual(near("kaiseki", "京懷石 吉泉", "日本料理"), 0)
         self.assertEqual(near("sushi", "うまい鮨勘", "和食"), 0)
         self.assertEqual(near("kaiseki", "祇園Yuyama", "日本料理"), 1)
-        self.assertEqual(near("kaiseki", "MOTOI", "法式料理"), 2)
-        self.assertEqual(near("sushi", "個室 肉寿司 焼き鳥", "居酒屋"), 2)
+        self.assertEqual(near("kaiseki", "MOTOI", "法式料理"), 3)
+        self.assertEqual(near("sushi", "個室 肉寿司 焼き鳥", "居酒屋"), 3)
 
     def test_the_asked_cuisine_a_little_over_the_budget_comes_before_another_within_it(self):
         case = test_combined.WholeRunTest()

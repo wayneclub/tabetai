@@ -68,7 +68,7 @@ class FoodIntent:
                     and not (row.get("dish_listed") or row.get("word_listed") or self.named(row)))
 
     def nearness(self, row):
-        """0 for the asked cuisine, 1 for a near one, 2 for anything else. `word_listed`: a platform's own
+        """0 for the asked cuisine, 1 for a near one, 2 for one that a platform's search gave, 3 for anything else. `word_listed`: a platform's own
         search or category page settled the kind, whatever wide label it prints.
 
         Near is the wider kind it belongs to, or a restaurant that is also the asked bar or cafe."""
@@ -79,12 +79,12 @@ class FoodIntent:
         if self.requested in JAPANESE:
             # A search for sushi also finds a Thai restaurant that sells some.
             if main in FOREIGN:
-                return 2
+                return 3
             if main == "washoku":
                 return 1
         # The platform lists it under the asked dish. That says little of an izakaya, which serves everything.
         serves = row.get("genre_listed") and main != "izakaya"
-        return 1 if serves or (wider and main == wider) else 2
+        return 1 if wider and main == wider else 2 if serves else 3
 
     def probe(self, prefer_local=False):
         choices = []

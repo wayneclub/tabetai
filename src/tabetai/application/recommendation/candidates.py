@@ -99,7 +99,7 @@ class Candidates:
 
 def group(row):
     """What a confirmed seat never outweighs in the list for the host: cuisine and the asked dish."""
-    return (bool(row.get("category_unclear")), row.get("dish_rank", NO_DISH),
+    return (int(row.get("category_unclear") or 0), row.get("dish_rank", NO_DISH),
             bool(row.get("regional_dish")))
 
 
@@ -659,6 +659,10 @@ class _Discovery:
         dinner = getattr(asked, "meal", None) == "dinner" or not getattr(asked, "meal", None) and (time or "") >= "17:00"
         return bool(labels) and (sweet_shop(labels[0]) or dinner and cuisine_id(labels[0]) in ("cafe", "kissaten", "coffee"))
 
+    def _unclear(self, r):
+        """1 for a near kind, such as an Indian restaurant for curry, and more for any other. A free table does not make up for it."""
+        return max(1, self.direction.nearness(r)) if self.direction else 1
+
     def tier(self, r):
         # A cuisine without label rules matches every row, so an alternative of another cuisine is told by
         # its mark. The host flow has settled each label by then.
@@ -667,7 +671,7 @@ class _Discovery:
         seated_now = getattr(self.args, "now", False) and self.matches_slot(r)
         if self.direction and (other or self.direction.on_the_side(r) and not seated_now):
             other = max(1, self.direction.nearness(r))
-        other = int(other) + (3 if self.only_sweets(r) else 0)  # after every meal place, whichever platform lists it
+        other = int(other) + (4 if self.only_sweets(r) else 0)  # after every meal place, whichever platform lists it
         # Only these are likely to pass the all-you-can-eat check, so they are read first.
         buffet = self.ayce_mode == "only" and not (r.get("_ayce_candidate") or _is_ayce(r.get("name")))
         budget = self.price_tier(r)
@@ -699,7 +703,7 @@ class _Discovery:
             if self.combined:
                 # The same label settles the cuisine on every platform.
                 for r in extra:
-                    r["category_unclear"] = not (self.direction and self.direction.matches(r))
+                    r["category_unclear"] = self._unclear(r) if not (self.direction and self.direction.matches(r)) else False
             places = [dict(r) for r in rows] + extra
             reputation(places, self.primary_name, self.others.scales)
             return places, extra
@@ -813,7 +817,7 @@ class _Discovery:
                             and (self.rating_floor is not None or (r.get("rating") or 0) >= 3.0 or r.get("diet_listed"))
                         }
                         self.pool += [
-                            {**r, "category_unclear": True}
+                            {**r, "category_unclear": self._unclear(r)}
                             for r in sorted(
                                 unclear.values(), key=lambda r: (self.price_tier(r), self.direction.nearness(r), self.list_rank(r))
                             )
