@@ -20,7 +20,7 @@ import html as html_lib
 import json
 import re
 from typing import Any
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request
 
 from tabetai.providers.clients import listing
@@ -254,6 +254,7 @@ _CARD_HREF_ALT_RE = re.compile(
     r'href="(/[a-z]{2}/[a-z]{2}/restaurants/[a-z0-9-]+--(\d+-[A-Z0-9]+))"'
 )
 _MERCHANT_START_RE = re.compile(r'"merchant":(\{"id":"\d+-[A-Z0-9]+")')
+_FOUND_START_RE = re.compile(r'[\[,](\{"id":"\d+-[A-Z0-9]+","name":)')  # a search by name lists them bare
 _NEXT_REDIRECT_RE = re.compile(r'NEXT_REDIRECT;[^;]+;(/[^;\\"]+);')
 
 _default_open = reader("grab_dineout", _MAX_BODY, compressed=True)
@@ -410,9 +411,12 @@ def list_url(
     cuisine_slug: str | None = None,
     page: int = 1,
     lang: str = "en",
+    name: str | None = None,
 ) -> str:
     """Build a public Grab Dine Out listing URL."""
     cc = market.lower()
+    if name:
+        return f"{WEB_BASE}/{cc}/{lang}?{urlencode({'query': name})}"
     if cuisine_slug:
         base = f"{WEB_BASE}/{cc}/{lang}/cuisines/{quote(cuisine_slug, safe='-')}"
     elif area_slug:
@@ -495,7 +499,7 @@ def parse_list_page(html: str, *, market: str = "SG") -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
 
-    for match in _MERCHANT_START_RE.finditer(rsc):
+    for match in list(_MERCHANT_START_RE.finditer(rsc)) or _FOUND_START_RE.finditer(rsc):
         obj = _balanced_json_object(rsc, match.start(1))
         if not obj:
             continue
@@ -652,9 +656,10 @@ def fetch_list(
     cuisine_slug: str | None = None,
     page: int = 1,
     lang: str = "en",
+    name: str | None = None,
     opener=None,
 ) -> list[dict[str, Any]]:
-    url = list_url(market, area_slug=area_slug, cuisine_slug=cuisine_slug, page=page, lang=lang)
+    url = list_url(market, area_slug=area_slug, cuisine_slug=cuisine_slug, page=page, lang=lang, name=name)
     return parse_list_page(get_html(url, opener=opener, lang=lang), market=market)
 
 

@@ -5,7 +5,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from tabetai.providers.adapters import chope, opentable
+from tabetai.ports.catalog import SearchQuery
+from tabetai.providers import registry
+from tabetai.providers.adapters import chope, grab_dineout, opentable
 from tabetai.providers.clients import chope as chope_client
 
 DAY = "2027-01-08"
@@ -62,6 +64,68 @@ class OpenTableDayTest(unittest.TestCase):
     def test_a_time_after_midnight_is_not_a_time_of_the_asked_day(self):
         found, _ = opentable_check({"23:00": [0, 90]}, time="23:00")
         self.assertEqual([s["time"] for s in found["slots"]], ["23:00"])
+
+
+GRAB = "https://dineout.grab.com/{}/en/restaurants/sample-place--1-C2UAFFKHSAU2AJ"
+
+
+def grab_check(country, rid, *, geo=None, options=("12:00 pm", "7:00 pm"), accepts=True):
+    sent = []
+    schema = {"@type": "Restaurant", "name": "Sample Place", "acceptsReservations": accepts,
+              **({"geo": {"latitude": geo[0], "longitude": geo[1]}} if geo else {})}
+    chunk = json.dumps(json.dumps({"chope_merchant_id": rid}, separators=(",", ":")) if rid else "")
+    page = f'<script type="application/ld+json">{json.dumps(schema)}</script><script>self.__next_f.push([1,{chunk}])</script>'
+
+    def opener(request, _):
+        sent.append(request.full_url)
+        if "get_times" in request.full_url:
+            return json.dumps({"code": 200, "data": "".join(f'<option reservation_charge="0" value="{o}">{o}</option>' for o in options)}).encode()
+        return page.encode()
+
+    found = grab_dineout.booking_check(Namespace(url=GRAB.format(country), date=DAY, time="19:00", people=2, locale="en"),
+                                       catalog=grab_dineout.GrabDineOutCatalog(opener=opener))
+    return found, sent
+
+
+class GrabSeatsTest(unittest.TestCase):
+    def test_grab_tables_are_read_from_the_chope_page_it_names(self):
+        found, sent = grab_check("my", "sampleplace0326my")
+        self.assertEqual((found["slot_available"], [s["time"] for s in found["slots"]]), (True, ["12:00", "19:00"]))
+        self.assertEqual(found["form_url"], "https://book.chope.co/booking?rid=sampleplace0326my")
+        self.assertIn("/singapore-restaurants/", sent[-1])
+
+    def test_the_hours_are_those_of_the_restaurant(self):
+        for country, geo, city in (("vn", None, "bangkok"), ("th", None, "bangkok"), ("sg", None, "singapore"),
+                                   ("id", (-6.2, 106.8), "jakarta"), ("id", (-8.7, 115.2), "bali")):
+            self.assertIn(f"/{city}-restaurants/", grab_check(country, "sampleplace2603", geo=geo)[1][-1])
+
+    def test_a_place_without_online_tables_is_not_full(self):
+        self.assertEqual(grab_check("my", None, accepts=False)[0]["reason"], "no_online_booking")
+        self.assertEqual(grab_check("my", None)[0]["availability_status"], "unknown")
+        found = grab_check("my", "sampleplace0326my", options=())[0]
+        self.assertEqual((found["slot_available"], found["availability_status"]), (None, "unknown"))
+
+    def test_a_name_is_searched_on_the_site(self):
+        sent = []
+
+        def opener(request, _):
+            sent.append(request.full_url)
+            if "query=" not in request.full_url:
+                return b""
+            rows = [{"id": ident, "name": name} for ident, name in (
+                ("1-C2UAFFKHSAU2AJ", "Hanare Japanese Restaurant - Intermark"), ("1-C4MKVY6KTAEAT2", "Cafe Jeliro"))]
+            chunk = json.dumps(json.dumps({"merchants": rows}, separators=(",", ":")))
+            links = "".join(f'<a data-merchant-id="{row["id"]}" href="/my/en/restaurants/place--{row["id"]}">' for row in rows)
+            return f"{links}<script>self.__next_f.push([1,{chunk}])</script>".encode()
+        # A name on the map may carry its advertising.
+        found = grab_dineout.GrabDineOutCatalog(opener=opener).search(
+            SearchQuery(keyword="Hanare Japanese | Intermark Mall | Omakase", market="MY", area="KLCC", limit=5))
+        self.assertIn("https://dineout.grab.com/my/en?query=Hanare+Japanese", sent)
+        self.assertEqual([row["name"] for row in found], ["Hanare Japanese Restaurant - Intermark"])
+
+    def test_malaysia_and_vietnam_ask_grab(self):
+        for market in ("MY", "VN"):
+            self.assertIn("grab_dineout", registry.booking_sources("google_maps", market=market))
 
 
 class ChopeCityTest(unittest.TestCase):

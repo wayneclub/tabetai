@@ -38,11 +38,11 @@ _ROUTES = {
     "ID": {**_WORLD, "discover": Route(("google_maps", "chope", "grab_dineout", "tripadvisor")), "name": Route(("google_maps", "chope", "grab_dineout")),
            "seats": Route(("chope",))},
     "MY": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub", "eatigo")),
-           "seats": Route(("hungry_hub", "eatigo"))},
+           "seats": Route(("hungry_hub", "eatigo", "grab_dineout"))},
     "PH": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "eatigo", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "eatigo")),
            "seats": Route(("eatigo",))},
     "VN": {**_WORLD, "discover": Route(("google_maps", "grab_dineout", "hungry_hub", "tripadvisor")), "name": Route(("google_maps", "grab_dineout", "hungry_hub")),
-           "seats": Route(("hungry_hub",))},
+           "seats": Route(("hungry_hub", "grab_dineout"))},
     # OpenRice is the restaurant catalog people in Hong Kong actually open.
     "HK": {**_WORLD, "discover": Route(("openrice", "google_maps", "tripadvisor", "eatigo")), "name": Route(("openrice", "google_maps", "eatigo")), "partners": Route(("inline",)),
            "seats": Route(("inline", "eatigo"))},

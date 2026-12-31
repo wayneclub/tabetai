@@ -390,14 +390,15 @@ PROFILES = (
         "grab_dineout",
         "Grab Dine Out",
         frozenset({"dineout.grab.com", "www.dineout.grab.com"}),
-        commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
+        commands=VENUE_COMMANDS,
+        booking_module="grab_dineout",
         card_label="Grab Dine Out",
         images=("huawei-food-cms.grab.com", "assets-mobile.grab.com"),
         joins=True,
         markets=("SG", "MY", "TH", "ID", "PH", "VN"),
         # 6-country area samples on 2026-12-30 (n=64): 3.5-5.0, median 4.70.
         rating_scale=(4.2, 5.0),
-        connects=("dineout.grab.com",),
+        connects=("dineout.grab.com", "www.chope.co"),
     ),
     Profile(
         "sevenrooms",

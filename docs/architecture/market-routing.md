@@ -50,13 +50,17 @@ China has no platform with seats, so both commands refuse and nothing is saved.
 | KR | Catchtable, Naver |
 | SG | Chope, Hungry Hub, Eatigo, inline, OpenTable |
 | TH | Hungry Hub, Chope, Eatigo, OpenTable |
-| MY | Hungry Hub, Eatigo, OpenTable |
-| VN | Hungry Hub, OpenTable |
+| MY | Hungry Hub, Eatigo, Grab Dine Out, OpenTable |
+| VN | Hungry Hub, Grab Dine Out, OpenTable |
 | ID | Chope, OpenTable |
 | PH | Eatigo, OpenTable |
 
-No free times could be read from Yelp or OpenRice, and Grab Dine Out sells tables only in its app. They stay
-discovery sources.
+No free times could be read from Yelp or OpenRice. They stay discovery sources.
+
+Grab Dine Out sells the tables that Chope keeps. A Grab page names its `chope_merchant_id`, and Chope answers for that
+id in all five countries (20 of 20 places on 2026-12-31). In SG, TH and ID the comparison asks Chope itself, and a Grab
+link still answers on its own. Chope writes the times in the clock of the city in the address: `singapore` for SG and MY,
+`bangkok` for TH and VN, `jakarta` or `bali` for ID. The wrong city shifts every time by an hour.
 
 `tests/test_market_coverage.py` compares every country in `Profile.markets` with the routes. A country without a route
 needs an entry in its `NOT_ROUTED` table with the reason. These gaps were measured on 2026-12-30:

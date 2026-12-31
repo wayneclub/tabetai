@@ -364,6 +364,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -408,6 +409,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [

@@ -14,12 +14,14 @@ import html as html_lib
 import re
 from typing import Any
 
+from tabetai.domain.venue import similar_name
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, BY_REVIEWS, genre_mark, known_menu, limit, order, ranked, target_of,
 )
-from tabetai.providers.clients import grab_dineout as client
+from tabetai.providers.clients import chope, grab_dineout as client
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.cooldown import optional
 
@@ -315,6 +317,9 @@ def _collect_photos(parsed: dict[str, Any]) -> list[str]:
     return photos
 
 
+_BALI_LNG = 114.4  # Bali is an hour ahead of Jakarta
+
+
 class GrabDineOutCatalog(ReviewList):
     """Read-only Grab Dine Out catalog across SG, MY, TH, ID, PH, and VN."""
 
@@ -367,6 +372,19 @@ class GrabDineOutCatalog(ReviewList):
         return row
 
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
+        """Places of the area, else the ones that the site finds by this name anywhere in the country."""
+        return self._browse(query) or self._named(query)
+
+    def _named(self, query: SearchQuery) -> list[dict[str, Any]]:
+        # Map names may go on with advertising: "Hanare | Intermark Mall | Omakase".
+        market, name = self._market(query), re.split(r"[|｜]", query.keyword or "")[0].strip()
+        if not market or not name or (query.area and not client.supports_area(market, query.area)):
+            return []
+        rows = [self._admit(raw, query, area=None, market=market, keyword_filter=None) for raw in client.fetch_list(
+            market, name=name, lang=client.resolve_lang(market, query.locale), opener=self._opener)]
+        return [row for row in rows if row and (similar_name(row["name"], name) or _matches_keyword(row, name))][:limit(query)]
+
+    def _browse(self, query: SearchQuery) -> list[dict[str, Any]]:
         market = self._market(query)
         if not market:
             return []
@@ -411,7 +429,7 @@ class GrabDineOutCatalog(ReviewList):
         return _sort_rows(rows, query)[:want]
 
     def listing(self, query: SearchQuery) -> list[dict[str, Any]]:
-        rows = self.search(query)
+        rows = self._browse(query)
         return self.candidates(rows, query, {"dineout.grab.com", "www.dineout.grab.com"}) if rows else []
 
     def listing_page(self, query: SearchQuery, page: int = 1) -> tuple[list[dict[str, Any]], int]:
@@ -496,6 +514,35 @@ class GrabDineOutCatalog(ReviewList):
             info["deal_badge"] = parsed["deals_summary_title"]
         return info
 
+    search_shows_times = False
+    days_probed = 1  # each day reads the page and its hours
+
+    def _chope_page(self, venue: Any) -> tuple[str | None, str | None, bool]:
+        """The Chope booking id that the page names, the city of its clock, and whether the place takes bookings."""
+        page = self.detail(target_of(venue, "url") if isinstance(venue, dict) else venue)
+        rid, country = page.get("chope_merchant_id"), urlsplit(page["url"]).path.split("/")[1].upper()
+        lng = (page.get("geo") or {}).get("lng")
+        city = {"SG": "singapore", "MY": "singapore", "TH": "bangkok", "VN": "bangkok",  # one clock for each pair
+                "ID": "bali" if lng and lng > _BALI_LNG else "jakarta"}.get(country)
+        return rid, chope.clock_city(rid) or city, page["accepts_reservations"]
+
+    def _day(self, venue: Any, day: str, people: int) -> tuple[list[str], str | None, str | None]:
+        rid, city, accepts = self._chope_page(venue)
+        if not rid or not city:
+            return [], None if accepts else "no_online_booking", None
+        times = sorted({slot["time"] for slot in chope.get_times(rid, day, city=city, adults=people or 2, opener=self._opener)})
+        return times, None, chope.booking_url(rid)  # without a time the day may be full or not on sale
+
+    def day_times(self, venue: dict[str, Any], day: str, people: int) -> tuple[list[str], str | None]:
+        """Start times on sale, or why there are none. Grab sells the tables that Chope keeps for the place."""
+        return self._day(venue, day, people)[:2]
+
+    def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
+        return self.day_times(page, day, people)[0]
+
+    def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "en") -> list[str]:
+        return self.day_times(venue, date, people)[0]
+
     def menu(self, venue: dict[str, Any], locale: str = "en") -> dict[str, Any]:
         cached = known_menu(venue, "menu_files")
         if cached is not None:
@@ -549,6 +596,25 @@ class GrabDineOutCatalog(ReviewList):
             "address": info.get("address"),
             "telephone": info.get("telephone"),
         }
+
+
+def booking_check(args, *, catalog: GrabDineOutCatalog | None = None) -> dict[str, Any]:
+    """The tables of one day. The form is the one on Chope's own page, which needs no app."""
+    catalog, forms = catalog or GrabDineOutCatalog(), []
+
+    class Read:
+        restaurant_id, booking_link = staticmethod(catalog.restaurant_id), staticmethod(catalog.booking_link)
+
+        @staticmethod
+        def day_times(venue, day, people):
+            times, why, form = catalog._day(venue, day, people)
+            forms.append(form)
+            return times, why
+
+    found = day_times.booking_check(args, Read, "grab_dineout")
+    if form := forms[0]:
+        found.update(form_url=form, slots=[{**slot, "form_url": form} for slot in found["slots"]], guest_booking=True, account_required=False)
+    return found
 
 
 def create_catalog(opener=None) -> GrabDineOutCatalog:
