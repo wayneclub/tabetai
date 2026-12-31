@@ -11,6 +11,7 @@ REASONS = {
     "sold_out": ("unavailable", None),
     "closed": ("unavailable", "closed_that_day"),
     "not_open_yet": ("not_open_yet", "after_the_last_day_on_sale"),
+    "party_too_small": ("unavailable", "party_too_small"),
     "no_online_booking": ("unsupported", "no_online_booking"),
 }
 

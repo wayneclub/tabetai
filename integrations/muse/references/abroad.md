@@ -20,8 +20,8 @@ Give the city: `--area "East Village, New York"`. If the name does not say the c
   link to its Yelp page. A place on neither has what guests on Google paid and one photo, if known.
   Never guess them.
 - `--genre` takes any words there: `steakhouse`, `brunch`, `bbq`.
-- With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy, inline or Catchtable sells. OpenTable names only times
-  near the hour. No time shown means unknown, not full.
+- With `--date`, `--time` and `--people` a card shows the times that OpenTable, Resy, inline or Catchtable sells. No time shown
+  means unknown, not full, unless the check says `unavailable`.
 - To check another time: `vacancy --area Taipei --name "<name>" --date --time --people`, or `--url` with the booking link. All platforms at once: `booking-check --also all` (`references/platforms.md`). Watch for an opening: `waitlist add --also all`.
 - Dates and times are local to the restaurant. `--now` needs a city whose clock is known.
 - No `--budget`. Compare the price band on the card with what the user wants to spend, per person.

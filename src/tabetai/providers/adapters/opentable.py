@@ -23,6 +23,7 @@ from tabetai.domain.venue import SAME_SPOT_M, distance_m, linked_listing, relate
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.clients import google_places
 from tabetai.providers.opentable_links import ALLOWED_WEB_HOSTS, _RID_RE, _host_for, booking_link, restaurant_id
+from tabetai.providers.adapters.day_times import REASONS
 from tabetai.providers.geography.places import area_point, exact_point
 from tabetai.providers.geography.tabelog_areas import area_path
 from tabetai.providers.transport import browser_http
@@ -759,8 +760,8 @@ def _offset_time(base_time: str | None, offset_minutes: int) -> str | None:
         return None
     try:
         hh, mm = [int(x) for x in base_time.strip()[:5].split(":", 1)]
-        total = (hh * 60 + mm + int(offset_minutes)) % (24 * 60)
-        return f"{total // 60:02d}:{total % 60:02d}"
+        total = hh * 60 + mm + int(offset_minutes)
+        return f"{total // 60:02d}:{total % 60:02d}" if 0 <= total < 24 * 60 else None  # else it is another day
     except ValueError:
         return None
 
@@ -798,6 +799,26 @@ def _parse_availability_slots(payload: dict, rid: str, *, base_time: str | None 
                         "points": slot.get("points") if slot.get("points") is not None else slot.get("pointsValue"),
                     })
     return slots
+
+
+# Why an hour has no time, in OpenTable's words. Any other word leaves the seats unknown.
+_EMPTY_HOUR = {"NoTimesExist", "NotFarEnoughInAdvance"}
+_NO_TIMES = {"TooFarInAdvance": "not_open_yet", "BelowMinPartySize": "party_too_small"}
+
+
+def _no_times_reasons(payload: dict, rid: str) -> set[str]:
+    rows = (payload.get("data") or {}).get("availability") or []
+    return {reason for row in rows if isinstance(row, dict) and str(row.get("restaurantId")) == str(rid)
+            for day in row.get("availabilityDays") or [] for reason in day.get("noTimesReasons") or []}
+
+
+def _other_hours(clock: str) -> list[str]:
+    """The hours that, with the asked one, cover the whole day: each answer reaches three hours to both sides."""
+    asked = int(clock[:2]) * 60 + int(clock[3:5])
+    marks = {*range(asked % 360, asked, 360), *range(asked + 360, 24 * 60, 360)}
+    if max({asked, *marks}) + 180 < 24 * 60 - 1:
+        marks.add(24 * 60 - 1)
+    return [f"{mark // 60:02d}:{mark % 60:02d}" for mark in sorted(marks)]
 
 
 def _availability_variables(restaurant_ids: list[int], date: str, time: str, people: int,
@@ -1297,44 +1318,60 @@ class OpenTableCatalog(VenueCatalog):
             out["menu_url"] = menu_url
         return out
 
-    times_near_hour = True  # it names only the times beside the asked one
+    times_near_hour = True  # one answer covers three hours on each side of the asked time
+
+    def _availability(self, url: str, rid: str, date: str, time: str, people: int, locale: str) -> dict | None:
+        """One answer about one hour, or None when it could not be read."""
+        host, region, lang = _region_and_lang(url, locale)
+        # Every region answered the same for restaurants in eight countries (2026-12-30).
+        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region or "NA")
+        # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
+        # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
+        for read in (
+            lambda: _gql_http("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_,
+                              host="www.opentable.com.tw", accept_language=lang, opener=self._opener),
+            lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
+        ):
+            payload, ok = optional(read, None)
+            if ok and isinstance(payload, dict):
+                return payload
+        return None
 
     def availability_slots(self, url: str | dict, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> list[dict]:
         url = url.get("url") or url.get("id") if isinstance(url, dict) else url
         rid = restaurant_id(url)
         if not rid or not _RID_RE.match(rid):
             return []
-        host, region, lang = _region_and_lang(url, locale)
-        # Every region answered the same for restaurants in eight countries (2026-12-30).
-        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region or "NA")
-        # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
-        # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
-        payload, ok = optional(
-            lambda: _gql_http(
-                "RestaurantsAvailability",
-                HASH_RESTAURANTS_AVAILABILITY,
-                vars_,
-                host="www.opentable.com.tw",
-                accept_language=lang,
-                opener=self._opener,
-            ),
-            None,
-        )
-        if not ok or not isinstance(payload, dict):
-            payload, ok = optional(
-                lambda: _gql_query("RestaurantsAvailability", HASH_RESTAURANTS_AVAILABILITY, vars_, host=host),
-                None,
-            )
-        if not ok or not isinstance(payload, dict):
-            return []
-        return _parse_availability_slots(payload, rid, base_time=time)
+        payload = self._availability(url, rid, date, time, people, locale)
+        return _parse_availability_slots(payload, rid, base_time=time) if payload else []
+
+    def day_times(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> tuple[list[dict], str | None]:
+        """Times on sale nearest the hour, or why the day has none.
+
+        A free asked time is always among them. Only an empty hour leads to the rest of the day."""
+        rid = restaurant_id(url)
+        if not rid or not _RID_RE.match(rid):
+            return [], None
+
+        def ask(clock):
+            payload = self._availability(url, rid, date, clock, people, locale)
+            return (_parse_availability_slots(payload, rid, base_time=clock), _no_times_reasons(payload, rid)) if payload else ([], set())
+
+        slots, why = ask(time)
+        if slots or not why or not why <= _EMPTY_HOUR:
+            return slots, None if slots else next((_NO_TIMES[reason] for reason in sorted(why) if reason in _NO_TIMES), None)
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            rest = list(pool.map(ask, _other_hours(time)))
+        found = {slot["time"]: slot for more, _ in rest for slot in more}
+        empty = all(reasons and reasons <= _EMPTY_HOUR for _, reasons in rest)
+        return [found[clock] for clock in sorted(found)], "sold_out" if empty else None
 
 
 def create_catalog() -> OpenTableCatalog:
     return OpenTableCatalog()
 
 
-def booking_check(args) -> dict:
+def booking_check(args, *, catalog: OpenTableCatalog | None = None) -> dict:
     """Pre-check OpenTable availability via BrowserSession GraphQL; booking uses Muse connector or web."""
     locale = getattr(args, "locale", "tw")
     rid = restaurant_id(getattr(args, "url", None))
@@ -1345,25 +1382,29 @@ def booking_check(args) -> dict:
     time_ = getattr(args, "time", None) or "18:00"
     people = getattr(args, "people", 2) or 2
     try:
-        slots = create_catalog().availability_slots(target, date, people, locale=locale, time=time_) if date else []
+        slots, why = (catalog or create_catalog()).day_times(target, date, people, locale=locale, time=time_) if date else ([], None)
     except HTTPError as error:
         if error.code != 403:
             raise
-        slots = []  # only its seats are closed to programs. Its search and reviews still answer
+        slots, why = [], None  # only its seats are closed to programs. Its search and reviews still answer
+    wanted = getattr(args, "time", None)
+    status, reason = ("checked", None) if slots else REASONS.get(why, ("connector_recommended", None))
     return {
         "provider": "opentable",
         "id": rid,
         "provider_id": f"opentable:{rid}",
         "date": date,
-        "time": getattr(args, "time", None),
+        "time": wanted,
         "people": people,
         "booking_url": target,
         "form_url": target,
         "guest_booking": True,
         "account_required": False,
         "slots": slots,
-        "status": "ok" if slots else "unsupported",
-        "availability_status": "checked" if slots else "connector_recommended",
+        "slot_available": any(slot["time"] == wanted for slot in slots) if wanted and (slots or status == "unavailable") else None,
+        "status": "ok" if slots or why else "unsupported",
+        "availability_status": status,
+        **({"availability_reason": reason} if reason else {}),
         "checked_at": _utc_now_iso(),
         "note": (
             "Read-only check via OpenTable GraphQL. For booking/cancellation, use Muse's built-in "

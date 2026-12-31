@@ -22,7 +22,11 @@ Use `search --provider opentable --area Berlin --market DE --limit 5` or mixed
 `recommend --also all`. Japan uses the Japanese site. Other markets pass their
 country code and location to the global site. Only JP and US use the existing
 price filter bands. Every market
-with OpenTable except JP, KR and CN asks it in `vacancy` and in the seat comparison. It names only times near the hour, so an empty answer is unknown, never full.
+with OpenTable except JP, KR and CN asks it in `vacancy` and in the seat comparison. One answer reaches three hours to each side of
+the asked time and names up to five times, always with the asked one when it is free (5 restaurants, 79 times on 2026-12-31).
+`noTimesReasons` says why there is none: `NoTimesExist`, `NotFarEnoughInAdvance`, `TooFarInAdvance` or `BelowMinPartySize`.
+After an empty hour the rest of the day is read, and only a wholly empty day is unavailable. Any other reason stays unknown.
+Ask for one restaurant at a time: with five in one request a restaurant with tables came back as `NoTimesExist`.
 Regional links preserve their hosts. No additional transaction support is implied.
 
 The staged Muse bundle ran signed-out CLI searches with a limit of five.
@@ -57,7 +61,7 @@ Checked over plain HTTP on 2026-12-28:
 | Keyword search (`MultiSearchResults` on both sites) | Works: rating, review count, price band, cuisine, neighborhood, address, photos, awards, counter, private dining, position. Price, counter and paging filters can be sent with the query |
 | Guest reviews (`ReviewSearchResults`) and photos (`photoGallery`) on `opentable.com` | Works |
 | Restaurant page by number on `opentable.com` and `opentable.jp` | Works: rating, review count, price band, phone, and the published menus. `__INITIAL_STATE__.restaurantProfile.menus.menuData` holds every menu book, section, item, description, price and variation. `menuInfo.url` is kept when the restaurant only publishes an outside menu |
-| Seats (`RestaurantsAvailability`) | 403 on the US and Japanese sites. `www.opentable.com.tw` answers for restaurants of both, times near the hour |
+| Seats (`RestaurantsAvailability`) | 403 on the US and Japanese sites. `www.opentable.com.tw` answers for restaurants of both |
 
 So OpenTable joins a lookup by name in the US and recommendations there, ranked by its own rating. In Japan it is a second
 list beside Tabelog, and `--provider opentable` searches it alone, up to 5 km from a district. Search listings

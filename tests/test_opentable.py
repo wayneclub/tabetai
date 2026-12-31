@@ -393,7 +393,7 @@ class OpenTableTest(TestCase):
             opentable._area_center("Nowhere", "US", lambda *_, **__: [])
 
     def test_a_us_page_keeps_its_site_when_seats_are_asked(self):
-        with patch.object(opentable.OpenTableCatalog, "availability_slots", return_value=[]):
+        with patch.object(opentable.OpenTableCatalog, "day_times", return_value=([], None)):
             checked = opentable.booking_check(Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19"))
         self.assertEqual(checked["booking_url"], "https://www.opentable.com/restaurant/profile/4528")
         self.assertEqual(checked["availability_status"], "connector_recommended")
@@ -401,7 +401,7 @@ class OpenTableTest(TestCase):
     def test_refused_seats_leave_the_search_open(self):
         def ask(status):
             args = Namespace(url="https://www.opentable.com/restaurant/profile/4528", date="2027-01-19")
-            with patch.object(opentable.OpenTableCatalog, "availability_slots", side_effect=opentable.status_error("", status, "no", None)):
+            with patch.object(opentable.OpenTableCatalog, "day_times", side_effect=opentable.status_error("", status, "no", None)):
                 return opentable.booking_check(args)
         self.assertEqual(ask(403)["availability_status"], "connector_recommended")
         with self.assertRaises(OSError):
