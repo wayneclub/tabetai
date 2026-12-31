@@ -130,6 +130,7 @@ _TABLE = """
 韓式豬腳|チョッパル|족발|Jokbal
 菜包肉|ポッサム|보쌈|Bossam
 生魚片|刺身|회|Raw fish
+越南河粉|フォー|쌀국수|Pho
 西班牙小菜|タパス|타파스|Tapas
 西班牙小菜吧|タパスバー|타파스 바|Tapas bar
 加泰隆尼亞料理|カタルーニャ料理|카탈루냐 요리|Catalan
@@ -210,6 +211,8 @@ _ALIASES = """
 酒吧|칵테일바
 西班牙小菜吧|Tapas Bars
 加泰隆尼亞料理|Catalonian
+越南河粉|Pho restaurant,Phở
+葡萄牙料理|葡萄牙餐廳,葡國菜
 壽司|Sushi Bar,Sushi Bars,Sushi restaurant
 披薩|Pizzeria
 漢堡|Burger,Burgers,Burger Joint

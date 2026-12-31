@@ -60,6 +60,7 @@ _ICONS = {
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     "card": '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19"/>',
     "yen": '<path d="M7 4l5 7 5-7M12 11v9M8 14h8M8 17.5h8"/>',
+    "bill": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/>',
     "shield": '<path d="M12 3l7.5 3v6c0 4.5-3.2 7.8-7.5 9-4.3-1.2-7.5-4.5-7.5-9V6L12 3z"/>',
     "pin": '<path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
     "phone": '<path d="M21 16.5v3a2 2 0 0 1-2.2 2A19 19 0 0 1 3 5.2 2 2 0 0 1 5 3h3l2 5-2.2 1.4a14 14 0 0 0 6.8 6.8L16 14l5 2.5z"/>',
@@ -330,6 +331,8 @@ _SIGN_CODES = {
     "RM": "MYR", "Rp": "IDR", "₫": "VND", "₱": "PHP", "₹": "INR",
     "円": "JPY", "원": "KRW", "บาท": "THB", "baht": "THB",
 }
+_LOCAL_SIGNS = {"CNY": r"(?:CN|RMB)?[¥￥]|元", "SEK": r"\bkr\b\.?", "DKK": r"\bkr\b\.?", "NOK": r"\bkr\b\.?", "PLN": "zł", "CZK": "Kč",
+                "HUF": r"\bFt\b"}
 _NUM = r"\d[\d,]*(?:\.\d+)?"
 _MONEY = re.compile(
     rf"(?P<bound>≤|≥|<|>|under|below|up to|over|above|ต่ำกว่า|ไม่เกิน|มากกว่า)?\s*"
@@ -376,6 +379,9 @@ def money_label(text, currency=None):
         return None
     if re.fullmatch(r"[$€£¥฿₩]+", value):
         return value  # a price level ($$), not an amount
+    local = _LOCAL_SIGNS.get(currency)
+    if local:  # "¥" in China and "kr" in Sweden mean the money of that country
+        value = re.sub(local, f" {currency} ", value)
     code = None
     for mark in sorted(_SIGN_CODES, key=len, reverse=True):
         if mark in value:
@@ -408,6 +414,8 @@ def money_label(text, currency=None):
         upper, first = True, None  # "- JPY 999", "0円〜1,999円"
     elif found["sep"] and second is None and first:
         lower = True  # "JPY 100,000 -"
+    if first == 1 and second and not (upper or lower):
+        upper, first = True, None  # Google's lowest band, "€1–10"
     if first and second:
         if second < first or upper or lower:
             return None

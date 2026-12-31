@@ -12,6 +12,7 @@ from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
 from tabetai.localization.food_topics import food_topics
 from tabetai.domain.labels import in_language
+from tabetai.domain.cuisines import cuisine_id
 from tabetai.localization.kinds import kinds_text, known_kinds
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
 from tabetai.localization.translate import to_simplified, to_traditional
@@ -679,6 +680,18 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     return f'<div class="metrics-box"><div class="stat-strip{"" if average else " three"}">{cells}</div>{missing}{ledger}</div>'
 
 
+def asked_first(kinds, genre, names=None):
+    """The kinds with the asked one in front, because the header has room for one.
+
+    `names` are the same kinds in the guest's language, in the order of the listing."""
+    split = lambda text: [label.strip() for label in re.split(r"[,、，]", text or "")]
+    labels, shown = split(kinds), split(names or kinds)
+    asked = [i for i, label in enumerate(labels) if genre and cuisine_id(label) == cuisine_id(genre)]
+    if not asked or len(shown) != len(labels):
+        return names or kinds
+    return ", ".join(shown[i] for i in [*asked, *(i for i in range(len(labels)) if i not in asked)])
+
+
 def _sub_line(r, info, args):
     """Food type belongs with location, never on the sign line."""
     bits = []
@@ -688,9 +701,11 @@ def _sub_line(r, info, args):
     lang = _lang(args)
     if kind:
         # An assistant that left a kind as it was must not hide the name the table has for it.
-        said, known = lookup(kind, lang), known_kinds(kind, lang)
-        kind = known if known is not None else (said if said != kind else None) or kinds_text(
-            kind, lang, lambda word: _translate_text(word, lang))
+        genre = getattr(args, "genre", None)
+        said, ordered = lookup(kind, lang), asked_first(kind, genre)
+        known = known_kinds(ordered, lang)
+        kind = known if known is not None else (asked_first(kind, genre, said) if said and said != kind else None) or kinds_text(
+            ordered, lang, lambda word: _translate_text(word, lang))
     kind = in_language(kind, lang)
     kind = _translate_text(kind, lang)  # the names above are in Traditional Chinese
     if kind and not (lang.startswith("zh") and _KANA.search(kind)):

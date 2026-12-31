@@ -77,6 +77,11 @@ def _booked_on(args, b, labels):
     return (labels or {}).get(b.get("provider"))
 
 
+def _money_icon(text):
+    """A yen sign beside euros would name the wrong money."""
+    return "yen" if re.search(r"(?<!CN)[¥￥]|円|日圓|JPY", str(text or "")) else "bill"
+
+
 def _row(args, mark, key, value, kind="", *, wrap="break-word"):
     """One line of the card, or None without a value. Layout is inline, because the widget can override classes."""
     if not value:
@@ -171,7 +176,7 @@ def render_success_card(args, b, labels=None):
 
     groups = [
         [
-            _row(args, "yen", "cancellation_fee", _esc(fee) if fee else "", "warn" if re.search(r"[1-9]", str(fee)) else "good"),
+            _row(args, _money_icon(fee), "cancellation_fee", _esc(fee) if fee else "", "warn" if re.search(r"[1-9]", str(fee)) else "good"),
             _row(args, "info", "refund_note", text("refund_note") if cancelled else ""),
         ],
         [
@@ -185,7 +190,7 @@ def render_success_card(args, b, labels=None):
         ],
         [
             _row(args, "utensils", "course", text("course")),
-            _row(args, "yen", "total", text("total"), "key"),
+            _row(args, _money_icon(b.get("total")), "total", text("total"), "key"),
             _row(args, "card", "deposit", text("deposit")),
             _row(args, "gift", "v_points_earned", _esc(_t(args, "v_points_earned_value", points=earned)) if earned else "", "good"),
         ],

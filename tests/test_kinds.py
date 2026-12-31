@@ -5,7 +5,7 @@ from unittest import TestCase, mock
 from tabetai.localization.kinds import _KINDS, kind_name, kinds_text, known_kinds
 from tabetai.localization.translate import collect_pending
 from tabetai.presentation.muse.compare import _compare_verdict
-from tabetai.presentation.muse.recommendation import _sub_line
+from tabetai.presentation.muse.recommendation import _sub_line, asked_first
 
 
 class KindsTest(TestCase):
@@ -30,6 +30,12 @@ class KindsTest(TestCase):
         self.assertEqual(known_kinds("中餐馆, 餐馆", "zh-TW"), "中華料理")
         self.assertEqual(known_kinds("BURGER JOINT", "ja"), "ハンバーガー")
         self.assertEqual(known_kinds("Steakhouse", "en"), "Steakhouse")
+
+    def test_the_asked_kind_comes_first(self):
+        row = {"name": "x", "area_genre": "Amsterdam / Seafood, Asian, Indonesian"}
+        self.assertEqual(_sub_line(row, {}, Namespace(lang="en", genre="indonesian")), "Indonesian, Seafood, Asian")
+        self.assertEqual(_sub_line(row, {}, Namespace(lang="en", genre="sushi")), "Seafood, Asian, Indonesian")
+        self.assertEqual(asked_first("Nordic, Indonesian", "indonesian", "北歐, 印尼料理"), "印尼料理, 北歐")
 
     def test_restaurant_names_no_kind(self):
         self.assertEqual(known_kinds("Restaurant", "ja"), "")

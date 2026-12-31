@@ -28,6 +28,11 @@ def _render(b, lang="zh-TW"):
 
 
 class ReceiptTest(unittest.TestCase):
+    def test_only_yen_amounts_have_a_yen_sign(self):
+        from tabetai.presentation.muse.receipt import _money_icon
+        self.assertEqual([_money_icon(text) for text in ("¥11,000", "11,000円", "€102", "CN¥300", None)],
+                         ["yen", "yen", "bill", "bill", "bill"])
+
     def test_muse_state_does_not_change_receipt(self):
         legacy = dict(BASE, calendar_added=True, calendar_name="Example Calendar",
                       apple_url="https://example.com/x.ics", calendar_id="demo")
