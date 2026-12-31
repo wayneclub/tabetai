@@ -38,6 +38,7 @@ Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 �
 - A search no longer fails without any card when two of the chosen restaurants turn out to be the same place on two platforms.
 - A search for curry puts Indian restaurants before other kinds, also when only the others have a free table. The same holds for Chinese restaurants in a search for Sichuan or Cantonese food.
 - Places that Google Maps lists as open 24 hours show their hours and count as open for your time. Their hours were missing before.
+- When only Google Maps has the hours of a restaurant, they now decide whether it is open at your time. A place that is closed then makes room for another one, or comes last with a note, unless its platform sells a table at that time.
 - Around a holiday, when Google Maps gives hours for single dates only, the card shows those dates.
 - Kinds of food that Google Maps writes in Simplified Chinese, such as 越南河粉餐馆, appear in your language.
 - A card says that a restaurant takes no online booking when Tabelog sells no table there, instead of asking you to check the seats when you book.

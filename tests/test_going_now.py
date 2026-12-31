@@ -9,7 +9,7 @@ import test_host_latency as base
 from tests.test_next_five import Host, PassCase
 from tabetai.application.integration.google_facts import GoogleFacts
 from tabetai.commands.arguments import parse_args
-from tabetai.domain.food_hours import at_visit, next_visit, restaurant_visit
+from tabetai.domain.food_hours import at_visit, next_visit, restaurant_visit, with_seat
 from tabetai.providers.adapters import tabelog
 
 FRIDAY = "2027-01-15"
@@ -80,6 +80,21 @@ class HoursTest(TestCase):
         self.assertEqual(status("2027-01-10", "13:00"), "open")
         self.assertEqual(status("2027-01-10", "09:00"), "unknown")
         self.assertEqual(status("2027-01-11", "13:00"), "unknown")
+
+    def test_the_whole_week_of_the_map_counts_when_the_page_has_none(self):
+        week = {"google": {"hours": "Mon closed / " + " / ".join(f"{day} 11:00-19:00" for day in ("Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))}}
+        def visit(info, day, clock, row=None):
+            return restaurant_visit(row or {}, info, day, clock, "FR")
+        self.assertEqual(visit(week, "2027-01-12", "12:00")["status"], "open")  # a Tuesday
+        self.assertEqual(visit(week, "2027-01-12", "21:00")["status"], "closed")
+        self.assertEqual(visit(week, "2027-01-11", "12:00")["status"], "closed")
+        for own in ({"info": {**week, "hours": "Tue 18:00-23:00"}}, {"info": week, "row": {"hours": "Tue 18:00-23:00"}}):
+            self.assertEqual(visit(day="2027-01-12", clock="21:00", **own)["status"], "open")  # the page of the place comes first
+
+    def test_a_table_on_sale_beats_the_week_of_the_map_but_not_the_page(self):
+        row, week = {"available_times": ["20:00"]}, "Tue 11:00-19:00"
+        for info, status in (({"google": {"hours": week}}, "open"), ({"hours": week}, "closed")):
+            self.assertEqual(with_seat(restaurant_visit(row, info, "2027-01-12", "20:00", "FR"), row, "20:00")["status"], status)
 
     def test_missing_hours_or_time_say_nothing(self):
         self.assertEqual(self.status(None, "20:00"), "unknown")

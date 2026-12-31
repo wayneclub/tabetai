@@ -6,7 +6,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 
-from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
 from tabetai.domain.venue import identity_conflict
@@ -204,6 +204,7 @@ class _Reads:
             days = [{**day, "times": [], "status": "unsupported", "reason": reason} for day in days]
         return days
 
+
     def card(self, numbered):
         """Photos, seats and partner facts of one place. None of them changes the ranking."""
         idx, (r, info, *_) = numbered
@@ -335,7 +336,7 @@ def _unique_map_cards(items):
 
 
 def _closed_then(args, row, info):
-    visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
+    visit = with_seat(restaurant_visit(row, info, args.date, args.time, destination_for(args)), row, args.time)
     return bool(visit) and visit["status"] == "closed"
 
 

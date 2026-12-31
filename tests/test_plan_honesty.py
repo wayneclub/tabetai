@@ -78,3 +78,5 @@ class PlanHonestyTest(TestCase):
         weekdays = "Mon 12:00-22:00 / Tue 12:00-22:00 / Wed 12:00-22:00 / Thu 12:00-22:00 / Fri 12:00-22:00 / Sat Closed / Sun Closed"
         self.assertTrue(_closed_then(args, {}, {"hours": weekdays}))
         self.assertFalse(_closed_then(args, {}, {}))
+        self.assertTrue(_closed_then(args, {}, {"google": {"hours": weekdays}}))
+        self.assertFalse(_closed_then(args, {"available_times": [args.time]}, {"google": {"hours": weekdays}}))

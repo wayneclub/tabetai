@@ -198,7 +198,11 @@ def restaurant_visit(row, info, day, clock, market=None):
         return {"status": "closed", "reason": "closed_down", "minutes_to_last_order": None}
     if day and any(closes_on_date(source.get("hours"), source.get("closed"), day) for source in (info, row)):
         return dict(_ON_CLOSING_DATE)  # the shop's own notice says more than usual hours or a general holiday table
-    regular = at_visit(info.get("hours") or row.get("hours"), day, clock, market)
+    own, google = info.get("hours") or row.get("hours"), info.get("google")
+    listed = google.get("hours") if isinstance(google, dict) else None
+    regular = at_visit(own or listed, day, clock, market)
+    if regular and listed and not own:
+        regular = {**regular, "hours_source": MAP_SOURCE}
     if regular and regular["reason"] == "hours_missing":
         # Part of a week can say that the place is open, never that it is closed.
         parts = (source.get("some_hours") for source in (info, info.get("google") or {}, row) if isinstance(source, dict))
@@ -209,7 +213,6 @@ def restaurant_visit(row, info, day, clock, market=None):
             regular = {"status": "unknown", "reason": "holiday_hours_unconfirmed", "minutes_to_last_order": None}
     if not day:
         return regular
-    google = info.get("google")
     matched = google.get("dated_hours") if isinstance(google, dict) else None
     dates = matched or info.get("dated_hours") or row.get("dated_hours")
     if not isinstance(dates, dict):
@@ -240,8 +243,10 @@ def restaurant_visit(row, info, day, clock, market=None):
 
 
 def with_seat(visit, row, clock):
-    """A table on sale at the asked time says that the place is open then, whatever its usual hours leave unclear."""
-    if visit and visit["status"] == "unknown" and clock and clock in (row.get("available_times") or ()):
+    """A table on sale at the asked time says that the place is open then, whatever its usual hours leave unclear.
+    It also outweighs the usual hours on the map, but not those of the place's own page."""
+    unsure = visit and (visit["status"] == "unknown" or visit.get("hours_source") == MAP_SOURCE and visit["status"] == "closed")
+    if unsure and clock and clock in (row.get("available_times") or ()):
         return {"status": "open", "reason": "seat_on_sale", "minutes_to_last_order": None}
     return visit
 

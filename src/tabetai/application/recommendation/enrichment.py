@@ -335,9 +335,9 @@ class _Enrichment:
         # A list row can carry the hours its detail page never repeats
         # (Yelp going now, Tripadvisor): either source confirms the visit.
         if row and self.args.date and not info.get("google"):
-            read = getattr(self.run.google, "dated_hours", None)
-            if read and (dates := read(row["url"])):
-                info = {**info, "google": {"dated_hours": dates}}
+            read = getattr(self.run.google, "opening", None)
+            if read and (opening := read(row["url"])):
+                info = {**info, "google": opening}
         return restaurant_visit(row or {}, info, self.args.date, self.args.time,
                         destination_for(self.args))
 

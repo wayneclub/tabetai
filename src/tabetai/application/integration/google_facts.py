@@ -179,9 +179,10 @@ class GoogleFacts:
     def _done(job):
         return job.result() if job and job.done() and not job.cancelled() and not job.exception() else None
 
-    def dated_hours(self, url):
-        """Use only a finished branch match, without waiting for reviews."""
-        return (self._done(self._places.get(url)) or {}).get("dated_hours")
+    def opening(self, url):
+        """The hours of the week and of single dates. Use only a finished branch match, without waiting for reviews."""
+        found = self._done(self._places.get(url)) or {}
+        return {key: found[key] for key in ("dated_hours", "hours", "some_hours") if found.get(key)}
 
     def settle_places(self, urls, timeout):
         """Wait up to `timeout` s for the branch matches, which hold the hours of the coming days."""
