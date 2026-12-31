@@ -6,6 +6,7 @@ hand-edited, a translation lost a key, or a shared fact drifted between
 surfaces.
 """
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -51,6 +52,44 @@ class GeneratedContentTest(unittest.TestCase):
             self.assertIn(data["install_command"][lang], about, lang)
             for country in data["countries"]:
                 self.assertIn(country["names"][lang], about, lang)
+
+    def test_homepage_keeps_no_demo_translations(self):
+        home = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        script = home.split('<script src="assets/i18n.js"></script>', 1)[1]
+        self.assertEqual(re.findall(r"""['"]?zh-CN['"]?\s*:|\b(?:en|ja|ko)\s*:\s*['"]""", script), [],
+                         "put demo translations in i18n/site/home-<lang>.json")
+        for name in ("LANGS", "DEMO_L10N", "STATION_TR", "AREA_TR"):
+            self.assertNotRegex(script, rf"var {name}\s*=")
+            self.assertIn(name, script)
+
+    def test_demo_names_are_translated_in_every_language(self):
+        source = build_content.home_texts("zh-TW")["demo"]
+        for key in ("stations", "areas"):
+            self.assertEqual(list(source[key]), list(source[key].values()), "zh-TW is the source text")
+        for lang in build_content.LANGS:
+            demo = build_content.home_texts(lang)["demo"]
+            self.assertEqual(len(demo["weekdays"]), 7, lang)
+            for key in ("stations", "areas"):
+                self.assertTrue(all(demo[key].values()), lang)
+
+    def test_a_demo_card_translation_edited_by_hand_is_caught(self):
+        path = ROOT / "site/assets/cards.js"
+        cards = path.read_text(encoding="utf-8")
+        self.assertEqual(build_content.render_cards_js(), cards)
+        line = build_content.CARD_TR_LINE.search(cards).group()
+        table = json.loads(line[len("var CARD_TR="):-1])
+        self.assertEqual(list(table), build_content.CARD_LANGS)
+        for lang, words in table.items():
+            source = build_content.load(f"i18n/site/cards-{lang}.json")
+            self.assertEqual(words, {key: value for key, value in source.items() if value is not None}, lang)
+            self.assertTrue(all(words.values()), lang)
+
+    def test_template_placeholders_may_move_but_not_vanish(self):
+        self.assertEqual(build_content.js_template("{b} of {a}", ["a", "b"]),
+                         'function(a,b){return ""+b+" of "+a+""}')
+        for broken in ("{a}", "{a} {b} {c}", "{a} {a}"):
+            with self.assertRaises(ValueError):
+                build_content.js_template(broken, ["a", "b"])
 
     def test_install_box_hint_stays_one_line_without_stats(self):
         home = (ROOT / "site/assets/i18n.js").read_text(encoding="utf-8")

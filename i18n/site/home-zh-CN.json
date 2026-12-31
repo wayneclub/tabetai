@@ -264,5 +264,35 @@
     "guide": "按发送，安装 Tabetai",
     "installing": "安装 Tabetai 中…",
     "done": "安装完成"
+  },
+  "demo": {
+    "favorite": "收藏",
+    "weekdays": [
+      "日",
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六"
+    ],
+    "date": "{date}（周{day}）",
+    "reviews": "评论",
+    "guests": "人",
+    "minutes": "约{n}分钟",
+    "walk": "步行约{n}分钟",
+    "until": "{n}日止",
+    "stationWalk": "{station}步行约{n}分钟（示范地址）",
+    "address": "{area}示范町{block}（虚构地址）",
+    "stations": {
+      "新宿站": "新宿站",
+      "心齋橋站": "心斋桥站",
+      "銀座站": "银座站"
+    },
+    "areas": {
+      "東京都新宿区": "东京都新宿区",
+      "東京都中央区": "东京都中央区",
+      "大阪府大阪市": "大阪府大阪市"
+    }
   }
 }

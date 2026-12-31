@@ -2530,6 +2530,7 @@ var lang = (function(){var ls=(navigator.languages&&navigator.languages.length)?
 function t(){return T[lang]||T.en}
 
 function x(){return EXTRA[lang]||EXTRA.en}
+function demo(){return DEMO_L10N[lang]||DEMO_L10N.en}
 var _mc=0;
 function mascotSVG(full){_mc++;var id='mc'+_mc;
   var zz='<text class="zz zz1" x="104" y="122" font-size="78" transform="rotate(-14 104 122)">z</text>'
@@ -2684,11 +2685,7 @@ function scenarioChips(){chips(Object.keys(t().scenarios).map(function(k){
   return {label:t().scenarios[k],fn:function(){startScenario(k,{people:SCEN[k].people,whenLabel:t().tomorrowEve})}}}) )}
 function fmtDate(d){var p=d.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]);var g=dt.getDay();
   var base=p[0]+'/'+(+p[1])+'/'+(+p[2]);
-  if(lang==='zh-TW')return base+'（週'+'日一二三四五六'[g]+'）';
-  if(lang==='zh-CN')return base+'（周'+'日一二三四五六'[g]+'）';
-  if(lang==='ja')return base+'（'+'日月火水木金土'[g]+'）';
-  if(lang==='ko')return base+' ('+'일월화수목금토'[g]+'요일)';
-  return base+' ('+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][g]+')'}
+  return demo().date(base,demo().weekdays[g])}
 function relDate(off){var d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 var SCEN={yakiniku:{date:relDate(1),time:'19:00',people:2},
           sukiyaki:{date:relDate(1),time:'19:00',people:2},
@@ -2727,32 +2724,24 @@ function loadCards(){return cardsLoading||(cardsLoading=new Promise(function(res
   el.onerror=function(){cardsLoading=null;el.remove();res()};
   document.head.appendChild(el)}))}
 window.addEventListener('load',function(){setTimeout(loadCards,3000)});
-var STATION_TR={'新宿站':{en:'Shinjuku Sta.',ja:'新宿駅',ko:'신주쿠역','zh-CN':'新宿站'},
- '心齋橋站':{en:'Shinsaibashi Sta.',ja:'心斎橋駅',ko:'신사이바시역','zh-CN':'心斋桥站'},
- '銀座站':{en:'Ginza Sta.',ja:'銀座駅',ko:'긴자역','zh-CN':'银座站'}};
 function locText(s){
   if(!s||lang==='zh-TW')return s;
   if(s==='。')return (lang==='en'||lang==='ko')?'.':s;
   if(s==='，')return (lang==='en'||lang==='ko')?',':s;
   var d=CARD_TR[lang];if(d&&d[s])return d[s];
   var m;
-  if(m=s.match(/^·\s*([\d,]+\+?)\s*評論$/))return '· '+m[1]+' '+({en:'reviews',ja:'件のレビュー',ko:'개 리뷰','zh-CN':'评论'}[lang]||'reviews');
-  if(m=s.match(/^([\d,]+\+?)\s*評論$/))return m[1]+' '+({en:'reviews',ja:'件のレビュー',ko:'개 리뷰','zh-CN':'评论'}[lang]||'reviews');
-  if(m=s.match(/^約(\d+)分鐘$/))return {en:'~'+m[1]+' min',ja:'約'+m[1]+'分',ko:'약 '+m[1]+'분','zh-CN':'约'+m[1]+'分钟'}[lang]||s;
-  if(m=s.match(/^步行約(\d+)分鐘$/))return {en:m[1]+' min walk',ja:'徒歩約'+m[1]+'分',ko:'도보 약 '+m[1]+'분','zh-CN':'步行约'+m[1]+'分钟'}[lang]||s;
-  if(m=s.match(/^(\d+)日止$/))return {en:'Until the '+m[1]+'th',ja:m[1]+'日まで',ko:m[1]+'일까지','zh-CN':m[1]+'日止'}[lang]||s;
+  if(m=s.match(/^·\s*([\d,]+\+?)\s*評論$/))return '· '+m[1]+' '+demo().reviews;
+  if(m=s.match(/^([\d,]+\+?)\s*評論$/))return m[1]+' '+demo().reviews;
+  if(m=s.match(/^約(\d+)分鐘$/))return demo().minutes(m[1]);
+  if(m=s.match(/^步行約(\d+)分鐘$/))return demo().walk(m[1]);
+  if(m=s.match(/^(\d+)日止$/))return demo().until(m[1]);
   if(m=s.match(/^(.+站)步行約(\d+)分鐘（示範地址）$/)){
     var st=(STATION_TR[m[1]]&&STATION_TR[m[1]][lang])||locText(m[1]);
-    return {en:st+', '+m[2]+' min walk (demo address)',ja:st+'から徒歩約'+m[2]+'分（デモ住所）',
-      ko:st+'에서 도보 약 '+m[2]+'분 (데모 주소)','zh-CN':st+'步行约'+m[2]+'分钟（示范地址）'}[lang]||s}
-  if(m=s.match(/^(東京都新宿区|東京都中央区|大阪府大阪市)示範町([\d-]+)（虛構地址）$/)){
-    var area={'東京都新宿区':{en:'Shinjuku City, Tokyo',ja:'東京都新宿区',ko:'도쿄도 신주쿠구','zh-CN':'东京都新宿区'},
-      '東京都中央区':{en:'Chuo City, Tokyo',ja:'東京都中央区',ko:'도쿄도 주오구','zh-CN':'东京都中央区'},
-      '大阪府大阪市':{en:'Osaka City, Osaka',ja:'大阪府大阪市',ko:'오사카부 오사카시','zh-CN':'大阪府大阪市'}}[m[1]][lang];
-    return {en:'Demo Town '+m[2]+', '+area+' (fictional address)',ja:area+'デモ町'+m[2]+'（架空の住所）',
-      ko:area+' 데모초 '+m[2]+' (가상 주소)','zh-CN':area+'示范町'+m[2]+'（虚构地址）'}[lang]||s}
+    return demo().stationWalk(st,m[2])}
+  if(m=s.match(/^(東京都新宿区|東京都中央区|大阪府大阪市)示範町([\d-]+)（虛構地址）$/))
+    return demo().address(AREA_TR[m[1]][lang],m[2]);
   if(m=s.match(/^(\d{4}-\d{2}-\d{2})・(\d{2}:\d{2})・(\d+)人$/))
-    return m[1]+' · '+m[2]+' · '+m[3]+' '+({en:'guests',ja:'名',ko:'명','zh-CN':'人'}[lang]||'');
+    return m[1]+' · '+m[2]+' · '+m[3]+' '+demo().guests;
   if(d){var keys=Object.keys(d).filter(function(k){return k.length>=3&&s.indexOf(k)>=0})
       .sort(function(a,b){return b.length-a.length});
     var out2=s;keys.forEach(function(k){out2=out2.split(k).join(d[k])});
@@ -2874,7 +2863,7 @@ function genCard(cardHTML,label,shop){cardHTML=expandDemoImgs(localizeCard(cardH
       c.classList.add('sel');c.setAttribute('aria-pressed','true');
       state.cardSel[shop.name]={date:c.dataset.date,time:c.dataset.time}})});
     var fb=root.querySelector('.favbtn');
-    if(fb){fb.setAttribute('aria-label',({'zh-TW':'收藏','zh-CN':'收藏',ja:'お気に入り',ko:'즐겨찾기'}[lang]||'Favorite')+' '+locText(shop.name));
+    if(fb){fb.setAttribute('aria-label',demo().favorite+' '+locText(shop.name));
       fb.setAttribute('aria-pressed','false')}
     if(fb)fb.addEventListener('click',function(ev){ev.preventDefault();
       state.favs[shop.name]=!state.favs[shop.name];
@@ -3071,7 +3060,6 @@ function handleText(text){me(text);var s=text.toLowerCase();
   var w=parseWhen(s);
   startScenario(key,{people:parsePeople(s),date:w.date,time:w.time,
     whenLabel:w.whenLabel,budget:parseBudget(s)})}
-var LANGS=[['zh-TW','繁體中文'],['zh-CN','简体中文'],['en','English'],['ja','日本語'],['ko','한국어']];
 function syncLangMenu(){document.querySelectorAll('#langMenu .langopt').forEach(function(b){
   b.setAttribute('aria-checked',b.dataset.lang===lang?'true':'false')})}
 function closeLangMenu(){var m=document.getElementById('langMenu'),b=document.getElementById('langBtn');

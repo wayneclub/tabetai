@@ -39,8 +39,9 @@ Public copy is generated from single sources; see
   `content/site/about-template.html` plus `i18n/site/about-<lang>.json`.
 - `llms.txt` is generated from `i18n/site/llms.json` plus
   `content/facts.json` (countries, platforms, install commands, slogans).
-- Demo card translations in `assets/cards.js` are fictional demo data and
-  are still maintained in that file.
+- Demo card translations live in `i18n/site/cards-<lang>.json` and are
+  generated into the `CARD_TR` line of `assets/cards.js`. The card HTML in
+  that file is edited by hand.
 
 Edit the sources, run `python3 tools/build_content.py`, and commit sources
 and generated files together. `tests/test_build_content.py` fails when a

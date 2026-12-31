@@ -264,5 +264,35 @@
     "guide": "Tap send to install Tabetai",
     "installing": "Installing Tabetai…",
     "done": "Installed"
+  },
+  "demo": {
+    "favorite": "Favorite",
+    "weekdays": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "date": "{date} ({day})",
+    "reviews": "reviews",
+    "guests": "guests",
+    "minutes": "~{n} min",
+    "walk": "{n} min walk",
+    "until": "Until the {n}th",
+    "stationWalk": "{station}, {n} min walk (demo address)",
+    "address": "Demo Town {block}, {area} (fictional address)",
+    "stations": {
+      "新宿站": "Shinjuku Sta.",
+      "心齋橋站": "Shinsaibashi Sta.",
+      "銀座站": "Ginza Sta."
+    },
+    "areas": {
+      "東京都新宿区": "Shinjuku City, Tokyo",
+      "東京都中央区": "Chuo City, Tokyo",
+      "大阪府大阪市": "Osaka City, Osaka"
+    }
   }
 }

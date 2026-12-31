@@ -15,7 +15,8 @@ or a translation lost a key.
 | README English text | `content/readme/en.json` | (same) |
 | README translations | `i18n/readme/<lang>.json` | (same) |
 | About pages | `content/site/about-template.html`, `i18n/site/about-<lang>.json` | `site/about/**/index.html` |
-| Homepage strings | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
+| Homepage strings, including the demo's dates, stations and areas (`demo`) | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
+| Demo card translations | `i18n/site/cards-<lang>.json` | the `CARD_TR` line of `site/assets/cards.js` |
 | llms.txt | `i18n/site/llms.json` (+ facts) | `site/llms.txt` |
 | Changelog page | `CHANGELOG.md` | `site/changelog/**` at deploy time (`tools/changelog_pages.py`) |
 
@@ -43,8 +44,13 @@ python3 tools/build_content.py --check   # what the test runs
 - The homepage install box hint is one line ("copy this and paste it").
   Install-statistics disclosure lives in the privacy section, not in the
   install box.
-- Demo card translations in `site/assets/cards.js` are still maintained
-  in that file; they are fictional demo data, not product copy.
+- Demo cards are fictional data written in zh-TW. `i18n/site/cards-<lang>.json`
+  maps each zh-TW text to its translation, and every file lists the same
+  texts. `null` means the language has no entry of its own: the page then
+  uses the patterns in `locText()` or shows the zh-TW text. The card HTML
+  and receipt template in `site/assets/cards.js` are still edited there.
+- Language names in the homepage menu come from `language_names` in
+  `content/facts.json`.
 - `tools/changelog_pages.py` borrows the about pages' head, header and
   footer with regular expressions. Keep the about template's tag and
   attribute order; `tests/test_changelog_pages.py` guards the contract.
