@@ -351,7 +351,11 @@ def availability(
     if parsed["slots"]:
         parsed["availability_status"] = "available"
         times = {slot["time"] for slot in parsed["slots"]}
-        parsed["slot_available"] = (time.strip()[:5] in times) if date else None
+        if date:
+            hour, minute = (int(p) for p in time.strip().split(":")[:2])
+            parsed["slot_available"] = f"{hour:02d}:{minute:02d}" in times
+        else:
+            parsed["slot_available"] = None
     else:
         max_day = _max_local_date(parsed.get("max_date"))
         req_day = dt.date.fromisoformat(date.strip()) if date else None

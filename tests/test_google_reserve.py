@@ -361,6 +361,30 @@ class GoogleReserveTests(unittest.TestCase):
         self.assertEqual(result["availability_reason"], "slots_not_listed")
         self.assertIsNone(result["slot_available"])
 
+    def test_single_digit_hour_matches_zero_padded_slot_time(self):
+        result = google_reserve.availability(
+            "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
+            date="2026-12-31",
+            time="18:30",
+            party_size=2,
+            timezone="America/Los_Angeles",
+            fetch=lambda url, *, cache=True: _sample_html(partner="Yelp", party_size=2),
+        )
+        self.assertTrue(result["slot_available"])
+
+        html = _sample_html(partner="Yelp", party_size=2).replace(
+            'data-bts="1798770600"', 'data-bts="1798729200"'
+        )
+        padded = google_reserve.availability(
+            "https://www.google.com/maps/reserve/v/dine/c/pAKEFmq1s68",
+            date="2026-12-31",
+            time="7:00",
+            party_size=2,
+            timezone="America/Los_Angeles",
+            fetch=lambda url, *, cache=True: html,
+        )
+        self.assertTrue(padded["slot_available"])
+
     def test_availability_with_date_resolves_timezone_when_omitted(self):
         calls = []
 
