@@ -125,6 +125,21 @@ class NaverSeatsTest(unittest.TestCase):
         with self.assertRaises(OSError):
             naver_check([item("1", 1, 8)], OSError("reset"))
 
+    def test_one_kind_of_table_that_naver_cannot_answer_for_leaves_the_others(self):
+        def schedule(business, ident, day, **_):
+            if ident in broken:
+                raise ValueError("Internal Server Error")
+            return [{"time": "19:00", "on_sale": True, "left": left, "least": None, "most": None}]
+
+        items, broken, left = [item("1", 1, 8), item("2", 1, 8)], {"1"}, 5
+        with patch.object(naver.naver_booking, "day_schedule", side_effect=schedule):
+            self.assertEqual([slot["time"] for slot in naver_check(items)["slots"]], ["19:00"])
+            left = 0
+            self.assertEqual(naver_check(items)["availability_status"], "unknown")  # the unread kind may have a table
+            broken = {"1", "2"}
+            with self.assertRaises(ValueError):
+                naver_check(items)
+
     def test_a_time_that_has_passed_in_korea_is_not_offered(self):
         naver.datetime.now.return_value = datetime(2027, 1, 6, 18, 30)
         found = naver_check([item("1", 1, 8)], [hour("18:00"), hour("19:00")])

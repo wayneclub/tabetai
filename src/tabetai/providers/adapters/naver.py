@@ -440,10 +440,21 @@ class NaverCatalog:
         items = naver_booking.table_items(business, opener=self._opener) if business else []
         if not items:
             return [], "no_online_booking", None
+
+        def times_of(item):
+            try:
+                return naver_booking.day_schedule(business, item["id"], day, opener=self._opener)
+            except ValueError:
+                return None  # Naver answers one kind of table with a server error while it sells the others
+
         with ThreadPoolExecutor(max_workers=4) as pool:
-            days = list(pool.map(lambda item: naver_booking.day_schedule(business, item["id"], day, opener=self._opener), items))
+            days = list(pool.map(times_of, items))
+            unread = days.count(None)
+            if unread == len(items):
+                raise ValueError("Naver Booking gave no times for this day")
+            days = [found or [] for found in days]
             today = datetime.now(_KOREA)
-            if not any(slot["on_sale"] for found in days for slot in found):
+            if not unread and not any(slot["on_sale"] for found in days for slot in found):
                 first, last = today.strftime("%Y-%m-%d"), max(day, (today + _AHEAD).strftime("%Y-%m-%d"))
                 opened = max((max(found, default="") for found in pool.map(
                     lambda item: naver_booking.days_on_sale(business, item["id"], first, last, opener=self._opener), items)), default="")
@@ -469,7 +480,7 @@ class NaverCatalog:
                 times.add(slot["time"])
             else:
                 taken = True
-        if times or None in limits:
+        if times or None in limits or unread:
             return sorted(times), None, None
         return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None, None
 
