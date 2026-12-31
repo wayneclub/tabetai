@@ -77,6 +77,41 @@ class PacedTurnTest(PacedCase):
         self.assertGreaterEqual(max(starts) - min(starts), host_turn.DEFAULT_INTERVAL_S * 0.8)
         self.assertTrue(Path(host_turn.pace_path("api.catchtable.net")).is_file())
 
+    def test_a_waiting_user_passes_the_line_and_the_line_moves_back(self):
+        host, gap = "maps.example", 0.5
+        for _ in range(6):  # a survey in other processes has lined up
+            host_turn.reserve(host, gap)
+        def line():
+            return float(host_turn.pace_path(host).read_text()) - time.time()
+        before, now = line(), time.monotonic()
+        starts = [host_turn.reserve(host, gap, first=True) - now for _ in range(3)]
+        self.assertLess(starts[0], 0.2)
+        for one, following in zip(starts, starts[1:]):  # the ones in front keep the gap among themselves
+            self.assertAlmostEqual(following - one, gap, delta=0.1)
+        self.assertAlmostEqual(line() - before, 3 * gap, delta=0.2)  # so the host gets no more requests over time
+        for _ in range(4):
+            host_turn.reserve(host, gap, first=True)
+        self.assertGreater(line(), 3)  # never so far ahead that it would count as a changed clock
+        self.assertLess(line(), host_turn.FARTHEST_S + 0.1)
+
+    def test_without_a_line_the_front_keeps_the_gap(self):
+        starts = [host_turn.reserve("quiet.example", 0.5, first=first) for first in (True, True, False, True)]
+        self.assertTrue(all(b - a > 0.45 for a, b in zip(starts, starts[1:3])))
+
+    def test_a_host_that_limited_us_keeps_one_line(self):
+        asked = []
+        def reserve(host, interval, earliest, *, first):
+            asked.append(first)
+            return time.monotonic()
+        with patch.object(host_turn, "reserve", reserve), host_turn.in_front():
+            for host in ("calm.example", "slow.example", "eatapp.co"):
+                if host == "slow.example":
+                    host_turn.slow_down(host)
+                with host_turn.turn(f"https://{host}/"):
+                    pass
+        self.assertEqual(asked, [True, False, False])
+        self.assertFalse(host_turn._first)
+
     def test_a_read_only_post_is_marked_for_keepalive(self):
         seen = []
 

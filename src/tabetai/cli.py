@@ -287,6 +287,11 @@ class _Commands:
         return prewarm(options.area, options.genre, options.keyword, options.locale, options.dish, options.market)
 
     def _booking_check(self, options):
+        from tabetai.providers.transport import host_turn
+        with host_turn.in_front():  # somebody waits for this one place, while a list may be read behind it
+            return self._check_seats(options)
+
+    def _check_seats(self, options):
         market, primary, sources = _every_seat(options) if getattr(options, "also", None) == "all" else (None, None, {})
         if market in (None, HOME):
             provider = _bookable(options, "booking-check")

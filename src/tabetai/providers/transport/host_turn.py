@@ -46,6 +46,19 @@ SLOWEST_INTERVAL_S = 1.0
 _TURNS: dict[str, Turnstile] = {}
 _TURNS_LOCK = threading.Lock()
 _NEXT_START: dict[str, float] = {}  # by host, on the monotonic clock
+_first = False
+FARTHEST_S = 5.0  # a shared start further ahead than this means that the clock was changed
+
+
+@contextmanager
+def in_front():
+    """The user waits for this work: it need not stand behind the requests that other processes have lined up."""
+    global _first
+    before, _first = _first, True
+    try:
+        yield
+    finally:
+        _first = before
 
 
 def rule_for(host: str) -> Rule:
@@ -79,26 +92,38 @@ def _shared_start(path: Path, interval: float, now: float) -> float:
         start = float(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return 0.0
-    return start if now < start <= now + max(5.0, interval * 4) else 0.0
+    return start if now < start <= now + max(FARTHEST_S, interval * 4) else 0.0
 
 
-def reserve(host: str, interval: float, earliest: float = 0.0, *, directory=None) -> float:
-    """Take the next free start among all processes, on the monotonic clock. The one after it is `interval` later."""
+def reserve(host: str, interval: float, earliest: float = 0.0, *, directory=None, first=False) -> float:
+    """Take the next free start among all processes, on the monotonic clock. The one after it is `interval` later.
+
+    With `first` it stands behind the other first ones only. Every later start moves back by one `interval`, so the
+    host gets no more requests over the length of the queue."""
     path = pace_path(host, directory)
     with machine_lock(pace_path(host, directory, "lock")):
         now, wall = time.monotonic(), time.time()
         shared = _shared_start(path, interval, wall)
-        start = max(now, earliest, now + shared - wall if shared else now)
-        replace_file(path, f"{wall + start + interval - now:.6f}".encode())
+        if first:
+            lane = pace_path(host, directory, "first")
+            ahead = _shared_start(lane, interval, wall)
+            start = max(now, earliest, now + min(shared, max(ahead, wall)) - wall if shared else now)
+            replace_file(lane, f"{wall + start + interval - now:.6f}".encode())
+            after = max(wall + start - now, min(shared, wall + FARTHEST_S - interval - 0.1)) + interval
+        else:
+            start = max(now, earliest, now + shared - wall if shared else now)
+            after = wall + start + interval - now
+        replace_file(path, f"{after:.6f}".encode())
     return start
 
 
 def _wait(host: str, rule: Rule) -> None:
     if rule.interval <= 0:
         return
-    start = reserve(host, rule.interval, _NEXT_START.get(host, 0.0))
+    first = _first and not rule.alone and rule == rule_for(host)  # a host that limited us keeps one queue
+    start = reserve(host, rule.interval, _NEXT_START.get(host, 0.0), first=first)
     _NEXT_START[host] = start + rule.interval
-    wait = start - time.monotonic() - (rule.interval if rule.paired else 0)
+    wait = start - time.monotonic() - (rule.interval if rule.paired and not first else 0)
     if wait > 0:
         time.sleep(wait)
 
