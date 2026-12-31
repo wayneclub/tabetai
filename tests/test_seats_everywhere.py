@@ -139,6 +139,12 @@ class NaverSeatsTest(unittest.TestCase):
             broken = {"1", "2"}
             with self.assertRaises(ValueError):
                 naver_check(items)
+            # A kind of table that takes only four to ten people answers for two without its times.
+            large = [item("1", 4, 10)]
+            self.assertEqual(naver_check(large)["availability_reason"], "party_too_small")
+            self.assertEqual(naver_check(large, people=12)["availability_reason"], "party_too_large")
+            with self.assertRaises(ValueError):
+                naver_check(large, people=6)
 
     def test_a_time_that_has_passed_in_korea_is_not_offered(self):
         naver.datetime.now.return_value = datetime(2027, 1, 6, 18, 30)

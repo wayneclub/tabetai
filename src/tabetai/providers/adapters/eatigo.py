@@ -416,7 +416,10 @@ class EatigoCatalog(ReviewList):
         return [], "not_open_yet" if last and day > last else "sold_out", last or None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
-        return self.day_times(page, day, people)[0]
+        return self.seats_answer(page, day, people, clock)[0]
+
+    def seats_answer(self, page: dict[str, Any], day: str, people: int, clock: str) -> tuple[list[str], str | None]:
+        return self.day_times(page, day, people)[:2]
 
     def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "en") -> list[str]:
         return self.day_times(venue, date, people or 2)[0]

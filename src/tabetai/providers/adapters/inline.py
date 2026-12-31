@@ -651,7 +651,10 @@ class InlineCatalog:
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
-        return self.day_times({"branch_id": page["branch_id"]}, day, people)[0] if page.get("branch_id") else []
+        return self.seats_answer(page, day, people, clock)[0]
+
+    def seats_answer(self, page: dict[str, Any], day: str, people: int, clock: str) -> tuple[list[str], str | None]:
+        return self.day_times({"branch_id": page["branch_id"]}, day, people)[:2] if page.get("branch_id") else ([], None)
 
     def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
         return self.day_times(venue, date, people or 2)[0]

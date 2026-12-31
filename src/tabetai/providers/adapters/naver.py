@@ -449,18 +449,22 @@ class NaverCatalog:
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             days = list(pool.map(times_of, items))
+            # The page takes no other party for this kind of table, whatever its times are.
+            sizes = [None if found is not None else "party_too_small" if people < (item["least"] or 1)
+                     else "party_too_large" if people > (item["most"] or people) else None for item, found in zip(items, days)]
+            days = [[] if size else found for size, found in zip(sizes, days)]
             unread = days.count(None)
             if unread == len(items):
                 raise ValueError("Naver Booking gave no times for this day")
             days = [found or [] for found in days]
             today = datetime.now(_KOREA)
-            if not unread and not any(slot["on_sale"] for found in days for slot in found):
+            if not unread and not any(sizes) and not any(slot["on_sale"] for found in days for slot in found):
                 first, last = today.strftime("%Y-%m-%d"), max(day, (today + _AHEAD).strftime("%Y-%m-%d"))
                 opened = max((max(found, default="") for found in pool.map(
                     lambda item: naver_booking.days_on_sale(business, item["id"], first, last, opener=self._opener), items)), default="")
                 return [], ("not_open_yet" if day > opened else "no_booking_day") if opened else None, opened if day > opened else None
         now = today.strftime("%Y-%m-%d %H:%M")
-        times, taken, limits = set(), False, []
+        times, taken, limits = set(), False, [size for size in sizes if size]
         for item, slot in ((item, slot) for item, found in zip(items, days) for slot in found):
             if not slot["on_sale"] or f"{day} {slot['time']}" <= now:
                 continue
@@ -485,7 +489,10 @@ class NaverCatalog:
         return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None, None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
-        return self.day_times(page, day, people)[0]
+        return self.seats_answer(page, day, people, clock)[0]
+
+    def seats_answer(self, page: dict[str, Any], day: str, people: int, clock: str) -> tuple[list[str], str | None]:
+        return self.day_times(page, day, people)[:2]
 
     def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
         return self.day_times(venue, date, people or 2)[0]

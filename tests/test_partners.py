@@ -384,6 +384,20 @@ class OwnSeatsTest(TestCase):
             self.assertEqual(others.partner_days([{**page, "same_place": True}], days, 2, "19:00")[0]["times"], ["19:00"])
             self.assertEqual(others.partner_days([page], days, 2, "19:00")[0]["times"], [])  # nobody proved this page
 
+    def test_a_day_says_that_no_platform_takes_this_party(self):
+        class Shop:
+            def __init__(self, why):
+                self.why = why
+            def seats(self, *asked):
+                return self.seats_answer(*asked)[0]
+            def seats_answer(self, *_):
+                return [], self.why
+        for other, reason in (("no_online_booking", "party_too_small"), (None, "x"), ("sold_out", "x")):
+            others = OtherSources({}, SearchQuery(area="서울", market="KR"), partners={"naver": Shop("party_too_small"), "catchtable": Shop(other)})
+            pages = [{"provider": name, "url": f"https://{name}.example/1", "proven": True} for name in ("naver", "catchtable")]
+            day, = others.partner_days(pages, [{"date": "2027-01-12", "reason": "x"}], 2, "19:00")
+            self.assertEqual(day["reason"], reason, other)
+
     def test_times_seen_before_the_choice_stay_when_the_partner_page_is_late(self):
         from tabetai.application.recommendation.preparation import _Reads
         asked = []

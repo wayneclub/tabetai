@@ -652,7 +652,10 @@ class CatchtableCatalog:
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
-        return self.day_times({"shop_ref": page["shop_ref"]}, day, people, clock or "19:00")[0] if page.get("shop_ref") else []
+        return self.seats_answer(page, day, people, clock)[0]
+
+    def seats_answer(self, page: dict[str, Any], day: str, people: int, clock: str) -> tuple[list[str], str | None]:
+        return self.day_times({"shop_ref": page["shop_ref"]}, day, people, clock or "19:00")[:2] if page.get("shop_ref") else ([], None)
 
     def availability_slots(self, venue: dict[str, Any], date: str, people: int = 2, locale: str = "tw") -> list[str]:
         return self.day_times(venue, date, people or 2)[0]

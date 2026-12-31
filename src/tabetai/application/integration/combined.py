@@ -122,6 +122,9 @@ def distinct(items, *, prefer=None, shown=()):
     return kept
 
 
+WRONG_PARTY = {"party_too_small", "party_too_large"}
+
+
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
                  page_gap=PAGE_GAP_S, partners=None, primary=None, primary_catalog=None, page_cap=MOST_PAGES, cancel=None, shared=None):
@@ -629,8 +632,8 @@ class OtherSources:
         """Whether the platform of this row shows its seats itself."""
         return bool(self._seat_reader(row.get("provider")))
 
-    def _seat_reader(self, name):
-        return getattr(self.partners.get(name) or self._catalogs.get(name) or self._primary_lookup.get(name), "seats", None)
+    def _seat_reader(self, name, method="seats"):
+        return getattr(self.partners.get(name) or self._catalogs.get(name) or self._primary_lookup.get(name), method, None)
 
     def seat_times(self, row, info, locale, day, people, clock):
         """Times on sale for a place before the choice: from its own page, else from a proven partner page.
@@ -646,8 +649,11 @@ class OtherSources:
         return found.get("times") or []
 
     def partner_days(self, pages, days, people, clock):
-        """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown."""
+        """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown.
+
+        When every platform that takes bookings refuses this party size, the day says so."""
         def one(day):
+            whys = set()
             for page in pages if not day.get("times") else ():
                 name = page.get("provider")
                 read = self._seat_reader(name)
@@ -656,16 +662,21 @@ class OtherSources:
                 try:
                     key = name, page.get("url"), day["date"], people, clock
                     if key not in self._seats:
-                        self._seats[key] = read(page, day["date"], people, clock)
-                    times = meal_window(self._seats[key], clock)
+                        answer = self._seat_reader(name, "seats_answer")
+                        self._seats[key] = answer(page, day["date"], people, clock) if answer else (read(page, day["date"], people, clock), None)
+                    times, why = self._seats[key]
+                    times = meal_window(times, clock)
+                    whys.add(why)
                     self.operation(page["provider"], "availability", "ok")
                 except Exception as error:  # the next partner may know
                     self.note(page["provider"], error, "availability")
+                    whys.add(None)
                     continue
                 if times:
                     return {**day, "times": times, "status": "available", "reason": None,
                             "provider": page["provider"], "checked_at": utc_now_iso()}
-            return day
+            whys.discard("no_online_booking")
+            return {**day, "reason": min(whys)} if whys and whys <= WRONG_PARTY else day
 
         with ThreadPoolExecutor(max_workers=max(1, min(len(days), 4))) as pool:
             return list(pool.map(one, days))

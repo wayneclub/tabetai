@@ -237,7 +237,7 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
     )
 
 
-def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
+def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, days=()):
     cost = course.get("price_jpy") if course else _usual_price(r, _query_meal(args))
     if args.budget and (not course or course.get("source") == "menu_fallback"):
         spend = listing_spend(r, _query_meal(args), getattr(args, "market", None))
@@ -248,7 +248,8 @@ def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info):
     time_note = None
     if args.time and args.time not in times:
         if times: note_parts.append(_t(args, "no_time", t=args.time))
-        elif _online_booking_val is not False: time_note = _t(args, "time_tbc")
+        elif _online_booking_val is not False: time_note = _t(args, "trip_seat_party" if any(
+            day["date"] == args.date and (day.get("reason") or "").startswith("party_") for day in days or ()) else "time_tbc")
     _svc = _meal_service(r, info)
     if _svc in ("only_lunch", "only_dinner"): note_parts.append(_t(args, _svc))
     _ayce = _ayce_info(course.get("name"), course.get("summary")) if course else _ayce_offer(info, None, r.get("name"))
@@ -972,7 +973,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     google = info.get("google") or {}
     rated = ratings(r, provider_names, google)
     _online_booking_val = _online_booking(info, r)
-    time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info)
+    time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, availability_7d)
     revsum_html = _review_section(info, course, args, r, review_summary, _online_booking_val,
                                   _has_ledger(rated, home(r, provider_names)) and any(x.platform == GOOGLE for x in rated))
     avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info)
