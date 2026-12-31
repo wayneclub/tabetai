@@ -87,12 +87,12 @@ In this order:
    rating when there is no score. A recommended course with a photo takes the fifth place.
 2. **Name**, original sign directly below when different, then a verified branch if distinct. Share and heart on the right.
 3. **Meta**: station or area and walk (80m a minute, red over 20). Next line pairs one cuisine on the left with the labeled price, menu range, price tier or missing price on the right. Let the price wrap on narrow screens.
-4. **Figures**: rating, reviews (rounded down to hundreds with "+"), heat, average spend. A missing rating is said below. The line
+4. **Figures**: rating, reviews (rounded down to hundreds with "+"), heat, spend per guest (none stated: no cell). A missing rating is said below. The line
    under them opens every platform's rating with logo and count. Google's row links to Maps and carries the share of 4 stars or more.
    Then centered honours and a two-line expandable introduction. Hide untranslated Japanese prose outside Japanese.
 5. **Reviews** (評價): one or two sentences, strengths with the marker and weaknesses red, then pills by a smile and a frown, then what
    Google reviews mention. Tap to open the original excerpts.
-6. **Must-order**: food left, drinks right, a bar per dish. `extract_dishes()` counts the reviews that name it; with their ratings the bar splits
+6. **Must-order**: food left, drinks right, a bar per dish that reviews name, on every platform. With their ratings the bar splits
    into `--c-pos` and `--c-neg`. The rating is of the visit, so the legend says high-rated and low-rated, never "recommended".
 7. **Course and menu**: the course with a gold edge and "Recommended" by its name, then its note. It is reference only, because booking is seat-only by
    default. The full menu opens below without repeating it, closed by the official and platform links. Row: photo 54px if any, title,

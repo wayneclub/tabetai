@@ -13,6 +13,7 @@ from tabetai.application.search.regional import choose_batch
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.ranking import within_budget
 from tabetai.domain.signals import _ayce_offer, guests_say_ayce
+from tabetai.storage.dish_mentions import card_dishes
 from tabetai.localization.translate import address_gloss, collect_pending, lint_text, save_translations
 
 NO_BUFFET = "No page here confirms all-you-can-eat. Say so, and offer to search without that condition"
@@ -138,6 +139,9 @@ def visible_items(emitted):
         for _m in card_menu_items(_info):
             _items.append((_m.get("name"), "menu_item"))
             _items.append((menu_description(_m), "description"))
+        for dish in card_dishes(_r, _info)[:6]:  # a line further down the menu that guests name
+            if "labels" not in dish:
+                _items.append((dish["name"], "menu_item"))
         for link in _info.get("menu_links") or []:
             if isinstance(link, dict) and link.get("name"):
                 _items.append((link["name"], "menu_item"))

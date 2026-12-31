@@ -49,7 +49,9 @@ Summary (ko): 여행지 통화로 1인당 예산을 설정하고 여러 플랫�
 - Korean, Thai and Chinese addresses no longer appear half translated on cards when Google Maps knows the same restaurant.
 - The booking card and the itinerary show the same address as the recommendation card.
 - A Korean card without its own photo shows the cover from another platform that lists the same restaurant, and Kakao menus now give a menu price range.
-- Sharing the website on a phone now shows the whole Tabi logo instead of a cropped slice of it.
+- Must-order dishes now show on cards from every platform. They are counted from the reviews that name a dish, in Chinese, Japanese, Korean, English and Thai.
+- Average spend is filled from Google Maps or another platform that lists the same restaurant, with its badge. When nobody states one, the card leaves it out instead of showing a dash.
+- Restaurants found through Naver no longer lose their photo when the original picture is too large.
 - A wrong website address now lands on a friendly page with links home instead of a bare error.
 - Grab Dine Out listings now reach multi-platform searches in Singapore, Malaysia, Indonesia and Thailand.
 - A starting price alone no longer proves that a meal fits the budget. Unknown prices and dollar-sign tiers do not rule out a restaurant.

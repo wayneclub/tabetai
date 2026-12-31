@@ -5,7 +5,9 @@ from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.awards import held, joined
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
-from tabetai.domain.values import restaurant_photos, utc_now_iso
+from tabetai.domain.ranking import visit_budget
+from tabetai.domain.spend import states_spend
+from tabetai.domain.values import restaurant_photos, stated_price, utc_now_iso
 from tabetai.domain.venue import identity_conflict
 from tabetai.domain.venue_data import MAINTAINED, combine, deadline_state, seats
 
@@ -128,6 +130,11 @@ def card_data(row, info, matched, args, primary, availability):
         if key in data["facts"] and not display.get(key) and not row.get(key):
             display[key] = data["facts"][key]["value"]
     accepted = {(link["provider"], link["url"]) for link in links}
+    for other in matched:
+        text = visit_budget(other, args) or stated_price(other, {})
+        if (other["provider"], other["url"]) in accepted and states_spend(other["provider"], text):
+            display.update(spend_text=text, spend_provider=other["provider"])
+            break
     for other in extra:
         if (other["provider"], other["url"]) not in accepted:
             continue

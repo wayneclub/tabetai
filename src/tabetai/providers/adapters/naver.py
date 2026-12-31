@@ -207,6 +207,11 @@ def _week_hours(business: dict[str, Any], today: date | None = None) -> dict[str
     return {"hours" if len(week) == 7 else "some_hours": text, **({"dated_hours": dated} if dated else {})}
 
 
+def _small_cover(row: dict[str, Any]) -> dict[str, Any]:
+    """An original is often over the size a card may load, and a list row has no other photo."""
+    return {**row, "photo_url": client.card_photo(row["photo_url"])} if row.get("photo_url") else row
+
+
 def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
     base = business.get("base") if isinstance(business.get("base"), dict) else {}
     stats = ((business.get("visitorReviewStats") or {}).get("review") or {})
@@ -309,7 +314,7 @@ class NaverCatalog:
             client.list_restaurant_pages(text, starts=starts, **asked))
         rows = list_workflow.ranked(list_workflow.collect(
             query, [text], lambda _, page: listed[page - first].get("items") or [],
-            lambda item: {**_normalize_row(item, area), **list_workflow.genre_mark(query)},
+            lambda item: {**_small_cover(_normalize_row(item, area)), **list_workflow.genre_mark(query)},
             page_size=_PAGE, pages=len(listed)), query)
         if list_workflow.order(query) == "trending":
             # Stable partition of the fetched list, never an ordinal Naver ranking.

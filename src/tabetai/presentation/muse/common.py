@@ -366,6 +366,7 @@ def money_label(text, currency=None):
     value = unicodedata.normalize("NFKC", text).strip()
     for word, sign in (("ต่ำกว่า", "≤"), ("ไม่เกิน", "≤"), ("มากกว่า", "≥")):
         value = value.replace(unicodedata.normalize("NFKC", word), sign)
+    value = re.sub(r"^(.*\d)\s+and (under|over)$", r"\2 \1", value)  # "£30 and under"
     if not value:
         return None
     if re.fullmatch(r"[$€£¥฿₩]+", value):

@@ -682,6 +682,8 @@ def completed(info, pages):
         for key in ("price_text", "official_menu_url", "telephone", "hours", "address"):
             if page.get(key) and not info.get(key):
                 info[key] = page[key]
+                if key == "price_text" and page.get("provider"):
+                    info["price_provider"] = page["provider"]
         if page.get("photo_urls") and len(restaurant_photos(info)) < 5:
             info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
         if page.get("photo_url") and not info.get("photo_url"):

@@ -66,6 +66,14 @@ def drink_names():
     return _names("beverage")
 
 
+def dish_entities():
+    """(key, labels, every name) of each dish and beverage, dishes first. An ingredient is not an order."""
+    order = ("dish_variant", "dish_family", "beverage")
+    foods = [(key, item) for key, item in _entities().items() if key.split(":")[0] in order]
+    for key, item in sorted(foods, key=lambda food: order.index(food[0].split(":")[0])):
+        yield key, item["labels"], _every_name(item)
+
+
 def ingredient_names(*languages):
     """Names of the packaged ingredients, in Japanese unless told otherwise."""
     return _names("ingredient", languages=languages or ("ja",))

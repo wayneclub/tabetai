@@ -1,6 +1,7 @@
 """Every registered platform goes through the same card and branch checks."""
 from argparse import Namespace
 import base64
+import re
 from io import BytesIO
 from PIL import Image
 from unittest import TestCase
@@ -203,10 +204,10 @@ class ProviderCardsTest(TestCase):
                 fields = visible_items([(row, info, None)])
                 self.assertIn(("Seafood", "venue_cuisine"), fields)
                 card = _render_card(1, row, info, None, args, "")
-                self.assertEqual(card.count('class="st"'), 4)
+                self.assertIn(card.count('class="st"'), (3, 4))
                 self.assertIn('>Heat</span><span class="st-v">72</span>', card)
-                self.assertIn('>Avg.</span><span class="st-v">—</span>', card)
-                self.assertLess(card.index('<span data-source-label>原名</span>'), card.index('class="stat-strip"'))
+                self.assertNotIn('>Avg.</span><span class="st-v">—</span>', card)
+                self.assertLess(card.index('<span data-source-label>原名</span>'), card.index('class="stat-strip'))
                 self.assertIn('</h2><span data-source-label>原名</span>', card)
                 self.assertIn('.card .venue-facts{display:flex;flex-direction:column;', card)
                 plain = _render_card(1, dict(row, price_text=None), dict(info, venue_alias=None), None, args, "")
@@ -215,8 +216,8 @@ class ProviderCardsTest(TestCase):
                 self.assertIn('class="venue-facts"', card)
                 self.assertIn("Seafood", card)
                 self.assertIn("Price level $$", card)
-                self.assertLess(card.index('class="venue-facts"'), card.index('class="stat-strip"'))
-                self.assertLess(card.index('class="stat-strip"'), card.index('class="intro"'))
+                self.assertLess(card.index('class="venue-facts"'), card.index('class="stat-strip'))
+                self.assertLess(card.index('class="stat-strip'), card.index('class="intro"'))
                 self.assertIn(".st-v{display:inline-flex;align-items:center;justify-content:center;gap:5px", card)
         self.assertEqual(venue_labels({"area_genre": "Quarter / Tapas / Small Plates"}, {}),
                          ("Quarter", "Tapas / Small Plates"))
@@ -391,13 +392,45 @@ class SharedHeaderAndMediaTest(TestCase):
                    budget_dinner="10,000円〜11,999円")
         card = _render_card(1, row, {}, None, args, "")
         self.assertIn('>熱度</span><span class="st-v">66</span>', card)
-        self.assertIn('>平均</span><span class="st-v">—</span>', card)
-        row.update(source_rating=None, source_reviews=None)
+        self.assertRegex(card, r'>平均</span><span class="st-v">.*?¥10k–12k</span>')
+        row.update(source_rating=None, source_reviews=None, budget_dinner=None)
         card = _render_card(1, row, {}, None, args, "")
-        self.assertEqual(card.count('class="st-v">—</span>'), 4)
+        self.assertEqual(card.count('class="st-v">—</span>'), 3)
+        self.assertNotIn(">平均<", card)
         args.market = "TW"
         tw = _normalize_row(dict(id="123", name="Shop", avg_price=350))
         self.assertIn('>平均</span><span class="st-v">NT$350</span>', _render_card(1, tw, {}, None, args, ""))
+
+    def test_spend_comes_from_whoever_states_an_amount_per_guest(self):
+        from tabetai.application.integration.records import card_data
+        args = Namespace(lang="zh-TW", date=None, time=None, budget=None, people=None, market="HK")
+        row = dict(provider="eatigo", name="Shop", url="https://example.org/a", price_text="$$")
+        other = dict(provider="openrice", name="Shop", url="https://example.org/b", proven=True, price_text="HK$101-200")
+
+        def spend(info, matched=()):
+            merged, info = card_data(row, info, list(matched), args, "eatigo", [])
+            card = _render_card(1, merged, info, None, args, "")
+            return (found := re.search(r">平均</span><span class=\"st-v\">.*?([^<>]+)</span>", card)) and found[1]
+
+        self.assertIsNone(spend({}))  # a price level is no amount
+        self.assertEqual(spend({}, [other]), "HK$101–200")
+        self.assertEqual(spend({"google": {"price_range": "HK$50–100"}}, [other]), "HK$50–100")
+        self.assertIsNone(spend({}, [dict(other, provider="hungry_hub")]))  # a package price
+        self.assertIsNone(spend({}, [dict(other, state="failed")]))
+
+    def test_a_price_taken_from_a_matched_page_keeps_its_platform(self):
+        from tabetai.application.integration.combined import completed
+        from tabetai.presentation.muse.recommendation import _guest_spend
+        args = Namespace(lang="zh-TW", date=None, time=None, budget=None, people=None, meal=None, market="GB")
+        info = completed({}, [dict(proven=True, provider="opentable", price_text="£26-40")])
+        row = dict(provider="tripadvisor", name="Shop", url="https://example.org/a")
+        self.assertEqual(_guest_spend(row, info, args), ("£26–40", "opentable"))
+
+    def test_a_naver_list_cover_is_the_small_copy(self):
+        from tabetai.providers.adapters.naver import _small_cover
+        big = "https://ldb-phinf.pstatic.net/a.jpg"
+        self.assertTrue(_small_cover({"photo_url": big})["photo_url"].startswith("https://search.pstatic.net/common/"))
+        self.assertEqual(_small_cover({"photo_url": None}), {"photo_url": None})
 
     def test_verified_secondary_fills_missing_facts_without_replacing_prices(self):
         from tabetai.application.integration.records import card_data

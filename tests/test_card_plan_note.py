@@ -51,7 +51,7 @@ class PlanNoteTest(unittest.TestCase):
         self.assertIn("熱度", card([self.LUNCH]))
         missing = card([self.LUNCH], rating=None, reviews=None, unrated=True)
         self.assertIn('>熱度</span><span class="st-v">—</span>', missing)
-        self.assertIn('>平均</span><span class="st-v">—</span>', missing)
+        self.assertNotIn(">平均<", missing)  # nobody states a spend: no empty cell
 
     def test_a_card_leads_with_a_photo_and_offers_only_real_times(self):
         def shown(days):

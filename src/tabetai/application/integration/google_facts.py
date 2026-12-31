@@ -8,6 +8,7 @@ from tabetai.application.integration.combined import identity
 from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import card_size, country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
+from tabetai.storage.dish_mentions import named_dishes
 
 SHOWN = ("place_id", "address", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
 NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
@@ -134,7 +135,7 @@ class GoogleFacts:
 
     def _read_union(self, feature, country=None, stars=None, ahead=False):
         cached = self._counts.read_json(feature) if self._counts else None
-        if cached is not None:
+        if cached is not None and "guest_dishes" in (cached.get("aggregates") or {}):  # counts of an older version lack them
             return cached
         self._asked[feature] = time.monotonic()
         found = self._union_reader(feature, country=country, **({"ahead": True} if ahead else {}))
@@ -143,10 +144,13 @@ class GoogleFacts:
         if stars:
             wait([stars], timeout=5)  # it began earlier and takes about 0.5 s
             found = {**found, **(self._done(stars) or {})}
+        items = found.get("items") or []
+        named = named_dishes([x.get("original_text") or x.get("text") for x in items], [x.get("rating") for x in items])
         result = {
             **{key: found[key] for key in ("rating", "reviews", "histogram") if key in found},
             "union": found.get("union") or {},
-            "aggregates": aggregate_union(found.get("items") or [], histogram=found.get("histogram")),
+            "aggregates": {**aggregate_union(items, histogram=found.get("histogram")),
+                           "guest_dishes": named[:12]},
             "raw_reviews_stored": False,
         }
         # A partial answer would hide the real one for a week.

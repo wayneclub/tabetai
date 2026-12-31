@@ -5,7 +5,7 @@ import json
 import re
 import urllib.parse
 
-from tabetai.domain.spend import listing_spend
+from tabetai.domain.spend import listing_spend, states_spend
 from tabetai.presentation.muse.common import is_price_tier, over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit, with_seat
@@ -14,6 +14,8 @@ from tabetai.localization.food_topics import food_topics
 from tabetai.domain.labels import in_language
 from tabetai.localization.kinds import kinds_text
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
+from tabetai.localization.translate import to_simplified, to_traditional
+from tabetai.storage.dish_mentions import card_dishes, dish_line
 from tabetai.domain.seat_days import week_from
 from tabetai.localization.i18n import (
     reviews_to_show,
@@ -179,7 +181,7 @@ def _google_note(args, google, share_shown):
         return ""
     # Google's own count over all reviews, limited to food and drink.
     topics = " · ".join(f'{t["label"]} {t["count"]}' for t in (google.get("topics") or ())[:3])
-    if not topics:
+    if not topics and not (union.get("aggregates") or {}).get("guest_dishes"):  # else the dish bars below say it
         # Vocabulary missed every Google topic: still name dishes the reviews praised.
         names = []
         for item in google.get("dish_mentions") or ():
@@ -545,14 +547,30 @@ def _own_page(url, args):
     return _SOCIAL.get(host) or _t(args, "official_site")
 
 
+# Only for dishes: 条 and 头 are also Japanese or parts of place names.
+_DISH_FORMS = str.maketrans("乌龙饺馄饨炖锅馒头条凤冻丝肠鹅鲍萝饼酿卤面", "烏龍餃餛飩燉鍋饅頭條鳳凍絲腸鵝鮑蘿餅釀滷麵")
+
+
+def _dish_name(dish, lang):
+    """A named dish in the guest's language, or as the menu writes it when nobody translated it."""
+    labels = dish.get("labels")
+    if not labels:
+        return dish_line(translate_dish_cached(dish["name"], lang))
+    if dish.get("written") and lang.startswith("zh") and to_simplified(dish["written"]) != to_simplified(labels.get("zh-TW") or ""):
+        return to_simplified(dish["written"]) if lang == "zh-CN" else to_traditional(dish["written"]).translate(_DISH_FORMS)
+    return labels.get(lang) or labels.get("en") or dish["name"]
+
+
 def _must_order_section(review_summary, info, r, provider_names, args):
     """2-column Food | Drink must-order mention bars (below 評價). The two colours are the rated reviews that name the dish."""
+    counted = [{**x, "name": _dish_name(x, _lang(args))} for x in card_dishes(r, info)]
     _dishes = []
-    if home(r, provider_names) == MAIN:
+    if facts(r.get("provider") or DEFAULT).mine_reviews:  # praise wording is read in Japanese and Chinese only
         recent = info.get("reviews_recent") or []
         texts = [review_summary] + [f"{x.get('title') or ''} {x.get('excerpt') or ''}" for x in recent]
         stars = [None] + [x.get("rating") for x in recent]
-        _dishes = extract_dishes(texts, stars) + fruit_signals(texts, stars)
+        _dishes = [x for x in extract_dishes(texts, stars) + fruit_signals(texts, stars)
+                   if _lang(args) != "ja" or any(x["name"] in (text or "") and _KANA.search(text) for text in texts)]
     for x in (info.get("google") or {}).get("dish_mentions") or ():
         # Google's reviews join only with their ratings, and under a name the guest can read.
         if isinstance(x, dict) and "positive" in x:
@@ -560,12 +578,17 @@ def _must_order_section(review_summary, info, r, provider_names, args):
             name = named[0]["label"] if named else _translate_dish(x["name"], _lang(args))
             if _lang(args) == "ja" or not _KANA.search(name):
                 _dishes.append({**x, "name": name})
-    _dishes = merge_dishes(_dishes)[:6]
+    # A dish found by its name is certain. Praise wording adds only what no name covers.
+    known = [x["name"] for x in counted]
+    _dishes = merge_dishes(counted + [x for x in _dishes if not any(x["name"] in name or name in x["name"] for name in known)])
+    drink_names = {x["name"] for x in counted if x.get("drink")}
     if not _dishes:
         return ""
     _drink_words = ("調酒", "雞尾酒", "カクテル", "酒", "ビール", "ワイン", "ハイボール", "ドリンク")
-    drinks = [x for x in _dishes if any(w in x["name"] for w in _drink_words)]
-    foods = [x for x in _dishes if not any(w in x["name"] for w in _drink_words)]
+    drinks = [x for x in _dishes if x["name"] in drink_names or any(w in x["name"] for w in _drink_words) and x["name"] not in known]
+    foods = [x for x in _dishes if x not in drinks][:4]
+    drinks = drinks[:4 if not foods else 2]
+    _dishes = foods + drinks
 
     def _sentiment_counts(x):
         pos = x.get("positive", x.get("pos"))
@@ -607,6 +630,19 @@ def _must_order_section(review_summary, info, r, provider_names, args):
             + f'</div><div class="must-grid">{cols}</div></div>')
 
 
+def _guest_spend(r, info, args):
+    """(what a guest spends, the platform that says so): this platform, Google's guests, then a matched platform."""
+    provider = r.get("provider") or DEFAULT
+    own = r.get("budget_range") or visit_budget(r, args) or visit_budget(info, args) or stated_price(r, {**info, "google": None})
+    if info.get("price_provider") and own == stated_price({}, {"price_text": info.get("price_text")}):
+        provider = info["price_provider"]  # the price in the header came from a matched page too
+    for text, source in ((own, provider), ((info.get("google") or {}).get("price_range"), MAP_SOURCE),
+                         (info.get("spend_text"), info.get("spend_provider"))):
+        if source and states_spend(source, text) and (label := money_label(text, market_currency(args))):
+            return label, source
+    return None, None
+
+
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     """Keep four cells and derive heat from the displayed source's unrounded figures."""
     lead = rated[0] if rated else None
@@ -618,15 +654,17 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
     heat = heat_score({"rating": lead.value, "reviews": count}) if lead and count is not None else None
     average = money_label(r.get("average_price_text") or info.get("average_price_text"), market_currency(args))
     average_provider = info.get("average_provider") if average and not r.get("average_price_text") else None
+    if not average:
+        average, average_provider = _guest_spend(r, info, args)
     # Published comparison records may carry a budget midpoint in avg_price_jpy.
     yen = r.get("avg_price_jpy") if "booking_plan_default" not in r else None
     if not average and yen:
-        average = f"¥{yen:,}"
+        average, average_provider = f"¥{yen:,}", None
     items = [
         (rating_cell(args, rated), f"{lead.value:.2f}" if lead else "—"),
         (_t(args, "stat_reviews"), _reviews_plus(count) if count else "0" if count == 0 else "—"),
         (_t(args, "stat_heat"), str(heat) if heat is not None else "—"),
-        (_t(args, "avg_short"), average or "—"),
+        *([(_t(args, "avg_short"), average)] if average else []),  # no platform states one: no empty cell
     ]
     badge = platform_logo_html(rated[0].provider, rated[0].platform, size=16) if rated else ""
     average_badge = ""
@@ -638,7 +676,7 @@ def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
                     for index, (k, v) in enumerate(items))
     missing = "" if rated else f'<div class="st-none">{_esc(missing_text(args, _unrated, home(r, provider_names)))}</div>'
     ledger = _rating_ledger(args, r, rated, google, _unrated, provider_names)
-    return f'<div class="metrics-box"><div class="stat-strip">{cells}</div>{missing}{ledger}</div>'
+    return f'<div class="metrics-box"><div class="stat-strip{"" if average else " three"}">{cells}</div>{missing}{ledger}</div>'
 
 
 def _sub_line(r, info, args):

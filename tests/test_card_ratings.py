@@ -130,16 +130,16 @@ class CardRatingsTest(TestCase):
         tags = {*PILL_I18N, *(tag for tag, _ in preferences.REVIEW_PILL_RULES), *(tag for tag, *_ in preferences._PREF_DEFS.values())}
         self.assertEqual([tag for tag in sorted(tags) if _tag_icon(tag) not in _PILL_ICONS], [])
 
-    def test_a_translated_review_abroad_names_no_dish(self):
+    def test_praise_wording_counts_no_dish_abroad_but_a_dish_name_does(self):
         page = {"reviews_recent": [{"rating": 2, "excerpt": "但他們最近換了招牌拉麵的湯底"}, {"rating": 5, "excerpt": "叉燒是招牌"}]}
         row = {"rank": 1, "name": "Shop", "url": "https://shop.example/", "rating": 4.8, "reviews": 868}
         def card(provider):
             return words(_render_card(1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
         self.assertIn("must order", card("tabelog").lower())
-        self.assertNotIn("must order", card("google_maps").lower())
-        self.assertNotIn("must order", card("yelp").lower())
-        self.assertNotIn("must order", card("kakao").lower())
-        self.assertNotIn("must order", card("catchtable").lower())
+        for provider in ("google_maps", "yelp", "kakao", "catchtable"):
+            named = re.findall(r'class="mo-top"><span>(.*?)</span>', _render_card(
+                1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
+            self.assertEqual(named, ["Char siu braised pork"], provider)  # the ramen was named by a guest who was disappointed
 
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):

@@ -56,7 +56,8 @@ details[open]>summary .chev{transform:rotate(180deg)}
 
 /* Figures and the rating of each platform */
 .metrics-box{margin:14px -16px 0;border-top:1px solid var(--c-line-soft);border-bottom:1px solid var(--c-line-soft)}
-.stat-strip{display:grid;grid-template-columns:minmax(max-content,1fr) repeat(3,minmax(0,1fr));padding:10px 4px;font-variant-numeric:tabular-nums}
+.stat-strip{display:grid;grid-template-columns:minmax(max-content,1fr) repeat(2,minmax(0,1fr)) minmax(max-content,1fr);padding:10px 4px;font-variant-numeric:tabular-nums}
+.stat-strip.three{grid-template-columns:minmax(max-content,1fr) repeat(2,minmax(0,1fr))}
 .st{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:0 4px}
 .st:first-child .st-k{max-width:92px}
 .st+.st{border-left:1px solid var(--c-line-soft)}

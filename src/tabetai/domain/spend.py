@@ -280,3 +280,9 @@ def filter_search(result, options):
             continue
         kept.append(row)
     return dict(result, results=kept, count=len(kept), budget_currency=MARKET_DIRECTORY[market][1])
+
+
+def states_spend(provider, text):
+    """Whether this is an amount per guest. A price level ($$), a package or a menu says something else."""
+    return (isinstance(text, str) and any(char.isdigit() for char in text)
+            and facts(provider).price_model not in ("ordinal", "ordinal_id", "package", "none"))
