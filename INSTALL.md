@@ -104,8 +104,13 @@ That is the whole install:
   update option's text already contains the install approval above, so
   tapping it is the whole update: reinstall the same way (favorites,
   waitlist, and translations are preserved), run the approved read-only
-  verification, rewrite `VERSION`, and tell the user the new version
-  loads in a new conversation, plus the first change in your own words.
+  verification, rewrite `VERSION`, then — before replying — reread the
+  new `SKILL.md` (plus `FLOW.md` and any references the current flow is
+  using) so this conversation continues on the new instructions, and
+  tell the user it is updated and they can keep chatting here, plus the
+  first change in your own words. Suggest a new conversation only when
+  the new flow cannot carry this conversation's state (for example a
+  booking step in progress no longer exists), and say why.
   Each version is asked about once — a newer release is never hidden by
   an older version's cooldown. "Later" is recorded with
   `tabelog.py update later`: three days of only a small line under the
@@ -169,8 +174,8 @@ drift from the code again.
 
 Right after reporting the install is done, in the **same conversation**,
 show the first-run guide so a new user immediately sees what Tabi can do.
-The skill itself only loads in a new conversation, so do not wait for it;
-run the installed launcher directly:
+Do not wait for the skill to load on its own; run the installed launcher
+directly:
 
 ```sh
 python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py onboarding check --lang <chat language>
@@ -216,9 +221,12 @@ in your own words or like this:
 - ja: 「ひとつだけ先に。初めてお店を探すとき、Muse がいくつかのサイトの許可確認を出すことがあります。「このサイトは常に許可」を選べば、同じサイトではもう聞かれません。故障じゃないので安心してください。」
 - ko: 「미리 알려드릴게요. 처음 가게를 찾을 때 Muse가 몇 개 웹사이트의 허용 확인을 띄울 수 있어요. '이 웹사이트는 항상 허용'을 고르면 같은 사이트는 다시 묻지 않아요. 고장 난 게 아니니 걱정 마세요."
 
-After the guide, start a **new conversation** (so the skill loads) and say
-e.g. "Recommend good sushi in Ginza" in your language — no date, party
-size, or budget required; if people/time are assumed, the summary says so.
+After the guide, read the installed
+`~/workspace/custom-skills/tabelog-booking/SKILL.md` and continue in this
+same conversation — no new conversation needed. Invite the user to say
+e.g. "Recommend good sushi in Ginza" in their language, right here — no
+date, party size, or budget required; if people/time are assumed, the
+summary says so.
 
 ## Proactive update notices (on by default)
 

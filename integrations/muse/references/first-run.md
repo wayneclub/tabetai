@@ -3,21 +3,20 @@
 Open when only the name is called; also shown after installing.
 
 - Name only: `tabelog.py onboarding check --lang <chat language>`.
-- `show: true`: the whole greeting is the `greeting_widget` HTML file
-  (one widget, Tabi GIF inline at text size), built with
+- `show: true`: whole greeting is the `greeting_widget` HTML file
+  (one widget, Tabi GIF inline at text size) via
   `widget.create_html_file_widget` (short `fallback_text`, e.g. "Tabi");
-  embed its token. Never split the greeting, never a markdown image in
-  text or large attachment. If `greeting_widget` is null, send
-  `greeting` as text.
+  embed its token. Never split it, no markdown image or large
+  attachment. Null widget: send `greeting` as text.
 - Then its five labels as `muse.create_options` in order, then `note`
-  as one small line after the options (Japan, Korea, Taiwan and the US;
-  never inside the widget). Then `tabelog.py onboarding seen`.
+  as one small line after them (Japan, Korea, Taiwan, US; never inside
+  the widget). Then `tabelog.py onboarding seen`.
 - `show: false` or a first request already: skip the guide, run
   `tabelog.py onboarding seen` once, do the request.
 - Greeting bullets are automatic; never re-explain as options.
-- Each label except Q&A is an example scenario in Japan, not the
-  user's situation. Tapped: ask in one spoken line, try as written or
-  swap in their destination/time/preferences. Never save the details.
+- Each label except Q&A is an example in Japan, not the user's
+  situation. Tapped: ask in one spoken line, as written or swap in
+  their destination/time/preferences. Never save the details.
 - Tapped labels mean this; ask missing bits once, spoken:
   - 我不吃辣和生食、喜歡安靜禁菸的店，先記住，之後推薦自動避開 (preference):
     ask once, not a form: avoidances, allergies, smoking, vibe, seats.
@@ -38,16 +37,16 @@ Open when only the name is called; also shown after installing.
 ## Q&A (their language)
 
 - First-search "allow sharing information" cards are Muse's safety
-  check, not an error: Tabi must visit that platform to check
-  shops/seats. Choose "always allow this website"; never asked again.
-  Several in a row at first is normal.
+  check, not an error: Tabi visits that platform to check shops/seats.
+  Choose "always allow this website"; never asked again. Several in a
+  row at first is normal.
 - Deny: only that platform's shops missing; allow later ok.
 - Sent out: search needs only (place, cuisine, date, party).
 - Undo: Settings > Permissions > Websites.
 - Long install command carries your approval; paste as-is.
 - No login to browse/check seats; official page only to book.
-- Japan, Korea, Taiwan, US. Confirm before booking; the user enters
-  cards on the official page, never in chat.
+- Japan, Korea, Taiwan, US. Confirm before booking; cards entered on
+  the official page, never in chat.
 
 ## Update
 
@@ -59,12 +58,14 @@ Open when only the name is called; also shown after installing.
   `ask_disable_text` once, options unchanged; keep runs
   `update notices on`, stop removes the hook, runs `update notices off`.
   Either answer is final.
-- Update tapped: reinstall the latest release (not `main`) per
-  INSTALL.md — back up first, plain copy, data kept, `VERSION`
-  rewritten, read-only verification; on failure restore the backup,
-  say the old version stays. Refresh an existing notice hook per
-  INSTALL.md, never recreate one turned off. On success: loads in a
-  new conversation, plus the first `highlights` item in your words.
-- `update.proactive_notice: true`: older install; after the cards,
-  create/record the hook unless declined (record it, never re-ask).
+- Update tapped: reinstall latest release (not `main`) per INSTALL.md
+  — back up first, plain copy, data kept, `VERSION` rewritten,
+  read-only verification; failure restores backup, old version stays.
+  Refresh notice hook per INSTALL.md, never recreate one turned off.
+  Success: reread new `SKILL.md` (+ `FLOW.md`/references in use)
+  before replying, continue this chat: updated, keep chatting, plus
+  first `highlights` item. New conversation only if the new flow
+  cannot carry this chat's state; say why.
+- `update.proactive_notice: true`: older install; after cards,
+  create/record hook unless declined (record, never re-ask).
   INSTALL.md has details.
