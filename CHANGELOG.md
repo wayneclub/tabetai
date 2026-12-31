@@ -53,6 +53,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Common English cuisine names, such as Tapas or Seafood market, read in your language on every card. "Restaurant" no longer shows as a cuisine.
 - Yelp cards show the city without its country, and European addresses in the local order, such as `75001 Paris`. OpenTable addresses no longer start with the restaurant's name or repeat the city.
 - A cuisine typed in Chinese or Korean, such as 德國菜 or 葡國菜, is searched in English in countries where restaurants are listed in English.
+- TheFork cards show the city without its postcode, and addresses as `1250-139 Lisboa`.
 
 ## [1.1.0] - 2026-12-31
 

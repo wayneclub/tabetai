@@ -233,6 +233,12 @@ class TheForkAdapterTests(unittest.TestCase):
         for cuisine, found in (("pizza", ["0"]), ("hamburger", ["1"]), ("washoku", ["2"]), ("steak", ["3"]), ("italian", ["4"])):
             self.assertEqual([r["name"] for r in client.filter_and_sort_rows(rows, cuisine=cuisine)], found, cuisine)
 
+    def test_area_and_address_read_the_local_way(self):
+        self.assertEqual([adapter._city(text) for text in ("75004, Paris", "1250-139, Lisboa", "WC2H 7BN, London", "Roma", None)],
+                         ["Paris", "Lisboa", "London", "Roma", None])
+        self.assertEqual(adapter._format_address({"street": "Av. Sample 29", "zipCode": "1250-139", "locality": "Lisboa",
+                                                  "country": "Portugal"}), "Av. Sample 29, 1250-139 Lisboa, Portugal")
+
     def test_availability_and_booking_check(self):
         slots = self.catalog.availability_slots(
             "https://www.thefork.com/restaurant/le-train-bleu-r4712",

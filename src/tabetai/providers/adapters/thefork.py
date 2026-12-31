@@ -9,6 +9,7 @@ availability checks. Never submits, changes, or cancels reservations.
 from __future__ import annotations
 
 from datetime import date as _date, datetime
+import re
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -177,9 +178,15 @@ def _extract_awards(rest: dict) -> list[str]:
 def _format_address(addr: dict | None) -> str | None:
     if not isinstance(addr, dict):
         return None
-    parts = [_clean_text(addr.get(k)) for k in ("street", "zipCode", "locality", "country")]
+    street, code, city = (_clean_text(addr.get(k)) for k in ("street", "zipCode", "locality"))
+    parts = [street, " ".join(part.strip(" ,") for part in (code, city) if part), _clean_text(addr.get("country"))]
     cleaned = [p.strip(" ,") for p in parts if p and p.strip(" ,")]
     return ", ".join(cleaned) or None
+
+
+def _city(text):
+    """The place without the postcode TheFork puts before it: "75004, Paris"."""
+    return re.sub(r"^[\dA-Z -]*\d[\dA-Z -]*,\s*", "", _clean_text(text) or "") or None
 
 
 def normalize_seo_row(rest: dict) -> dict[str, Any]:
@@ -215,7 +222,7 @@ def normalize_seo_row(rest: dict) -> dict[str, Any]:
         "area": _clean_text(attrs.get("formattedShortAddress")),
         "genre": _clean_text(rest.get("servesCuisine")),
         "cuisine": _clean_text(rest.get("servesCuisine")),
-        "area_genre": " / ".join(part for part in (_clean_text(attrs.get("formattedShortAddress")),
+        "area_genre": " / ".join(part for part in (_city(attrs.get("formattedShortAddress")),
                                                    _clean_text(rest.get("servesCuisine"))) if part) or None,
         "rating": rating_val,
         "rating_scale": 10.0,

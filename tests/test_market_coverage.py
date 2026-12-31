@@ -140,7 +140,7 @@ class OtherCityTest(TestCase):
                                  "geolocation": {"latitude": 43.7, "longitude": 11.2},
                                  "address": {"street": "Via Demo, 5r", "zipCode": "50122", "locality": "Firenze", "country": "Italy"}})
         self.assertEqual(row["geo"], {"lat": 43.7, "lng": 11.2})
-        self.assertEqual(row["address"], "Via Demo, 5r, 50122, Firenze, Italy")
+        self.assertEqual(row["address"], "Via Demo, 5r, 50122 Firenze, Italy")
 
 
 class WiderListTest(TestCase):
@@ -377,4 +377,4 @@ class SeatsAbroadTest(TestCase):
         from tabetai.providers.adapters.thefork import normalize_seo_row
         row = normalize_seo_row({"legacyId": 1, "name": "Demo", "servesCuisine": "French",
                                  "attributes": {"formattedShortAddress": "75004, Paris"}})
-        self.assertEqual((row["cuisine"], row["area_genre"]), ("French", "75004, Paris / French"))
+        self.assertEqual((row["cuisine"], row["area_genre"]), ("French", "Paris / French"))
