@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.spend import normalize_price
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
@@ -503,6 +504,8 @@ class HungryHubCatalog(ReviewList):
             elif not ok:
                 failed.append("reviews")
 
+        if audit := audit_reviews([dict(id=r["id"], text=r["excerpt"]) for r in reviews]):
+            row["review_integrity"] = {"hungry_hub": audit}
         row.update({
             "rating": row.get("rating") if row.get("rating") is not None else avg_rating,
             "reviews": int(total_reviews) if isinstance(total_reviews, (int, float)) else row.get("reviews"),

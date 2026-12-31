@@ -2,6 +2,7 @@
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, place_words, search_word
 from tabetai.domain.venue import distance_m
 from tabetai.domain.google_place import card_size, feature_id, linked_place
@@ -217,9 +218,13 @@ class GoogleMapsCatalog:
             if there.get("name") and there["name"] != info["name"]:
                 info["venue_alias"] = there["name"]
         # Kept apart from `price_text` and the photos, because a booking page knows both better.
+        if facts.get("place_id") == info["id"] and facts.get("histogram"):
+            info["histogram"] = facts["histogram"]
         info["guest_price_text"] = facts.get("price_range")
         info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]
         info["map_covers"] = [card_size(url) for url in facts.get("covers") or []]
+        if audit := audit_reviews(found.get("items") or []):
+            info["review_integrity"] = {"google_maps": audit}
         info["reviews_recent"] = [
             {"rating": item["rating"], "excerpt": item["text"][:400], "date": (item.get("published_at") or "")[:10]}
             for item in found.get("items", ()) if item.get("text")][:5]

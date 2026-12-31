@@ -11,6 +11,7 @@ from dataclasses import replace
 import re
 from typing import Any
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.list_workflow import (
@@ -356,6 +357,8 @@ class EatigoCatalog(ReviewList):
 
         raw_comments = comments_block.get("comments") if isinstance(comments_block.get("comments"), list) else []
         reviews = [_normalize_review(item) for item in raw_comments if isinstance(item, dict)]
+        if audit := audit_reviews([dict(id=r["id"], text=r["excerpt"]) for r in reviews]):
+            row["review_integrity"] = {"eatigo": audit}
 
         total = comments_block.get("total_count")
         avg = client.parse_rating(comments_block.get("avg_rating"))

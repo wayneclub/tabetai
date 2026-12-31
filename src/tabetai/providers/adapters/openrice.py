@@ -12,6 +12,7 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of, with_gallery,
@@ -210,6 +211,8 @@ def _normalize_row(row: dict[str, Any], area: str | None = None, locale: str = "
         "url": _url(row, locale),
         "rating": _rating(row),
         "reviews": _reviews(row),
+        **({"reaction_counts": {"smile": row["scoreSmile"], "cry": row["scoreCry"]}}
+           if all(type(row.get(k)) is int and row[k] >= 0 for k in ("scoreSmile", "scoreCry")) else {}),
         "price_range": _price(row),
         "categories": categories,
         "cuisine": categories[0] if categories else None,
@@ -350,6 +353,9 @@ class OpenRiceCatalog(ReviewList):
                     poi = merged
                     break
         row = _normalize_row(poi, locale=locale)
+        records = [dict(id=r.get("reviewId"), text=client.plain(r.get("body") or "")) for r in raw_reviews]
+        if audit := audit_reviews(records):
+            row["review_integrity"] = {"openrice": audit}
         row.update({
             "hours": _hours(poi),
             "reviews_recent": [item for item in reviews if item.get("excerpt")],

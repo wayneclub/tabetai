@@ -651,6 +651,7 @@ def _place(record):
         "lat": lat, "lng": lng, "feature": feature, "place_id": pid, "url": place_link(name, pid),
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
+        **({"histogram": bins} if (bins := _parse_histogram(_at(record, 175, 3))) else {}),
         **({"price_range": price_range} if price_range else {}),
         **_photo_facts(record),
         **({"amenities": amenities} if amenities else {}),

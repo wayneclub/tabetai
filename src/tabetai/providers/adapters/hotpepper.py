@@ -485,12 +485,21 @@ def parse_reports(page: str) -> list[dict]:
     return found
 
 
+def rating_counts(page):
+    group = re.search(r'<ul class="ratingDistribution">(.*?)</ul>', page, re.S)
+    if group:
+        pairs = re.findall(r'class="ratingScore">([1-5])</span>[^<]*(?:(?!</li>).)*?class="ratingCount">([0-9,]+)件<', group[1], re.S)
+        if len(pairs) == len(dict(pairs)) == 5:
+            return {star: int(value.replace(",", "")) for star, value in pairs if value.replace(",", "").isdigit()}
+
+
 def parse_web_detail(page: str, url: str) -> dict:
     """Parse restaurant detail from www.hotpepper.jp/strJ.../ HTML."""
     sid = hotpepper_id(url)
     canon = canonical_url(sid or url) or url
     checked_at = _utc_now_iso()
     info: dict = {
+        "review_counts_by_rating": rating_counts(page),
         "provider": "hotpepper",
         "id": sid,
         "provider_id": f"hotpepper:{sid}" if sid else None,
@@ -891,7 +900,11 @@ class HotPepperCatalog:
 
     def reviews_on(self, venue: dict, locale: str, page: int) -> list[dict]:
         place = f"list_{5 * (page - 1) + 1}/" if page > 1 else ""
-        return parse_reports(self._web_fetch(f"{canonical_url(venue['url']).rstrip('/')}/report/{place}", locale))
+        html = self._web_fetch(f"{canonical_url(venue['url']).rstrip('/')}/report/{place}", locale)
+        rows = parse_reports(html)
+        if rows and page == 1 and (bins := rating_counts(html)):
+            rows[0]["review_counts_by_rating"] = bins
+        return rows
 
     def detail(self, url: str, locale: str = "tw", *, with_menu: bool = True) -> dict:
         sid = hotpepper_id(url)

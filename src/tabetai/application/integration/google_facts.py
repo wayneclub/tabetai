@@ -2,12 +2,14 @@
 import json
 import os
 import time
+from datetime import datetime, timezone
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 
 from tabetai.application.integration.combined import identity
 from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import card_size, country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.storage.dish_mentions import named_dishes
 
 SHOWN = ("place_id", "address", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
@@ -153,6 +155,9 @@ class GoogleFacts:
                            "guest_dishes": named[:12]},
             "raw_reviews_stored": False,
         }
+        newest = found.get("sort") == "newest" and result["union"].get("sample") == "newest"
+        if audit := audit_reviews(items, newest=newest, today=datetime.now(timezone.utc).date()):
+            result["review_integrity"] = audit
         # A partial answer would hide the real one for a week.
         whole = "histogram" in result and not any(v.get("failed") for v in result["union"].get("variants") or [])
         if self._counts and found.get("items") and whole:

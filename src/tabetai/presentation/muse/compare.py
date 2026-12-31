@@ -23,7 +23,7 @@ from tabetai.presentation.muse.common import (
     venue_title,
     share_button,
 )
-from tabetai.presentation.muse.ratings import MAIN, home, missing_text, ratings
+from tabetai.presentation.muse.ratings import MAIN, distribution_notes, home, missing_text, ratings
 
 
 # ---------- compare (unified Obsidian × Champagne Gold flush-hairline card) ----------
@@ -351,6 +351,7 @@ def _comparison_tags(r, args, best, cp, pill):
         cons.append(pill(_t(args, "few_seats", n=r["seats"]), "caution", "chair"))
     if cp_pill and cp_is_caution: cons.append(cp_pill)
     cons += caution
+    cons.extend(_compare_pill(note, "caution") for note in distribution_notes(args, r.get("rating_distributions") or []))
     if _fac.get("wifi") is False and _asked("wifi", "Wi-Fi", "網路", "網絡", "上網"):
         cons.append(pill(_t(args, "no_wifi"), "caution", "wifi"))
     if warn: cons.append(warn)

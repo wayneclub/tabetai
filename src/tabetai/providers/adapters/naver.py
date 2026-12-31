@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import day_times, list_workflow
@@ -341,6 +342,7 @@ class NaverCatalog:
         info = _detail_row(business)
         reviews: list[dict[str, Any]] = []
         items = batch.get("items") or []
+        originals = list(items)
         reviews.extend(_normalize_review(row) for row in items)
         after = items[-1].get("cursor") if items else None
         for _ in range(max(0, int(max_review_pages) - 1)):
@@ -348,8 +350,12 @@ class NaverCatalog:
                 break
             batch = client.reviews(ident, size=per_page, after=after, locale=locale, opener=self._opener)
             items = batch.get("items") or []
+            originals.extend(items)
             reviews.extend(_normalize_review(row) for row in items)
             after = items[-1].get("cursor") if items else None
+        records = [dict(id=r.get("reviewId") or r.get("id"), text=r.get("body")) for r in originals]
+        if audit := audit_reviews(records):
+            info["review_integrity"] = {"naver": audit}
         info["reviews_recent"] = reviews
         return info
 

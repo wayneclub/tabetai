@@ -87,6 +87,7 @@ class _Reads:
     partial: dict = field(default_factory=dict)
     links: dict = field(default_factory=dict)
     guest_reviews: dict = field(default_factory=dict)
+    distributions: dict = field(default_factory=dict)
 
     def _partners(self, row, info):
         options = {"courses": self.later, **({"preview": True} if is_preview(self.run.args, self.run.chosen) else {})}
@@ -122,6 +123,11 @@ class _Reads:
                 run.google.start_union(r["url"], read=bool(run.assist))
         for r, info, *_ in emitted:
             source = catalog.of(r.get("provider") or DEFAULT) if isinstance(catalog, Routed) else catalog
+            if (info.get("_has_rating_bands") and (r.get("reviews") or info.get("reviews") or 0) >= 30
+                    and not info.get("rating_half_bands")):
+                distribution = getattr(source, "rating_bands_for", None)
+                if callable(distribution):
+                    self.distributions[r["url"]] = run.background.submit(distribution, r, args.locale)
             read = getattr(source, "reviews_in", None)
             if callable(read) and _lang(args) in ("en", "ko") and info.get("reviews_recent"):
                 self.guest_reviews[r["url"]] = run.background.submit(read, r, _lang(args))
@@ -217,6 +223,9 @@ class _Reads:
             wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
             if _ready(waiting) and waiting.result():
                 info = {**info, "reviews_shown": waiting.result()}
+        bands = self.distributions.get(r["url"])
+        if _ready(bands) and bands.result():
+            info = {**info, "rating_half_bands": bands.result()}
         # The `gallery` command reads the rest on demand.
         gallery_status = "deferred" if len(restaurant_photos(info, r.get("photo_url"))) < 5 else "reused"
         return info, gallery_status, self._days(idx, r, info, pages)

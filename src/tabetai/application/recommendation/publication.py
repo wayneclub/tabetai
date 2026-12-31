@@ -1,13 +1,16 @@
 """Render cards and publish the recommendation summary."""
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 import os
 import time
 
+from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
 from tabetai.domain.local_calendar import destination_for, market_of
-from tabetai.domain.platforms import facts, five_point
+from tabetai.domain.platforms import MAP_SOURCE, facts, five_point
 from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
@@ -167,6 +170,13 @@ def _shown(args, match, summaries, rank, item, prefetched):
 
 def _place_fields(args, candidates, card):
     r, info, course = card.row, card.info, card.course
+    integrity = dict(info.get("review_integrity") or {})
+    google = info.get("google") or {}
+    if audit := audit_reviews(google.get("items") or [], newest=google.get("sort") == "newest",
+                              today=datetime.now(timezone.utc).date()):
+        integrity[MAP_SOURCE] = audit
+    if union_audit := (google.get("review_union") or {}).get("review_integrity"):
+        integrity[MAP_SOURCE] = union_audit
     mined = facts(candidates.primary_name).mine_reviews
     spend, budget_price = (budget_observation(r, candidates.plan.meal, market_of(args),
                                               args.budget, course) if args.budget else (None, None))
@@ -180,6 +190,9 @@ def _place_fields(args, candidates, card):
         **({"no_rating_yet": True} if no_rating_yet(r, info) else {}),
         **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
         **({"google": info["google"]} if info.get("google") else {}),
+        **({"review_integrity": integrity} if integrity else {}),
+        **({"rating_gap": gap} if (gap := rating_gap(r, info)) else {}),
+        **({"rating_distributions": dist} if (dist := review_evidence(r, info)) else {}),
         "price_jpy": card.price,
         **(budget_fields(budget_price, args.budget) if args.budget else {}),
         **({"budget_evidence": {"currency": spend.currency, "kind": spend.kind,

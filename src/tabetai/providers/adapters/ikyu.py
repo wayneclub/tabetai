@@ -7,6 +7,7 @@ from contextlib import nullcontext
 from dataclasses import replace
 from datetime import date, timedelta
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
 from tabetai.domain.food_hours import closing_day
 from tabetai.domain.seat_sale import days_reader, may_not_be_on_sale, seat_at, today_in_japan, unlisted_reason
@@ -977,6 +978,9 @@ def parse_route_data(text: str, url: str, locale: str = "tw") -> dict | None:
         info["house_rules"] = [notes]
 
     if recent := _parse_route_reviews(decoded):
+        records = [dict(author_id=r.get("author"), text=r.get("excerpt")) for r in recent]
+        if audit := audit_reviews(records):
+            info["review_integrity"] = {"ikyu": audit}
         info["reviews_recent"] = [{k: v for k, v in x.items() if k != "author"} for x in recent[:5]]
         info["reviews_read"] = recent  # the twenty newest, whole: the page brings them anyway
 

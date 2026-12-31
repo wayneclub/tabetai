@@ -102,3 +102,50 @@ Every ordinary dated run, with one platform or several, reads the seat calendars
 final order. A place whose calendar lacks the requested time falls behind those that have it,
 even if its list showed the time. Calendars get one more second after the detail pages
 (`SLOT_WAIT_S`).
+
+## Rating distribution evidence
+
+`domain/review_distribution.py` runs after selection. Each source keeps its own
+scale and denominator. A full vector uses ascending score order, one count per
+star, or nine half-point buckets for Tabelog (1.0–1.4 through exactly 5.0).
+The Tabelog reader uses the linked ratings page only for emitted cards with
+30 or more reviews. A late response is omitted. Never pool excerpts with a
+histogram. A recent sample can describe its own counts only.
+
+The two provisional display rules use a 95% Wilson lower bound. Both require
+at least 30 votes and suppress alerts when the total differs from the published
+review count by more than the larger of two reviews and 5%. A split requires
+both tails to clear 15% and together account for 80% or more. The tails are
+1–2 and 4–5 on a five-star scale, below 3 and at least 4 on Tabelog, and
+1–4 and 8–10 on a ten-point scale. Concentration requires 100 votes and a
+lower bound of 90% for the highest bucket. Report the count, never reviewer intent.
+
+`same_bucket` measures agreement of two votes drawn without replacement.
+Bucket widths differ across sources. `rating_gap` records a same-scale gap of
+at least one fifth of the maximum with 30 reviews per independent feed.
+Neither statistic changes ranking. A site's weighted restaurant score can
+differ from the raw vote distribution.
+
+### Review integrity diagnostics
+
+The published summary may include per-source `review_integrity` counts. These
+counts do not enter score calculation, selection, or guest warnings. Missing
+signals do not establish review authenticity. A review ID identifies a record,
+not a distinct customer. Tabelog profile paths provide account keys for its
+history counts. Display names are never used as account keys.
+
+- Repeated text requires three records sharing at least 32 normalized
+  alphanumeric characters as the entire normalized original text. Ignore
+  translations without original text. Repeated IDs count once.
+- Limited history means at least 80% of ten or more known history observations
+  report at most two reviews. This depends on platform participation and on
+  the sampling method. Missing counts are excluded.
+- A burst needs at least eight posts in seven calendar days and at least
+  as many as in the preceding 28 days. Require an ordered newest feed
+  extending past that window. Do not substitute visit dates or a
+  language-prioritized list. The audit uses the date of collection.
+
+These thresholds describe exploratory checks. Report the number of eligible
+samples separately for each check. Estimating false positives requires
+independently verified negatives. Score-only replay on returned restaurants
+cannot estimate candidate replacement or diversity effects.

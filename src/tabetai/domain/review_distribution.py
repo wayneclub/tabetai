@@ -1,0 +1,113 @@
+"""Source-specific rating evidence. Distribution flags are descriptive and never score a venue."""
+from math import isfinite, sqrt
+
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
+
+_WORDS = ("one", "two", "three", "four", "five")
+
+
+def counts(raw, maximum):
+    """Accept explicit complete buckets only. Missing categories are not zero votes."""
+    if isinstance(raw, dict):
+        keys = [tuple(str(i) for i in range(1, maximum + 1)), tuple(range(1, maximum + 1))]
+        if maximum == 5:
+            keys.extend((_WORDS, tuple(word + "RatingCount" for word in _WORDS)))
+        for key in keys:
+            if set(raw) == set(key):
+                raw = [raw[k] for k in key]
+                break
+    if not isinstance(raw, list) or len(raw) != maximum:
+        return None
+    if any(type(n) is not int or not 0 <= n <= 10**10 for n in raw):
+        return None
+    return raw if sum(raw) else None
+
+
+def _lower(n, total):
+    """Lower endpoint of the Wilson interval at 95 percent."""
+    z, p = 1.96, n / total
+    return (p + z*z/(2*total) - z*sqrt((p*(1-p)+z*z/(4*total))/total))/(1+z*z/total)
+
+
+def distribution(source, raw, reviews=None, *, bands=False):
+    maximum = facts(source).rating_max
+    bins = counts(raw, 9 if bands else maximum)
+    if not bins:
+        return None
+    total = sum(bins)
+    # Tabelog groups [1,1.5), ... [4.5,5), and exactly 5.
+    low = sum(bins[:4 if bands else 2*maximum//5])
+    high = sum(bins[6 if bands else 4*maximum//5-1:])
+    # The probability that two independently drawn votes land in the same bucket.
+    agreement = sum(n*(n-1) for n in bins)/(total*(total-1)) if total > 1 else None
+    result = dict(source=source, same_bucket=round(agreement, 4) if agreement is not None else None, basis="half_point_bands" if bands else "stars",
+                  counts=bins, n=total, low=low, high=high, maximum=maximum)
+    if type(reviews) is int and reviews > 0 and abs(total-reviews) > max(2, reviews*.05):
+        result["different_total"] = True
+    if total < 30 or result.get("different_total"):
+        return result
+    if _lower(low, total) >= .15 and _lower(high, total) >= .15 and low+high >= .8*total:
+        result["signal"] = "split"
+    elif total >= 100 and _lower(bins[-1], total) >= .90:
+        result["signal"] = "concentrated"
+    return result
+
+
+def evidence(row, info):
+    """Never infer a population from selected excerpts or aggregate syndicated feeds twice."""
+    source = row.get("rating_source") or row.get("provider") or DEFAULT
+    result = {}
+    google = info.get("google") or {}
+    for entry in (row, info, *(row.get("also_on") or []), google):
+        if not isinstance(entry, dict) or not entry:
+            continue
+        provider = MAP_SOURCE if entry is google else (
+            entry.get("rating_source") or (source if entry is info else entry.get("provider") or source))
+        if not isinstance(provider, str):
+            continue
+        raw = entry.get("review_counts_by_rating")
+        if provider == MAP_SOURCE:
+            raw = entry.get("histogram") or raw
+        bands = provider == DEFAULT and bool(entry.get("rating_half_bands"))
+        if bands:
+            raw = entry["rating_half_bands"]
+        reviews = entry.get("rating_vote_count") or entry.get("reviews") or entry.get("source_reviews")
+        if not reviews and provider == source:
+            reviews = row.get("source_reviews") or row.get("reviews")
+        if summary := distribution(provider, raw, reviews, bands=bands):
+            result[provider] = summary
+    if source not in result:
+        values = [r.get("rating") for r in info.get("reviews_recent") or () if isinstance(r, dict)]
+        values = [x for x in values if type(x) in (int, float) and 0 < x <= facts(source).rating_max and isfinite(x)]
+        if values:
+            result[source] = dict(source=source, basis="sample", n=len(values),
+                                  maximum=facts(source).rating_max, low=sum(x <= .4*facts(source).rating_max for x in values),
+                                  high=sum(x >= .8*facts(source).rating_max for x in values))
+    return list(result.values())
+
+
+def rating_gap(row, info):
+    """Largest observed same-scale gap for audit only. Never compare a feed with itself."""
+    observed = {}
+
+    def add(source, score, total):
+        if (isinstance(source, str) and source and type(score) in (int, float)
+                and type(total) is int and total >= 30 and 0 < score <= facts(source).rating_max):
+            observed.setdefault(source, (score, total))
+
+    source = row.get("rating_source") or row.get("provider") or DEFAULT
+    add(source, row.get("source_rating"), row.get("source_reviews"))
+    add(source, row.get("rating"), row.get("reviews"))
+    for other in row.get("also_on") or ():
+        if isinstance(other, dict):
+            add(other.get("rating_source") or other.get("provider"), other.get("rating"), other.get("reviews"))
+    google = info.get("google") or {}
+    add(MAP_SOURCE, google.get("rating"), google.get("reviews"))
+    gaps = []
+    for high, (a, n) in observed.items():
+        for low, (b, m) in observed.items():
+            maximum = facts(high).rating_max
+            if maximum == facts(low).rating_max and a-b >= maximum/5 - 1e-9:
+                gaps.append(dict(higher=high, lower=low, difference=round(a-b, 3), maximum=maximum,
+                                 higher_n=n, lower_n=m))
+    return max(gaps, key=lambda pair: pair["difference"]/pair["maximum"], default=None)

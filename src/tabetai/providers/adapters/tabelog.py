@@ -273,6 +273,9 @@ def detail(args):
     info = {"url": url, "id": rst_id(url),
             "booking_url": booking_url(url, args.locale)}
 
+    if f'href="{_rst_base(url, args.locale)}dtlratings/"' in page:
+        info["_has_rating_bands"] = True
+
     # Localized listings often retain the searchable branch name in the header.
     alias = re.search(r'class="display-name"[^>]*>.*?</h[12]>\s*<span class="alias">(.*?)</span>', page, re.S)
     if alias:
@@ -506,6 +509,23 @@ def parse_overview_reviews(page, limit=3):
         if len(reviews) >= limit:
             break
     return reviews
+
+
+def rating_bands(page):
+    """Complete half-point distribution, ascending. Exclude subsequent spend charts."""
+    graph = page.partition('class="ratings-contents__graph"')[2].partition("</ul>")[0]
+    pairs = {}
+    for block in re.findall(r'<li class="ratings-contents__item">(.*?)</li>', graph, re.S):
+        score = re.search(r'ratings-contents__item-score">([^<]+)<', block)
+        count = re.search(r'ratings-contents__item-num-strong">([0-9,]+)<', block)
+        if not score or not count or not count[1].replace(",", "").isdigit():
+            return None
+        label = score[1].strip()
+        if label in pairs:
+            return None
+        pairs[label] = int(count[1].replace(",", ""))
+    labels = [f"{i/10:.1f} - {(i+4)/10:.1f}" for i in range(10, 50, 5)] + ["5.0"]
+    return [pairs[k] for k in labels] if set(pairs) == set(labels) else None
 
 
 def newest_reviews(url, locale, page=1):
@@ -873,6 +893,10 @@ class TabelogCatalog:
     @staticmethod
     def reviews_on(venue: dict, locale: str, page: int) -> list:
         return parse_review_list(fetch(newest_reviews(venue["url"], locale, page), locale))
+
+    @staticmethod
+    def rating_bands_for(venue, locale):
+        return rating_bands(fetch(_rst_base(venue["url"], locale) + "dtlratings/", locale))
 
     @staticmethod
     def reviews_in(venue: dict, lang: str) -> list:

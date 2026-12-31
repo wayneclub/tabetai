@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from threading import Lock
 from time import monotonic, sleep
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import start_mentions, words_of
 from tabetai.domain.platforms import DEFAULT, facts
@@ -285,6 +286,17 @@ class Reader:
         if (own, 1) not in pages and any(name == own for name, _ in pages):
             pages = {key: found for key, found in pages.items() if key[0] != own}  # older ones alone mislead
         names = {name for (name, _), found in pages.items() if found}
+        integrity = dict(info.get("review_integrity") or {})
+        for name in sorted(names):
+            records = [r for (provider, _), batch in pages.items() if provider == name for r in batch]
+            if name == own and records and records[0].get("review_counts_by_rating"):
+                info = dict(info, review_counts_by_rating=records[0]["review_counts_by_rating"])
+            if name == DEFAULT:
+                records = [dict(r, author_id=r.get("author")) for r in records]
+            if audit := audit_reviews(records):
+                integrity[name] = audit
+        if integrity:
+            info = dict(info, review_integrity=integrity)
         if (own, 1) not in pages and info.get("reviews_recent"):
             return info
         items = [{**item, "source": name} if len(names) > 1 or name != own else item

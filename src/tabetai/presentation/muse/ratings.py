@@ -72,3 +72,16 @@ def missing_text(args, unrated, main=MAIN):
 def rating_cell(args, shown):
     """The name of the rating cell."""
     return shown[0].platform if shown and shown[0].platform != MAIN else _t(args, "stat_rating")
+
+
+def distribution_notes(args, distributions):
+    """Show measured extremes, never an inference about the authors."""
+    for item in distributions:
+        signal = item.get("signal")
+        if signal not in ("split", "concentrated"):
+            continue
+        provider = item["source"]
+        profile = facts(provider)
+        label = profile.rating or profile.badge or provider.replace("_", " ").title()
+        yield _t(args, "distribution_" + signal, source=label, n=item["n"],
+                 count=item["counts"][-1], maximum=item["maximum"])

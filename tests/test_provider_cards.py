@@ -454,3 +454,29 @@ class SharedHeaderAndMediaTest(TestCase):
             self.assertNotIn("additional_photo_urls", rejected)
         _, primary = card_data(row, dict(average_price_text="TWD 500"), [other], args, "inline", [])
         self.assertEqual(primary["average_price_text"], "TWD 500")
+
+
+class RatingDistributionCards(TestCase):
+    def test_all_rating_scales_use_their_own_buckets(self):
+        args = Namespace(lang="en", date=None, time=None, budget=None, people=None, market="SG")
+        for source, facts in PLATFORMS.items():
+            with self.subTest(source=source):
+                row = dict(provider=source, name="Shop", market="SG", url="https://shop.example/",
+                           rating=facts.rating_max*.6, reviews=100)
+                for low, high, expected in ((50,50,"Split ratings"),(0,100,"100/100 top ratings")):
+                    bins = [low]+[0]*(facts.rating_max-2)+[high]
+                    info = {"review_counts_by_rating": bins}
+                    self.assertIn(expected, _render_card(1,row,info,None,args,""))
+                info = {"reviews_recent":[{"rating":facts.rating_max}]*100}
+                self.assertNotIn("top ratings", _render_card(1,row,info,None,args,""))
+
+    def test_distribution_summary_survives_comparison_in_all_languages(self):
+        from tabetai.domain.review_distribution import evidence
+        from tabetai.presentation.muse.compare import _comparison_tags, _compare_pill
+        row = dict(rank=1, name="Shop", provider=MAP_SOURCE, rating=3, reviews=100)
+        row["rating_distributions"] = evidence(row, {"histogram": [50,0,0,0,50]})
+        for lang, text in (("zh-TW","評價兩極"),("zh-CN","评价两极"),("en","Split ratings"),
+                           ("ja","評価が二極化"),("ko","평가가 엇갈림")):
+            args = Namespace(lang=lang, budget=None, date=None, time=None)
+            tags = _comparison_tags(row, args, {}, lambda _: None, _compare_pill)
+            self.assertIn(text, tags)

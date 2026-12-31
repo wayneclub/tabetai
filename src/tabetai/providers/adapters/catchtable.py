@@ -12,6 +12,7 @@ from collections.abc import Callable
 import re
 from typing import Any
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import search_word
 from tabetai.domain.market_places import aliases
 from tabetai.domain.venue import SAME_BLOCK_M, distance_m, identity_conflict, same_listing
@@ -293,6 +294,8 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
         "url": client.restaurant_url(alias) if alias else None,
         "rating": client.parse_rating(meta.get("avgScore")),
         "reviews": client.parse_count(meta.get("reviewCount")),
+        "review_counts_by_rating": [meta.get(f"score{i}Count") for i in range(1, 6)]
+        if all(f"score{i}Count" in meta for i in range(1, 6)) else None,
         "categories": [category] if category else [],
         "cuisine": category,
         "address": detail.get("shopAddressKo") or detail.get("shopAddress") or detail.get("shopAddressEn"),
@@ -484,13 +487,19 @@ class CatchtableCatalog:
         info = _detail_row(raw)
         shop_ref = raw.get("shopRef")
         reviews: list[dict[str, Any]] = []
+        originals = []
         if shop_ref and int(max_review_pages) > 0:
             for page in range(int(max_review_pages)):
                 batch = client.reviews(shop_ref, page=page, size=per_page, locale=locale, opener=self._opener)
                 items = batch.get("items") or []
-                reviews.extend(_normalize_review(row) for row in items)
+                for row in items:
+                    review = _normalize_review(row)
+                    reviews.append(review)
+                    originals.append(dict(id=review.get("id"), text=row.get("reviewContentOrigin")))
                 if not batch.get("has_next") or not items:
                     break
+        if audit := audit_reviews(originals):
+            info["review_integrity"] = {"catchtable": audit}
         info["reviews_recent"] = [row for row in reviews if row.get("excerpt")]
         menu = self._menu(ident, locale)
         info.update(menu)

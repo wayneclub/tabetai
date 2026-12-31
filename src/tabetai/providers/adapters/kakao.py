@@ -12,6 +12,7 @@ import re
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import kakao_drink, verify_shortlist
 from tabetai.ports.catalog import SearchQuery
@@ -382,6 +383,8 @@ class KakaoCatalog:
             reviews.extend(_normalize_review(row) for row in items)
             if not batch.get("has_next") or len(items) < 1:
                 break
+        if audit := audit_reviews([dict(r, text=r.get("excerpt")) for r in reviews]):
+            info["review_integrity"] = {"kakao": audit}
         info["reviews_recent"] = [row for row in reviews if row.get("excerpt")]
         return info
 
