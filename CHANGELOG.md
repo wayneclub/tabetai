@@ -20,6 +20,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Cards show the address the way it is written locally, with a copy button, so you can show it to a driver. A translation may follow below it.
 - Every platform's card has the same header: name, original sign, area, one cuisine and the price, then rating, reviews, heat and average spend.
 - Dish names, options, areas and cuisines are translated too, with the original dish name below.
+- A budget search now says which places have a known price inside the budget, over it, or no known price. A place without a price is no longer treated as fitting.
 
 ### Fixed
 

@@ -2,7 +2,7 @@
 import re
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from tabetai.domain.local_calendar import destination_for
+from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import DEFAULT
 from tabetai.domain.values import card_menu_items, menu_description, venue_address, venue_labels
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
@@ -11,14 +11,15 @@ from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
 from tabetai.domain.food_hours import restaurant_visit
-from tabetai.domain.ranking import within_budget
+from tabetai.domain.ranking import _query_meal
+from tabetai.domain.spend import budget_fields, budget_observation
 from tabetai.domain.signals import _ayce_offer, guests_say_ayce
 from tabetai.storage.dish_mentions import card_dishes
 from tabetai.localization.translate import address_gloss, collect_pending, lint_text, save_translations
 
 NO_BUFFET = "No page here confirms all-you-can-eat. Say so, and offer to search without that condition"
 
-NO_PRICE_FITS = ("No place here has a known price within the budget. Say so before the cards, name the lowest known price, and offer "
+NO_PRICE_FITS = ("No place here has a known price within the budget. Say so before the cards, name the lowest known amount if available, and offer "
                  "a higher budget, another cuisine or lunch")
 
 
@@ -395,6 +396,15 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     offered = set()  # places whose reviews the host was given
     dish = getattr(args, "dish", None)
 
+    def candidate_budget(row):
+        item = by_url.get(row["url"])
+        _, price = budget_observation(row, _query_meal(args), market_of(args), args.budget,
+                                      item[2] if item else None)
+        fields = budget_fields(price, args.budget)
+        if fields.get("over_budget") is False:
+            del fields["over_budget"]
+        return fields
+
     def ask(batch):
         texts = text_request(eligible, pending, lang)
         for candidate, item in zip(batch["candidates"], eligible):
@@ -435,8 +445,6 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
             candidate["translate"] = [indexes[s] for s in sources if s in indexes]
         context = dict(lang=lang, area=args.area, genre=intent.requested, budget=args.budget, meal=args.meal,
                        date=args.date, time=args.time, people=args.people)
-        if getattr(args, "budget", None) and not any(within_budget(row, args) for row in [*rows, *listed]):
-            context["budget_note"] = NO_PRICE_FITS
         if getattr(args, "destination", None):
             context["destination"] = args.destination
         fits = sum(c.get("category") == intent.requested for c in batch["candidates"])
@@ -444,6 +452,14 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         hint = TASK_NEEDS if wanted else AT_ONCE if load and not dish and not wish and fits >= batch["count"] else ""
         if hint is AT_ONCE:
             batch = {**batch, "candidates": in_reach(batch["candidates"], batch["count"], intent.requested, len(eligible))}
+        if args.budget:
+            from tabetai.domain.market_directory import MARKET_DIRECTORY
+            context["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]
+            states = {c["budget_status"] for c in batch["candidates"]}
+            if "within" not in states:
+                context["budget_note"] = NO_PRICE_FITS
+            if "unknown" in states:
+                hint += " Identify selected unknown prices as unverified. Price symbols alone cannot confirm budget fit."
         if mentions or backup_order:
             _finish_candidates(batch["candidates"], rows + list(listed), limit, mentions, backup_order)
         if dish:
@@ -496,6 +512,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     if not rows and not listed and getattr(args, "ayce", None) == "only":
         raise ValueError(NO_BUFFET)
     chosen, _ = choose_batch(rows, list(listed), (limit * 2 + (SPARES if wanted else 0)) if load else limit, intent, ask,
+                             budget_fields=candidate_budget if args.budget else None,
                              **({"show": limit, "least": 1 if wanted else limit} if load else {}))
     ids = {row["url"]: str(i) for row, i in zip(chosen, response["selection"])}
     answered = {row["url"] for row in chosen[:limit] if row["url"] in by_url}

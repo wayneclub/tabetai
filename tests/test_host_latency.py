@@ -249,7 +249,13 @@ class OverlapTest(TestCase):
             return {"results": rows, "has_next": False}
 
         host = Host()
-        self.run_once(host, search=search, **options)
+        result = self.run_once(host, search=search, **options)
+        if options.get("budget"):
+            self.assertEqual(host.decision["budget_currency"], "JPY")
+            for venue in result["restaurants"]:
+                status = {True: "over", False: "within", None: "unknown"}[venue.get("over_budget")]
+                self.assertEqual(venue["budget_status"], status)
+                self.assertEqual("budget_price" in venue, status != "unknown")
         return host.decision["candidates"]
 
     def test_over_budget_restaurants_rank_lower_but_are_not_removed(self):
@@ -257,6 +263,8 @@ class OverlapTest(TestCase):
         offered = self.candidates([9000, 3000, None, 1000, 1500], budget=2000)
         self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in (4, 5, 2, 3, 1)])
         self.assertEqual([c.get("over_budget") for c in offered], [None, None, True, None, True])
+
+        self.assertEqual([c["budget_status"] for c in offered], ["within", "unknown", "over", "unknown", "over"])
 
     def test_far_over_budget_restaurants_order_by_excess(self):
         offered = self.candidates([60000, 20000, 9000, 1000, 1500], budget=2000)
@@ -268,7 +276,7 @@ class OverlapTest(TestCase):
     def test_price_never_changes_order_without_a_budget(self):
         offered = self.candidates([9000, 3000, None, 1000, 1500])
         self.assertEqual([c["name"] for c in offered], [row(i)["name"] for i in range(1, 6)])
-        self.assertFalse(any("over_budget" in c for c in offered))
+        self.assertFalse(any("over_budget" in c or "budget_status" in c for c in offered))
 
     def test_primary_list_is_requested_first(self):
         order = []

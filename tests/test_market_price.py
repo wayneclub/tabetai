@@ -10,6 +10,20 @@ from tools.price_trials import advantage, component
 
 
 class MarketPriceTests(TestCase):
+    def test_host_and_summary_use_decisive_local_bounds_or_a_course(self):
+        from tabetai.domain.spend import budget_observation
+
+        for market, (_, currency) in MARKET_DIRECTORY.items():
+            with self.subTest(market=market):
+                for label, expected in (("30–40", 40), ("30–50", None), ("41–50", 41)):
+                    row = dict(provider="opentable", price_text=f"{currency} {label}")
+                    spend, price = budget_observation(row, "dinner", market, 40)
+                    self.assertEqual((spend.currency, price), (currency, expected))
+        row = dict(provider="chope", price_text="$$$$$")
+        for course, expected in ((None, None), (dict(source="menu_fallback", price_jpy=15), None),
+                                 (dict(source="online_course", price_jpy=35), 35)):
+            self.assertEqual(budget_observation(row, "dinner", "SG", 40, course)[1], expected)
+
     def test_directory_and_mismatches(self):
         for country, (_, code) in MARKET_DIRECTORY.items():
             with self.subTest(country=country):

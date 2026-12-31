@@ -5,7 +5,7 @@ import json
 import os
 import time
 
-from tabetai.domain.spend import listing_spend
+from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import facts
 from tabetai.application.dietary import evidence, needs
@@ -168,10 +168,8 @@ def _shown(args, match, summaries, rank, item, prefetched):
 def _place_fields(args, candidates, card):
     r, info, course = card.row, card.info, card.course
     mined = facts(candidates.primary_name).mine_reviews
-    spend = listing_spend(r, candidates.plan.meal, getattr(args, "market", None)) if args.budget else None
-    budget_price = spend.budget_price(args.budget) if spend else None
-    if args.budget and course and course.get("source") != "menu_fallback" and course.get("price_jpy"):
-        budget_price = course["price_jpy"]
+    spend, budget_price = (budget_observation(r, candidates.plan.meal, market_of(args),
+                                              args.budget, course) if args.budget else (None, None))
     return {
         "rank": card.rank,
         "name": r["name"],
@@ -183,7 +181,7 @@ def _place_fields(args, candidates, card):
         **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
         **({"google": info["google"]} if info.get("google") else {}),
         "price_jpy": card.price,
-        **({"over_budget": budget_price > args.budget} if budget_price is not None else {}),
+        **(budget_fields(budget_price, args.budget) if args.budget else {}),
         **({"budget_evidence": {"currency": spend.currency, "kind": spend.kind,
                                 "low": spend.low, "high": spend.high}} if spend else {}),
         "budget_range": visit_budget(r, args),
@@ -407,7 +405,7 @@ def _finish(run, candidates, selection, cards, write_compare):
     args, catalog, summary = run.args, run.catalog, candidates.summary
     if args.budget:
         from tabetai.domain.market_directory import MARKET_DIRECTORY
-        summary["budget_currency"] = MARKET_DIRECTORY[getattr(args, "market", None) or "JP"][1]
+        summary["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]
     listed = candidates.pool_all + candidates.regional_rows
     # Preserve the actual display order privately, independent of later pool changes.
     summary["delivered_ids"] = [

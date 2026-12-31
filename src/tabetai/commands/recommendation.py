@@ -237,11 +237,14 @@ def _delivery(options, result, catalog, others, labels, started):
         "warnings": result["translation"]["lint_warnings"],
         "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
     }
+    if result.get("budget_currency"):
+        delivery["budget_currency"] = result["budget_currency"]
     delivery["restaurants"] = [
         {k: r.get(k) for k in DELIVERED if k not in ("diet", "dish_found") or k in r}
         for r in rows
     ]
     for item, row in zip(delivery["restaurants"], rows):
+        item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
         item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then") if row.get(k)})
     if others:
         from tabetai.application.integration.records import alerts

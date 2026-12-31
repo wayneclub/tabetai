@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from tabetai.domain.market_directory import MARKET_DIRECTORY
-from tabetai.domain.platforms import facts
+from tabetai.domain.platforms import DEFAULT, facts
 
 
 @dataclass(frozen=True)
@@ -230,6 +230,26 @@ def listing_spend(row, meal, market=None):
     if provider and market:
         return normalize_price(row, market, meal, provider)
     return None
+
+
+def budget_fields(price, ceiling):
+    """Keep unknown amounts distinct from known prices inside the budget."""
+    if price is None:
+        return {"budget_status": "unknown"}
+    return {"budget_status": "over" if price > ceiling else "within", "budget_price": price,
+            "over_budget": price > ceiling}
+
+
+def budget_observation(row, meal, market, ceiling, course=None):
+    """Use the selected course or a decisive listing bound, never a single menu item."""
+    market = market or row.get("market") or "JP"
+    spend = listing_spend(row, meal, market)
+    if spend is None and market == "JP":
+        spend = normalize_price(row, market, meal, DEFAULT)
+    price = spend.budget_price(ceiling) if spend else None
+    if course and course.get("source") != "menu_fallback" and positive(course.get("price_jpy")):
+        price = course["price_jpy"]
+    return spend, price
 
 
 def with_detail_price(row, info, market, meal):

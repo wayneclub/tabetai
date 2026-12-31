@@ -120,7 +120,7 @@ def discover_with_region(catalog, query, plan, strict_rows, buffer_rows, args, a
     return rows, history, intent, local, report
 
 
-def choose_batch(primary, alternatives, limit, intent, selector, show=None, least=None):
+def choose_batch(primary, alternatives, limit, intent, selector, show=None, least=None, *, budget_fields=None):
     """Give the host all eligible choices. Only original rows can reach enrichment.
 
     With `show`, the host ranks up to `limit`, at least `least`, and the first
@@ -136,6 +136,9 @@ def choose_batch(primary, alternatives, limit, intent, selector, show=None, leas
         dish = "unclear" if row.get("category_unclear") else row.get("regional_dish") or intent.requested
         batch.append(dict({k: row[k] for k in fields if row.get(k) not in (None, "", "-", [])},
                           id=len(rows), category=dish))
+        if budget_fields:
+            batch[-1].pop("over_budget", None)
+            batch[-1].update(budget_fields(row))
         rows.append(row)
     if not rows:
         raise ValueError("No eligible candidates")
