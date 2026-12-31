@@ -89,9 +89,10 @@ That is the whole install:
   booking data in your Muse. Updating is the same copy again.
 - `VERSION` records the installed semantic version. Once a day, on first
   use, Tabi compares it with the latest GitHub Release (commits between
-  releases never prompt) and, when a newer release exists, shows a short
-  notice under the cards naming the version and that release's one-line
-  summary in the user's language, plus an "Update Tabi" option in the chat. The option's text already contains the install
+  releases never prompt) and, when a newer release exists, asks under the
+  cards whether to update now, naming the version and that release's
+  one-line summary in the user's language, with "Update Tabi" and "Later"
+  options in the chat. The update option's text already contains the install
   approval above, so tapping it is the whole update: reinstall the same
   way (favorites, waitlist, and translations are preserved), run the
   approved read-only verification, rewrite `VERSION`, and tell the user
@@ -100,9 +101,10 @@ That is the whole install:
   from before `VERSION` existed have no marker and get the same notice on
   a weekly cooldown until they update once. Fixes are released the
   same day and new features once a week; see `CHANGELOG.md` and `docs/development/releasing.md`.
-- `hooks/tabetai-update-check.sh` is an opt-in Muse hook script (see
-  "Optional: proactive update notices" below). Copying it creates and
-  runs nothing; it is only used if the user agrees to the hook.
+- `hooks/tabetai-update-check.sh` is the proactive update-notice hook
+  script, on by default (see "Proactive update notices" below). Copying
+  it creates and runs nothing by itself; the install creates the hook
+  unless the user has turned notices off.
 
 ## Dependencies
 
@@ -204,30 +206,38 @@ After the guide, start a **new conversation** (so the skill loads) and say
 e.g. "Recommend good sushi in Ginza" in your language — no date, party
 size, or budget required; if people/time are assumed, the summary says so.
 
-## Optional: proactive update notices (Muse hook)
+## Proactive update notices (on by default)
 
-The default update notice appears when Tabi is used. Users who would
-rather be told as soon as a new version exists can opt in to a Muse
-hook that checks the latest GitHub Release about once a day in the background and notifies
-them, with the same one-tap "Update Tabi" option. This is strictly
-opt-in: never create the hook without the user's explicit yes, and a no
-(or no answer) keeps the default first-use check only.
+Tabi tells the user as soon as a new version is out, instead of waiting
+for their next search. A Muse hook checks the latest GitHub Release
+about once a day in the background and notifies them, with the same
+one-tap "Update Tabi" option and a "Later" option. Creating it is part of
+installing, disclosed before install (website privacy section, README,
+this file) and in the first-run guide; there is no yes/no question. The
+user can turn it off any time by asking (e.g. "stop update notices"):
+remove the hook, run
+`python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py update notices off`,
+and never recreate it or ask again. Turning it back on is the same ask in
+reverse (`update notices on`).
 
-When the first-run guide was just shown (`show: true`), after the
-permission heads-up above, ask once in the user's language, with yes/no
-options:
+On a new install, after the first-run guide and its permission heads-up,
+create the hook (below), run `update notices on`, and say in the user's
+language, in your own words or like this:
 
-- zh-TW: 「Tabi 有新版時，要我主動通知你嗎？不用等你下次找店才知道。不要也沒關係，用到的時候我還是會提醒。」
-- zh-CN: 「Tabi 有新版时，要我主动通知你吗？不用等你下次找店才知道。不要也没关系，用到的时候我还是会提醒。」
-- en: "When a newer Tabi is out, should I tell you right away instead of waiting until your next search? Either way, I'll still mention it when you use Tabi."
-- ja: 「Tabi の新しいバージョンが出たら、次にお店を探すときを待たずにすぐお知らせしましょうか？どちらでも、使うときにはお知らせします。」
-- ko: 「Tabi 새 버전이 나오면 다음에 가게를 찾을 때까지 기다리지 않고 바로 알려드릴까요? 어느 쪽이든 사용할 때 알려드리긴 해요.」
+- zh-TW: 「Tabi 有新版時我會主動通知你，不用等你下次找店。不要的話跟我說一聲就好。」
+- zh-CN: 「Tabi 有新版时我会主动通知你，不用等你下次找店。不要的话跟我说一声就好。」
+- en: "When a newer Tabi is out, I'll tell you right away instead of waiting for your next search. Say the word if you'd rather not."
+- ja: 「Tabi の新しいバージョンが出たら、次にお店を探すときを待たずにお知らせします。不要な場合は言ってください。」
+- ko: 「Tabi 새 버전이 나오면 다음에 가게를 찾을 때까지 기다리지 않고 바로 알려드릴게요. 원하지 않으면 말씀해 주세요.」
 
-Existing users can opt in any time by asking (e.g. "notify me when Tabi
-updates"); do not re-ask users who already declined or already have the
-hook.
+Installs from before notices became the default have no hook and no
+recorded choice. Their next search that finds a newer version carries
+`proactive_notice: true` in the update question: after showing the cards
+and the question, create the hook and run `update notices on`, unless the
+user declines in that conversation or has declined before — then run
+`update notices off` instead and never ask again.
 
-On yes, create the hook with the Muse hook tools:
+Creating the hook, with the Muse hook tools:
 
 - id: `tabetai-update-check`, poll interval 86400 seconds (about daily).
 - script: the exact contents of the installed
@@ -235,17 +245,15 @@ On yes, create the hook with the Muse hook tools:
   It reads the installed `VERSION`, makes one public GitHub API read,
   stays silent on any failure or when already on the latest release, and wakes at most
   once per new version. It sends no user data and needs no credentials.
-- worker instruction: tell the user in their language that the new Tabi
-  release (version in the wake payload) is available, including that
-  release's one-line summary in their language from the release notes
-  (`Summary (<lang>):` line), that favorites and waitlists are kept, and offer the
-  one-tap update option whose text already contains the install approval
-  (the same "Update Tabi" option the in-chat notice uses; see
-  `references/first-run.md`). Never update without the tap.
+- worker instruction: ask the user in their language whether to update
+  now to the new Tabi release (version in the wake payload), including
+  that release's one-line summary in their language from the release notes
+  (`Summary (<lang>):` line), that favorites and waitlists are kept, and
+  offer the one-tap update option whose text already contains the install
+  approval plus a "Later" option (the same options the in-chat question
+  uses; see `references/first-run.md`). Never update without the tap.
 - Dry-run the hook first; enable it only when the dry run decides
   cleanly (silent when current, wake only for a genuinely newer version).
-  Then confirm to the user in one line that proactive notices are on and
-  can be turned off any time by asking.
 
 ## First search: Muse network permission prompts
 

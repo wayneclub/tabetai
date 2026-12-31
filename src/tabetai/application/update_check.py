@@ -6,12 +6,19 @@ compares the installed version with the latest GitHub Release (one small
 request, short timeout, every failure is silent) — commits between
 releases never trigger a reminder, so users are only told about versions
 that were deliberately released. When a newer release exists, the card
-batch carries a short notice naming the version and that release's
+batch carries a short question naming the version and that release's
 one-line summary in the user's language (release notes carry
-``Summary (<lang>): ...`` lines; see docs/development/releasing.md), plus
-an "Update Tabi" option whose label already contains the install
-approval, so one tap in the chat reinstalls. Reminders cool down for days
-so nobody is nagged on every search.
+``Summary (<lang>): ...`` lines; see docs/development/releasing.md): update
+now, or later. The "Update Tabi" option's label already contains the install
+approval, so one tap in the chat reinstalls; "later" just closes the
+question. Reminders cool down for days so nobody is nagged on every search.
+
+Proactive notices are on by default: install creates a daily hook that
+announces each new version once (see INSTALL.md). The state file records
+that choice (``proactive``: "on" / "off"); an install with no record is an
+older install, so its next reminder also asks the host to create the hook
+and record "on" — unless the user says no, which records "off" and is
+never asked again.
 
 Installs from before semantic versions have a commit SHA (or nothing) in
 ``VERSION``: their version is unknown and certainly older, so they get the
@@ -30,11 +37,30 @@ REMIND_COOLDOWN_S = 3 * 24 * 3600
 UNKNOWN_REMIND_COOLDOWN_S = 7 * 24 * 3600
 
 NOTICE = {
-    "zh-TW": "Tabi {version} 發布了，點下面「更新 Tabi」就能更新，收藏和候補都會保留，已允許的網站也不用重新同意。 更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
-    "zh-CN": "Tabi {version} 发布了，点下面「更新 Tabi」就能更新，收藏和候补都会保留，已允许的网站也不用重新同意。 更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
-    "en": "Tabi {version} is out. Tap “Update Tabi” below to update — favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
-    "ja": "Tabi {version} がリリースされました。下の「Tabi を更新」をタップすると更新でき、お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。 更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
-    "ko": "Tabi {version}이(가) 나왔어요. 아래 “Tabi 업데이트”를 누르면 업데이트되고, 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+    "zh-TW": "Tabi {version} 發布了，要現在更新嗎？收藏和候補都會保留，已允許的網站也不用重新同意。更新後會匿名回報一次安裝統計（國家、裝置類型、版本），不含搜尋與訂位內容，可跟 Tabi 說「關閉統計」。",
+    "zh-CN": "Tabi {version} 发布了，要现在更新吗？收藏和候补都会保留，已允许的网站也不用重新同意。更新后会匿名回报一次安装统计（国家、设备类型、版本），不含搜索与订位内容，可跟 Tabi 说「关闭统计」。",
+    "en": "Tabi {version} is out. Update now? Favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
+    "ja": "Tabi {version} がリリースされました。今すぐ更新しますか？お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
+    "ko": "Tabi {version}이(가) 나왔어요. 지금 업데이트할까요? 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+}
+
+# Appended to the question on installs that predate default proactive
+# notices: the host creates the daily hook after showing the cards,
+# unless the user declines (see INSTALL.md).
+PROACTIVE = {
+    "zh-TW": "之後有新版我會主動通知你，不用等下次找店；不要的話跟我說一聲就好。",
+    "zh-CN": "之后有新版我会主动通知你，不用等下次找店；不要的话跟我说一声就好。",
+    "en": "From now on I'll tell you as soon as a new version is out, instead of waiting for your next search. Say the word if you'd rather not.",
+    "ja": "これからは新しいバージョンが出たら、次にお店を探すときを待たずにお知らせします。不要な場合は言ってください。",
+    "ko": "이제부터는 새 버전이 나오면 다음에 가게를 찾을 때까지 기다리지 않고 바로 알려드릴게요. 원하지 않으면 말씀해 주세요.",
+}
+
+LATER = {
+    "zh-TW": "之後再說",
+    "zh-CN": "之后再说",
+    "en": "Later",
+    "ja": "あとで",
+    "ko": "나중에",
 }
 
 # The option label is the message the tap sends, so it carries the same
@@ -117,6 +143,21 @@ def _write_state(path, state):
         pass
 
 
+def set_proactive(enabled, state_file=None):
+    """Record the proactive-notice choice; "off" is never re-asked."""
+    path = Path(state_file) if state_file else default_state_file()
+    state = _read_state(path)
+    state["proactive"] = "on" if enabled else "off"
+    _write_state(path, state)
+    return {"proactive_notices": state["proactive"]}
+
+
+def proactive_status(state_file=None):
+    path = Path(state_file) if state_file else default_state_file()
+    value = _read_state(path).get("proactive")
+    return {"proactive_notices": value if value in ("on", "off") else None}
+
+
 def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
                  version_file=None, state_file=None):
     """Decide whether to show the update notice now. Never raises. `send` opens one request."""
@@ -158,10 +199,15 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
     summaries = latest.get("summaries") if latest else {}
     summary = (summaries.get(lang) or summaries.get("en")) if summaries else None
     notice = None
+    # No record means an install from before proactive notices became the
+    # default: this reminder is where the host turns them on.
+    proactive_notice = bool(remind and state.get("proactive") not in ("on", "off"))
     if remind:
         notice = NOTICE[lang].format(version=version)
         if summary:
             notice = f"{notice} {summary}"
+        if proactive_notice:
+            notice = f"{notice} {PROACTIVE[lang]}"
     return {
         "update_available": available,
         "remind": remind,
@@ -170,6 +216,8 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
         "summary": summary if remind else None,
         "notice": notice,
         "option": OPTION[lang] if remind else None,
+        "later_option": LATER[lang] if remind else None,
+        "proactive_notice": proactive_notice,
     }
 
 

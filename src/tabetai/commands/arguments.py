@@ -755,7 +755,7 @@ def _onboarding_options(sub, command_name):
 def _update_options(sub, command_name):
     up = sub.add_parser(
         command_name,
-        help="update check: once a day compare the installed VERSION with the latest GitHub Release; prints notice + update option when a newer Tabetai release exists (silent on failure)",
+        help="update check: once a day compare the installed VERSION with the latest GitHub Release; prints the update question + options when a newer Tabetai release exists (silent on failure); notices on/off/status records the proactive-notice choice",
     )
     upsub = up.add_subparsers(dest="update_cmd", required=True)
     upc = upsub.add_parser("check")
@@ -765,6 +765,8 @@ def _update_options(sub, command_name):
         choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
         help="notice language; set from the user's chat language",
     )
+    upn = upsub.add_parser("notices")
+    upn.add_argument("action", choices=["on", "off", "status"])
 
 
 def _bookings_options(sub, command_name):

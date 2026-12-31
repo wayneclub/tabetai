@@ -37,7 +37,7 @@ guide also shows right after installing (INSTALL.md); `seen` keeps it once.
     answer in chat in their language from below (permission card first),
     link https://tabetai.wayneclub.com/#faq. Same for any Q&A question.
 
-## Q&A summary (their language; same as website)
+## Q&A summary (their language)
 
 - First-search "allow sharing information with this website" cards are
   Muse's safety check, not an error: Tabi must visit that platform to
@@ -51,12 +51,15 @@ guide also shows right after installing (INSTALL.md); `seen` keeps it once.
 - Japan, Korea, Taiwan, US. Confirm before booking; card entered by
   the user on the official page, never in chat.
 
-## Update notice
+## Update
 
-- Cards output carrying `update`: its option is already in `options`
-  unchanged; add nothing of your own, never update without the tap.
-- Tapped (approval text arrives as their message): reinstall the latest
-  release (not `main`) per the repo INSTALL.md — same plain copy, preserving
-  favorites/waitlist/translations, rewriting `VERSION`, read-only
-  verification — then say the new version loads in a new conversation.
-- Hook opt-in/wake: INSTALL.md "Optional: proactive update notices".
+- Cards carrying `update`: after the cards, ask its `notice` question
+  as written, options unchanged; add nothing, never update without
+  the tap, never hold up the cards.
+- "Later": drop it; cooldown applies.
+- Update tapped: reinstall the latest release (not `main`) per repo
+  INSTALL.md — plain copy, data kept, `VERSION` rewritten, read-only
+  verification; say it loads in a new conversation.
+- `update.proactive_notice: true`: older install; after the cards,
+  create and record the notice hook unless declined now or before
+  (record a decline, never re-ask). INSTALL.md has details.

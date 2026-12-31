@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tabetai update-notice hook (opt-in only; see INSTALL.md).
+# Tabetai update-notice hook (on by default; see INSTALL.md).
 #
 # Polls the latest GitHub Release about once a day and wakes the agent only
 # when its semantic version is newer than the installed VERSION and that

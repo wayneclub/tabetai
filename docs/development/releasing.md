@@ -10,7 +10,7 @@ Versions are semantic (`vMAJOR.MINOR.PATCH`). **Releases are automatic.** Every 
 | `!` or `BREAKING CHANGE:` | Not released. An issue asks for a release by hand |
 | Only other types, or no line in `[Unreleased]` | Nothing |
 
-Users hear only of releases: the update check and the opt-in hook compare the installed `VERSION`
+Users hear only of releases: the update check and the default proactive-notice hook compare the installed `VERSION`
 against the latest GitHub Release, never against `main`. So **a commit on `main` must be ready for users**.
 
 ## Choosing the number

@@ -14,6 +14,16 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
+Summary (zh-TW): Tabi 有新版時會主動通知你，找店時也會直接問你要不要現在更新；不要通知的話說一聲就好。
+Summary (zh-CN): Tabi 有新版时会主动通知你，找店时也会直接问你要不要现在更新；不要通知的话说一声就好。
+Summary (en): Tabi now tells you as soon as a new version is out and asks on your next search whether to update now; say the word if you'd rather not be notified.
+Summary (ja): Tabi の新しいバージョンが出たらお知らせし、お店を探すときにも今すぐ更新するか聞きます。お知らせが不要な場合は言ってください。
+Summary (ko): Tabi 새 버전이 나오면 바로 알려드리고, 가게를 찾을 때도 지금 업데이트할지 물어봐요. 알림을 원하지 않으면 말씀해 주세요.
+
+### Changed
+
+- Tabi now tells you as soon as a new version is out, instead of waiting for your next search, and asks there whether to update now or later. Updating still waits for your tap, and notices can be turned off any time by asking.
+
 ## [1.2.0] - 2026-12-31
 
 Summary (zh-TW): 歐洲、土耳其、阿聯、加拿大、澳洲與更多東南亞城市都能找餐廳，日本以外也能跨平台比較空位，小卡的照片、評分與平均消費更完整。

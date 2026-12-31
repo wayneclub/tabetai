@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 from tabetai.application.update_check import (
-    NOTICE, OPTION, check_update, notice_html, parse_summaries, parse_version,
+    LATER, NOTICE, OPTION, PROACTIVE, check_update, notice_html,
+    parse_summaries, parse_version, proactive_status, set_proactive,
 )
 
 DAY = 24 * 3600
@@ -49,6 +50,8 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertIn("新增韓國支援。", result["notice"])
         self.assertIn("批准", result["option"])
         self.assertIn("INSTALL.md", result["option"])
+        self.assertIn("要現在更新嗎", result["notice"])
+        self.assertEqual(result["later_option"], LATER["zh-TW"])
 
     def test_same_or_older_release_never_reminds(self):
         self.version.write_text("1.1.0")
@@ -91,6 +94,8 @@ class UpdateCheckTest(unittest.TestCase):
         for lang in ("zh-TW", "zh-CN", "en", "ja", "ko"):
             self.assertIn("{version}", NOTICE[lang])
             self.assertIn("INSTALL.md", OPTION[lang])
+            self.assertTrue(LATER[lang])
+            self.assertTrue(PROACTIVE[lang])
             html = notice_html(lang, "v1.1.0", "summary text")
             self.assertIn("v1.1.0", html)
             self.assertIn("summary text", html)
@@ -106,6 +111,31 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertEqual(parse_summaries(None), {})
 
 
+    def test_proactive_notice_until_choice_recorded(self):
+        # Installs predating the default have no record: the reminder
+        # carries the proactive line and flags the host to create the hook.
+        self.version.write_text("1.0.0")
+        result = self.check(now=1_000_000)
+        self.assertTrue(result["proactive_notice"])
+        self.assertIn(PROACTIVE["zh-TW"], result["notice"])
+        set_proactive(True, state_file=self.state)
+        self.assertEqual(proactive_status(state_file=self.state),
+                         {"proactive_notices": "on"})
+        result = self.check(now=1_000_000 + 3 * DAY + 1)
+        self.assertTrue(result["remind"])
+        self.assertFalse(result["proactive_notice"])
+        self.assertNotIn(PROACTIVE["zh-TW"], result["notice"])
+
+    def test_proactive_off_is_never_reasked(self):
+        self.version.write_text("1.0.0")
+        set_proactive(False, state_file=self.state)
+        result = self.check(now=1_000_000)
+        self.assertTrue(result["remind"])
+        self.assertFalse(result["proactive_notice"])
+        self.assertEqual(proactive_status(state_file=self.state),
+                         {"proactive_notices": "off"})
+
+
 class ReleaseAssetsTest(unittest.TestCase):
     def test_repo_version_changelog_and_hook_template(self):
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
@@ -118,7 +148,8 @@ class ReleaseAssetsTest(unittest.TestCase):
         self.assertIn("silent", hook)
         self.assertIn("wake", hook)
         install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
-        self.assertIn("Optional: proactive update notices", install)
+        self.assertIn("Proactive update notices (on by default)", install)
+        self.assertNotIn("opt-in", install)
         self.assertIn("hooks/tabetai-update-check.sh", install)
 
 

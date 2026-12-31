@@ -278,9 +278,13 @@ class _Commands:
         return onboarding(options)
 
     def _update(self, options):
-        from tabetai.application.update_check import check_update
+        from tabetai.application import update_check
+        if options.update_cmd == "notices":
+            if options.action == "status":
+                return update_check.proactive_status()
+            return update_check.set_proactive(options.action == "on")
         from tabetai.providers.transport import web
-        return check_update(getattr(options, "lang", "en"), send=web.once)
+        return update_check.check_update(getattr(options, "lang", "en"), send=web.once)
 
     def _prewarm(self, options):
         from tabetai.commands.warmup import prewarm

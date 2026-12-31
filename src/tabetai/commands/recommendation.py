@@ -207,7 +207,7 @@ def _offer_update(options, delivery):
             update = check_update(lang, send=web.once)
             if update["remind"]:
                 delivery["update"] = update
-                delivery["options"] = [*delivery["options"], update["option"]]
+                delivery["options"] = [*delivery["options"], update["option"], update["later_option"]]
                 if delivery["cards"]:
                     last = Path(delivery["cards"][-1])
                     last.write_text(
