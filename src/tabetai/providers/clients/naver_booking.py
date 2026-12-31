@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from typing import Any, Callable
 
@@ -21,8 +22,13 @@ ITEMS_QUERY = """query bizItems($input: BizItemsParams) {
   bizItems(input: $input) {
     bizItemId name bizItemType bizItemSubType bookingCountType isClosedBooking
     minBookingCount maxBookingCount bookingCountSettingJson bookableSettingJson
+    additionalPropertyJson { arrangementCountSetting { isUsingHeadCount minHeadCount maxHeadCount } }
   }
 }"""
+
+# Some restaurants leave out the kind of an item. Its name then tells a table from a cake or a pickup order.
+_TABLE_NAME = re.compile(r"예약|테이블|좌석|홀|룸|reserv|table|seat", re.I)
+_GOODS_NAME = re.compile(r"케이크|케익|포장|픽업|배달|선물|cake|pick-?up|take-?out|delivery|gift", re.I)
 
 DAY_QUERY = """query hourlySchedule($scheduleParams: ScheduleParams) {
   schedule(input: $scheduleParams) {
@@ -60,10 +66,17 @@ def _ask(operation: str, query: str, variables: dict[str, Any], business: str, o
     return data
 
 
+def _is_table(row: dict[str, Any]) -> bool:
+    kind, name = row.get("bizItemSubType"), row.get("name") or ""
+    return kind in _TABLES or (not kind and row.get("bizItemType") == "STANDARD"
+                               and bool(_TABLE_NAME.search(name)) and not _GOODS_NAME.search(name))
+
+
 def table_items(business: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
     """What the restaurant sells as a table, each with the party sizes it takes.
 
-    `least` and `most` are None where one booking counts tables, so the size of the party is asked on the page only."""
+    `least` and `most` are None when only the page asks for the size of the party. `by_table`: what is left is a count of
+    tables or dishes, not of people."""
     rows = _ask("bizItems", ITEMS_QUERY, {"input": {"businessId": business, "lang": "ko", "projections": "RESOURCE"}},
                 business, opener).get("bizItems")
     if not isinstance(rows, list):
@@ -71,14 +84,17 @@ def table_items(business: str, *, opener: Callable | None = None) -> list[dict[s
     items = []
     for row in rows:
         state = row.get("bookableSettingJson") or {}
-        if row.get("bizItemSubType") not in _TABLES or row.get("isClosedBooking") or state.get("isPaused") or state.get("isOpened") is False:
+        if not _is_table(row) or row.get("isClosedBooking") or state.get("isPaused") or state.get("isOpened") is False:
             continue
         sizes = row.get("bookingCountSettingJson") or {}
         most = sizes.get("maxBookingCount") or row.get("maxBookingCount")
-        by_table = row.get("bookingCountType") == "ARRANGEMENT" or not most
-        items.append({"id": str(row["bizItemId"]), "name": row.get("name"),
-                      "least": None if by_table else sizes.get("minBookingCount") or row.get("minBookingCount") or 1,
-                      "most": None if by_table else most})
+        least = sizes.get("minBookingCount") or row.get("minBookingCount") or 1
+        by_table = row.get("bookingCountType") == "ARRANGEMENT"
+        if by_table:
+            heads = (row.get("additionalPropertyJson") or {}).get("arrangementCountSetting") or {}
+            least, most = (heads.get("minHeadCount") or 1, heads.get("maxHeadCount")) if heads.get("isUsingHeadCount") else (None, None)
+        items.append({"id": str(row["bizItemId"]), "name": row.get("name"), "least": least if most else None, "most": most or None,
+                      "by_table": by_table})
     return items
 
 
@@ -97,7 +113,8 @@ def day_schedule(business: str, item: str, day: str, *, opener: Callable | None 
     data = _ask("hourlySchedule", DAY_QUERY, {"scheduleParams": {
         "businessTypeId": _RESTAURANT, "businessId": business, "bizItemId": item, "startDateTime": f"{day}T00:00:00",
         "endDateTime": f"{day}T23:59:59", "fixedTime": True, "includesHolidaySchedules": True}}, business, opener)
-    hourly = ((data.get("schedule") or {}).get("bizItemSchedule") or {}).get("hourly")
+    schedule = (data.get("schedule") or {}).get("bizItemSchedule") or {}
+    hourly = schedule.get("hourly") or [] if "hourly" in schedule else None  # empty when this item has no hours that day
     if not isinstance(hourly, list):
         raise ValueError("Naver Booking gave no times for this day")
     return [{"time": slot["unitStartTime"][11:16], "on_sale": bool(slot.get("isUnitBusinessDay") and slot.get("isUnitSaleDay")),

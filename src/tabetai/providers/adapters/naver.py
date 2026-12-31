@@ -435,15 +435,17 @@ class NaverCatalog:
         items = naver_booking.table_items(business, opener=self._opener) if business else []
         if not items:
             return [], "no_online_booking"
-        fitting = [item for item in items if item["most"] and item["least"] <= people <= item["most"]]
+        # A table of unknown size cannot be offered, yet it can show that nothing is left.
+        fitting = [item for item in items if not item["most"] or item["least"] <= people <= item["most"]]
         with ThreadPoolExecutor(max_workers=4) as pool:
-            slots = [slot for found in pool.map(lambda item: naver_booking.day_schedule(
-                business, item["id"], day, opener=self._opener), fitting) for slot in found]
+            slots = [{**slot, "sized": bool(item["most"]), "unsure": item["by_table"] or not item["most"]}
+                     for item, found in zip(fitting, pool.map(lambda item: naver_booking.day_schedule(
+                         business, item["id"], day, opener=self._opener), fitting)) for slot in found]
         now = datetime.now(_KOREA).strftime("%Y-%m-%d %H:%M")
         slots = [slot for slot in slots if f"{day} {slot['time']}" > now]
-        times = sorted({slot["time"] for slot in slots if slot["left"] >= people})
-        # A kind of table that asks for the size on its page only may still be free.
-        full = any(slot["on_sale"] for slot in slots) and all(item["most"] for item in items)
+        times = sorted({slot["time"] for slot in slots if slot["sized"] and slot["left"] >= people})
+        # A few tables or dishes left may still be enough for this party.
+        full = any(slot["on_sale"] for slot in slots) and not any(slot["unsure"] and slot["left"] > 0 for slot in slots)
         return times, "sold_out" if full and not times else None
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:

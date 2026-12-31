@@ -62,8 +62,8 @@ A Seongsu sample of 50 restaurants on 2026-12-28 had visitor ratings from
 
 ## Commands
 
-`search`, `detail`, `card`, `gallery` and `recommend` are enabled. There is no
-booking check. Kakao Map joins beside it. Catchtable completes a card after
+`search`, `detail`, `card`, `gallery` and `recommend` are enabled. `vacancy` and
+`booking-check` read Naver Booking. Kakao Map joins beside it. Catchtable completes a card after
 a pick. `--provider google_maps` still works in Korea when the user asks for
 Google.
 
@@ -118,5 +118,8 @@ the business ID in the existing query. A Place HTML read also returned 429.
 
 The place page gives `naverBooking { bookingBusinessId }`. `clients/naver_booking.py` then asks `booking.naver.com` for the
 items of that business and the hours of one day. Only table items count, so cakes and pickup are left out. An hour is free
-when the places left in it fit the party. An item that counts tables instead of people gives no answer on the party
-size, so it stays unknown. Checked on 2026-12-30 with one restaurant that Catchtable also sells: both listed 19:00.
+when the places left in it fit the party. An item of the type `ARRANGEMENT` counts tables or dishes instead of people.
+Its `additionalPropertyJson.arrangementCountSetting` gives the smallest and largest party. It is free when at least as many
+are left as there are guests, because one may be a table for all or a dish for one. With fewer left, or without the
+setting, it stays unknown. With none left it is full. Some items have no `bizItemSubType`: the name then tells a table
+from a cake or a pickup order. Checked on 2026-12-30 with one restaurant that Catchtable also sells: both listed 19:00.

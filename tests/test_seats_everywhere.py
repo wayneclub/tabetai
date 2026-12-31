@@ -46,7 +46,7 @@ def hour(clock, stock=20, taken=0, sale=True):
 
 
 def naver_check(items, hours=(), business="1000001", **changed):
-    rows = {"data": {"schedule": {"bizItemSchedule": {"hourly": list(hours)}}}} if not isinstance(hours, Exception) else hours
+    rows = {"data": {"schedule": {"bizItemSchedule": {"hourly": None if hours is None else list(hours)}}}} if not isinstance(hours, Exception) else hours
     catalog = naver.NaverCatalog(opener=answers(
         ("bookingBusinessId", [{"data": {"business": {"base": {"id": "1"}, "naverBooking": {"bookingBusinessId": business}}}}]),
         ("opName=bizItems", {"data": {"bizItems": items}}), ("opName=hourlySchedule", rows)))
@@ -70,13 +70,33 @@ class NaverSeatsTest(unittest.TestCase):
         self.assertEqual((found["slot_available"], found["availability_status"]), (None, "unknown"))
 
     def test_a_count_of_tables_is_never_read_as_people(self):
-        found = naver_check([item("1", 0, 0, "ARRANGEMENT"), item("2", 1, 3)], [hour("19:00", 2, 2)])
+        tables, other = item("1", 0, 0, "ARRANGEMENT"), item("2", 1, 3)
+        found = naver_check([tables, other], [hour("19:00", 20, 19)])
         self.assertEqual((found["slots"], found["availability_status"]), ([], "unknown"))
+        # Nothing left is nothing left, whatever it counts.
+        self.assertEqual(naver_check([tables, other], [hour("19:00", 2, 2)])["availability_status"], "unavailable")
+
+    def test_a_table_that_names_its_party_answers(self):
+        heads = {"arrangementCountSetting": {"isUsingHeadCount": True, "minHeadCount": 2, "maxHeadCount": 6}}
+        tables = item("1", 1, 4, "ARRANGEMENT", additionalPropertyJson=heads)
+        self.assertEqual([slot["time"] for slot in naver_check([tables], [hour("19:00", 50, 2)])["slots"]], ["19:00"])
+        # One left may be a dish for one person or a table for all: not sure.
+        self.assertEqual(naver_check([tables], [hour("19:00", 2, 1)])["availability_status"], "unknown")
+        self.assertEqual(naver_check([tables], [hour("19:00", 50, 2)], people=8)["availability_status"], "unknown")
 
     def test_cakes_and_pickup_are_not_tables(self):
-        found = naver_check([item("1", 1, 1, sub=None), item("2", 1, 4, bookableSettingJson={"isPaused": True})])
+        cake = item("1", 1, 1, sub=None, bizItemType="STANDARD", name="케이크 예약")
+        found = naver_check([cake, item("2", 1, 4, bookableSettingJson={"isPaused": True})])
         self.assertEqual((found["availability_reason"], found["reason"]), ("no_online_booking", "no_online_booking"))
         self.assertEqual(naver_check([], business=None)["reason"], "no_online_booking")
+
+    def test_a_table_without_a_kind_is_known_by_its_name(self):
+        hall = item("1", 0, 0, None, sub=None, bizItemType="STANDARD", name="홀 일반 예약")
+        found = naver_check([hall], [hour("19:00")])
+        self.assertEqual((found["availability_status"], found.get("reason")), ("unknown", None))
+
+    def test_an_item_without_hours_that_day_does_not_hide_the_others(self):
+        self.assertEqual(naver_check([item("1", 1, 8)], None)["availability_status"], "unknown")
 
     def test_a_day_that_is_not_on_sale_is_not_full(self):
         self.assertEqual(naver_check([item("1", 1, 8)], [hour("19:00", sale=False)])["availability_status"], "unknown")
