@@ -64,6 +64,7 @@ def brand(name):
     """The name without its branch and without the kind of food before it: 燒肉乃 富士吉 and 富士吉 別館 are both 富士吉.
 
     Only good enough to spread a list. Two shops may share it."""
+    name = re.split(r"\s+@|@\s+", (name or "").strip())[0] or name  # "OK Chicken Rice @ Yishun"
     words = unicodedata.normalize("NFKC", name or "").casefold().split()
     while len(words) > 1 and _ANNEX.fullmatch(words[-1]):
         words.pop()

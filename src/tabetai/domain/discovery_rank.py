@@ -83,6 +83,7 @@ def tie_key(row):
 
 
 BRANCH_STEP = 15  # points a further branch of a chain loses, so other restaurants of its kind come first
+MOST_BRANCHES = 2
 
 
 def branches_last(items, row, tier):
@@ -97,7 +98,7 @@ def branches_last(items, row, tier):
 
 
 def diversify(items, row, score, priority, limit, *, platform_step=6):
-    """Greedy marginal relevance. Never move a lower eligibility tier above a higher one.
+    """Greedy marginal relevance. Never move a lower eligibility tier above a higher one, but for a third branch of a chain.
 
     The input order never matters: `tie_key` settles equal scores."""
     remaining = list(items)
@@ -119,7 +120,8 @@ def diversify(items, row, score, priority, limit, *, platform_step=6):
     def key(i):
         tier, points, source, cuisine, chain, tie = features[i]
         cost = platform_step * min(3, sources[source]) + min(8, 4 * cuisines[cuisine]) + (BRANCH_STEP if brands[chain] else 0)
-        return tier, round(cost - points, 6), tie
+        # Two branches of a chain are a choice. A third waits behind every other place, even one with a free table.
+        return bool(chain) and brands[chain] >= MOST_BRANCHES, tier, round(cost - points, 6), tie
 
     while remaining and len(result) < limit:
         index = min(range(len(remaining)), key=key)

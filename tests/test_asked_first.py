@@ -144,6 +144,7 @@ class BrandTest(Search):
 
     def test_one_shop_written_two_ways(self):
         self.assertEqual(brand("燒肉乃 富士吉"), brand("富士吉 別館"))
+        self.assertEqual(brand("Sample Chicken Rice @ Yishun"), brand("Sample Chicken Rice @  Tampines Mart"))
         self.assertEqual(brand("味噌ラーメン 山岡家 すすきの店"), brand("山岡家 新館"))
 
     def test_different_shops_stay_apart(self):

@@ -75,6 +75,12 @@ class DiscoveryRankTest(TestCase):
         budget_parts = _score_parts(cheap_unrated, Namespace(meal="lunch", time="12:00", budget=2000, genre=None), ctx=ctx)
         self.assertEqual(budget_parts["price_value"], unrated_parts["price_value"])
 
+    def test_a_third_branch_of_a_chain_waits_behind_other_places(self):
+        rows = [{"name": f"Sample Rice @ Branch{n}", "score": 60, "tier": 0, "provider": "a", "url": f"u{n}", "reputation": {"source": "a"}} for n in range(4)]
+        rows += [{"name": name, "score": 50, "tier": 1, "provider": "b", "url": name, "reputation": {"source": "b"}} for name in ("Kinta", "Lookout")]
+        got = [r["name"].split(" @")[0] for r in diversify(rows, lambda r: r, lambda r: r["score"], lambda r: r["tier"], 6)]
+        self.assertEqual(got, ["Sample Rice", "Sample Rice", "Kinta", "Lookout", "Sample Rice", "Sample Rice"])
+
     def test_unrated_places_are_price_neutral(self):
         from argparse import Namespace
         from tabetai.domain.ranking import _score_parts
