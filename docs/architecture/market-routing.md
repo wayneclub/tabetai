@@ -204,3 +204,18 @@ Without reviewed grants expect live fallback. Each read checks D1, even for
 conditional requests. Positive responses are no-store. Purge old edge entries
 during transition and allow the previous one-hour TTL for older clients.
 Run `node infra/index/check.mjs` for the offline withdrawal probe.
+
+## One restaurant on several platforms abroad
+
+`booking-check --also all --name` asks Google Maps (Naver in Korea) which place is meant, then finds it on every platform.
+
+- **The name on the map.** When no row has the typed name, one row with the same words counts, or one with the same first
+  and last word in Chinese and Japanese. Two such rows ask the user which branch. In Korea an English name is searched
+  again in English. When only one of several branches has exactly the typed name, it is taken. A namesake more than 100 km from the city is refused.
+- **A name the map does not know** is looked up on the booking platforms. The result has `identity.confirmed: false`.
+- **Proof.** Accents, apostrophes, `&` and the hotel after `@` or `at` do not count in a name. A related name also needs
+  the phone, the street number or the spot. Within 15 m an equal name is enough, because a platform may print the phone
+  of its call centre. Up to 2 km an equal name needs an equal phone: some lists give the middle of the district.
+- **A restaurant and its bar** ("Caprice", "Caprice Bar") are two places unless their phone is the same.
+- `availability_reason` of each platform is kept in the comparison. Chope answers a full day, a day off, a day that is
+  not on sale and a party that it does not take in the same way, so an empty day there is unknown.

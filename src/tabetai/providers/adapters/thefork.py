@@ -12,7 +12,7 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-from tabetai.domain.venue import related_names, same_listing
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_listing, without_accents
 from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import listing, thefork as client
@@ -434,7 +434,9 @@ class TheForkCatalog(ReviewList):
         if row := next((row for row in rows if same_listing(place, row)), None):
             return row
         # A station or a square has no house number, and its pin can be 100 m off. The page has the phone.
-        for row in [row for row in rows if related_names(place, row)][:1]:
+        head = without_accents(place["name"]).split()[:1]  # "Prezzo Italian Restaurant London" is "Prezzo - Northumberland Avenue"
+        near = [row for row in rows if (distance_m(geo, row.get("geo")) or 0) <= SAME_SPOT_M and without_accents(row["name"]).split()[:1] == head]
+        for row in ([row for row in rows if related_names(place, row)] or near)[:1]:
             page = {**row, **self.detail(row["url"], locale), "url": row["url"]}
             if same_listing(place, page):
                 return page

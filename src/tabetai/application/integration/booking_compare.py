@@ -1,8 +1,8 @@
 """Cross-provider single-venue booking availability and plan comparison."""
 
 import re
-import unicodedata
 from argparse import Namespace
+from statistics import median
 from threading import Condition, Thread
 from time import monotonic
 
@@ -18,7 +18,7 @@ from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.street_address import same_vietnamese_door
 from tabetai.domain.values import utc_now_iso
-from tabetai.domain.venue import SAME_SPOT_M, distance_m, identity_conflict, names, related_names, same_listing, same_phone, similar_name
+from tabetai.domain.venue import SAME_SPOT_M, distance_m, identity_conflict, names, related_names, same_listing, same_phone, similar_name, without_accents
 from tabetai.domain.venue_data import combine
 from tabetai.ports.catalog import SearchQuery
 
@@ -114,55 +114,131 @@ def _find_match(target: dict, cat, area: str | None, locale: str) -> dict | None
     return None
 
 
+def _own_bar(place, row):
+    """Whether one name is the other with only "Bar" or "Lounge" after it: a restaurant and its bar sell their own tables."""
+    a, b = sorted((_words(one.get("name") or "") for one in (place, row)), key=len)
+    return bool(a) and len(b) == len(a) + 1 and b[:-1] == a and b[-1] in ("bar", "lounge")
+
+
+_ONE_DOOR_M = 15
+_ONE_DISTRICT_M = 2000
+_OTHER_CITY_M = 100_000
+
+
 def _same_abroad(place, row):
     """The same restaurant outside Japan. Two pages that name one Google place need no other proof."""
     pid = place.get("google_place_id")
-    if pid and pid == row.get("google_place_id") or same_listing(place, row):
+    if pid and pid == row.get("google_place_id"):
+        return True
+    if _own_bar(place, row) and not same_phone(place.get("telephone"), row.get("telephone")):
+        return False
+    if same_listing(place, row):
         return True
     # "Morton's The Steakhouse" and "Morton's The Steakhouse - Hong Kong" on one spot, each with its own spelling of the address.
     phones = place.get("telephone"), row.get("telephone")
     apart = distance_m(place.get("geo"), row.get("geo"))
+    if _doors(place) & _doors(row) and any(_main_part(a, b, f"{place.get('address')} {row.get('address')}", whole=True)
+                                           for a in names(place) for b in names(row)):
+        return True  # "Four Seasons Hong Kong - Lung King Heen" at 8 Finance St
     if (place.get("market") or row.get("market")) == "VN" and same_vietnamese_door(place.get("address"), row.get("address")) and any(
             _begins(a, b) or _main_part(a, b, f"{place.get('address')} {row.get('address')}") for a in names(place) for b in names(row)):
         return True
     spots = [{k: v for k, v in one.items() if k not in ("address", "address_ko")} for one in (place, row)]
-    return (apart is not None and apart <= SAME_SPOT_M and not identity_conflict(*spots)
-            and (not all(phones) or same_phone(*phones)) and any(_begins(a, b) for a in names(place) for b in names(row)))
+    alike = any(_core(a) == _core(b) for a in names(place) for b in names(row))
+    if apart is None or apart > SAME_SPOT_M or identity_conflict(*spots):
+        # Some lists give the middle of the district. One phone and one name are the better proof.
+        return alike and all(phones) and same_phone(*phones) and apart is not None and apart <= _ONE_DISTRICT_M
+    if apart <= _ONE_DOOR_M and alike:
+        return True  # a platform may print the phone of its own call centre
+    return ((not all(phones) or same_phone(*phones)) and any(_begins(a, b) for a in names(place) for b in names(row)))
 
 
 def _begins(a, b):
     """Whether one name is the other with more words after it. A single word is too little for that."""
-    a, b = sorted((_words(label) for label in (a, b)), key=len)
+    a, b = sorted((_core(label) for label in (a, b)), key=len)
     return a == b or len(a) > 1 and b[:len(a)] == a
 
 
-def _main_part(a, b, addresses):
+def _core(name):
+    """The words of a name without the place after "@" or "at" and, for "Sample Bar & Restaurant", without the words for its kind."""
+    words = _words(re.split(r"\s(?:@|at)\s", name, flags=re.I)[0])
+    kept = words
+    while kept and _KIND & set(words) and kept[-1] in _KIND_WORDS:
+        kept = kept[:-1]
+    while kept and kept[0] in _KIND:
+        kept = kept[1:]
+    return kept or words
+
+
+_KIND = {"restaurant", "restaurante", "ristorante"}
+_KIND_WORDS = _KIND | {"and", "bar", "bistro", "cafe", "grill", "kitchen", "lounge", "tapas"}
+
+
+def _doors(row):
+    """House numbers with the word after them: "8 Finance St" gives "8 finance"."""
+    words = _words(row.get("address") or "")
+    return {(a, b) for a, b in zip(words, words[1:]) if a.isdigit() and len(b) >= 4 and b.isalpha() and b not in ("floor", "level")}
+
+
+def _main_part(a, b, addresses, whole=False):
     """Whether the names share a part between dashes and every part after it only tells where the place is.
 
-    "Bếp Đài Loan - Yeshi Fusion - Thảo Điền" is "Yeshi Fusion", but "Hotel - Benkay" is not "Hotel - Hiroba"."""
+    "Bếp Đài Loan - Yeshi Fusion - Thảo Điền" is "Yeshi Fusion", but "Hotel - Benkay" is not "Hotel - Hiroba".
+    `whole`: the parts before it have to tell where the place is too."""
     here = set(_words(addresses))
     a, b = ([_words(part) for part in re.split(r"\s+[-–—|]\s+", label)] for label in (a, b))
-    return any(len(part) > 1 and part in b and all(set(rest) <= here for rest in (*a[i + 1:], *b[b.index(part) + 1:]))
+    return any(len(part) > 1 and part in b and all(
+        set(rest) <= here for rest in (*a[i + 1:], *b[b.index(part) + 1:], *((*a[:i], *b[:b.index(part)]) if whole else ())))
                for i, part in enumerate(a))
 
 
 def _words(text):
-    """Words without the accents of Latin letters: "Café" and "Cafe" are one word."""
-    plain = re.sub(r"(?<=[a-z])[\u0300-\u036f]+", "", unicodedata.normalize("NFD", text.casefold())).replace("đ", "d")
-    return re.findall(r"\w+", unicodedata.normalize("NFC", plain))
+    return re.findall(r"\w+", without_accents(text))
+
+
+_BRANCH = "Use a specific restaurant URL to confirm the branch"
+
+
+def _near_name(a, b):
+    """Whether every word of one name is in the other, or both begin and end alike: 薄多義 手工披薩 微風南山店, 薄多義 Bite2Eat 微風南山店."""
+    a, b = sorted((_core(label) for label in (a, b)), key=len)
+    if len(a) == 1:
+        return a == b
+    return set(a) <= set(b) or a[0] == b[0] and a[-1] == b[-1] and len(a[0]) >= 3 and not (a[0] + a[-1]).isascii()
+
+
+def _in_another_city(cat, row, area, market, locale):
+    """Whether a map answered with a namesake far away: a name in Rome that it only knows in Cesena."""
+    if not area or not row.get("geo") or " ".join(_words(area)) in " ".join(_words(row.get("address") or "")):
+        return False
+    try:
+        spots = [one["geo"] for one in cat.search(SearchQuery(area=area, market=market, locale=locale, limit=10)) if one.get("geo")]
+    except (OSError, RuntimeError, ValueError):
+        return False
+    center = {key: median(spot[key] for spot in spots) for key in ("lat", "lng")} if spots else None
+    return (distance_m(row["geo"], center) or 0) > _OTHER_CITY_M
 
 
 def _named_abroad(cat, name, area, market, locale):
     """The one place of this name. Several are named in the error, for the caller to choose from."""
     rows = cat.search(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=5))
     plausible = [row for row in rows if similar_name(row.get("name"), name)]
+    if not plausible:
+        near = [row for row in rows if _near_name(row.get("name") or "", name)]
+        plausible = near if len(near) == 1 else []
+    if not plausible and name.isascii() and locale not in (None, "en"):  # "Woohana" is 우하나 in the other lists
+        plausible = [row for row in cat.search(SearchQuery(area=area, keyword=name, market=market, locale="en", limit=5))
+                     if similar_name(row.get("name"), name)]
     if not plausible:  # a list may print the name in the local script. The page has the other one
         pages = [{**cat.detail(row["url"], locale), "url": row["url"], "venue_alias": row["name"]} for row in rows[:2]]
         plausible = [page for page in pages if similar_name(page.get("name"), name)]
-    exact = [row for row in plausible if row["name"].casefold() == name.casefold()]
+    exact = [row for row in plausible if row["name"].casefold() == name.casefold()] or [
+        row for row in plausible if _core(row["name"]) == _core(name)]  # "Restaurant Sample" for "Sample", not "Sample East"
     if len(found := exact if len(exact) == 1 else plausible) == 1:
-        return found[0]
-    error = ValueError("Use a specific restaurant URL to confirm the branch" if found else f"Restaurant {name!r} was not found")
+        if not _in_another_city(cat, found[0], area, market, locale):
+            return found[0]
+        found = plausible = []
+    error = ValueError(_BRANCH if found else f"Restaurant {name!r} was not found")
     error.payload = {"error": str(error), "places": [{key: row.get(key) for key in ("name", "address", "url")} for row in plausible or rows],
                      "next_step": "Run it again with --url of the right one and the same --area. Ask the user only when the "
                                   "address does not settle it. No match here is not proof of no seats."}
@@ -177,13 +253,15 @@ def _find_abroad(target, cat, area, market, locale):
             return found
     if not callable(getattr(cat, "search", None)):
         return None  # only a known link leads there
-    for name in list(dict.fromkeys(filter(None, (target["name"], *names(target)))))[:2]:
+    known = list(dict.fromkeys(filter(None, (target["name"], *names(target)))))
+    core = " ".join(_core(target["name"]))
+    for name in (known if len(known) > 1 or core == " ".join(_words(target["name"])) else [*known, core])[:2]:
         look = getattr(cat, "by_name", None) or cat.search  # its own search by name, without the lists of the area
         rows = look(SearchQuery(area=area, keyword=name, market=market, locale=locale, limit=10))
-        if found := next((row for row in rows if _same_abroad(target, row)), None):
-            return found
+        if found := [row for row in rows if _same_abroad(target, row)]:
+            return next((row for row in found if _core(row["name"]) == _core(target["name"])), found[0])  # not "Caprice" for "Caprice Bar"
         # A list may leave out the address. The page of a place with this name has it.
-        for row in [row for row in rows if related_names(target, row)][:2]:
+        for row in [row for row in rows if related_names(target, row) or _core(row["name"]) == _core(target["name"])][:2]:
             page = {**row, **{k: v for k, v in cat.detail(row["url"], locale).items() if v not in (None, "", [], {})}, "url": row["url"]}
             if _same_abroad(target, page):
                 return page
@@ -197,7 +275,7 @@ def _stand_in(name, area, providers, primary, locale, market="JP"):
     if not name:
         return None
     for other, (catalog, _) in providers.items():
-        if other == primary:
+        if other == primary or not callable(getattr(catalog, "search", None)):
             continue
         try:
             rows = catalog.search(SearchQuery(area=area, keyword=name, locale=locale, limit=5, market=market))
@@ -334,8 +412,18 @@ class _BookingComparison:
             }
             self.primary_url = self.info.get("url") or url
         elif self.market != "JP":
-            picked = _named_abroad(primary_cat, name, self.area, self.market, self.locale)
-            page = primary_cat.detail(picked["url"], self.locale)
+            try:
+                picked = _named_abroad(primary_cat, name, self.area, self.market, self.locale)
+            except ValueError as error:
+                # The map may write the name in another way than the platform where the user read it.
+                found = None if error.args[0] == _BRANCH else _stand_in(name, self.area, self.providers, self.primary, self.locale, self.market)
+                if not found:
+                    raise
+                self.failure = error
+                self.lead, picked = found
+                page = picked
+            else:
+                page = primary_cat.detail(picked["url"], self.locale)
             alias = picked["name"] if picked["name"] != page.get("name") else picked.get("venue_alias")
             self.info = {**picked, **{k: v for k, v in page.items() if v not in (None, "", [], {})}, **({"venue_alias": alias} if alias else {})}
             self.target = {key: self.info.get(key) for key in ("name", "address", "telephone", "geo")}

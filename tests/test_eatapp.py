@@ -188,6 +188,11 @@ class EatAppTest(TestCase):
         self.assertEqual((far["slots"], far["slot_available"], far["availability_status"]), ([], None, "not_open_yet"))
         self.assertLess(far["open_until"], "2028-06-01")
 
+    def test_a_name_is_searched_without_its_apostrophe(self):
+        rows = [{"name": "Robertos Dubai"}, {"name": "Café & Bar"}]
+        self.assertEqual(client.filter_and_sort_rows(rows, keyword="Roberto's"), rows[:1])
+        self.assertEqual(client.filter_and_sort_rows(rows, keyword="cafe and bar"), rows[1:])
+
     def test_catalog_search_and_booking_check(self):
         fake = _FakeEatAppClient(
             directory=self.dir_html,

@@ -5,11 +5,19 @@ from __future__ import annotations
 from collections.abc import Callable
 import re
 from typing import Any
+import unicodedata
 from urllib.parse import urlsplit
 
 from tabetai.domain.market_places import DISTRICTS, PLACES
 
 _NOT_DIGIT_RE = re.compile(r"[^\d]")
+
+
+def folded(text: Any) -> str:
+    """Text to look for a name in, whichever way a site writes it: "Roberto's Café & Bar" gives "robertos cafe and bar"."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFD", str(text or "").casefold()) if not 0x300 <= ord(ch) <= 0x36F)
+    plain = unicodedata.normalize("NFC", re.sub(r"['’]", "", plain)).replace("&", " and ").replace("ı", "i")
+    return " ".join(re.findall(r"\w+", plain)) or str(text or "").strip().casefold()
 
 
 def place_id(

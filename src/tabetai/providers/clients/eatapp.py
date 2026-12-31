@@ -467,13 +467,8 @@ def filter_and_sort_rows(
     """Apply client-side filtering, sorting, and limit to Eat App listing rows."""
     result = list(rows)
     if keyword:
-        kw = keyword.strip().lower()
-        result = [
-            r for r in result
-            if kw in " ".join(
-                str(r.get(k) or "") for k in ("name", "area", "cuisine", "genre", "dining_style")
-            ).lower()
-        ]
+        kw = listing.folded(keyword)
+        result = [r for r in result if any(kw in listing.folded(r.get(k)) for k in ("name", "area", "cuisine", "genre", "dining_style"))]
     if cuisine:
         c = cuisine.strip().lower()
         result = [
@@ -900,7 +895,7 @@ class EatAppClient:
         prefix = "/ar" if directory_locale(locale) == "ar" else ""
         params: list[tuple[str, str]] = [("only_restaurants", "true")]
         if keyword:
-            params.append(("q[search_cont]", keyword.strip()))
+            params.append(("q[search_cont]", re.split(r"['’]", keyword.strip())[0]))  # "Roberto" finds Roberto's and Robertos
         if page > 1:
             params.append(("restaurant_page", str(page)))
         url = f"{ORIGIN_URL}{prefix}/{region}/search?{urlencode(params)}"

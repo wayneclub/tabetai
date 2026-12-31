@@ -35,6 +35,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Grab Dine Out restaurants are found by name faster and at the right branch, in Vietnam also when Grab and Google Maps write the name, phone or address differently.
 - Naver Booking says when a restaurant takes no online booking that day, or up to which day it is open for booking, instead of leaving it unknown.
 - Outside Japan, restaurants match across platforms when only accents in the name differ, such as "Café" and "Cafe".
+- Outside Japan, a restaurant's name is found on Google Maps and matched across platforms in many more cases: when a site adds words such as "Steakhouse" or the hotel, writes "&" for "and", or leaves out an apostrophe. A name that Google Maps does not know is looked up on the booking platforms.
 - Every platform outside Japan now says why a day shows no free time when it knows: not on sale yet and until which day, closed, no online booking, a party that is too small or too large, or a table only for two. The comparison shows the reason too.
 - Hungry Hub says why a day has no free time: not on sale yet and until which day, no booking that day, full, or a table only for a smaller party.
 - The website's privacy policy now names the restaurant platforms used in each region, the three small services Tabetai runs, and what each of them receives. It also says that a problem report you approve is posted publicly on GitHub.
@@ -52,8 +53,10 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 ### Fixed
 
 - inline searches in Hong Kong and Singapore no longer show restaurants in other countries, and find a restaurant whose name does not contain the city.
+- A free-table search by name in Hong Kong no longer stops with an error when Google Maps does not know the name.
 - Eat App restaurants in Dubai no longer show times that are already taken as free.
 - Chope no longer calls a day full when it may just not be on sale yet, or not take that many people.
+- A free-table search by name no longer takes a restaurant of the same name in another city, or a hotel's bar for its restaurant.
 - A Chope booking link shows the restaurant's own local times. Links for Thailand, Vietnam and Indonesia were an hour off.
 - Chope restaurants show their rating, address, phone and menu again. Tabetai took every Chope restaurant page for a request limit and stopped asking Chope for a while.
 - The privacy policy no longer scrolls sideways on a phone in English, Japanese and Korean.

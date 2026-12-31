@@ -16,6 +16,7 @@ Never submits, modifies, or cancels reservations.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from tabetai.providers.adapters import day_times, list_workflow
@@ -124,6 +125,11 @@ class EatAppCatalog(ReviewList):
 
     def search(self, query) -> list[dict[str, Any]]:
         return self.listing(query)
+
+    def by_name(self, query) -> list[dict[str, Any]]:
+        """Places whose name has the first two words. The site finds no name that goes on in another way."""
+        rows, _, _ = self._fetch_page(replace(query, keyword=" ".join((query.keyword or "").split()[:2])), page=1, locale=query.locale)
+        return rows
 
     def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
         slug = client.slug_of(url)

@@ -235,6 +235,13 @@ class CompareAbroadTest(unittest.TestCase):
             compared(providers, "google_maps", name="Sample The Steakhouse")
         self.assertEqual([place["url"] for place in failure(caught.exception)["places"]], [MAP_URL, MAP_URL + "2"])
 
+    def test_one_branch_with_exactly_the_name_is_taken(self):
+        providers = self.providers()
+        providers["google_maps"][0].rows[:0] = [row("Sample The Steakhouse East", MAP_URL + "2"), row("Restaurant Sample The Steakhouse", MAP_URL + "3")]
+        providers["google_maps"][0].rows.pop()
+        found = compared(providers, "google_maps", name="Sample The Steakhouse")
+        self.assertEqual(found["providers"]["google_maps"]["url"], MAP_URL + "3")
+
     def test_a_list_in_the_local_script_is_proven_by_its_page(self):
         thai = Pages([row("แซมเปิล", MAP_URL)], {MAP_URL: {"name": "Sample The Steakhouse"}})
         found = compared({**self.providers(), "google_maps": (thai, None)}, "google_maps", name="Sample The Steakhouse")
@@ -259,6 +266,61 @@ class CompareAbroadTest(unittest.TestCase):
         self.assertFalse(_same_abroad(a, {**b, "telephone": "+852 2999 9999"}))
         self.assertFalse(_same_abroad(a, {**b, "geo": {"lat": 22.3051, "lng": 114.1726}}))
         self.assertFalse(_same_abroad({**a, "name": "Sample"}, {**b, "name": "Sample Sushi Counter"}))
+
+    def test_names_written_in_two_ways_are_one_place_at_one_door(self):
+        phone = "+852 2000 2343"
+        for a, b in (("Roberto's Dubai", "Robertos Dubai"), ("Sample Zeen Restaurant", "Sample Zeen @ Grand Hotel"), ("Basil", "Basil at Grand Hotel"),
+                     ("Sample Sutra Restaurant and Cafe", "Sample Sutra - Restaurant & Cafe"), ("Sample Café", "Sample Cafe")):
+            with self.subTest(b):
+                self.assertTrue(_same_abroad(row(a, "a", telephone=phone), row(b, "b", telephone="9000 0001" if "Basil" in a else None)))
+                far = {"lat": 22.3051, "lng": 114.1726}
+                self.assertFalse(_same_abroad(row(a, "a", telephone=phone), row(b, "b", geo=far)))
+
+    def test_a_pin_in_the_middle_of_the_district_needs_the_phone(self):
+        a, b = row("Sample Grill", "a", telephone="+852 2000 2343"), row("Sample Grill", "b", telephone="2000 2343", geo={"lat": 22.3031, "lng": 114.1726})
+        self.assertTrue(_same_abroad(a, b))
+        self.assertFalse(_same_abroad(a, {**b, "telephone": "2999 9999"}))
+        self.assertFalse(_same_abroad(a, {**b, "name": "Other Grill"}))
+
+    def test_a_restaurant_is_not_its_own_bar(self):
+        door = {"address": "8 Finance Street, Central"}
+        there = row("Grand Hotel - Caprice", "a", **door)
+        self.assertFalse(_same_abroad(there, row("Grand Hotel - Caprice Bar", "b", **door)))
+        self.assertTrue(_same_abroad(there, row("Caprice", "c", **door)))
+        providers = self.providers(("opentable", (Pages([row("Caprice Bar", OPEN + "1", **door), row("Caprice", OPEN, **door)]), seats("19:00"))))
+        providers["google_maps"][0].rows[0].update(name="Caprice", **door)
+        self.assertEqual(compared(providers, "google_maps", url=MAP_URL)["providers"]["opentable"]["url"], OPEN)
+
+    def test_the_map_may_write_the_name_in_another_way(self):
+        for theirs, asked_name in (("Sample Chop House Steakhouse Downtown NYC", "Sample Chop House - Downtown"),
+                                   ("樣本屋 Bite2Eat 微風南山店", "樣本屋 義式手工披薩 微風南山店")):
+            providers = self.providers()
+            providers["google_maps"][0].rows[0]["name"] = theirs
+            found = compared(providers, "google_maps", name=asked_name)
+            self.assertEqual(found["providers"]["google_maps"]["status"], "identity_only", asked_name)
+        for theirs in ("Sushi Tanaka Ginza", "Sample Noodles"):
+            providers = {"google_maps": (Pages([row(theirs, MAP_URL)]), None), "opentable": (Pages([]), seats("19:00"))}
+            with self.assertRaisesRegex(ValueError, "not found"):
+                compared(providers, "google_maps", name="Sushi Yamada Ginza")
+
+    def test_a_name_that_the_map_does_not_know_is_asked_on_the_platforms(self):
+        providers = self.providers()
+        providers["google_maps"] = (Pages([row("Different Grill", MAP_URL)]), None)
+        providers["opentable"][0].rows[0]["name"] = "Sample The Steakhouse"
+        found = compared(providers, "google_maps", name="Sample The Steakhouse")
+        self.assertIn("opentable", found["available_providers"])
+        first = {"google_maps": providers["google_maps"], "sevenrooms": (Known([]), seats("19:00")), "opentable": providers["opentable"]}
+        self.assertIn("opentable", compared(first, "google_maps", name="Sample The Steakhouse")["available_providers"])  # one has no search
+
+    def test_a_namesake_in_another_city_is_not_taken(self):
+        class Map(Pages):
+            def search(self, query):
+                far = row("Sample Bistrot", MAP_URL, geo={"lat": 44.13, "lng": 12.24}, address="56 Corso, Cesena")
+                return [far] if query.keyword else [row("Other", MAP_URL + "9")]
+        providers = {"google_maps": (Map([row("Sample Bistrot", MAP_URL)]), None), "opentable": (Pages([row("Sample Bistrot", OPEN)]), seats("19:00"))}
+        found = compared(providers, "google_maps", name="Sample Bistrot")
+        self.assertEqual(found["available_providers"], ["opentable"])
+        self.assertNotEqual(found["providers"]["google_maps"]["status"], "identity_only")
 
     def test_the_reason_for_no_time_reaches_the_comparison(self):
         check = lambda args: {**seats()(args), "availability_status": "not_open_yet", "availability_reason": "after_the_last_day_on_sale"}
