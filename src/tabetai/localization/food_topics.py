@@ -296,6 +296,9 @@ def _topology_path():
     return bundled if bundled.is_file() else root / "FOOD-TOPOLOGY.json"
 
 
+_PLACES = {"屋台", "居酒屋", "ファミリーレストラン"}  # where one eats, not what
+
+
 def _topology_names():
     """Dish and ingredient labels from the food graph, keyed by every spelling."""
     path = _topology_path()
@@ -311,7 +314,7 @@ def _topology_names():
             continue
         labels = node.get("label") or {}
         japanese = str(labels.get("ja") or "").strip()
-        if not japanese:
+        if not japanese or japanese in _PLACES:
             continue
         shown = {
             "zh-TW": str(labels.get("zh-TW") or japanese),

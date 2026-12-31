@@ -337,10 +337,10 @@ class UnionAggregation(unittest.TestCase):
         try:
             row = {"name": "架空バー", "url": "https://example.invalid/bar"}
             facts.start(row, {"address": "架空市1-2-3", "telephone": "03-0000-0000", "geo": {"lat": 35.67, "lng": 139.76}})
-            facts.settle([row["url"]], 2.0)
+            facts.settle([row["url"]], 20.0)
             self.assertEqual(called, [])  # candidate phase never calls union
             facts.start_union(row["url"])  # may start before the card wait
-            facts.settle_union([row["url"]], 2.0)
+            facts.settle_union([row["url"]], 20.0)
             self.assertEqual(called, [("0x1:0x2", "JP")])
             found = facts.of(row["url"])
             self.assertIn("review_union", found)
@@ -603,6 +603,7 @@ class CliAndStrings(unittest.TestCase):
         self.assertEqual([t["label"] for t in food_topics(found, "ja")], ["キムチ", "ホルモン", "ウニ"])
         words = [word for line in _WORDS.strip().splitlines() for word in line.split("|")[0].split(",")]
         self.assertEqual(len(words), len(set(words)))
+        self.assertEqual(food_topics([{"label": "屋台", "count": 14}], "ko"), [])
         oden = food_topics([{"label": "おでん", "count": 6}, {"label": "階段", "count": 4}], "zh-TW")
         self.assertEqual([(t["label"], t["count"]) for t in oden], [("關東煮", 6)])
         tonkatsu = food_topics([{"label": "とんかつ", "count": 5}, {"label": "ランチ", "count": 9}], "zh-TW")

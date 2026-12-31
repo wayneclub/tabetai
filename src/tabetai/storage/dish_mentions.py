@@ -22,7 +22,13 @@ _OFFER = re.compile(r"套餐|套票|自助|放題|放题|人餐|逍遙|コース
 _LOOSE = {"料理", "定食", "點心", "点心", "甜點", "甜点", "甜品", "小菜", "主菜", "火鍋料", "food", "dessert", "salad", "soup",
           "noodles", "rice", "chicken", "beef", "pork", "fish", "bread", "wine", "beer", "coffee", "tea", "cocktail",
           "고기", "음식", "안주", "요리", "반찬", "디저트", "술", "맥주", "소주", "커피", "酒", "お酒", "ビール", "ワイン", "コーヒー",
-          "白飯", "米飯", "밥", "啤酒", "咖啡", "紅酒", "白酒", "葡萄酒", "water", "未知", "unknown", "不明"}
+          "白飯", "米飯", "밥", "啤酒", "咖啡", "紅酒", "白酒", "葡萄酒", "water", "未知", "unknown", "不明",
+          # A part of a course, whatever is served in it.
+          "前菜", "先付", "先附", "向付", "向附", "留椀", "止椀", "強肴", "椀物", "碗物", "水物", "酒肴", "珍味", "甘味", "전채",
+          # Dish names that are everyday words: 구워 주시고 (does for us), 누가 (who), 차이 (difference), 선데이 (Sunday),
+          # 最中 (in the middle of), 八寸 (eight inches), クルマ (car), かしら (I wonder), savory (an adjective), two places.
+          "주시", "누가", "차이", "사와", "자궁", "미장", "타진", "모모", "도사", "선데이", "면추가", "最中", "八寸", "提灯", "柳川", "八橋", "八桥",
+          "クルマ", "かしら", "おばけ", "つなぎ", "なます", "れんと", "savory", "savoury", "hoppy", "arai"}
 # A family such as 廣東料理 or 飲茶 is a kind of restaurant. 海老料理 is a kind of dish, but names none.
 _KINDS = re.compile(r"(?:料理|飲茶|定食|甜點|湯品|麵類|糕點|洋食|中華|小餐館|潔食|飲食|美食|藥膳|小菜)$")
 _PLAIN = {"dish_variant:rice", "beverage:mineral_water"}  # they come with any meal
@@ -36,6 +42,8 @@ _THAI_NAMES = {
 }
 # Abroad these mean the Hainanese dish. The catalogue gives them to Japanese rice with chicken.
 _USUAL = {word: "dish_variant:khao_man_gai" for word in ("chicken rice", "雞飯", "鸡饭")}
+# The catalogue calls the dish by its Thai name in Japanese and Korean. Only a review in Thai means that one.
+_HAINANESE = {"ja": "海南チキンライス", "ko": "하이난 치킨라이스"}
 # Not eaten or not there: 못 먹다, 품절, sold out.
 _MISSED = re.compile(r"^[^.!?\n。！？]{0,6}(?:못\s?먹|못\s?시|품절|없어서|沒吃到|没吃到|賣完|卖完|售罄|売り切れ|食べられなかった|หมด)|^[^.!?\n]{0,12}sold out", re.I)
 
@@ -143,7 +151,8 @@ def named_dishes(texts, ratings=(), menu=(), shop=()):
                 pattern, key, labels = words[word]
                 hits = list(re.finditer(pattern, text))
                 if any(not _MISSED.match(text[hit.end():]) for hit in hits):
-                    row = {"name": (labels.get("ja") or word) if labels else key, **({"labels": labels} if labels else {}),
+                    said = labels and ({**labels, **_HAINANESE} if key == _USUAL["chicken rice"] and not re.search(f"[{_THAI}]|カオマン|카오만", word) else labels)
+                    row = {"name": (labels.get("ja") or word) if labels else key, **({"labels": said} if labels else {}),
                            **({"drink": True} if key.startswith("beverage:") else {})}
                     if labels and not japanese and re.fullmatch(rf"[{_HAN}]+", word):
                         row["written"] = word  # 煎餅 of a Chinese review is not the Japanese cracker of that name

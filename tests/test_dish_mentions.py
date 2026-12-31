@@ -42,6 +42,16 @@ class NamedDishesTest(unittest.TestCase):
         self.assertEqual(names(["Golden Pizza is friendly"], shop=("Golden Pizza",)), {})
         self.assertEqual(names(["喜歡廣東料理和飲茶"]), {})
 
+    def test_an_everyday_word_is_not_a_dish(self):
+        self.assertEqual(names(["친절하게 구워 주시고 맛있어요", "가격 차이가 없고 누가 먹어도", "선데이 브런치"]), {})
+        self.assertEqual(len(names(["吃八寸披薩，前菜普通"])), 1)
+        self.assertEqual(names(["食事の最中に席を移動、クルマで行ける、また来るかしら"]), {})
+        self.assertEqual(names(["The savory broth"]), {})
+
+    def test_hainanese_chicken_rice_has_its_thai_name_only_from_a_thai_review(self):
+        self.assertEqual(named_dishes(["The chicken rice is tender"])[0]["labels"]["ko"], "하이난 치킨라이스")
+        self.assertEqual(named_dishes(["ข้าวมันไก่อร่อย"])[0]["labels"]["ko"], "카오만가이")
+
     def test_a_chinese_word_is_not_shown_as_the_japanese_dish_of_that_spelling(self):
         self.assertEqual(named_dishes(["山東煎餅很香"])[0]["written"], "煎餅")
         from tabetai.presentation.muse.recommendation import _dish_name
