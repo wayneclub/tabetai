@@ -14,12 +14,15 @@ It never submits, edits, or cancels reservations.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.spend import normalize_price
 from tabetai.ports.catalog import SearchQuery
+from tabetai.providers.adapters import day_times
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, collect, genre_mark, known_menu, limit, order, ranked, target_of,
 )
@@ -684,6 +687,33 @@ def _normalize_booking_plan(pkg: dict[str, Any]) -> dict[str, Any]:
     return plan
 
 
+_BANGKOK = timezone(timedelta(hours=7))
+
+
+def _why_empty(cat, page, number, day, people, listed, locale) -> tuple[str | None, str | None]:
+    """Why a day has no time, as a key of `day_times.REASONS`, and the last day on sale when the day comes after it.
+
+    `listed`: the site showed the day's times, all of them taken. It says so for a party that is too large too.
+    For a day that it does not sell it answers 502, so its other pages have to tell the reason."""
+    def ask(**query):
+        return optional(lambda: client.get_availability(number, day, locale=locale, opener=cat._opener, **query), {})[0]
+
+    if listed:
+        return day_times.other_party(people, lambda two: any(
+            one.get("status") == "available" for one in ask(party_size=two, days=1).get("times") or [])) or "sold_out", None
+    page, _ = optional(lambda: _attrs(client.restaurant_detail(page, locale=locale, opener=cat._opener)), {})
+    if page.get("allow_booking") is False:
+        return "no_online_booking", None
+    ends = [str(page["expiry_date"])] if page.get("expiry_date") else []
+    if page.get("days_in_advance"):
+        ends.append((datetime.now(_BANGKOK) + timedelta(days=int(page["days_in_advance"]))).strftime("%Y-%m-%d"))
+    if ends and day > min(ends):
+        return "not_open_yet", min(ends)
+    # A full day lists its times. One that is only called full in the list of days has none to sell.
+    states = {one.get("date"): one.get("status") for one in ask(party_size=people, days=2).get("dates") or []} if page else {}
+    return "no_booking_day" if states.get(day) == "full" else None, None
+
+
 def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str, Any]:
     """Pre-check Hungry Hub seat availability, bookable packages, and payment rules (never submits)."""
     from tabetai.domain.values import large_party_feedback
@@ -699,27 +729,23 @@ def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str,
     plan_id = getattr(args, "plan_id", None)
     date = args.date
 
-    numeric_id, slug = cat._resolve_numeric_and_slug(raw_id, locale=locale)
+    # The search of the comparison already knows the number behind the link.
+    number = str((getattr(args, "matched", None) or {}).get("provider_id") or "").removeprefix("hungry_hub:")
+    numeric_id, slug = (number, None) if number.isdigit() else cat._resolve_numeric_and_slug(raw_id, locale=locale)
     if not slug and isinstance(url, str):
         parsed = client.restaurant_id(url)
         if parsed and not parsed.isdigit():
             slug = parsed
     page_url = client.restaurant_url(slug or numeric_id, locale=locale)
 
+    def packages(clock):
+        return optional(lambda: client.get_packages(numeric_id, date, clock, people, locale=locale, opener=cat._opener), [])
+
     failed: list[str] = []
-    payload, avail_ok = optional(
-        lambda: client.get_availability(
-            numeric_id,
-            date,
-            people,
-            days=1,
-            locale=locale,
-            opener=cat._opener,
-        ),
-        {},
-    )
-    if not avail_ok:
-        failed.append("availability")
+    with ThreadPoolExecutor(max_workers=1) as pool:  # each answer takes seconds, so both are asked at once
+        asked = pool.submit(packages, wanted) if wanted else None
+        payload, avail_ok = optional(
+            lambda: client.get_availability(numeric_id, date, people, days=1, locale=locale, opener=cat._opener), {})
     raw_times = payload.get("times") if avail_ok and isinstance(payload, dict) and isinstance(payload.get("times"), list) else []
     available_times = sorted({
         str(entry["time"]).strip()
@@ -731,29 +757,15 @@ def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str,
         for t in available_times
     ]
     matched = next((s for s in slots if s["time"] == wanted), None) if wanted else None
-    shown = bool(raw_times)
 
-    availability_status = None
-    if not available_times:
-        if raw_times:
-            availability_status = "unavailable"
-        else:
-            availability_status = "unknown"
+    why, until = (None, None) if available_times else _why_empty(cat, slug or numeric_id, numeric_id, date, people, bool(raw_times), locale)
+    if not avail_ok and not why:
+        failed.append("availability")  # with a reason, the site refused a day that it does not sell
 
     plans: list[dict[str, Any]] = []
     query_time = wanted or (available_times[0] if available_times else None)
     if avail_ok and query_time:
-        raw_pkgs, ok = optional(
-            lambda: client.get_packages(
-                numeric_id,
-                date,
-                query_time,
-                people,
-                locale=locale,
-                opener=cat._opener,
-            ),
-            [],
-        )
+        raw_pkgs, ok = asked.result() if asked else packages(query_time)
         if ok and isinstance(raw_pkgs, list):
             plans = [_normalize_booking_plan(pkg) for pkg in raw_pkgs if isinstance(pkg, dict)]
         elif not ok:
@@ -770,10 +782,6 @@ def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str,
     form_url = (selected_plan or {}).get("booking_url") or (matched or {}).get("form_url") or page_url
     feedback = large_party_feedback(people, slots)
 
-    slot_available = bool(matched) if wanted and shown else None
-    if plan_not_sold:
-        slot_available = False
-
     result: dict[str, Any] = {
         "provider": "hungry_hub",
         "id": slug or numeric_id,
@@ -783,8 +791,8 @@ def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str,
         "people": people,
         "plan_id": plan_id,
         "slots": slots,
-        "slot_available": slot_available,
-        "times_status": "shown" if shown else "times_not_shown",
+        **day_times.listed(available_times, wanted, why, until),
+        **({"slot_available": False} if plan_not_sold else {}),
         "times_source": "hungry_hub_agents_v1" if raw_times else None,
         "form_url": form_url,
         "form": {
@@ -798,8 +806,6 @@ def booking_check(args, *, catalog: HungryHubCatalog | None = None) -> dict[str,
     }
     if plan_not_sold:
         result["reason"] = "plan_not_sold"
-    if availability_status:
-        result["availability_status"] = availability_status
     if feedback:
         result["large_party"] = feedback
     if failed:
