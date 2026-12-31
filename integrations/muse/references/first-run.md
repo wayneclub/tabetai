@@ -62,7 +62,7 @@ Open when only the name is called; also shown after installing.
   — back up first, plain copy, data kept, `VERSION` rewritten,
   read-only verification; failure restores backup, old version stays.
   Refresh notice hook per INSTALL.md, never recreate one turned off.
-  Success: reread new `SKILL.md` (+ `FLOW.md`/references in use)
+  Success: reread the new entry file, flow and references in use
   before replying, continue this chat: updated, keep chatting, plus
   first `highlights` item. New conversation only if the new flow
   cannot carry this chat's state; say why.

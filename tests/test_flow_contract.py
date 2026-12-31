@@ -172,14 +172,14 @@ class FlowContractTest(unittest.TestCase):
                        "第一次用會跳允許卡？先看常見問題 Q&A",
                        "always allow this website",
                        "這家銀座燒肉先幫我收藏起來，下次去銀座提醒我附近有這家",
-                       "favorite add", "example scenario",
+                       "favorite add", "is an example in Japan, not the user's situation",
                        "Never save the", "skip the guide",
                        "greeting_widget", "widget.create_html_file_widget",
                        "whole greeting", "one widget",
-                       "Never split the greeting",
-                       "never a markdown image in text",
-                       "one small line after the options",
-                       "Japan, Korea, Taiwan and the US"):
+                       "Never split it",
+                       "no markdown image",
+                       "one small line after them",
+                       "Japan, Korea, Taiwan, US"):
             self.assertIn(marker, skill, marker)
         self.assertNotIn("![Tabi](sandbox://", skill)
         self.assertIn("`references/first-run.md`", self.flow)
