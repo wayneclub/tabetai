@@ -48,10 +48,11 @@ translated); `zh-TW` and `ja-JP` fall back to English.
 | Need | Operation | Notes |
 | --- | --- | --- |
 | Discovery | `SeoCrossSellRestaurants` | Returns 20 restaurants around `(countryId, latitude, longitude)` with `legacyId`, `name`, `slug`, `servesCuisine`, `aggregateRatings.thefork`, `avgPrice`, `mainPhotoUrl`, `formattedShortAddress`, `distinctions`, and `deals`. Client applies keyword, cuisine (`_FILED_AS` holds TheFork's own labels, such as `Pizzeria` for pizza), `min_price`/`max_price`, `min_rating`, `deals_only`, `sort` (`rating`, `reviews`, `price_asc`, `price_desc`), and `limit`. |
-| Detail | `RestaurantDetail` | Address, phone, coordinates (`geo`), `description`, `chefName`, `foodRequirements`, `style`, `isBookable`, `hasStock`, TheFork & Tripadvisor ratings, `avgPrice`, `awardsV2`, `topChart`, and `distinctions`. |
+| Detail | `RestaurantDetail` | Hours of the week (`openingHours`, one line a day from Monday, `-` for a day off, null for some places), address, phone, coordinates (`geo`), `description`, `chefName`, `foodRequirements`, `style`, `isBookable`, `hasStock`, TheFork & Tripadvisor ratings, `avgPrice`, `awardsV2`, `topChart`, and `distinctions`. |
 | Menu | `RestaurantMenuOverview` | Structured `aLaCarte.sections[].items[]` with `name`, `description` / `menu_description`, `isMainDish`, `priceAmount` (`value`, `isoCurrency`, `decimalPosition`), `menuPhotos`, `foodPhotos`, `presetMenus`, and `pdfMenus` page count. |
 | Photos | `RestaurantAndDinersPhotos` | Official shop `photos` and paginated `customerPhotos` on `cdn.thefork.com`. |
-| Availability | `AvailabilityDatesSlots`, `AvailabilityTimeSlots`, `AvailabilityPartySizes` | Dates and offers, start times for one day and party size, and the party sizes that the place takes. |
+| Reviews | `ReviewsList` | The ten newest with a comment: `dinerRating.globalRating` out of ten, `mealDate`, `comment.content` and its language. Names of guests are not asked for. |
+| Availability | `AvailabilityDatesSlots`, `AvailabilityTimeSlots`, `AvailabilityPartySizes` | Dates and start times for one party size, each with its `bestOffer`, and the party sizes that the place takes. |
 
 ## Badge and markets
 

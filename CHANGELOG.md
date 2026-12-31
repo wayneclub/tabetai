@@ -40,6 +40,7 @@ Summary (ko): 훠궈, 우육면, 우육탕, 카레 같은 음식 검색이 더 �
 - Places that Google Maps lists as open 24 hours show their hours and count as open for your time. Their hours were missing before.
 - When only Google Maps has the hours of a restaurant, they now decide whether it is open at your time. A place that is closed then makes room for another one, or comes last with a note, unless its platform sells a table at that time.
 - A search on TheFork, Eat App or Zomato alone reads on past the first places. A search for crêpes on TheFork in Paris found none before.
+- Cards from TheFork show the opening hours that the restaurant gives there, and the newest reviews of its guests.
 - Around a holiday, when Google Maps gives hours for single dates only, the card shows those dates.
 - Kinds of food that Google Maps writes in Simplified Chinese, such as 越南河粉餐馆, appear in your language.
 - A card says that a restaurant takes no online booking when Tabelog sells no table there, instead of asking you to check the seats when you book.

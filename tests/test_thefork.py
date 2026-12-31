@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from tabetai.domain.food_hours import at_visit
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry
 from tabetai.providers.adapters import thefork as adapter
@@ -31,11 +32,19 @@ def _load(name: str) -> dict:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
+REVIEWS = {"restaurantReviewsList": {"reviews": [
+    {"id": "one", "mealDate": "2026-12-29T20:00:00.000Z", "dinerRating": {"globalRating": 9.5},
+     "comment": {"content": "Exemple  de texte.", "translatedContent": "Sample text.", "language": "fr"}},
+    {"id": "two", "mealDate": None, "dinerRating": None, "comment": {"content": "Second", "translatedContent": None, "language": "en"}},
+    {"id": "three", "mealDate": "2026-12-28T20:00:00.000Z", "dinerRating": {"globalRating": 8}, "comment": None},
+]}}
+
+
 class _FakeClient:
     def __init__(self):
         self.calls: list[tuple[str, dict]] = []
 
-    def fetch_detail_bundle(self, rid: str, locale: str = "en", timezone: str = "Europe/Paris") -> dict:
+    def fetch_detail_bundle(self, rid: str, locale: str = "en", timezone: str = "Europe/Paris", uuid: str | None = None) -> dict:
         self.calls.append(("detail", {"rid": rid, "locale": locale}))
         menu = _load("menu.json")
         photos = _load("photos.json")
@@ -65,7 +74,12 @@ class _FakeClient:
             "RestaurantDetail": {"restaurant": detail_rest},
             "RestaurantMenuOverview": menu,
             "RestaurantAndDinersPhotos": photos,
+            **({"ReviewsList": REVIEWS} if uuid else {}),
         }
+
+    def fetch_reviews(self, rid: str, uuid: str, locale: str = "en") -> dict:
+        self.calls.append(("reviews", {"uuid": uuid}))
+        return {"ReviewsList": REVIEWS}
 
     def fetch_photos(self, rid: str, locale: str = "en", limit: int = 18) -> dict:
         self.calls.append(("photos", {"rid": rid, "locale": locale}))
@@ -232,6 +246,18 @@ class TheForkAdapterTests(unittest.TestCase):
         self.assertEqual(check("2027-01-06", ["2027-01-07", "2027-01-14", "2027-02-11"]), "no_booking_day")
         self.assertIsNone(check("2027-01-06", ["2027-01-07", "2027-01-13", "2027-02-11"]))  # full, since other Wednesdays have a table
 
+    def test_the_hours_of_the_week_are_read_in_any_language_and_a_dash_is_a_day_off(self):
+        days = ["12:00 - 15:00, 19:00 - 22:00"] * 6
+        for names in (("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+                      ("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")):
+            hours = adapter._week("\r\n".join(f"{name} {spans}" for name, spans in zip(names, ["-", *days])) + "\r\n")
+            self.assertEqual(hours.split(" / ")[:2], ["Monday closed", "Tuesday 12:00 - 15:00, 19:00 - 22:00"])
+            for day, clock, status in (("2027-01-11", "12:30", "closed"), ("2027-01-12", "12:30", "open"), ("2027-01-12", "16:00", "closed")):
+                self.assertEqual(at_visit(hours, day, clock, "FR")["status"], status)
+        for text in (None, "", "Tuesday 12:00 - 15:00", "\r\n".join(["Monday -"] * 7)):
+            self.assertIsNone(adapter._week(text))
+        self.assertIn("openingHours", client.QUERY_DETAIL)
+
     def test_a_filtered_search_reads_on_where_the_last_page_ended(self):
         asked = []
         def page(query, number, locale=None):
@@ -281,7 +307,22 @@ class TheForkAdapterTests(unittest.TestCase):
         self.catalog.detail(url, locale="en")
         urls = self.catalog.gallery({"url": url}, locale="en")
         self.assertEqual(len(urls), 9)
-        self.assertEqual([c[0] for c in self.fake.calls], ["detail"])
+        self.assertEqual([c[0] for c in self.fake.calls], ["detail", "reviews"])
+
+    def test_the_newest_reviews_come_with_the_page(self):
+        link = "https://www.thefork.com/restaurant/le-train-bleu-r4712"
+        found = self.catalog.enrich({"url": link, "uuid": "known"}, "en")["reviews_recent"]
+        self.assertEqual([call[0] for call in self.fake.calls], ["detail"])  # the list knew the UUID, so one request is enough
+        self.assertEqual(found, [
+            {"id": "one", "rating": 9.5, "created_at": "2026-12-29", "excerpt": "Sample text.", "language": "fr"},
+            {"id": "two", "rating": None, "created_at": None, "excerpt": "Second", "language": "en"}])
+        self.assertEqual(self.catalog.detail(link, "tw")["reviews_recent"][0]["excerpt"], "Exemple de texte.")  # not the English translation
+
+    def test_a_failed_read_of_the_reviews_keeps_the_page(self):
+        with patch.object(self.fake, "fetch_reviews", side_effect=OSError("down")):
+            info = self.catalog.detail("https://www.thefork.com/restaurant/le-train-bleu-r4712")
+        self.assertEqual((info["name"], info["reviews_recent"]), ("Le Train Bleu", []))
+
 
     def test_client_caches_read_only_ops_but_never_availability(self):
         cache = _MemoryCache()

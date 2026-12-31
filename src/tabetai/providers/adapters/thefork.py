@@ -16,6 +16,7 @@ from tabetai.domain.venue import SAME_SPOT_M, distance_m, related_names, same_li
 from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.adapters.review_list import ReviewList
 from tabetai.providers.clients import listing, thefork as client
+from tabetai.providers.transport.cooldown import optional
 
 
 def restaurant_id(value: str | None) -> str | None:
@@ -272,6 +273,7 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
         "address": _format_address(addr),
         "telephone": _clean_text(rest.get("phone")),
         "genre": genre,
+        "hours": _week(rest.get("openingHours")),
         "style": _clean_text(rest.get("style")),
         "description": _clean_text(rest.get("description")),
         "chef": _clean_text(src.get("chefName")),
@@ -306,6 +308,30 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
         "additional_info": _clean_text(add_prop.get("additionalInformation")),
     }
     return info
+
+
+_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def _week(text) -> str | None:
+    """The hours of the week in English. TheFork writes one line a day from Monday, and "-" for a day off."""
+    lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
+    if len(lines) != len(_DAYS):
+        return None
+    hours = [re.search(r"\d.*", line) for line in lines]
+    return " / ".join(f"{day} {found[0] if found else 'closed'}" for day, found in zip(_DAYS, hours)) if any(hours) else None
+
+
+def _reviews(data, locale: str) -> list[dict[str, Any]]:
+    """The newest reviews. The website translates them into English only, so other languages get the guest's own words."""
+    rows = []
+    for item in ((data or {}).get("restaurantReviewsList") or {}).get("reviews") or []:
+        comment = item.get("comment") or {}
+        text = _clean_text(client.accept_language(locale).startswith("en") and comment.get("translatedContent") or comment.get("content"))
+        if text:
+            rows.append({"id": item.get("id"), "rating": listing.rating((item.get("dinerRating") or {}).get("globalRating")),
+                         "created_at": (item.get("mealDate") or "")[:10] or None, "excerpt": text[:400], "language": comment.get("language")})
+    return rows
 
 
 _PAGE_SIZE = 20
@@ -404,14 +430,19 @@ class TheForkCatalog(ReviewList):
             page += 1
         return client.filter_and_sort_rows(rows, sort=query.sort), last >= page
 
-    def detail(self, url: str, locale: str = "en") -> dict[str, Any]:
+    def detail(self, url: str, locale: str = "en", *, uuid: str | None = None, reviews: bool = True) -> dict[str, Any]:
+        """The restaurant's page. With its `uuid` from a list the reviews come in the same request, else in a second one."""
         rid = client.restaurant_id(url)
         if not rid:
             raise ValueError(f"Not a TheFork restaurant URL or ID: {url!r}")
         point = client.resolve_city_point(None, client.market_from_url(url))
         tz = point[3] if point else "Europe/Paris"
-        bundle = self._client.fetch_detail_bundle(rid, locale=locale, timezone=tz)
+        bundle = self._client.fetch_detail_bundle(rid, locale=locale, timezone=tz, **({"uuid": uuid} if uuid and reviews else {}))
         info = normalize_detail_bundle(rid, bundle, locale=locale)
+        if reviews and not uuid and info.get("uuid"):
+            bundle, _ = optional(lambda: self._client.fetch_reviews(rid, info["uuid"], locale), {})
+        if reviews:
+            info["reviews_recent"] = _reviews(bundle.get("ReviewsList"), locale)
         if info.get("hero_photo_urls"):
             self._photos_cache[(rid, client.accept_language(locale))] = list(info["hero_photo_urls"])
         return info
@@ -420,7 +451,7 @@ class TheForkCatalog(ReviewList):
                meal: str | None = None) -> dict[str, Any]:
         """The restaurant's page. One request brings its menu and photos, so the options leave nothing out."""
         target = list_workflow.target_of(row, "url", "id")
-        info = self.detail(str(target), locale=locale)
+        info = self.detail(str(target), locale=locale, uuid=row.get("uuid"))
         return {**row, **{k: v for k, v in info.items() if v is not None}}
 
     def gallery(self, row: dict, locale: str = "en") -> list[str]:
@@ -450,7 +481,7 @@ class TheForkCatalog(ReviewList):
         head = without_accents(place["name"]).split()[:1]  # "Prezzo Italian Restaurant London" is "Prezzo - Northumberland Avenue"
         near = [row for row in rows if (distance_m(geo, row.get("geo")) or 0) <= SAME_SPOT_M and without_accents(row["name"]).split()[:1] == head]
         for row in ([row for row in rows if related_names(place, row)] or near)[:1]:
-            page = {**row, **self.detail(row["url"], locale), "url": row["url"]}
+            page = {**row, **self.detail(row["url"], locale, reviews=False), "url": row["url"]}
             if same_listing(place, page):
                 return page
         return None

@@ -26,6 +26,7 @@ _CACHEABLE_OPS: dict[str, float] = {
     "RestaurantDetail": reading.PAGE_S,
     "RestaurantMenuOverview": reading.PAGE_S,
     "RestaurantAndDinersPhotos": reading.LIST_S,
+    "ReviewsList": reading.PAGE_S,
     "SeoCrossSellRestaurants": reading.LIST_S,
 }
 _NEARLY_EMPTY = 120
@@ -296,6 +297,7 @@ QUERY_DETAIL = """query RestaurantDetail($restaurantId: IntOrUUID!) {
     phone
     chefName
     foodRequirements
+    openingHours
     isBookable
     hasStock
     address {
@@ -486,6 +488,18 @@ QUERY_AVAILABILITY_TIMES = """query AvailabilityTimeSlots($restaurantId: IntOrUU
 
 QUERY_PARTY_SIZES = """query AvailabilityPartySizes($restaurantId: IntOrUUID!) {
   availabilityPartySizes(restaurantId: $restaurantId)
+}"""
+
+# A query of its own, as the website sends it. It takes the UUID only, and the detail and list replies have that.
+QUERY_REVIEWS = """query ReviewsList($restaurantUuid: UUID!, $pagination: PaginationParams, $filters: RestaurantReviewsListFilters, $order: ReviewOrder) {
+  restaurantReviewsList(restaurantUuid: $restaurantUuid, pagination: $pagination, filters: $filters, order: $order) {
+    reviews {
+      id
+      mealDate
+      comment { content translatedContent language }
+      dinerRating { globalRating }
+    }
+  }
 }"""
 
 QUERY_SEO_LIST = """query SeoCrossSellRestaurants($params: SeoCrossSellRestaurantsParams!) {
@@ -831,7 +845,17 @@ class TheForkClient:
                         self._cache.write(_op_cache_key(op, lang), encoded, ttl)
         return out
 
-    def fetch_detail_bundle(self, rid: str, locale: str = "en", timezone: str = "Europe/Paris") -> dict[str, Any]:
+    @staticmethod
+    def _reviews_op(uuid: str) -> dict[str, Any]:
+        return {"operationName": "ReviewsList", "query": QUERY_REVIEWS, "variables": {
+            "restaurantUuid": uuid, "pagination": {"limit": 10, "offset": 0}, "filters": {"withCommentOnly": True},
+            "order": {"by": "MEAL_DATE", "direction": "DESC"}}}
+
+    def fetch_reviews(self, rid: str, uuid: str, locale: str = "en") -> dict[str, Any]:
+        return self.batch([self._reviews_op(uuid)], locale=locale, referer=restaurant_url(rid))
+
+    def fetch_detail_bundle(self, rid: str, locale: str = "en", timezone: str = "Europe/Paris", uuid: str | None = None) -> dict[str, Any]:
+        """The page, menu and photos, and with the UUID also the newest reviews, in one request."""
         referer = restaurant_url(rid)
         return self.batch(
             [
@@ -842,6 +866,7 @@ class TheForkClient:
                     "query": QUERY_PHOTOS,
                     "variables": {"restaurantId": rid, "pagination": {"limit": 18, "offset": 0}},
                 },
+                *([self._reviews_op(uuid)] if uuid else []),
             ],
             locale=locale,
             timezone=timezone,
