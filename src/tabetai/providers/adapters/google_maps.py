@@ -7,7 +7,7 @@ from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, 
 from tabetai.domain.venue import distance_m
 from tabetai.domain.google_place import card_size, feature_id, linked_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.clients import google_places as client
+from tabetai.providers.clients import google_places as client, google_reserve
 from tabetai.providers.menu_evidence import observation
 from tabetai.providers import opentable_links
 from tabetai.providers.adapters import list_workflow, resy
@@ -35,8 +35,11 @@ def _row(place, area=None, matches=None):
     site = place.get("site")
     # Where Google sends guests to book. It names the page of exactly this restaurant.
     pages = [site, *place.get("booking", ())]
-    booking = {f"{name}_url": link for name, adapter in (("opentable", opentable_links), ("resy", resy))
-               if (link := next(filter(None, map(adapter.booking_link, pages)), None))}
+    booking = {f"{name}_url": link for name, adapter in (
+        ("opentable", opentable_links),
+        ("resy", resy),
+        ("google_reserve", google_reserve),
+    ) if (link := next(filter(None, map(adapter.booking_link, pages)), None))}
     return {
         "provider": "google_maps", "id": place["place_id"], "provider_id": f"google_maps:{place['place_id']}",
         "name": place["name"], "url": place["url"], "rating": place["rating"], "reviews": place["reviews"],

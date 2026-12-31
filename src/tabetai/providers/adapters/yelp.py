@@ -17,17 +17,17 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 import re
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
 from tabetai.domain.values import restaurant_photos
-from tabetai.domain.venue import near_the_rest, same_listing
+from tabetai.domain.venue import near_the_rest, same_listing, same_place
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, BY_REVIEWS, genre_mark, limit, order, ranked, target_of, with_gallery,
 )
-from tabetai.providers.clients import yelp as client
+from tabetai.providers.clients import google_places, google_reserve, yelp as client
 from tabetai.providers.clients.listing import passes_rating
 from tabetai.providers.transport.cooldown import optional
 
@@ -48,6 +48,35 @@ def booking_link(value: str | None, locale: str = "tw") -> str | None:
     if not alias or client.is_enc_biz_id(value) and value != value.lower():
         return None
     return f"{WEB_BASE}/biz/{quote(alias, safe='-_.~')}"
+
+
+def reservation_url(
+    value: str | None,
+    *,
+    date: str | None = None,
+    time: str | None = None,
+    people: int | None = None,
+) -> str | None:
+    """Return a prefilled HTTPS Yelp guest-reservation URL for an alias or URL."""
+    alias = client.normalize_alias(value)
+    if not alias or (client.is_enc_biz_id(value) and value != value.lower()):
+        return None
+    params: dict[str, Any] = {"source": "yelp_biz"}
+    if date:
+        params["date"] = date.strip()
+    if time:
+        parts = time.strip().split(":")
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            hour, minute = int(parts[0]), int(parts[1])
+            if 0 <= hour <= 23 and 0 <= minute <= 59:
+                params["time"] = f"{hour:02d}{minute:02d}"
+        else:
+            digits = time.strip().replace(":", "")[:4]
+            if len(digits) == 4 and digits.isdigit():
+                params["time"] = digits
+    if people is not None:
+        params["covers"] = max(1, int(people))
+    return f"{WEB_BASE}/reservations/{quote(alias, safe='-_.~')}?{urlencode(params)}"
 
 
 def _in_europe(geo: dict[str, Any] | None) -> bool:
@@ -469,6 +498,135 @@ class YelpCatalog:
             "photos": photos,
             "count": len(photos),
         }
+
+
+    def check_availability(
+        self,
+        venue: dict[str, Any],
+        date: str,
+        *,
+        time: str = "19:00",
+        people: int = 2,
+        lang: str = "en",
+        country: str | None = None,
+        find=None,
+        reserve=None,
+    ) -> dict[str, Any]:
+        """Read Yelp-synced availability via Reserve with Google and attach guest booking links.
+
+        Reuses ``venue["google_reserve_url"]`` when present; otherwise verifies a
+        Google Maps match via ``same_place``. Never mislabels non-Yelp partner
+        inventory as Yelp availability. Returns ``availability_status: "unknown"``
+        when the venue cannot be matched, has no Reserve with Google link, is not
+        backed by Yelp, or the remote read fails.
+        """
+        alias = client.normalize_alias(venue.get("alias") or venue.get("url"))
+        yelp_url = reservation_url(alias, date=date, time=time, people=people) if alias else None
+        market_country = (country or venue.get("country") or "us").strip().lower()
+        base: dict[str, Any] = {
+            "provider": "yelp",
+            "alias": alias,
+            "date": date,
+            "time": time,
+            "people": max(1, int(people)),
+            "slots": [],
+            "yelp_reservation_url": yelp_url,
+            "google_reserve_url": None,
+            "slot_available": None,
+        }
+        reserve_link = google_reserve.booking_link(venue.get("google_reserve_url"))
+        tz_name = venue.get("time_zone")
+        if not reserve_link:
+            name = (venue.get("name") or "").strip()
+            if not name:
+                return {**base, "availability_status": "unknown", "availability_reason": "missing_name"}
+            geo = venue.get("geo") if isinstance(venue.get("geo"), dict) else None
+            near = (
+                {"lat": geo["lat"], "lng": geo["lng"]}
+                if geo and geo.get("lat") is not None and geo.get("lng") is not None
+                else None
+            )
+            query = " ".join(part for part in (name, (venue.get("address") or "").strip()) if part)
+            search_fn = find or google_places.search
+            try:
+                hits = search_fn(query, near=near, lang=lang, country=market_country)
+            except OSError:
+                return {**base, "availability_status": "unknown", "availability_reason": "lookup_failed"}
+            matched = next((hit for hit in hits or () if same_place(venue, hit) is True), None)
+            if not matched:
+                return {**base, "availability_status": "unknown", "availability_reason": "place_unverified"}
+            reserve_link = next(
+                filter(None, (google_reserve.booking_link(link) for link in matched.get("booking") or ())),
+                None,
+            )
+            tz_name = matched.get("time_zone") or tz_name
+            if not reserve_link:
+                return {**base, "availability_status": "unknown", "availability_reason": "no_google_reserve_link"}
+        reserve_fn = reserve or google_reserve.availability
+        try:
+            found = reserve_fn(
+                reserve_link,
+                date=date,
+                time=time,
+                party_size=people,
+                timezone=tz_name,
+                lang=lang,
+                country=market_country,
+            )
+        except OSError:
+            return {
+                **base,
+                "google_reserve_url": reserve_link,
+                "availability_status": "unknown",
+                "availability_reason": "lookup_failed",
+            }
+        partner = found.get("partner")
+        if (partner or "").casefold() != "yelp":
+            return {
+                **base,
+                "google_reserve_url": found.get("url") or reserve_link,
+                "partner": partner,
+                "availability_status": "unknown",
+                "availability_reason": "non_yelp_partner",
+            }
+        slots = [
+            {
+                **slot,
+                "google_reserve_url": slot.get("form_url"),
+                "yelp_reservation_url": reservation_url(
+                    alias, date=slot.get("date"), time=slot.get("time"), people=people
+                )
+                if alias
+                else None,
+            }
+            for slot in found.get("slots") or ()
+        ]
+        result: dict[str, Any] = {
+            **base,
+            "partner": partner,
+            "google_reserve_url": found.get("url") or reserve_link,
+            "timezone": found.get("timezone"),
+            "party_sizes": found.get("party_sizes") or [],
+            "party_size_matched": found.get("party_size_matched"),
+            "availability_status": found.get("availability_status") or "unknown",
+            "slot_available": found.get("slot_available"),
+            "slots": slots,
+        }
+        if found.get("availability_reason"):
+            result["availability_reason"] = found["availability_reason"]
+        return result
+
+    def availability_slots(
+        self,
+        venue: dict[str, Any],
+        date: str,
+        people: int = 2,
+        locale: str = "en",
+        *,
+        time: str = "19:00",
+    ) -> list[str]:
+        found = self.check_availability(venue, date, time=time, people=people)
+        return [slot["time"] for slot in found.get("slots") or () if slot.get("time")]
 
 
 def create_catalog() -> YelpCatalog:

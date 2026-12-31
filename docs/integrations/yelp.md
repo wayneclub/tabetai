@@ -60,6 +60,18 @@ reads its times from `GET /reservations/{alias}/search_availability` (`date`, `t
 GraphQL. It answers a visitor's browser, but a plain request without its cookies got 403 on 2026-12-31. So the times stay
 unknown, never full.
 
+For restaurants that publish Yelp Guest Manager inventory through Reserve with
+Google, `providers/clients/google_reserve.py` reads
+`maps/reserve/v/dine/c/<code>` and
+`maps/reserve/dine?c=<code>&ld=<YYYYMMDDTHHMM00>&ssst=<UTC>&ps=<party>` over
+plain HTTP via `transport.web.page`. `YelpCatalog.check_availability()` reuses
+`venue["google_reserve_url"]` (or verifies a Google Maps match with
+`same_place`), requires `partner == "Yelp"`, rejects unsupported party sizes
+instead of returning fallback slots, and returns both `google_reserve_url`
+(Google sign-in required to submit) and `yelp_reservation_url` (prefilled Yelp
+guest-booking URL for the user's browser). `google_maps._row()` preserves
+`google_reserve_url` alongside `opentable_url` and `resy_url`.
+
 Each Yelp host starts at most one call every 0.5 s on
 the whole machine. The pace lock and the 429 pause live in the account cache
 (`TABETAI_CACHE_DIR`, otherwise `~/.cache/tabetai/http`). GraphQL POSTs are
