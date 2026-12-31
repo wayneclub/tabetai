@@ -41,6 +41,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 
 ### Fixed
 
+- The website's privacy page in Simplified Chinese now names Google Analytics like the other languages do. That line had been on the Traditional Chinese page by mistake.
 - The card that compares platforms keeps the time you asked for in view on a day with many free times.
 - Korean, Thai and Chinese addresses no longer appear half translated on cards when Google Maps knows the same restaurant.
 - The booking card and the itinerary show the same address as the recommendation card.

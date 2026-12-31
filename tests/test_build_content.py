@@ -103,6 +103,29 @@ class GeneratedContentTest(unittest.TestCase):
             self.assertIn(build_content.facts()["install_hint"][lang], home, lang)
             self.assertIn(build_content.facts()["install_command"][lang], home, lang)
 
+    def test_the_homepage_describes_itself_like_its_translations(self):
+        page = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        chinese, english = (build_content.load(f"i18n/site/home-{lang}.json")["metaDesc"] for lang in ("zh-TW", "en"))
+        fixed = re.findall(r'<meta (?:name|property)="(?:og:|twitter:)?description" content="([^"]*)"', page)
+        self.assertEqual(fixed, [chinese] * 3)
+        self.assertEqual(re.findall(r'"description": "([^"]*)"', page), [english])
+        self.assertIn(f'<div id="introExtra"><p>{chinese}</p><p lang="en">{english}</p>', page)
+
+    def test_every_language_discloses_the_same_third_parties(self):
+        """One language's line once sat in another language's page."""
+        counts = {lang: [body.count("<li>") for _, body in build_content.load(f"i18n/site/home-{lang}.json")["privacy"]["sections"]]
+                  for lang in build_content.LANGS}
+        for lang, found in counts.items():
+            self.assertEqual(found, counts["en"], lang)
+
+    def test_korean_text_has_no_full_width_punctuation(self):
+        texts = {path.name: path.read_text(encoding="utf-8")
+                 for path in (ROOT / "i18n/readme/ko.json", *(ROOT / "i18n/site").glob("*-ko.json"))}
+        strings = json.loads((ROOT / "src/tabetai/localization/locale/strings.json").read_text(encoding="utf-8"))
+        texts["strings.json"] = json.dumps(strings["I18N"]["ko"], ensure_ascii=False)
+        for name, text in texts.items():
+            self.assertEqual(re.findall("[가-힣][。，！？；]", text), [], name)
+
 
 if __name__ == "__main__":
     unittest.main()
