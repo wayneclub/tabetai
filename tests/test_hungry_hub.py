@@ -459,7 +459,7 @@ class HungryHubCatalogTest(TestCase):
 
     def test_recommendation_card_shows_hungry_hub_logo_and_rating(self):
         uri = platform_icon_data_uri("hungry_hub")
-        self.assertTrue(uri.startswith("data:image/png;base64,"))
+        self.assertTrue(uri.startswith("data:image/webp;base64,"))
         row = {
             "provider": "hungry_hub",
             "market": "TH",
@@ -469,6 +469,7 @@ class HungryHubCatalogTest(TestCase):
             "reviews": 5000,
         }
         html = _render_card(1, row, dict(row), None, Namespace(lang="en", date=None, time=None, people=None, budget=None), "")
-        self.assertIn('<span class="st-k">Hungry Hub</span><span class="st-v">4.80</span>', html)
-        self.assertIn("data:image/png;base64,", html)
+        value = html.split('<span class="st-k">Hungry Hub</span><span class="st-v">', 1)[1].split('</div>', 1)[0]
+        self.assertIn(uri, value)
+        self.assertTrue(value.endswith('4.80</span>'))
         self.assertNotIn("Tabelog", html)

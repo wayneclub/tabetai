@@ -7,6 +7,8 @@ so ``--provider tripadvisor`` and Tripadvisor restaurant URLs resolve through
 
 from __future__ import annotations
 
+import base64
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any
@@ -544,12 +546,29 @@ def _menu_items(section: dict[str, Any], *, book: str | None, currency: str | No
     return ({"title": title, "description": description, "items": items, "sections": children}, flat)
 
 
+def _menu_value(value):
+    """Decode wrapped menu fields only when both three-character tags exist."""
+    if isinstance(value, list):
+        return [_menu_value(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _menu_value(v) for k, v in value.items()}
+    if isinstance(value, str) and len(value) >= 12:
+        try:
+            raw = base64.b64decode(value, validate=True).decode("utf-8")
+        except ValueError:
+            return value
+        match = re.fullmatch(r"[a-zA-Z0-9]{3}_(.*)_[a-zA-Z0-9]{3}", raw, re.S)
+        if match:
+            return match[1]
+    return value
+
+
 def parse_menus(payload: dict[str, Any] | None) -> dict[str, Any]:
     """Keep every Tripadvisor menu book, nested section and item."""
     data = payload if isinstance(payload, dict) else {}
     books = []
     flat: list[dict[str, Any]] = []
-    for book in ((data.get("providerMenuData") or {}).get("menu") or []):
+    for book in _menu_value((data.get("providerMenuData") or {}).get("menu") or []):
         if not isinstance(book, dict):
             continue
         title = str(book.get("title") or "").strip() or None
@@ -609,6 +628,8 @@ def _matches_meal(row: dict[str, Any], meal: str | None) -> bool:
 # Match the requested area, not just a parent city. Umeda resolves to
 # Osaka on the provider, so require district evidence on each row below.
 _GEO_IDS = {
+    "MY": {"kuala_lumpur": 298570}, "ID": {"jakarta": 294229}, "VN": {"hanoi": 293924},
+    "PH": {"manila": 298573},
     "JP": {"tokyo": 298184, "ginza": 14129573, "osaka": 298566, "umeda": 298566},
     "US": {"nyc": 60763, "la": 32655}, "TW": {"taipei": 293913}, "KR": {"seoul": 294197},
     "GB": {"london": 186338}, "AU": {"sydney": 255060}, "FR": {"paris": 187147},
@@ -616,6 +637,17 @@ _GEO_IDS = {
 }
 _GEOS = {(market, word): codes[key] for market, codes in _GEO_IDS.items()
          for word, key in aliases(market, codes).items()}
+
+
+# These cities have listings but no local holiday calendar. Keep their
+# geography scoped to discovery until calendar coverage is available.
+for _market, _area_id, _spellings in (
+    ("CA", 155019, ("Toronto", "多倫多", "多伦多", "トロント", "토론토")),
+    ("CN", 294212, ("Beijing", "北京", "北京市", "베이징")),
+    ("IT", 187791, ("Rome", "Roma", "羅馬", "罗马", "ローマ", "로마")),
+    ("ES", 187497, ("Barcelona", "巴塞隆納", "巴塞罗那", "バルセロナ", "바르셀로나")),
+):
+    _GEOS.update({(_market, name.casefold()): _area_id for name in _spellings})
 
 
 FEW_HITS = 5  # with fewer places named after a dish, the list of its cuisine is read too
@@ -632,6 +664,7 @@ def _unique_hits(batches) -> list[dict[str, Any]]:
 class TripadvisorCatalog(ReviewList):
     """Read-only ``VenueCatalog`` implementation for Tripadvisor."""
 
+    list_names_inexact = True
     search_matches_names = True  # listing names stay English; a translated page name is proved by identity()
 
     def __init__(self, *, opener=None):
@@ -820,6 +853,13 @@ class TripadvisorCatalog(ReviewList):
 
     def identity(self, row: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         """Prove a translated listing with the English name, phone and coordinates."""
+        # Name hits have only a city. A single overview supplies branch evidence
+        # without fetching reviews, menus or galleries on a secondary lookup.
+        if row.get("locationId") and row.get("name_en") and not row.get("geo"):
+            enriched = dict(row, _localize_name=client.overview_base(locale) != client.WEB_BASE)
+            _apply_overview(enriched, locale, self._opener)
+            if enriched.get("geo"):
+                return {key: enriched.get(key) for key in ("name", "name_en", "geo", "telephone", "address")}
         target = row.get("url") or row.get("locationId")
         info = self.detail(str(target), locale, max_review_pages=1, per_page=1, include_menu=False)
         return {

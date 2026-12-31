@@ -66,7 +66,8 @@ PLACES = {
         "jongno": ('종로', 'jongno', '鍾路', '钟路'),
     },
     "MY": {"kuala_lumpur": ("Kuala Lumpur", "吉隆坡", "クアラルンプール", "쿠알라룸푸르")},
-    "VN": {"ho_chi_minh_city": ("Ho Chi Minh City", "Ho Chi Minh", "Hồ Chí Minh", "Saigon", "胡志明市", "胡志明", "ホーチミン", "호찌민")},
+    "VN": {"hanoi": ("Hanoi", "Hà Nội", "河內", "河内", "ハノイ", "하노이"),
+           "ho_chi_minh_city": ("Ho Chi Minh City", "Ho Chi Minh", "Hồ Chí Minh", "Saigon", "胡志明市", "胡志明", "ホーチミン", "호찌민")},
     "ID": {"jakarta": ("Jakarta", "雅加達", "雅加达", "ジャカルタ"), "bali": ("Bali", "峇里島", "巴厘岛")},
     "PH": {"manila": ("Manila", "Metro Manila", "馬尼拉", "马尼拉", "マニラ")},
     "SG": {

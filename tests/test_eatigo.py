@@ -255,7 +255,7 @@ class EatigoAdapterTest(TestCase):
         from tabetai.presentation.muse.recommendation import _render_card
 
         uri = platform_icon_data_uri("eatigo")
-        self.assertTrue(uri and uri.startswith("data:image/png;base64,"))
+        self.assertTrue(uri and uri.startswith("data:image/webp;base64,"))
         row = {
             "rank": 1,
             "provider": "eatigo",
@@ -290,4 +290,4 @@ class EatigoAdapterTest(TestCase):
         self.assertIn("4.40", visible)
         self.assertIn("300+", visible)
         self.assertNotIn("Tabelog", visible)
-        self.assertIn("data:image/png;base64,", html)
+        self.assertIn("data:image/webp;base64,", html)

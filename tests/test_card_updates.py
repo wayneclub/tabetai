@@ -40,16 +40,20 @@ class CardUpdates(TestCase):
                                 edit_card=edit_card, write_compare=_write_compare)
 
     def test_combined_batch_and_repeated_comparison_keep_images_offline(self):
-        embed_images(self.manifest, fetch_image=lambda _: b"\xff\xd8\xffsample\xff\xd9")
+        from io import BytesIO
+        from PIL import Image
+        photo = BytesIO()
+        Image.new("RGB", (320, 180)).save(photo, "JPEG")
+        embed_images(self.manifest, fetch_image=lambda _: photo.getvalue())
         for _ in range(2):
             out = self.update()
             self.assertEqual(out["injected_ranks"], [1])
             self.assertEqual(out["translations"]["remaining_pending"], [])
             self.assertIn("Lunch", self.card.read_text())
             self.assertIn("Fresh fish.", self.card.read_text())
-            self.assertIn("data:image/jpeg", self.card.read_text())
+            self.assertIn("data:image/webp", self.card.read_text())
         result = compare(self.args, write_compare=_write_compare, fetch_image=self.offline)
-        self.assertIn("data:image/jpeg", Path(result["compare_html"]).read_text())
+        self.assertIn("data:image/webp", Path(result["compare_html"]).read_text())
         report = json.loads(self.manifest.read_text())
         self.assertEqual(len(report["media"]["cards"]), 2)
         self.assertEqual(report["pick"], result["pick"])

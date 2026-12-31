@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 
 from tabetai.domain.food_hours import restaurant_visit
 from tabetai.domain.local_calendar import destination_for
-from tabetai.domain.platforms import DEFAULT
+from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
+from tabetai.domain.venue import identity_conflict
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import (
     TEXT_SHAPE,
@@ -20,7 +21,7 @@ from tabetai.application.host.card_assist import (
     text_task,
     visible_items,
 )
-from tabetai.application.integration.combined import CARD_PHOTOS, Routed, completed, with_map_photos, with_own_photos
+from tabetai.application.integration.combined import CARD_PHOTOS, OtherSources, Routed, completed, with_map_photos, with_own_photos
 from tabetai.application.integration.records import card_data
 from tabetai.domain.signals import (
     _online_booking,
@@ -80,13 +81,19 @@ class _Reads:
     run: Run
     selection: Selection
     confirmed_days: object
+    later: bool = False
     deadline: float = 0.0  # for the partners of a country
     details: dict = field(default_factory=dict)
     partial: dict = field(default_factory=dict)
     links: dict = field(default_factory=dict)
     guest_reviews: dict = field(default_factory=dict)
 
+    def _partners(self, row, info):
+        options = {"courses": self.later, **({"preview": True} if is_preview(self.run.args, self.run.chosen) else {})}
+        return self.run.background.submit(self.run.others.matches, row, info, self.run.args.locale, **options)
+
     def start(self, emitted, later):
+        self.later = later
         run, args, catalog = self.run, self.run.args, self.run.catalog
         self.deadline = time.monotonic() + PARTNER_S
 
@@ -104,11 +111,9 @@ class _Reads:
             for r, info, *_ in emitted if info.get("_detail_deferred")
         }
         if run.others:  # overlaps the text and photos
-            options = {"courses": later, **({"preview": True} if is_preview(args, run.chosen) else {})}
             self.links = {
-                r["url"]: self.selection.links.get(r["url"])
-                or run.background.submit(run.others.matches, r, info, args.locale, **options)
-                for r, info, *_ in emitted
+                r["url"]: self.selection.links.get(r["url"]) or self._partners(r, info)
+                for r, info, *_ in emitted if not info.get("_detail_deferred")
             }
         if run.google:
             for r, info, *_ in emitted:
@@ -145,6 +150,14 @@ class _Reads:
         """The deferred menu of a chosen place. The ranking proved that it cannot change the score or the course."""
         item = self._with_detail(item)
         r, info, course, *_ = item
+        if info.get("_detail_deferred"):
+            info = {**info, "_identity_ready": True}
+            item = (r, info, course, *item[3:])
+            if self.run.google:
+                self.run.google.start(r, info)
+                self.run.google.start_union(r["url"], read=bool(self.run.assist))
+            if self.run.others:
+                self.links[r["url"]] = self._partners(r, info)
         if not info.get("_menus_deferred"):
             return item
         args, waiting = self.run.args, self.selection.menu_reads.get(r["url"])
@@ -282,6 +295,29 @@ def _with_google(google, emitted):
     ]
 
 
+def _unique_map_cards(items):
+    """Collapse late cross-catalog duplicates before assigning review and file ranks."""
+    kept, seen, additional = [], {}, {}
+    for item in items:
+        row, info = item[:2]
+        place_id = (info.get("google") or {}).get("place_id")
+        current = {**row, **info, "provider": row.get("provider") or DEFAULT, "url": row["url"]}
+        prior = seen.get(place_id)
+        if prior and prior["provider"] != current["provider"] and not identity_conflict(prior, current):
+            if current["provider"] != MAP_SOURCE:
+                link = {key: current[key] for key in ("url", "provider", "rating", "reviews", "rating_source",
+                                                       "source_rating", "source_reviews", "average_price_text",
+                                                       "address", "telephone", "hours", "access", "geo", "state",
+                                                       "official_menu_url", "budget_lunch", "budget_dinner",
+                                                       "hero_photo_urls", "menu_board_urls", "menu_photos") if current.get(key)}
+                additional.setdefault(prior["url"], []).append({**link, "proven": True})
+            continue
+        if place_id:
+            seen.setdefault(place_id, current)
+        kept.append(item)
+    return kept, additional
+
+
 def _closed_then(args, row, info):
     visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
     return bool(visit) and visit["status"] == "closed"
@@ -365,13 +401,17 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     reads.start(emitted, later)
     emitted, menus_elapsed = _in_parallel(reads.finish_menu, emitted)
 
+    additional = {}
+    if google:
+        emitted = _with_google(google, emitted)
+        if run.others and not run.chosen and not later:
+            emitted, additional = _unique_map_cards(emitted)
     items = visible_items(emitted)
     if later and reads.links:
         items.extend(reads.partner_courses())
     pending, stats, pending_path = _write_pending(args, items)
     lint = _lint_labels(args, emitted)
     if google:
-        emitted = _with_google(google, emitted)
         if args.date and not run.chosen and not run.selector:  # only the map knew that some are closed then
             emitted.sort(key=lambda item: _closed_then(args, *item[:2]))
     text = _HostText(run, candidates, selection, emitted, pending) if assist else None
@@ -404,7 +444,14 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         for idx, (row, *rest) in enumerate(emitted):
             info, gallery, days = prefetched[idx]
             found = reads.links.get(row["url"])
-            row, info = card_data(row, info, found.result() if _ready(found) else [], args, candidates.primary_name, days)
+            if _ready(found):
+                matches = found.result()
+            elif found and isinstance(run.others, OtherSources):
+                matches = run.others.ready_matches(row["url"])
+            else:
+                matches = []
+            matches = [*matches, *additional.get(row["url"], ())]
+            row, info = card_data(row, info, matches, args, candidates.primary_name, days)
             emitted[idx] = (row, *rest)
             prefetched[idx] = (info, gallery, days)
     return Cards(emitted, prefetched, summaries, preserved, stats, lint, pending_path)

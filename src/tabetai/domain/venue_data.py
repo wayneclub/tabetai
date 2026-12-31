@@ -25,6 +25,8 @@ PRIORITY = {
     "geo": CONTACT,
     "hours": HOURS,
     "closing_days": HOURS,
+    "average_price_text": BUDGET,
+    "official_menu_url": CONTACT,
     "budget_lunch": BUDGET,
     "budget_dinner": BUDGET,
 }

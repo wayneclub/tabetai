@@ -11,7 +11,7 @@ from tabetai.domain.booking_steps import to_confirm
 from tabetai.domain.destination import time_zone
 from tabetai.domain.google_place import linked_place
 from tabetai.ports.catalog import SearchQuery
-from tabetai.providers.markets import HOME, place_country, route
+from tabetai.providers.markets import HOME, covers, place_country, route
 from tabetai.providers.profiles import PROFILES, Profile
 from tabetai.providers.transport.cooldown import Cooldown, refusal
 
@@ -225,7 +225,7 @@ def directory_catalogs(market, primary, catalogs, partners):
     """Resolve extra link readers without adding live discovery slots."""
     routed = dict(catalogs)
     readers = [p.name for p in PROFILES if market in p.directory_markets]
-    if not catalogs or not readers or primary in readers:
+    if not catalogs or not readers or primary in readers or not covers(primary, market):
         return routed
     for name in readers:
         pause = Cooldown(name)

@@ -47,9 +47,11 @@ class PlanNoteTest(unittest.TestCase):
                                capture_output=True, env={**os.environ, "PYTHONHASHSEED": seed}).stdout for seed in "12"}
         self.assertEqual(len(runs), 1)
 
-    def test_heat_is_left_out_when_nothing_measures_it(self):
+    def test_heat_keeps_its_slot_when_nothing_measures_it(self):
         self.assertIn("熱度", card([self.LUNCH]))
-        self.assertNotIn("熱度", card([self.LUNCH], rating=None, reviews=None, unrated=True))
+        missing = card([self.LUNCH], rating=None, reviews=None, unrated=True)
+        self.assertIn('>熱度</span><span class="st-v">—</span>', missing)
+        self.assertIn('>平均</span><span class="st-v">—</span>', missing)
 
     def test_a_card_leads_with_a_photo_and_offers_only_real_times(self):
         def shown(days):

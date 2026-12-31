@@ -67,7 +67,7 @@ class TripadvisorHelpersTest(unittest.TestCase):
         self.assertTrue(adapter._accepts_card({"features": ["接受使用信用卡"], "feature_ids": [11780]}))
         self.assertEqual(
             tripadvisor.photo_url("https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w={width}&h={height}"),
-            "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=300&h=300",
+            "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?w=800&h=500",
         )
 
 

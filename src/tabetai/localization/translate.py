@@ -30,6 +30,8 @@ Correcting that with an ever-growing enumeration dictionary does not scale.
 """
 
 import hashlib
+import re
+import unicodedata
 import json
 import os
 from contextlib import contextmanager
@@ -197,6 +199,15 @@ def _name_in_language(name, lang):
     return not re.search(_FOREIGN_SCRIPTS, name) and not re.search(r"[A-Za-z]{3,}", name)
 
 
+def address_gloss(source, translated):
+    """A reading aid must preserve numbers, ranges and unit codes in source order."""
+    def identifiers(text):
+        return re.findall(r"[a-z]?\d+(?:[-/]\d+)*[a-z]?", unicodedata.normalize("NFKC", text).casefold())
+    if not source or not isinstance(translated, str) or not translated.strip() or source.strip() == translated.strip():
+        return None
+    return translated.strip() if identifiers(source) == identifiers(translated) else None
+
+
 def collect_pending(items, lang):
     """items: [(source, context)]. Dedup; drop seed/local hits and strings
     needing no translation. Pending entries carry the dictionary fallback
@@ -210,6 +221,13 @@ def collect_pending(items, lang):
         seen[source] = context
         if lookup(source, lang):
             cached += 1
+            continue
+        if context in ("venue_address", "venue_area", "venue_cuisine"):
+            if _name_in_language(source, lang):
+                kept["target"] += 1
+            else:
+                pending.append({"id": _key(source, lang), "source": source,
+                                "context": context, "fallback": source, "lint": []})
             continue
         if context == "venue_name" and _name_in_language(source, lang):
             kept["target"] += 1

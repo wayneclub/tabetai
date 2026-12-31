@@ -116,7 +116,7 @@ def _normalize_review(node: dict[str, Any]) -> dict[str, Any]:
     photos = []
     for item in node.get("media") or []:
         if isinstance(item, dict):
-            url = client.photo_url(item.get("thumbnail") or item.get("originalUrl"))
+            url = client.photo_url(item.get("originalUrl")) or client.photo_url(item.get("thumbnail"))
             if url:
                 photos.append(url)
     excerpt = _plain(node.get("translatedText") or node.get("body"))
@@ -285,6 +285,11 @@ class NaverCatalog:
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    def listing(self, query: SearchQuery):
+        """Use the native sign and road address for comparison with other Korean sources."""
+        from dataclasses import replace
+        return self.search(replace(query, locale="kr", pages=1))
+
     def search(self, query: SearchQuery) -> list[dict[str, Any]]:
         area = (query.area or "").strip()
         if not area:
@@ -358,10 +363,15 @@ class NaverCatalog:
         """The place page and what guests wrote. The full gallery has too many pages to read for a candidate."""
         target = str(venue.get("url") or venue.get("id") or "")
         with ThreadPoolExecutor(max_workers=1) as pool:
-            named = pool.submit(optional, lambda: client.own_name(client.restaurant_id(target), opener=self._opener), None) if locale != "kr" else None
+            named = pool.submit(optional, lambda: client.local_identity(client.restaurant_id(target), opener=self._opener), None) if locale != "kr" else None
             info = self.detail(target, locale)
-            if named and not named.exception() and (name := named.result()[0]) and name != info.get("name"):
-                info.update(name_ko=name, venue_alias=name)
+            if named and not named.exception() and (local := named.result()[0]):
+                if (name := local.get("name")) and name != info.get("name"):
+                    info.update(name_ko=name, venue_alias=name)
+                if address := _first_text(local, "roadAddress", "address"):
+                    if info.get("address") and info["address"] != address:
+                        info["address_display"] = info["address"]
+                    info["address"] = address
         photos = list_workflow.shop_photos(info) or [u for u in [info.get("photo_url") or venue.get("photo_url")] if u]
         info["hero_photo_urls"] = [client.card_photo(url) for url in photos]
         info["hero_photo_url"] = next(iter(info["hero_photo_urls"]), None)  # else the original of the list row leads

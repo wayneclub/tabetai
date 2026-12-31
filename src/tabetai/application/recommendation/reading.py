@@ -100,8 +100,8 @@ class Reader:
         with ThreadPoolExecutor(max_workers=8) as executor:
             return self.with_reviews(list(zip(rows, executor.map(self.read, rows))))
 
-    def background(self, read, *args):
-        return self._run.background.submit(read, *args)
+    def background(self, read, *args, **options):
+        return self._run.background.submit(read, *args, **options)
 
     def seat_times(self, row, info, clock):
         args = self._run.args
@@ -231,9 +231,12 @@ class Reader:
             self._start_reviews(r)
             info = self._load_page(r)
             if facts(_provider(r)).traditional_text and _lang(self._run.args) == "zh-TW":
-                # Naver writes Simplified Chinese only, and so do some addresses on inline.
+                # Preserve the source address for drivers and branch matching.
+                address = info.get("address")
                 r.update({key: in_traditional_script(r[key]) for key in ("name", "cuisine", "area_genre", "categories") if r.get(key)})
                 info = in_traditional_script(info)
+                if address:
+                    info["address"] = address
             try:
                 self._start_second(r, info.get("reviews_read"))
                 self._start_elsewhere(r, info)
@@ -357,6 +360,8 @@ class Reader:
 
         Only for the leading places: a spare is looked up when it is chosen."""
         run, url = self._run, row["url"]
+        if info.get("_detail_deferred"):
+            return
         if getattr(run, "google", None) and url not in self._dropped and self.photos_for(row):
             run.google.start(row, info)
         partners = getattr(getattr(run, "others", None), "partners", None)

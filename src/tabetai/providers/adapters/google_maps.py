@@ -148,10 +148,7 @@ class GoogleMapsCatalog:
         if key != "bubble_tea":
             places = [place for place in places if not place.get("kinds") or set(place["kinds"]) - _GOODS]
         rows = [_row({**place, **{key: at_home[place["place_id"]][key] for key in ("name", "address", "url")
-                                 if place["place_id"] in at_home}}, query.area, service) for place in places]
-        for row in rows if local else ():
-            if row["id"] not in at_home:
-                row["speaks"] = {"lang": local, "country": spoken["country"]}
+                                 if at_home.get(place["place_id"], {}).get(key)}}, query.area, service) for place in places]
         if query.genre and not query.keyword:
             for row in rows:
                 row["genre_listed"] = True
@@ -171,6 +168,9 @@ class GoogleMapsCatalog:
         if not query.sort and not query.vacancy_date:
             rows.sort(key=lambda r: (r.get("food_match") or {}).get("basis") not in
                       {"item", "section", "delivery_item", "option"})
+        for row in rows if local else ():
+            if not (at_home.get(row["id"]) or {}).get("address"):
+                row["speaks"] = {"lang": local, "country": spoken["country"]}
         return list_workflow.ranked(rows, query)[:query.limit]
 
     def listing(self, query: SearchQuery) -> list[dict]:
@@ -209,7 +209,8 @@ class GoogleMapsCatalog:
         wait([page, said, *([door] if door else [])], timeout=EXTRAS_S)
         pool.shutdown(wait=False, cancel_futures=True)
         facts, found = ((job.result()[0] if job.done() and not job.cancelled() else None) or {} for job in (page, said))
-        if door and door.done() and not door.exception() and (there := door.result()[0]):
+        if (door and door.done() and not door.cancelled() and not door.exception()
+                and (there := door.result()[0]) and there.get("place_id") == info["id"]):
             info["address"] = there.get("address") or info.get("address")
             if there.get("name") and there["name"] != info["name"]:
                 info["venue_alias"] = there["name"]

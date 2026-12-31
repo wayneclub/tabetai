@@ -9,7 +9,7 @@ from tabetai.localization.i18n import _food_label, _lang, _t, _translate_text, _
 from tabetai.localization.kinds import kinds_text
 from tabetai.localization.translate import place_label
 from tabetai.presentation.muse.assets import CARD_CSS, render_template
-from tabetai.presentation.muse.common import _esc, market_currency, price_label, venue_title
+from tabetai.presentation.muse.common import _esc, address_html, market_currency, price_label, venue_title
 
 _SLOTS = {"breakfast": "trip_breakfast", "lunch": "picker_lunch", "snack": "trip_snack", "dinner": "picker_dinner", "late": "trip_late"}
 _SEATS = {"open": "trip_seat_open", "none_listed": "trip_seat_none", "not_checked": "time_tbc", "no_online_booking": "no_online_booking",
@@ -68,11 +68,13 @@ def _meal(args, stop):
     if stop.get("diet_found"):
         marks += _pill(_found(args, stop["diet_found"]), warn=True)
     meta = _meta(args, stop)
+    address = address_html(args, stop.get("address"), maps_link(stop), copy=False)
     backups = "".join(f'<li>{_link(b)} <span>{_esc(" · ".join(filter(None, (f"★ {b["rating"]}" if b.get("rating") else "", b["time"]))))}</span></li>'
                       for b in stop["backups"])
     return (f'<div class="tstop tmeal"><div class="ttime">{_esc(stop["time"])}</div><div class="twhat">'
             f'<div class="tslot">{_esc(_t(args, _SLOTS[stop["slot"]]))}</div><div class="tname">{_link(stop, args)}</div>'
             + (f'<div class="meta">{meta}</div>' if meta else "") + f'<div class="pills">{marks}</div>'
+            + (f'<details class="tback"><summary>{_esc(_t(args, "address"))}</summary>{address}</details>' if address else "")
             + (f'<details class="tback"><summary>{_esc(_t(args, "trip_backup"))} {len(stop["backups"])}</summary><ul>{backups}</ul></details>'
                if backups else "") + "</div></div>")
 

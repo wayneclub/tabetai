@@ -66,10 +66,10 @@ class PlatformFactsTest(TestCase):
 
     def test_an_installed_package_carries_every_logo(self):
         from tabetai.presentation.muse.assets import platform_icon_data_uri
-        logos = {p.stem for p in (PACKAGE / "presentation/muse/platforms").glob("*.png")}
+        logos = {p.stem for p in (PACKAGE / "presentation/muse/platforms").glob("*.webp")}
         self.assertEqual(logos, {name for name, rule in PLATFORMS.items() if rule.logo_bg})
         for name in logos:
-            self.assertTrue(platform_icon_data_uri(name).startswith("data:image/png;base64,"))
+            self.assertTrue(platform_icon_data_uri(name).startswith("data:image/webp;base64,"))
 
     def test_directory_readers_do_not_change_live_slots_or_bypass_pauses(self):
         live = {"kakao": object()}

@@ -112,6 +112,17 @@ class NaverHelpersTest(unittest.TestCase):
 
 
 class NaverCatalogTest(unittest.TestCase):
+    def test_local_name_and_road_address_share_one_request(self):
+        catalog = adapter.NaverCatalog()
+        base = {"name": "식당", "roadAddress": "서울 1-2 3층", "address": "Lot"}
+        with patch.object(naver, "gql_many", return_value=[{"business": {"base": base}}]) as query, \
+             patch.object(catalog, "detail", return_value={"name": "Shop", "address": "Seoul 1-2 3F"}):
+            info = catalog.enrich_shortlist({"url": SAMPLE_URL})
+        query.assert_called_once()
+        self.assertIn("roadAddress", query.call_args.args[0][0][1])
+        self.assertEqual((info["name_ko"], info["address"], info["address_display"]),
+                         ("식당", "서울 1-2 3층", "Seoul 1-2 3F"))
+
     def test_search_uses_visitor_rating_and_count(self):
         rows = adapter.NaverCatalog(opener=_fake_opener()).search(
             SearchQuery(area="Seongsu", genre="ramen", locale="en", min_rating=4.0)

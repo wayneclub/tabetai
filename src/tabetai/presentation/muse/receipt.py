@@ -9,7 +9,7 @@ from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, country_maps, facts
 from tabetai.domain.booking_points import points
 from tabetai.localization.i18n import _t
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
-from tabetai.presentation.muse.common import COPY_SCRIPT, _esc, _tel_html, copy_button, icon, share_button, venue_title
+from tabetai.presentation.muse.common import COPY_SCRIPT, _beside, address_html, _esc, _tel_html, copy_button, icon, share_button, venue_title
 
 
 # ---------- booking receipt card (fixed template; never hand-write it) ----------
@@ -88,10 +88,6 @@ def _row(args, mark, key, value, kind="", *, wrap="break-word"):
         f'<b class="rval {kind}" style="flex:1 1 auto;min-width:0;text-align:left;line-height:1.45;overflow-wrap:anywhere;word-break:{wrap}">'
         + value.replace("\n", "<br>") + "</b></div>"
     )
-
-
-def _beside(value, button):
-    return f'<span style="display:flex;align-items:flex-start;gap:8px"><span style="min-width:0">{value}</span>{button}</span>'
 
 
 def _changed(old, new, between):
@@ -201,9 +197,7 @@ def render_success_card(args, b, labels=None):
             _row(args, "clock", "dining_time", text("dining_duration")),
         ],
         [
-            _row(args, "pin", "address", _beside(
-                f'<a href="{_esc(maps_url)}" target="_blank" rel="noopener">{_esc(address)}</a>',
-                copy_button(args, address, _t(args, "address"))) if address else ""),
+            _row(args, "pin", "address", address_html(args, address, maps_url, display=b.get("address_display"))),
             _row(args, "phone", "phone", _beside(_tel_html(phone), copy_button(args, phone, _t(args, "phone"))) if phone else ""),
         ],
     ]
@@ -226,9 +220,11 @@ def _from_summary(b, path):
         return
     place = row.get("place") or {}
     for key, value in (("photo_url", row.get("hero_photo_url")), ("rating", row.get("rating")), ("market", row.get("market")),
-                       ("address", place.get("address")), ("phone", place.get("telephone") or place.get("phone"))):
+                       ("address", row.get("address") or place.get("address")), ("phone", place.get("telephone") or place.get("phone"))):
         if value and not b.get(key):
             b[key] = value
+    if b.get("address") == row.get("address") and row.get("address_display"):
+        b["address_display"] = row["address_display"]
 
 
 def success_card(args, owner=None, labels=None):

@@ -5,7 +5,7 @@ from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.awards import held, joined
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.signals import _raw_info, _veg_info
-from tabetai.domain.values import utc_now_iso
+from tabetai.domain.values import restaurant_photos, utc_now_iso
 from tabetai.domain.venue import identity_conflict
 from tabetai.domain.venue_data import MAINTAINED, combine, deadline_state, seats
 
@@ -120,6 +120,24 @@ def card_data(row, info, matched, args, primary, availability):
     for key in ("address", "telephone", "access", "geo"):
         if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
             display[key] = data["facts"][key]["value"]
+    # Only project facts from the exact page that survived the branch and state checks.
+    average = data["facts"].get("average_price_text")
+    if average and not row.get("average_price_text") and not row.get("avg_price_jpy") and not display.get("average_price_text"):
+        display.update(average_price_text=average["value"], average_provider=average["provider"])
+    for key in ("hours", "official_menu_url", "budget_lunch", "budget_dinner"):
+        if key in data["facts"] and not display.get(key) and not row.get(key):
+            display[key] = data["facts"][key]["value"]
+    accepted = {(link["provider"], link["url"]) for link in links}
+    for other in extra:
+        if (other["provider"], other["url"]) not in accepted:
+            continue
+        if not display.get("hours") and not row.get("hours") and other.get("hours"):
+            display["hours"] = other["hours"]
+        # A match from a list has only its cover.
+        if len(restaurant_photos(display, row.get("photo_url"))) < 5:
+            photos = restaurant_photos(other)[:5]
+            if photos:
+                display["additional_photo_urls"] = [*(display.get("additional_photo_urls") or []), *photos]
     # The caller already verified these matches. Keep branch vetoes even for supplied links.
     display["honours"] = joined(held(row, info), *(held(m) for m in matched if not identity_conflict(source, m)))
     return {**row, "also_on": links, "venue": data}, display

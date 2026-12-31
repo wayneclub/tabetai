@@ -344,7 +344,7 @@ class RegionalTest(TestCase):
         chosen, remap = combined_choice(items, 2, intent, Host(), args, "zh-TW")
         pending, _ = collect_pending(visible_items(chosen), "zh-TW")
         result = remap(text_request(chosen, pending, "zh-TW"))
-        self.assertEqual(result["translations"], {"1": "Example 2", "2": "試作献立丙", "3": "Example 0", "4": "first"})
+        self.assertEqual(result["translations"], {"1": "Example 2", "2": "Sushi", "3": "試作献立丙", "4": "Example 0", "5": "first"})
 
 
 class OpenSearchTest(TestCase):

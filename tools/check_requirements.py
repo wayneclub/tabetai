@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCAN_DIRS = ("src", "integrations")
 # Import name -> distribution name, where they differ beyond _/- spelling.
-DIST_NAMES = {"curl_cffi": "curl-cffi"}
+DIST_NAMES = {"curl_cffi": "curl-cffi", "PIL": "pillow"}
 
 
 def imported_top_levels():

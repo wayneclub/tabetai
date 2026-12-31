@@ -7,6 +7,7 @@ This adapter exposes Kakao Map through Tabetai's ``VenueCatalog`` interface so
 
 from __future__ import annotations
 
+import re
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -208,11 +209,15 @@ def _normalize_list_row(row: dict[str, Any], area: str | None = None) -> dict[st
     ident = str(row.get("id") or "")
     category = row.get("category") if isinstance(row.get("category"), str) else None
     photo = client.photo_url(row.get("photo_url"))
+    # A search label can lead with a station recommendation, e.g. 봉천역맛집.
+    # Keep the listing intact and require independent branch evidence for the alias.
+    sign = re.fullmatch(r"[가-힣]{2,12}역맛집\s+(.+)", row.get("name") or "")
     return {
         "provider": "kakao",
         "provider_id": f"kakao:{ident}" if ident else None,
         "id": ident or None,
         "name": row.get("name"),
+        **({"name_ko": sign[1]} if sign else {}),
         "url": client.restaurant_url(ident),
         "rating": client.parse_rating(row.get("rating")),
         "reviews": client.parse_count(row.get("reviews")),

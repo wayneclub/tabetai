@@ -43,6 +43,17 @@ class MoneyTest(TestCase):
         self.assertNotIn("SGD 50", card)
 
 
+class AddressTest(TestCase):
+    def test_source_address_is_visible_and_copied_before_optional_gloss(self):
+        for provider in ("tabelog", "tripadvisor", "naver"):
+            row = {"name": "Shop", "url": "https://shop.example/", "provider": provider, "address": "Listing"}
+            info = {"address": "서울 2-3 & 4F"}
+            card = _render_card(1, row, info, None, ARGS, "", None, [])
+            self.assertIn('data-copy="서울 2-3 &amp; 4F"', card)
+            self.assertIn(">서울 2-3 &amp; 4F</a>", card)
+            self.assertIn((info["address"], "venue_address"), visible_items([(row, info, None)]))
+
+
 class TitleTest(TestCase):
     def test_the_venue_name_is_asked_for_translation(self):
         items = visible_items([({"name": "Sample House"}, {}, None)])

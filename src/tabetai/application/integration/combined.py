@@ -6,11 +6,13 @@ restaurants to the choice. Later ones only add booking pages to
 restaurants already chosen. ``Routed`` sends each detail read to its provider.
 """
 
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Condition, Event, Lock, Thread
 from copy import deepcopy
 
+from tabetai.ports.catalog import SearchQuery
 from tabetai.domain.closing_dates import shut_by_name
 from tabetai.domain.platforms import LISTING_LINKS, MAP_SOURCE, ORDERED_READS, facts
 from tabetai.application.integration.venue_lookup import confirmed_match
@@ -18,6 +20,11 @@ from tabetai.application.search.discovery import meal_window
 from tabetai.domain.google_place import card_size
 from tabetai.domain.values import restaurant_photos, utc_now_iso
 from tabetai.domain.venue import SAME_BLOCK_M, can_prove_same_place, distance_m, identity_conflict, same_place
+
+def lookup_keyword(place):
+    name = place.get("name_ko") or place.get("venue_alias") or place["name"]
+    return re.sub(r"^restaurant\s+(?=\w+\s+\w+)", "", name, flags=re.I)
+
 
 ROW_READS = {
     "enrich_shortlist",
@@ -48,7 +55,7 @@ def _state(error):
     return {401: "refused", 403: "refused", 429: "paused"}.get(status, "failed")
 
 
-IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address",
+IDENTITY = ("name", "geo", "telephone", "branch", "floor", "ward", "venue_alias", "name_ja", "address", "address_ko",
             "provider", "market", "namespace", "id", "name_ko", "name_zh", "name_en", "name_th", "name_fr")
 
 
@@ -117,11 +124,15 @@ def distinct(items, *, prefer=None, shown=()):
 
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
-                 page_gap=PAGE_GAP_S, partners=None, primary=None, page_cap=MOST_PAGES, cancel=None, shared=None):
+                 page_gap=PAGE_GAP_S, partners=None, primary=None, primary_catalog=None, page_cap=MOST_PAGES, cancel=None, shared=None):
         if not 1 <= page_cap <= MOST_PAGES:
             raise ValueError("Invalid discovery page budget")
         catalogs = dict(catalogs)
         self._cancel = cancel or Event()
+        self._query = query
+        self._named = {}
+        self._confirmed = {}
+        self._primary_lookup = {primary: primary_catalog} if primary_catalog is not None else {}
         self._shared = shared
         self._cap = page_cap
         if primary in catalogs or set(catalogs).intersection(states or {}):
@@ -484,13 +495,75 @@ class OtherSources:
             return self._list_matches(row, place, locale, courses, partners if quick else self.partners, quick)
 
         if not partners:
-            return listed()
-        if self._market in ("US", "KR") and self._catalogs:
+            matches = listed()
+        elif self._market in ("US", "KR") and self._catalogs:
             with ThreadPoolExecutor(max_workers=1) as executor:
                 local = executor.submit(listed)
                 pages = self._partner_pages(row, info, place, locale, partners)
-                return local.result() + pages
-        return listed() + self._partner_pages(row, info, place, locale, partners)
+                matches = local.result() + pages
+        else:
+            matches = listed() + self._partner_pages(row, info, place, locale, partners)
+        if quick or courses or not row.get("url"):
+            return matches
+        with self._changed:
+            self._confirmed[row["url"]] = matches
+        return matches + self._named_match(row, place, {m["provider"] for m in matches})
+
+    def ready_matches(self, url):
+        """A slow optional catalog must not hide another source that already matched."""
+        with self._changed:
+            ready = list(self._confirmed.get(url, ()))
+            seen = {m["provider"] for m in ready}
+            ready.extend(m for key, m in self._named.get(url, {}).items() if m and key not in seen)
+            return deepcopy(ready)
+
+    def _named_match(self, row, place, matched=()):
+        """Check missing catalogs independently, including the primary on a secondary card."""
+        if (not row.get("url") or not can_prove_same_place(place) or not place.get("name")
+                or self._cancel.is_set() or not isinstance(self._query, SearchQuery)):
+            return []
+        states = self.report()
+        sources = {**self._catalogs, **self._primary_lookup}
+        skip = {row.get("provider"), *matched}
+        eligible = sorted((key for key in sources if key not in skip and facts(key).name_lookup_priority
+                           and states.get(key, "ok" if key in self._primary_lookup else "") in ("ok", "shared")),
+                          key=lambda key: facts(key).name_lookup_priority)
+        if not eligible:
+            return []
+        with self._changed:
+            if row["url"] not in self._named and len(self._named) >= 5:
+                return []
+            cache = self._named.setdefault(row["url"], {})
+            pending = [key for key in eligible if key not in cache]
+            cache.update(dict.fromkeys(pending))
+
+        def check(key):
+            if self._cancel.is_set() or self.report().get(key) in ("refused", "paused"):
+                return
+            source = sources[key]
+            query = SearchQuery(area=self._query.area, market=self._market, destination=self._query.destination,
+                                keyword=lookup_keyword(place),
+                                locale={"KR": "kr", "CN": "tw", "TH": "th"}.get(self._market, "en"), limit=8)
+            try:
+                candidates = (item for item in source.listing(query) if item.get("url")
+                              and item.get("market", self._market) == self._market
+                              and item.get("provider", key) == key)
+                match = confirmed_match(place, candidates, source, query.locale, identity_limit=1)
+            except Exception as error:
+                self.note(key, error, "named_match")
+                return
+            self.operation(key, "named_match", "ok" if match else "unverified")
+            if match and match.get("url"):
+                with self._changed:
+                    cache[key] = {**match, "provider": key}
+
+        if len(pending) == 1:
+            check(pending[0])
+        elif pending:
+            with ThreadPoolExecutor(max_workers=min(3, len(pending))) as pool:
+                list(pool.map(check, pending))
+        with self._changed:
+            return [deepcopy(cache[key]) for key in eligible if cache.get(key)]
 
     def _list_matches(self, row, place, locale, courses, partners, quick):
         matches = []
@@ -604,6 +677,8 @@ def completed(info, pages):
     for page in pages:
         if not page.get("proven"):
             continue
+        if not info.get("average_price_text") and page.get("average_price_text") and page.get("provider"):
+            info.update(average_price_text=page["average_price_text"], average_provider=page["provider"])
         for key in ("price_text", "official_menu_url", "telephone", "hours", "address"):
             if page.get(key) and not info.get(key):
                 info[key] = page[key]
@@ -647,6 +722,9 @@ def with_map_photos(info, row, found):
     platforms = info.get("platform_photos")
     if platforms is None:
         platforms = restaurant_photos(info, row.get("photo_url"))
+    else:
+        platforms = restaurant_photos({**info, "hero_photo_url": None, "hero_photo_urls": platforms,
+                                       "additional_photo_urls": [], "photo_url": None, "cover_urls": []})
     if not found or len(platforms) >= CARD_PHOTOS:
         return info
     # The place's own page may have been read before its album.
@@ -657,6 +735,8 @@ def with_map_photos(info, row, found):
     if not more:
         return info
     shown = restaurant_photos({"hero_photo_urls": [*platforms, *more]})[:CARD_PHOTOS]
+    if not shown:
+        return info
     return {**info, "hero_photo_url": shown[0], "hero_photo_urls": shown, "additional_photo_urls": [], "platform_photos": platforms}
 
 

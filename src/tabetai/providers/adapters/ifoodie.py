@@ -95,6 +95,7 @@ def _normalize_row(row: dict[str, Any]) -> dict[str, Any]:
         "rating": _rating(row),
         "reviews": _reviews(row),
         "price_range": _price(row),
+        "average_price_text": _price(row),
         "categories": [item for item in (row.get("categories") or []) if isinstance(item, str)],
         "address": row.get("address") if isinstance(row.get("address"), str) else None,
         "telephone": row.get("phone") if isinstance(row.get("phone"), str) and row.get("phone") else None,

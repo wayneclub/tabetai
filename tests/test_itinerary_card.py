@@ -42,6 +42,13 @@ class ItineraryCardTests(unittest.TestCase):
             result = render_itinerary(Namespace(lang=lang, out_dir=directory), plan)
             return result, [Path(card).read_text(encoding="utf-8") for card in result["cards"]]
 
+    def test_meal_address_opens_without_script(self):
+        day = dict(PLAN["days"][0], stops=[dict(DINNER, address="架空町 2F & 3F")])
+        _, cards = self.render(plan=dict(PLAN, days=[day]))
+        self.assertIn("架空町 2F &amp; 3F</a></details>", cards[0])
+        self.assertIn("maps.google.com/?q=", cards[0])
+        self.assertNotIn("<script", cards[0])
+
     def test_every_language_says_everything_without_a_raw_code_or_field(self):
         for lang in I18N:
             result, cards = self.render(lang)

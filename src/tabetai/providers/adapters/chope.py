@@ -188,6 +188,7 @@ def _normalize_detail(
         "geo": geo,
         "hours": parsed.get("hours"),
         "photo_url": cover,
+        "hero_photo_urls": photos[:5],
         "reviews_recent": [r for r in recent_reviews if r.get("excerpt")],
     }
     if include_photos:

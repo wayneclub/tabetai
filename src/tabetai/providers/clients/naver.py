@@ -101,7 +101,7 @@ DETAIL_QUERY = """query getDetail($id: String!, $deviceType: String) {
 }"""
 
 NAME_QUERY = """query getDetail($id: String!, $deviceType: String) {
-  business: placeDetail(input: { id: $id, isNx: false, deviceType: $deviceType }) { base { id name } }
+  business: placeDetail(input: { id: $id, isNx: false, deviceType: $deviceType }) { base { id name roadAddress address } }
 }"""
 
 REVIEWS_QUERY = """query getVisitorReviews($input: VisitorReviewsInput) {
@@ -391,10 +391,10 @@ def restaurant(ident: str, *, locale: str = "tw", opener: Callable | None = None
     return business
 
 
-def own_name(ident: str, *, opener: Callable | None = None) -> str | None:
+def local_identity(ident: str, *, opener: Callable | None = None) -> dict:
     """The name on the door. A page read in another language gives a translation, which nobody else lists."""
     data = gql_many([("getDetail", NAME_QUERY, {"id": ident, "deviceType": "mobile"})], locale="kr", opener=opener, together=True)[0]
-    return ((data.get("business") or {}).get("base") or {}).get("name")
+    return (data.get("business") or {}).get("base") or {}
 
 
 def restaurants(idents: list[str], *, locale: str = "tw", opener: Callable | None = None) -> dict[str, dict[str, Any]]:

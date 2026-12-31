@@ -198,7 +198,7 @@ def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
     for item in data.get("menuImageList") or []:
         url = None
         if isinstance(item, dict):
-            url = item.get("imageUrl") or item.get("thumbUrl") or item.get("imgUrl")
+            url = item.get("imageUrl") or item.get("imgUrl") or item.get("thumbUrl")
         else:
             url = item
         cleaned = client.photo_url(url)
@@ -295,10 +295,12 @@ def _detail_row(detail: dict[str, Any]) -> dict[str, Any]:
         "reviews": client.parse_count(meta.get("reviewCount")),
         "categories": [category] if category else [],
         "cuisine": category,
-        "address": detail.get("shopAddress") or detail.get("shopAddressEn") or detail.get("shopAddressKo"),
+        "address": detail.get("shopAddressKo") or detail.get("shopAddress") or detail.get("shopAddressEn"),
         "telephone": detail.get("shopPhone"),
         "geo": _geo(detail),
         "photo_url": photos[0] if photos else None,
+        # Two manager originals can already require 6 MiB. Keep the rest in the gallery.
+        "hero_photo_urls": [u for u in photos if "/shop/manager/images/" in u][:2],
         "photos": photos,
         "hours": _hours(detail),
         "price_text": _price_text(detail),

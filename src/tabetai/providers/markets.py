@@ -24,7 +24,7 @@ _WORLD = {
 }
 _ROUTES = {
     **{market: {**_WORLD, "discover": Route(("google_maps", "tripadvisor"))}
-       for market in ("GB", "AU", "FR")},
+       for market in ("GB", "AU", "FR", "CA", "CN", "IT", "ES")},
     "SG": {**_WORLD, "discover": Route(("google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},
     # Wongnai is the restaurant catalog people in Thailand actually open.
     "TH": {**_WORLD, "discover": Route(("wongnai", "google_maps", "tripadvisor", "eatigo", "hungry_hub", "chope", "grab_dineout")), "name": Route(("wongnai", "google_maps", "eatigo", "hungry_hub", "chope", "grab_dineout"))},

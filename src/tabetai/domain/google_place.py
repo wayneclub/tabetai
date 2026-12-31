@@ -11,6 +11,7 @@ from tabetai.domain.venue import (
     _address_parts,
     _parts,
     distance_m,
+    identity_conflict,
     names,
     phone_number,
     proven_by_contact,
@@ -133,9 +134,10 @@ def match_place(row, candidates):
     # "Dusit Gallery - Dusit Thani Kyoto": Google adds the hotel after a dash.
     rows = [{**c, "geo": {"lat": c["lat"], "lng": c["lng"]},
              **({"venue_alias": c["name"].split(" - ")[0]} if " - " in (c.get("name") or "") else {})} for c in candidates]
-    proven = [c for c, r in zip(candidates, rows) if same_place(row, r) is True or proven_by_contact(row, r)
+    proven = [c for c, r in zip(candidates, rows) if not identity_conflict(row, r) and (
+              same_place(row, r) is True or proven_by_contact(row, r)
               or _same_but_for_the_floor(row, r) or _same_numbered_shop(row, r) or _same_room(row, r)
-              or _same_line(row, r)]
+              or _same_line(row, r))]
     if len(proven) > 1:
         # Sister shops share a door. Only the phone tells them apart.
         proven = [c for c in proven if same_phone(row.get("telephone"), c.get("telephone"))] or proven

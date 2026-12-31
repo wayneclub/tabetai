@@ -19,11 +19,24 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4
 
 
 class CardPhotoTest(unittest.TestCase):
-    def test_only_the_main_photo_is_large(self):
+    def test_tripadvisor_uses_full_width_then_recovers_a_missing_derivative(self):
+        from tabetai.domain.values import photo_link
+        base = "https://dynamic-media-cdn.tripadvisor.com/media/photo.jpg?"
+        hero = base + "w=800&h=500&s=1"
+        self.assertEqual(photo_link(hero), base + "w=1600&h=1000&s=1")
+        fetch = Mock(side_effect=[OSError(), PNG])
+        with tempfile.TemporaryDirectory() as folder:
+            card = Path(folder) / "card.html"
+            card.write_text(f'<img src="{hero}">')
+            media.inline_files(Path(folder), [card], fetch_image=fetch)
+            self.assertIn("data:image/webp", card.read_text())
+            self.assertEqual([call.args[0] for call in fetch.call_args_list],
+                             [hero, base + "w=300&h=300&s=1"])
+
+    def test_all_full_width_slides_keep_the_source_size(self):
         base = "https://tblg.k-img.com/restaurant/images/Rvw/1/{}_{}aaaaaaaaaaaaaaaa.jpg"
         info = {"hero_photo_urls": [base.format("640x640_rect", i) for i in range(6)]}
-        self.assertEqual(card_photos(info), [base.format("640x640_rect", 0)]
-                         + [base.format("320x320_rect", i) for i in range(1, 5)])
+        self.assertEqual(card_photos(info), info["hero_photo_urls"][:5])
         other = {"hero_photo_urls": ["https://example.com/a.jpg", "https://example.com/640x640_rect_b.jpg"]}
         self.assertEqual(card_photos(other), other["hero_photo_urls"])
 
@@ -39,7 +52,7 @@ class InlineMediaTest(unittest.TestCase):
                 store.prefetch([url, url])
                 media.embed_images(summary, fetch_image=fetch, store=store)
             fetch.assert_called_once_with(url)
-            self.assertIn('src="data:image/png;base64,', card.read_text())
+            self.assertIn('src="data:image/webp;base64,', card.read_text())
 
     def test_photos_of_places_not_chosen_never_use_up_the_room_of_a_card(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,7 +84,7 @@ class InlineMediaTest(unittest.TestCase):
             self.assertEqual(result["unique_images"], 2)
             for path in (card, compare):
                 html = path.read_text()
-                self.assertIn('src="data:image/png;base64,', html)
+                self.assertIn('src="data:image/webp;base64,', html)
                 self.assertNotIn('src="https:', html)
                 self.assertNotIn("onerror", html)
             self.assertNotIn("base64", summary.read_text())
@@ -80,7 +93,7 @@ class InlineMediaTest(unittest.TestCase):
             # Regenerating compare must reuse downloaded bytes on the final pass.
             compare.write_text(f'<img src="{urls[0]}">')
             media.embed_images(summary, fetch_image=Mock(side_effect=AssertionError("download repeated")))
-            self.assertIn('src="data:image/png;base64,', compare.read_text())
+            self.assertIn('src="data:image/webp;base64,', compare.read_text())
 
     def test_background_photos_are_embedded_and_keep_the_hero_link(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -102,7 +115,7 @@ class InlineMediaTest(unittest.TestCase):
             card.write_text(page(good, bad))
             self.assertEqual(media.embed_images(summary, fetch_image=fetch)["cards"][0]["embedded"], 1)
             document = card.read_text()
-            self.assertIn("background-image:url('data:image/png;base64,", document)
+            self.assertIn("background-image:url('data:image/webp;base64,", document)
             self.assertIn(f'<a href="{good}" aria-label="photo"></a>', document)
             self.assertNotIn(bad, document)
 
@@ -111,7 +124,28 @@ class InlineMediaTest(unittest.TestCase):
             document = card.read_text()
             self.assertIn("background-image:none", document)
             self.assertIn("<b>#1</b>", document)
-            self.assertEqual(document.count("data:image/png"), 1)
+            self.assertEqual(document.count("data:image/webp"), 1)
+
+    def test_muse_default_keeps_multiple_slides_across_providers(self):
+        from argparse import Namespace
+        import shlex
+        from tabetai.presentation.muse.recommendation import _render_card
+
+        skill = Path(__file__).resolve().parents[1] / "integrations/muse/SKILL.md"
+        command = shlex.split(next(line for line in skill.read_text().splitlines() if " recommend --detach" in line))
+        limit = int(command[command.index("--photos") + 1])
+        args = Namespace(lang="en", date=None, time=None, people=None, budget=None)
+        urls = [f"https://tblg.k-img.com/640x640_rect_{i}.png" for i in range(5)]
+        from tabetai.domain.platforms import PLATFORMS
+        for provider in PLATFORMS:
+            with self.subTest(provider=provider), tempfile.TemporaryDirectory() as tmp:
+                row = {"name": "Shop", "url": "https://shop.example/", "provider": provider}
+                card = Path(tmp) / "card.html"
+                card.write_text(_render_card(1, row, {"hero_photo_urls": urls}, None, args, ""))
+                fetch = Mock(return_value=PNG)
+                media.inline_files(Path(tmp), [card], photos=limit, fetch_image=fetch)
+                self.assertCountEqual([call.args[0] for call in fetch.call_args_list], urls)
+                self.assertEqual(card.read_text().count('aria-label="photo '), 5)
 
     def test_every_slide_of_a_real_card_is_embedded_or_removed(self):
         from argparse import Namespace
@@ -135,7 +169,7 @@ class InlineMediaTest(unittest.TestCase):
     def test_embedded_logos_count_towards_the_card_size(self):
         with tempfile.TemporaryDirectory() as tmp:
             card = Path(tmp) / "card.html"
-            logo = "data:image/png;base64," + "A" * media.MAX_CARD_BYTES
+            logo = "data:image/webp;base64," + "A" * media.MAX_CARD_BYTES
             card.write_text(f"<span style=\"background-image:url('{logo}')\"></span>"
                             "<div role=\"img\" style=\"background-image:url('https://tblg.k-img.com/a.png')\"></div>")
             report = media.inline_files(Path(tmp), [card], fetch_image=Mock(return_value=PNG))["cards"][0]
@@ -160,13 +194,13 @@ class InlineMediaTest(unittest.TestCase):
                     return files[url]
                 result = media.embed_images(summary, fetch_image=fetch, photos=1)
                 self.assertEqual(result["cards"][0]["embedded"], embedded)
-                self.assertEqual(card.read_text().count("data:image/png"), embedded)
+                self.assertEqual(card.read_text().count("data:image/webp"), embedded)
 
     def test_the_only_photo_is_asked_for_once_more(self):
         with tempfile.TemporaryDirectory() as tmp:
             summary, card, _ = self.make_summary(Path(tmp), ["https://tblg.k-img.com/1"])
             media.embed_images(summary, fetch_image=Mock(side_effect=[OSError("timeout"), PNG]), photos=1)
-            self.assertEqual(card.read_text().count("data:image/png"), 1)
+            self.assertEqual(card.read_text().count("data:image/webp"), 1)
 
     def test_download_count_and_html_size_are_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,7 +218,8 @@ class InlineMediaTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             summary, card, _ = self.make_summary(Path(tmp), [f"https://tblg.k-img.com/{i}.jpg" for i in range(5)])
             card.write_text("<p>" + "m" * 200_000 + "</p>" + card.read_text())
-            result = media.embed_images(summary, fetch_image=Mock(return_value=jpeg))
+            with patch.object(media, "card_webp", return_value=b"RIFF0000WEBPVP8L" + b"x" * 200_000):
+                result = media.embed_images(summary, fetch_image=Mock(return_value=jpeg))
             self.assertLess(card.stat().st_size, 1_000_000)
             self.assertEqual(result["cards"][0]["embedded"], 2)
             self.assertEqual(result["cards"][0]["omitted"], 3)
@@ -234,3 +269,49 @@ class InlineMediaTest(unittest.TestCase):
             self.assertEqual(result["failed_images"], 1)
             self.assertNotIn("<img", card.read_text())
             self.assertNotIn("<img", compare.read_text())
+
+
+class LosslessCardTest(unittest.TestCase):
+    def test_distinct_photos_encode_together_and_reuse_the_cache(self):
+        from io import BytesIO
+        from threading import Barrier
+        from PIL import Image
+        from tabetai.application.host.card_image import card_webp
+
+        gate = Barrier(2, timeout=5)
+        def encode(data, **options):
+            gate.wait()
+            return card_webp(data, **options)
+
+        def fetch(url):
+            buf = BytesIO()
+            Image.new("RGB", (10, 10), url.rsplit("/", 1)[1]).save(buf, "PNG")
+            return buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "card.html"
+            original = '<img src="https://example.org/red"><img src="https://example.org/blue">'
+            path.write_text(original)
+            with patch.object(media, "card_webp", side_effect=encode) as encoder:
+                media.inline_files(root, [path], fetch_image=fetch)
+                self.assertEqual(encoder.call_count, 2)
+                encoded = path.read_text()
+                for piece, color in zip(encoded.split("base64,")[1:], [(255, 0, 0), (0, 0, 255)], strict=True):
+                    payload = base64.b64decode(piece.split('"')[0])
+                    self.assertEqual(payload[12:16], b"VP8L")
+                    with Image.open(BytesIO(payload)) as decoded:
+                        self.assertEqual(decoded.getpixel((0, 0)), color)
+                path.write_text(original)
+                media.inline_files(root, [path], fetch_image=Mock(side_effect=AssertionError("repeat")))
+                self.assertEqual(path.read_text(), encoded)
+                self.assertEqual(encoder.call_count, 2)
+
+    def test_camera_trailer_is_removed_before_embedding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            path = folder / "card.html"
+            path.write_text('<img src="https://ugc-images.catchtable.co.kr/shop/manager/images/x">')
+            media.inline_files(folder, [path], fetch_image=lambda _: PNG + b"extra metadata" + b"SEFT")
+            self.assertIn("data:image/webp", path.read_text())
+            self.assertEqual(next((folder / "_media").glob("*.img")).read_bytes(), PNG)

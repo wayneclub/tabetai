@@ -499,6 +499,21 @@ class Beside(unittest.TestCase):
         google.settle(["u"], 5)
         return google.of("u")
 
+    def test_every_non_map_provider_can_join_the_same_branch(self):
+        from tabetai.domain.platforms import MAP_SOURCE, PLATFORMS
+
+        google = GoogleFacts(lambda *_: [MAIN], lambda _: [])
+        self.addCleanup(google.stop)
+        providers = set(PLATFORMS) - {MAP_SOURCE}
+        for provider in providers:
+            row = {"url": provider, "name": MAIN["name"], "provider": provider}
+            google.start(row, saved(MAIN)["place"])
+        google.settle(providers, 5)
+        for provider in providers:
+            with self.subTest(provider=provider):
+                found = google.of(provider)
+                self.assertEqual((found["place_id"], found["address"]), (MAIN["place_id"], MAIN["address"]))
+
     def test_rating_and_lines_of_a_proven_place(self):
         found = self.facts(lambda q, near: [MAIN])
         self.assertEqual((found["rating"], found["reviews"], found["highlights"][0]["excerpt"]), (4.5, 386, "おいしい"))

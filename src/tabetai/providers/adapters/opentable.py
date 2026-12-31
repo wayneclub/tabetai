@@ -636,12 +636,18 @@ def _listing_address(address) -> str | None:
     return text or None
 
 
+def _thumbnail_width(thumbnail):
+    value = str(thumbnail.get("width") or "")
+    return int(value) if value.isdecimal() and len(value) <= 5 else 0
+
+
 def _listing_photos(photos) -> list[str]:
     gallery = ((photos or {}).get("gallery") or {}) if isinstance(photos, dict) else {}
     urls: list[str] = []
     for shot in gallery.get("photos") or []:
         thumbs = shot.get("thumbnails") if isinstance(shot, dict) else None
-        url = thumbs[0].get("url") if thumbs and isinstance(thumbs[0], dict) else None
+        choices = [t for t in thumbs or [] if isinstance(t, dict) and str(t.get("url")).startswith("https://")]
+        url = max(choices, key=_thumbnail_width, default={}).get("url")
         if isinstance(url, str) and url.startswith("https://") and url not in urls:
             urls.append(url)
     return urls

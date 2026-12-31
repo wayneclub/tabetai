@@ -116,7 +116,8 @@ def _price_text(band: Any) -> str | None:
 
 def _by_shop(url: Any) -> bool:
     """inline adds photos from Google Maps to the restaurant's own, and does not say which of those a guest took."""
-    return isinstance(url, str) and bool(url) and ".googleusercontent.com/" not in url
+    from tabetai.domain.values import eligible_photo
+    return eligible_photo(url) and ".googleusercontent.com/" not in url
 
 
 def _card_size(url: str) -> str:

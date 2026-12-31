@@ -375,7 +375,7 @@ def resolve_city(market: str | None, area: str | None = None) -> tuple[int, str]
         if code == "TH":
             return CITY_BY_MARKET["TH"]
     if code in ("MY", "VN") and text and not any(
-        listing.contains(text, token) for token in (*aliases(code), "kl" if code == "MY" else "hcmc")
+        listing.contains(text, token) for token in (*aliases(code, ("kuala_lumpur" if code == "MY" else "ho_chi_minh_city",)), "kl" if code == "MY" else "hcmc")
     ):
         return None
     if code in CITY_BY_MARKET:

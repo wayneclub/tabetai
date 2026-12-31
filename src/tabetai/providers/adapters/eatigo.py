@@ -338,6 +338,7 @@ class EatigoCatalog(ReviewList):
         row.update(booking_url=row.get("url"), hours=_hours(raw_detail))
         if include_photos:
             row["photos"] = _photo_urls(raw_detail)
+            row["hero_photo_urls"] = row["photos"][:5]
         if on_details:
             on_details(dict(row, menu_status="unavailable"))
         failed: list[str] = []

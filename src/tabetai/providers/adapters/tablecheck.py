@@ -906,7 +906,7 @@ def parse_shop_page(page: str, slug: str, locale: str = "tw", *, photos: int = 8
     near = _translated(station.get("name_translations"), "ja")
     cuisine = _cuisine_words(shop.get("cuisines"))
     gallery = [image for part in (state.get("gallery") or {}).get("pages") or [] for image in part.get("images") or []]
-    pictures = _photo_list([shop.get("search_image"), *(i.get("thumbnail") or i.get("large") for i in gallery)], photos)
+    pictures = _photo_list([shop.get("search_image"), *(i.get("large") or i.get("original") or i.get("thumbnail") for i in gallery)], photos)
     listed = [c for item in (state.get("menuItems") or {}).get("menu_items") or []
               if (c := _page_course(item, slug, locale))]
     # The same course is entered once per season or seat type.

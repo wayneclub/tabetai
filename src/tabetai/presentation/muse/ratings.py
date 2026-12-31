@@ -31,7 +31,7 @@ def home(row, provider_names=None):
 def ratings(row, provider_names=None, google=None):
     """The main platform's rating first, then the others in the order they were found, Google last."""
     def read(provider, value, reviews):
-        label = facts(provider).rating if provider in (DEFAULT, MAP_SOURCE) else None
+        label = facts(provider).rating
         return Rating(label or (provider_names or {}).get(provider, provider), value, reviews, provider)
 
     google = google or row.get("google") or {}
@@ -46,9 +46,9 @@ def ratings(row, provider_names=None, google=None):
     seen = {}
     for rating in found:
         if rating.value:
-            seen.setdefault(rating.platform, rating)
+            seen.setdefault(rating.provider or rating.platform, rating)
     if row.get("rating_source") == MAP_SOURCE and google.get("rating"):
-        seen[GOOGLE] = found[-1]
+        seen[MAP_SOURCE] = found[-1]
     return sorted(seen.values(), key=lambda r: r.platform != MAIN)
 
 

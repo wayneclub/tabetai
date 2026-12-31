@@ -664,7 +664,7 @@ def _place(record):
 
 
 # Where the English list names a shop otherwise than its sign and the other platforms do: 屋馬燒肉 is "Umai" there.
-SHOP_NAMES = {"TW": "zh-TW", "KR": "ko"}
+SHOP_NAMES = {"TW": "zh-TW", "KR": "ko", "HK": "zh-HK", "TH": "th", "CN": "zh-CN", "VN": "vi"}
 
 
 def search(query, near=None, *, lang="ja", country="jp", fetch=fetch_plain):

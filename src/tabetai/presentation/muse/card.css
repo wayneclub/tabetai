@@ -34,7 +34,6 @@ details[open]>summary .chev{transform:rotate(180deg)}
 /* Title and round buttons */
 .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .title-row>div:first-child{min-width:0}
-.sub-line{font-size:12px;color:var(--c-muted);margin-top:2px;overflow-wrap:anywhere}
 .title-actions{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px}
 .favbtn,.share-btn{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--c-line);background:var(--c-soft);color:var(--c-ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .favbtn svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round}
@@ -57,11 +56,19 @@ details[open]>summary .chev{transform:rotate(180deg)}
 
 /* Figures and the rating of each platform */
 .metrics-box{margin:14px -16px 0;border-top:1px solid var(--c-line-soft);border-bottom:1px solid var(--c-line-soft)}
-.stat-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:10px 4px;font-variant-numeric:tabular-nums}
+.stat-strip{display:grid;grid-template-columns:minmax(max-content,1fr) repeat(3,minmax(0,1fr));padding:10px 4px;font-variant-numeric:tabular-nums}
 .st{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;padding:0 4px}
+.st:first-child .st-k{max-width:92px}
 .st+.st{border-left:1px solid var(--c-line-soft)}
 .st-k{font-size:12px;color:var(--c-muted);white-space:nowrap}
-.st-v{font-size:14px;font-weight:800;color:var(--c-ink);margin-top:1px;white-space:nowrap}
+.st-v{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:800;color:var(--c-ink);margin-top:4px;line-height:18px;white-space:nowrap}
+.st-k{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.card .venue-facts{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:13px;line-height:1.5;color:var(--c-muted);overflow-wrap:anywhere}
+.title-row [data-source-label],.title-row .branch{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--c-muted);overflow-wrap:anywhere}
+.food-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.food-price b{margin-left:auto;text-align:right;max-width:100%}
+.venue-facts .meta{margin:0;font-size:inherit;min-width:0}
+.venue-facts b{color:var(--c-ink-2);font-weight:650;font-variant-numeric:tabular-nums}
 .st-none{padding:0 16px 9px;text-align:center;font-size:12px;color:var(--c-muted)}
 .ratemore{border-top:1px solid var(--c-line-soft)}
 .ratemore>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:8px 16px;font-size:12px;font-weight:650;color:var(--c-ink-2)}
@@ -188,7 +195,7 @@ button.avchip{cursor:pointer}
 .cmp-score.top{color:var(--c-accent)}
 .cmp-score.good{color:var(--c-tier-good)}
 .cmp-go{width:14px;height:14px;color:var(--c-muted);transform:rotate(-90deg)}
-.cmp-st{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.cmp-st{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .cmp-st:not(:last-child)::after{content:"·";margin:0 6px 0 4px;color:var(--c-muted);font-weight:400}
 .cmp-st svg{color:var(--c-muted)}
 .cmp-st.warn,.cmp-st.warn svg{color:var(--c-bad)}

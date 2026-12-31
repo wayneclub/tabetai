@@ -12,3 +12,5 @@
 # code for third-party imports and fails when one is not listed here (or a
 # listed package is no longer imported). Run it after adding an import.
 curl_cffi[cffi]
+# Embedded restaurant photos use the WebP codec.
+Pillow>=11.0

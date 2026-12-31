@@ -475,6 +475,7 @@ class GrabDineOutCatalog(ReviewList):
             "opening_hours": _format_hours(parsed.get("opening_hours")),
             "photo_url": photos[0] if photos else None,
             "photos": photos,
+            "hero_photo_urls": photos[:5],
             "menu": menu_entries,
             "dishes": menu_entries,
             "menu_files": menu_files,

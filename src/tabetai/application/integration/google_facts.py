@@ -9,7 +9,7 @@ from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import card_size, country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
 
-SHOWN = ("place_id", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
+SHOWN = ("place_id", "address", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
 NEWEST_S = 4.0  # Google never sends its newest reviews sooner, whatever the page size
 KEPT_S = 0.2  # enough to read counts kept on disk
 COUNTS_TTL = 7 * 24 * 3600  # derived aggregates only, never raw reviews
@@ -65,6 +65,8 @@ class GoogleFacts:
         self._countries, self._stars, self._asked = {}, {}, {}
 
     def start(self, row, info):
+        if info.get("_detail_deferred") and not info.get("_identity_ready"):
+            return  # a city-only listing must not consume the one lookup for this URL
         if row["url"] in self._places or info.get("_enrich_failed"):
             return
         self._places[row["url"]] = self._submit(self._find, row["url"], identity(row, info), _listed(row, info))

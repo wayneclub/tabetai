@@ -2,10 +2,41 @@
 from datetime import datetime, timezone
 import html as htmlmod
 import re
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit, parse_qs
 
 from tabetai.domain.platforms import DEFAULT, GUEST_PHOTOS
 from tabetai.domain.spend import normalize_price
+from tabetai.domain.street_address import local_line, street_evidence
+
+
+def venue_labels(row, info):
+    """Resolve display fields once for both translation and presentation."""
+    area, separator, genre = str(row.get("area_genre") or "").partition("/")
+    categories = info.get("categories") or row.get("categories") or []
+    category = categories if isinstance(categories, str) else next(
+        (value for value in categories if isinstance(value, str) and value.strip()), "")
+    kind = genre.strip() or row.get("cuisine") or info.get("cuisine") or category
+    locality = area.strip() if separator else row.get("station") or ""
+    return locality, str(kind).strip()
+
+
+def venue_address(row, info):
+    """Only a matched Maps place may fill a missing platform address."""
+    google = info.get("google") or row.get("google") or {}
+    address = next((value for value in (info.get("address"), row.get("address"), google.get("address"))
+                    if isinstance(value, str) and value.strip()), None)
+    # Some translated listings keep the street but replace the locality and omit
+    # the postcode. Retain branch units and never substitute a different street.
+    local = google.get("address")
+    if address and google.get("place_id") and isinstance(local, str):
+        street, _, locality = address.partition(",")
+        if (re.fullmatch(r"[一-龥 ]+", locality) and re.search(r"[A-Za-z]", street)
+                and not re.search(r"[樓層室店舖號]", locality)
+                and not re.search(r"[一-龥]", local)
+                and street_evidence(street, local.partition(",")[0]) is True):
+            return local
+        return local_line(address, local)
+    return address
 
 
 def utc_now_iso() -> str:
@@ -89,14 +120,23 @@ def stated_price(row, info):
 
 
 _MENU_PRICE = re.compile(r"(₩|NT\$|HK\$|US\$|\$|€|£|THB )\s*([\d,]+(?:\.\d+)?)")
+_CODED_PRICE = re.compile(r"([\d,]+(?:\.\d+)?)\s*(KRW|TWD|HKD|USD|EUR|GBP|THB)")  # "9,500 KRW" on Kakao
+_CODE_SIGNS = {"KRW": "₩", "TWD": "NT$", "HKD": "HK$", "USD": "US$", "EUR": "€", "GBP": "£", "THB": "THB "}
+
+
+def _menu_price(item):
+    text = str(item.get("price_text") or item.get("price") or "").strip()
+    if match := _MENU_PRICE.fullmatch(text):
+        return match.groups()
+    match = _CODED_PRICE.fullmatch(text)
+    return (_CODE_SIGNS[match[2]], match[1]) if match else None
 
 
 def menu_price_range(info):
     """The middle half of the prices on a menu in another currency than the yen, or None below four prices.
 
     A soda and a platter for four are left out at the ends. A dish may serve two, so this never says what a guest pays."""
-    found = [match.groups() for item in info.get("menu") or ()
-             if (match := _MENU_PRICE.fullmatch(str(item.get("price_text") or item.get("price") or "").strip()))]
+    found = [price for item in info.get("menu") or () if (price := _menu_price(item))]
     signs = {sign for sign, _ in found}
     if len(found) < 4 or len(signs) != 1:
         return None
@@ -147,6 +187,16 @@ def sort_by_low_price(rows: list[dict]) -> list[dict]:
 def _photo_key(u):
     """Photo dedup key: size variants of one image share the filename hash
     (e.g. 640x640_rect_<hash> and 150x150_square_<hash>)."""
+    if u.startswith("https://img1.kakaocdn.net/cthumb/"):
+        u = parse_qs(urlsplit(u).query).get("fname", [u])[0]
+    if u.startswith("https://search.pstatic.net/common/?"):
+        original = parse_qs(urlsplit(u).query).get("src")
+        if original:
+            u = original[0]
+    if ".orstatic.com/" in u:
+        return re.sub(r"(?<=[0-9A-F]{12})(?:mx|lv)\.jpg$", ".jpg", u)
+    if "googleusercontent.com/" in u:
+        return u.split("=w", 1)[0]
     m = re.search(r"(?:_|/)([0-9a-f]{16,})\.jpg", u or "")
     if m:
         return m.group(1)
@@ -169,22 +219,83 @@ def by_guest(url):
     return any(mark in unquote(url or "") for mark in GUEST_PHOTOS)
 
 
+def venue_branch(row, info):
+    """Only split an unstructured suffix when the linked map agrees."""
+    branch = row.get("branch_name") or info.get("branch_name")
+    if isinstance(branch, str) and branch.strip():
+        return branch.strip()
+    google = info.get("google") or {}
+    if not row.get("branch_id") or not google.get("place_id") or google["place_id"] != row.get("google_place_id"):
+        return ""
+    parts = re.split(r"\s+[-–—]\s*", row.get("name") or "", maxsplit=1)
+    if len(parts) == 2 and all(parts):
+        query = parse_qs(urlsplit(google.get("url") or "").query)
+        if query.get("query_place_id") == [google["place_id"]] and query.get("query") == [" ".join(parts)]:
+            return parts[1]
+    return ""
+
+
+def card_menu_items(info):
+    """Do not present menu documents as dishes or count them against the preview."""
+    items = (info.get("lunch_menu") or []) + (info.get("menu") or [])
+    return [item for item in items if isinstance(item, dict) and item.get("name")
+            and not (item.get("files") and item.get("url") in (info.get("menu_files") or []))][:10]
+
+
+def menu_description(item):
+    """Use identical text for translation keys and visible menu details."""
+    parts = [item.get("summary") or item.get("desc") or item.get("description")]
+    for key in ("options", "choices"):
+        values = item.get(key)
+        for option in values if isinstance(values, list) else [values]:
+            if isinstance(option, dict):
+                option = " ".join(str(option[k]) for k in ("name", "price_text") if option.get(k))
+            parts.append(option)
+    return " · ".join(dict.fromkeys(v.strip() for v in parts if isinstance(v, str) and v.strip()))
+
+
+def eligible_photo(url):
+    if not isinstance(url, str) or not url or by_guest(url):
+        return False
+    source = unquote(url).split("?fname=")[-1].split("?")[0].split("=w")[0]
+    if re.search(r"/(?:menus|logos|avatars)/|/(?:logo|menu[-_]board|placeholder)\.(?:png|jpe?g|webp)$", source, re.I):
+        return False
+    return True
+
+
 def restaurant_photos(info, fallback=None):
     """Ordered, unique photos of one restaurant from the pages it keeps itself, never from a review.
 
     Every photo of a card passes here. A platform that names the uploader is filtered in its adapter.
     `fallback` is the cover in a list. Covers may be a guest's, so they only follow, up to five photos."""
+    # Some catalogs call the entire package gallery menu_photos, including
+    # plated meals. Honor explicit board classifications in that case.
+    boards = {_photo_key(u) for u in info.get("menu_board_urls", info.get("menu_photos")) or ()
+              if isinstance(u, str)}
+    for field in ("dish_photos", "food_photo_urls"):
+        boards.difference_update(_photo_key(u) for u in info.get(field) or () if isinstance(u, str))
+
+    def usable(url):
+        return eligible_photo(url) and _photo_key(url) not in boards
+
     own = _dedup_photos(url for url in (info.get("hero_photo_url"), *(info.get("hero_photo_urls") or ()),
-                                        *(info.get("additional_photo_urls") or ())) if not by_guest(url))
+                                        *(info.get("additional_photo_urls") or ())) if usable(url))
     if len(own) < 5:
         covers = _dedup_photos((url for url in (fallback, info.get("photo_url"), *(info.get("cover_urls") or ()))
-                                if url and not by_guest(url)), exclude=own)
+                                if usable(url)), exclude=own)
         own += covers[:5 - len(own)]
     return own
 
 
+def photo_source_limit(url):
+    """Manager uploads on this host are original PNGs with no size selector."""
+    return (4 if url.startswith("https://ugc-images.catchtable.co.kr/shop/manager/images/") else 1) * 1024 * 1024
+
+
 def small_photo(url):
     """The site's own 320 px copy, for photos shown at 120 px or less."""
+    if (url or "").startswith("https://dynamic-media-cdn.tripadvisor.com/"):
+        return url.replace("?w=800&h=500", "?w=300&h=300")
     if (url or "").startswith("https://tblg.k-img.com/"):
         return url.replace("/640x640_rect_", "/320x320_rect_")
     if (url or "").startswith("https://resizer.otstatic.com/"):
@@ -192,10 +303,25 @@ def small_photo(url):
     return url
 
 
+def hero_photo(url):
+    """Use known full-width derivatives only on hosts that actually serve them."""
+    if url.startswith("https://dynamic-media-cdn.tripadvisor.com/"):
+        return url.replace("?w=300&h=300", "?w=800&h=500")
+    if re.fullmatch(r"https://s3-media\d+\.fl\.yelpcdn\.com/bphoto/[\w-]+/l\.jpg", url):
+        return url[:-5] + "o.jpg"
+    return url
+
+
+def photo_link(url):
+    """Open a larger copy without charging its bytes to the inline carousel."""
+    if url.startswith("https://dynamic-media-cdn.tripadvisor.com/"):
+        return url.replace("?w=800&h=500", "?w=1600&h=1000")
+    return url
+
+
 def card_photos(info, fallback=None):
-    """The files one card embeds: a large main photo, then small ones."""
-    photos = restaurant_photos(info, fallback)[:5]
-    return photos[:1] + [small_photo(url) for url in photos[1:]]
+    """All hero slides occupy the same width. Reserve thumbnails for compact cards."""
+    return [hero_photo(url) for url in restaurant_photos(info, fallback)[:5]]
 
 
 LARGE_PARTY_PEOPLE = 9

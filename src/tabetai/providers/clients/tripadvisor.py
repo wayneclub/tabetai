@@ -187,7 +187,7 @@ def restaurant_url(path_or_url: str | None, host: str = "www.tripadvisor.com") -
     return f"https://{host}{path_or_url}"
 
 
-def photo_url(template: str | None, width: int = 300, height: int = 300) -> str | None:
+def photo_url(template: str | None, width: int = 800, height: int = 500) -> str | None:
     if not isinstance(template, str) or not template:
         return None
     return template.replace("{width}", str(width)).replace("{height}", str(height))

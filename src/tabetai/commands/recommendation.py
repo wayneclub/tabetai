@@ -126,6 +126,7 @@ def _sources(options, market):
             catalogs, query, shared=shared,
             states=states,
             primary=registry.resolve(options.provider).name,
+            primary_catalog=None if explicit else catalog,
             skip=getattr(options, "skip_urls", ()),
             shown=getattr(options, "shown_places", ()),
             scales=registry.rating_scales(),
@@ -369,7 +370,7 @@ def _run_recommend(options):
             def prefetch(urls):
                 from tabetai.domain.values import small_photo
                 if photos:
-                    store.prefetch([small_photo(u) for u in urls[:1]] if photos == 1 else urls)
+                    store.prefetch([small_photo(u) for u in urls[:1]] if photos == 1 else urls[:photos])
 
             result = attempt(
                 lambda: recommend(

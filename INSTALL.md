@@ -56,8 +56,7 @@ cp /tmp/tabetai-src/LICENSE \
    ~/workspace/custom-skills/tabelog-booking/
 cp /tmp/tabetai-src/integrations/muse/bin/tabelog.py \
    ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py
-cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.svg \
-   /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
+cp /tmp/tabetai-src/integrations/muse/assets/tabi/*.json \
    /tmp/tabetai-src/integrations/muse/assets/tabi/*.gif.b64 \
    ~/workspace/custom-skills/tabelog-booking/assets/tabi/
 cp /tmp/tabetai-src/VERSION \
@@ -106,6 +105,12 @@ That is the whole install:
   runs nothing; it is only used if the user agrees to the hook.
 
 ## Dependencies
+
+Embedded restaurant photos require Pillow with WebP support. The package
+in the requirements file handles EXIF orientation, resizing and WebP encoding.
+Verify the installed environment with
+`python3 -c 'from PIL import features; assert features.check("webp")'`.
+Offline badges already ship as lossless WebP.
 
 The core search (Tabelog, TableCheck, Hot Pepper, OMAKASE) runs on the
 Python 3.12+ standard library alone. The browser-backed providers — **Ikyu**,

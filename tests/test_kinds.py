@@ -15,7 +15,7 @@ class KindsTest(TestCase):
         self.assertIn("お好み焼き、鉄板焼き、居酒屋", self.line("ja"))
         self.assertIn("Okonomiyaki, Teppanyaki, Izakaya", self.line("en"))
         self.assertIn("오코노미야키, 철판구이, 이자카야", self.line("ko"))
-        self.assertIn("大阪燒, 鐵板燒, 居酒屋", self.line("zh-TW"))
+        self.assertIn("大阪燒、鐵板燒、居酒屋", self.line("zh-TW"))
 
     def test_an_unknown_kind_is_left_out_rather_than_shown_in_chinese(self):
         self.assertEqual(kinds_text("燒肉, 酒類專賣店", "ja"), "焼肉")

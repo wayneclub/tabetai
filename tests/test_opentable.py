@@ -177,6 +177,14 @@ class OpenTableTest(TestCase):
         self.assertEqual(gal["count"], 1)
         self.assertEqual(gal["photos"][0], "https://resizer.otstatic.com/v4/photos/1.jpg")
 
+    def test_listing_photo_uses_the_largest_declared_width(self):
+        from tabetai.providers.adapters.opentable import _listing_photos
+        options = [{"width": 120, "url": "https://example.org/tiny"},
+                   {"width": "640", "url": "https://example.org/full"},
+                   {"width": 1200, "url": None}]
+        self.assertEqual(_listing_photos({"gallery": {"photos": [{"thumbnails": options}]}}),
+                         ["https://example.org/full"])
+
     def test_photo_gallery_menu_and_food_pure_http(self):
         payload = {
             "data": {

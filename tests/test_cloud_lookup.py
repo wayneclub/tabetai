@@ -56,9 +56,13 @@ class CloudLookup(TestCase):
     def test_photo_budgets(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "card.html"
+            from io import BytesIO
+            from PIL import Image
+            photo = BytesIO()
+            Image.new("RGB", (320, 180)).save(photo, "JPEG")
             for count in (0, 1, 5):
                 path.write_text("".join(f'<img src="https://tblg.k-img.com/640x640_rect_{i}">' for i in range(5)))
-                fetch = MagicMock(return_value=b"\xff\xd8\xff\xd9")
+                fetch = MagicMock(return_value=photo.getvalue())
                 inline_files(Path(tmp), [path], fetch_image=fetch, photos=count)
                 self.assertEqual(fetch.call_count, count)
                 self.assertEqual(path.read_text().count("data:image/"), count)

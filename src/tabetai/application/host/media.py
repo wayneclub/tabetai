@@ -6,8 +6,12 @@ import html
 import json
 from pathlib import Path
 import re
+from tempfile import NamedTemporaryFile
 import threading
 import time
+
+from tabetai.application.host.card_image import card_webp
+from tabetai.domain.values import photo_source_limit
 
 IMAGE_TAG = re.compile(r"<img\b[^>]*>", re.I)
 # Generated cards paint photos as CSS backgrounds. Legacy cards may hold <img>.
@@ -58,7 +62,7 @@ class ImageStore:
         try:
             data = None
             if target.exists() and time.time() - target.stat().st_mtime < 12 * 3600:
-                if target.stat().st_size <= MAX_IMAGE_BYTES:
+                if target.stat().st_size <= photo_source_limit(url):
                     data = target.read_bytes()
                     try:
                         image_mime(data)
@@ -66,13 +70,48 @@ class ImageStore:
                         data = None
             if data is None:
                 data = self.fetch_image(url)
-                if len(data) > MAX_IMAGE_BYTES:
+                if len(data) > photo_source_limit(url):
                     raise ValueError("Image exceeds byte budget")
+                # Samsung camera files can append SEFT metadata after the PNG end chunk.
+                # Only discard that trailer. The decoder still verifies the image.
+                if data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(b"SEFT"):
+                    end = b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
+                    offset = data.rfind(end)
+                    if offset >= 0:
+                        data = data[:offset + len(end)]
                 image_mime(data)
                 target.write_bytes(data)
             return data
         except (OSError, ValueError):
             return None
+
+    def _convert(self, read, budget, hero):
+        # The raw read is always queued before this job on the same pool.
+        data = read.result()
+        if not data:
+            return None
+        key = hashlib.sha256(data).hexdigest()
+        path = self.directory / f"{key}-{budget}-{int(hero)}-v4.webp"
+        try:
+            if path.is_file() and path.stat().st_size <= MAX_IMAGE_BYTES:
+                cached = path.read_bytes()
+                if (cached[:4] == b"RIFF" and cached[8:16] == b"WEBPVP8L"
+                        and int.from_bytes(cached[4:8], "little") + 8 == len(cached)):
+                    return cached
+            result = card_webp(data, budget=budget, hero=hero)
+            if len(result) > MAX_IMAGE_BYTES:
+                return None
+            with NamedTemporaryFile(dir=self.directory, delete=False) as temp:
+                temp.write(result)
+            Path(temp.name).replace(path)
+            return result
+        except (OSError, ValueError):
+            return None
+
+    def prepare(self, url, budget, hero):
+        self.prefetch([url], chosen=True)
+        with self._lock:
+            return self._executor.submit(self._convert, self._futures[url], budget, hero)
 
     def prefetch(self, urls, *, chosen=False):
         """Start downloads. Guesses share a limit, which never holds back the pictures of `chosen` cards."""
@@ -174,16 +213,37 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
 
     try:
         store.prefetch(requested, chosen=True)
-        for url in requested:
-            data = store.load(url)
+        budgets, heroes = {}, set()
+        for path, urls in wanted.items():
+            markup = len(documents[path].encode("utf-8"))
+            share = max(32 * 1024, (MAX_CARD_BYTES - markup) * 3 // (4 * max(1, len(urls))))
+            for position, url in enumerate(urls):
+                # Reserve more pixels for the cover than for subsequent slides.
+                cap = 132 * 1024 if position == 0 else 96 * 1024
+                budgets[url] = min(budgets.get(url, cap), share, cap)
+            for tag in PICTURE.finditer(documents[path]):
+                if "height:186px" in tag[0]:
+                    heroes.add(picture_source(tag[0]))
+        jobs = {url: store.prepare(url, budgets[url], url in heroes) for url in requested}
+        for url, job in jobs.items():
+            data = job.result()
+            if data is None and url.startswith("https://dynamic-media-cdn.tripadvisor.com/"):
+                from tabetai.domain.values import small_photo
+                fallback = small_photo(url)
+                if fallback != url:
+                    data = store.prepare(fallback, budgets[url], url in heroes).result()
             if data is None:
                 missing.add(url)
             embed(url, data)
         # A card whose photos all failed takes its next one, or asks for the first once more.
         for path, sources in listed.items():
             if photos and sources and not any(url in assets for url in wanted[path]):
-                spares[path] = next((url for url in [*sources[photos:], sources[0]]
-                                     if embed(url, store.load(url, again=url == sources[0]))), None)
+                for url in [*sources[photos:], sources[0]]:
+                    if url == sources[0]:
+                        store.load(url, again=True)
+                    if embed(url, store.prepare(url, budgets.get(url, 512 * 1024), url in heroes).result()):
+                        spares[path] = url
+                        break
     finally:
         if owned_store:
             store.close()
@@ -204,8 +264,11 @@ def inline_files(root, paths, *, fetch_image, store=None, photos=5):
                     header, payload = source.split(",", 1)
                     data = base64.b64decode(payload, validate=True)
                     if len(data) <= MAX_IMAGE_BYTES and header == f"data:{image_mime(data)};base64":
-                        inline = source
-                except (ValueError, TypeError):
+                        if header == "data:image/webp;base64" and data[12:16] == b"VP8L":
+                            inline = source
+                        else:
+                            inline = "data:image/webp;base64," + base64.b64encode(card_webp(data)).decode("ascii")
+                except (OSError, ValueError, TypeError):
                     pass
             if not inline and not used and spares.get(path):
                 source, inline = spares[path], assets[spares[path]]

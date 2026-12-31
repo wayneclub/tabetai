@@ -1,8 +1,8 @@
 """Confirm a venue across catalogs without mixing offers or replacing source URLs."""
 
-from tabetai.domain.venue import identity_conflict, names, phone_would_prove, related_names, same_place
+from tabetai.domain.venue import expanded_label, identity_conflict, names, phone_would_prove, related_names, same_place
 
-_NAMES = ("name", "name_ja", "venue_alias", "branch")
+_NAMES = ("name", "name_ja", "name_en", "name_ko", "name_th", "name_fr", "name_zh", "venue_alias")
 TRANSLATED_READS = 2
 
 
@@ -30,7 +30,7 @@ def confirmed_match(target, rows, catalog, locale, *, identity_limit, missing_ge
             translated.append(row)
     # Read the pages that share most of the name first.
     wanted = set("".join(names(target)))
-    translated.sort(key=lambda row: -len(wanted & set("".join(names(row)))))
+    translated.sort(key=lambda row: (not expanded_label(target, row), -len(wanted & set("".join(names(row))))))
     possible += translated[:max(0, min(TRANSLATED_READS, identity_limit - len(possible)))]
 
     identity = getattr(catalog, "identity", None)

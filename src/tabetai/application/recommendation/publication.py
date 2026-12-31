@@ -54,7 +54,7 @@ from tabetai.domain.signals import (
     pick_for_me,
     walk_in_only,
 )
-from tabetai.domain.values import budget_midpoint, is_basement, menu_price_range, no_rating_yet, restaurant_photos, seat_count, smoking_status, stated_price
+from tabetai.domain.values import budget_midpoint, is_basement, menu_price_range, no_rating_yet, restaurant_photos, venue_address, seat_count, smoking_status, stated_price
 from tabetai.localization.i18n import _lang, _t, _translate_text
 from tabetai.localization.translate import (
     parse_access,
@@ -190,7 +190,7 @@ def _place_fields(args, candidates, card):
         **({"price_text": stated} if (stated := stated_price(r, info)) else {}),
         **({"menu_price_range": dishes} if not stated and (dishes := menu_price_range(info)) else {}),
         "smoking": smoking_status(info, r),
-        "basement": is_basement(info.get("address") or r.get("address")),
+        "basement": is_basement(venue_address(r, info)),
         "seats": seat_count(info, r),
         # Its rules read Japanese. In a translated review they take any words for a dish.
         "recommended_dishes": recommended_dishes([card.texts]) if mined else [],
@@ -342,7 +342,8 @@ def _visit_fields(args, candidates, card, assist):
         ("payment_confirmation", payment["cash_warning"]),
     ) if needed]
     return {
-        "address": info.get("address") or r.get("address"),
+        "address": venue_address(r, info),
+        **({"address_display": info["address_display"]} if info.get("address_display") else {}),
         "station": place_label(r, _lang(args)),
         "distance_m": _dist(r),
         "hero_photo_url": next(iter(restaurant_photos(info, r.get("photo_url"))), None),

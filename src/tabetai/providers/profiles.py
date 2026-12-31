@@ -332,7 +332,7 @@ PROFILES = (
         commands=frozenset({"search", "detail", "card", "gallery", "recommend"}),
         card_label="Wongnai",
         images=("img.wongnai.com", "img1.wongnai.com"),
-        joins=False,
+        joins=True,
         compares=False,
         markets=("TH",),
         # Bangkok popular sample on 2026-12-28: 3.56-5.0, median 4.25.

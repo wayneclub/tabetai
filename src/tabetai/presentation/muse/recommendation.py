@@ -6,7 +6,7 @@ import re
 import urllib.parse
 
 from tabetai.domain.spend import listing_spend
-from tabetai.presentation.muse.common import over_budget_text
+from tabetai.presentation.muse.common import is_price_tier, over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
@@ -32,6 +32,7 @@ from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, rende
 from tabetai.presentation.muse.common import (
     CHEVRON,
     COPY_SCRIPT,
+    address_html,
     SPARKLES,
     day_strip,
     _access_walk,
@@ -59,7 +60,8 @@ from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, 
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import (
-    by_guest, menu_price_range, no_rating_yet, restaurant_photos, small_photo, stated_price,
+    card_menu_items, menu_description, venue_branch,
+    by_guest, menu_price_range, no_rating_yet, card_photos, photo_link, venue_address, venue_labels, stated_price,
 )
 from tabetai.domain.shop_closing import closes_without_dates, shop_closing_dates
 from tabetai.domain.week_hours import runs, week_hours
@@ -85,7 +87,7 @@ from tabetai.domain.signals import (
     _veg_info,
     _view_info,
 )
-from tabetai.localization.translate import translate_description_cached, translate_dish_cached, translate_title_cached
+from tabetai.localization.translate import lookup, translate_description_cached, translate_dish_cached, translate_title_cached
 
 
 _KANA = re.compile(r"[ぁ-ゖァ-ヺ]")
@@ -207,9 +209,11 @@ def _rating_ledger(args, r, rated, google, _unrated, provider_names):
     if main == MAIN and rated[0].platform != main and market_of(args) in (None, "JP"):
         rows.append(f'<div class="mp-note">{_esc(missing_text(args, _unrated))}</div>')
     read = (google.get("completeness") or {}).get("collected") if google.get("deep_read_complete") else None
+    urls = {item.get("provider"): item.get("url") for item in r.get("also_on") or []}
+    urls[r.get("provider") or DEFAULT] = r.get("url")
     for x in rated:
         is_g = x.platform == GOOGLE
-        link = google.get("url") if is_g else None
+        link = google.get("url") if is_g else urls.get(x.provider)
         tag, href = ("a", f' href="{_esc(link)}" target="_blank" rel="noopener"') if link else ("div", "")
         rows.append(
             f'<{tag} class="mp-item"{href}><span class="mp-l">{platform_logo_html(x.provider, x.platform, size=18, radius=5)}'
@@ -422,15 +426,15 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     _rec_name = (course.get("name") or "").strip() if course else ""
     _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")), market=destination_for(args))
     all_items = [
-        (c["name"], c.get("price_jpy"), c.get("photo_url"), c.get("summary"), c.get("meal"))
+        (c["name"], c.get("price_jpy") or _price_words(c, args), c.get("photo_url"), menu_description(c), c.get("meal"))
         for c in _courses[:10]
     ]
     all_items += [
-        (m["name"], m.get("price_jpy") or _price_words(m, args), m.get("photo_url"), m.get("desc") or m.get("description"), m.get("meal"))
-        for m in ((info.get("lunch_menu") or []) + (info.get("menu") or []))[:10]
+        (m["name"], m.get("price_jpy") or _price_words(m, args), m.get("photo_url"), menu_description(m), m.get("meal"))
+        for m in card_menu_items(info)
     ]
     if _rec_name and all(n != _rec_name for n, *_ in all_items):
-        all_items.insert(0, (_rec_name, course.get("price_jpy"), course.get("photo_url"), course.get("summary"), course.get("meal")))
+        all_items.insert(0, (_rec_name, course.get("price_jpy") or _price_words(course, args), course.get("photo_url"), menu_description(course), course.get("meal")))
 
     # Featured recommended course stays visible at the top; excluded from 其他菜單.
     featured = None
@@ -447,7 +451,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         source, img = n, None if by_guest(img) else img
         disp = translate_dish_cached(n, _lang(args))
         ref = (f'<small data-source-label style="display:block;font-size:12px;color:var(--c-muted);'
-               f'overflow-wrap:anywhere">{_esc(source)}</small>') if (getattr(args, "muse_assist", None) and disp != source) else ""
+               f'overflow-wrap:anywhere">{_esc(source)}</small>') if (disp != source) else ""
         pills_html = _item_pills(args, source, None if isinstance(p, str) else p, summ, meal=meal)
         summ = translate_description_cached(summ, _lang(args)) if summ else summ
         desc_html = (f'<div style="font-size:12px;line-height:1.45;color:var(--c-muted);'
@@ -489,7 +493,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     elif _rec_name:
         price = course.get("price_jpy") if course else None
         featured_html = _render_item(_rec_name, price, course.get("photo_url") if course else None,
-                                     course.get("summary") if course else None,
+                                     menu_description(course) if course else None,
                                      course.get("meal") if course else None, rec=True)
 
     _notes_html = f'<div class="m-note">{_esc(" · ".join(note_parts))}</div>' if note_parts else ""
@@ -511,7 +515,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
             url = extra.get("url") if isinstance(extra, dict) else extra
             title = extra.get("name") if isinstance(extra, dict) else None
             if isinstance(url, str) and url.startswith("https://"):
-                links.setdefault(url, title or f"{label} {len(links) + 1}")
+                links.setdefault(url, translate_dish_cached(title, _lang(args)) if title else f"{label} {len(links) + 1}")
         _menu_links.extend((url, title, logo) for url, title in links.items())
     links_html = ""
     if _menu_links:
@@ -521,7 +525,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         ) + "</div>"
     if others:  # the links close the opened list, or stand alone when there is no list
         others_html = (
-            f'<details class="menuwrap"><summary>{icon("utensils")}<span>{_esc(_t(args, "other_menu"))}（{len(others)}）</span>{CHEVRON}</summary>'
+            f'<details class="menuwrap"><summary>{icon("utensils")}<span>{_esc(_t(args, "menu") if len(info.get("menu") or []) + len(info.get("lunch_menu") or []) > 10 or len(_courses) > 10 else _t(args, "other_menu"))}（{len(others)}）</span>{CHEVRON}</summary>'
             f'<div class="menu">{"".join(_render_item(*it, rec=False) for it in others)}</div>{links_html}</details>'
         )
     else:
@@ -604,40 +608,53 @@ def _must_order_section(review_summary, info, r, provider_names, args):
 
 
 def _stat_strip(r, info, args, rated, google, _unrated, provider_names):
-    """Strictly 2-line stat strip: 評分 | 評論 | 熱度 | 均消 (only real avg_price_jpy, never fabricated midpoint)."""
-    _avg = r.get("avg_price_jpy")
-    _count = (rated[0].reviews if rated else None) or r.get("reviews") or info.get("reviews")
-    _heat = heat_score(r)
-
+    """Keep four cells and derive heat from the displayed source's unrounded figures."""
+    lead = rated[0] if rated else None
+    count = lead.reviews if lead else None
+    origin = r.get("rating_source") or r.get("provider") or DEFAULT
+    if count is None and (not lead or lead.provider == origin):
+        count = next((v for v in (r.get("reviews"), r.get("source_reviews"), info.get("reviews"))
+                      if v is not None), None)
+    heat = heat_score({"rating": lead.value, "reviews": count}) if lead and count is not None else None
+    average = money_label(r.get("average_price_text") or info.get("average_price_text"), market_currency(args))
+    average_provider = info.get("average_provider") if average and not r.get("average_price_text") else None
+    # Published comparison records may carry a budget midpoint in avg_price_jpy.
+    yen = r.get("avg_price_jpy") if "booking_plan_default" not in r else None
+    if not average and yen:
+        average = f"¥{yen:,}"
     items = [
-        (rating_cell(args, rated), f"{rated[0].value:.2f}" if rated else "—"),
-        (_t(args, "stat_reviews"), _reviews_plus(_count) if _count else "—"),
+        (rating_cell(args, rated), f"{lead.value:.2f}" if lead else "—"),
+        (_t(args, "stat_reviews"), _reviews_plus(count) if count else "0" if count == 0 else "—"),
+        (_t(args, "stat_heat"), str(heat) if heat is not None else "—"),
+        (_t(args, "avg_short"), average or "—"),
     ]
-    if _heat:
-        items.append((_t(args, "stat_heat"), str(_heat)))
-    if _avg:
-        items.append((_t(args, "avg_short"), f"¥{_avg:,}"))
-    cells = "".join(f'<div class="st"><span class="st-k">{_esc(k)}</span><span class="st-v">{_esc(v)}</span></div>' for k, v in items)
+    badge = platform_logo_html(rated[0].provider, rated[0].platform, size=16) if rated else ""
+    average_badge = ""
+    if average_provider and average_provider != (r.get("provider") or DEFAULT):
+        average_badge = platform_logo_html(average_provider, size=13)
+    badges = (badge, "", "", average_badge)
+    cells = "".join(f'<div class="st"><span class="st-k">{_esc(k)}</span>'
+                    f'<span class="st-v">{badges[index]}{_esc(v)}</span></div>'
+                    for index, (k, v) in enumerate(items))
     missing = "" if rated else f'<div class="st-none">{_esc(missing_text(args, _unrated, home(r, provider_names)))}</div>'
     ledger = _rating_ledger(args, r, rated, google, _unrated, provider_names)
     return f'<div class="metrics-box"><div class="stat-strip">{cells}</div>{missing}{ledger}</div>'
 
 
 def _sub_line(r, info, args):
-    """The shop's other name, the regional dish and the kind of food, under the name."""
+    """Food type belongs with location, never on the sign line."""
     bits = []
-    _main, other = venue_title(args, r["name"], info.get("venue_alias"))
-    if other:
-        bits.append(f'<span data-source-label>{_esc(other)}</span>')
     if r.get("regional_dish"):
         bits.append(_esc(food_alternative_label(args, r)))
-    _, found, kind = str(r.get("area_genre") or "").rpartition("/")
+    _, kind = venue_labels(r, info)
     lang = _lang(args)
-    kind = in_language(kinds_text(_translate_text(kind.strip(), lang), lang), lang) if found else ""
+    if kind:
+        kind = lookup(kind, lang) or kinds_text(_translate_text(kind, lang), lang)
+    kind = in_language(kind, lang)
     kind = _translate_text(kind, lang)  # the names above are in Traditional Chinese
     if kind and not (lang.startswith("zh") and _KANA.search(kind)):
-        bits.append(_esc(kind))
-    return f'<div class="sub-line">{" · ".join(bits)}</div>' if bits else ""
+        bits.append(_esc(re.sub(r"[,，]\s*", "、", kind) if lang.startswith("zh") else kind))
+    return " · ".join(bits)
 
 
 def _price_range(r, info, args, course):
@@ -645,6 +662,8 @@ def _price_range(r, info, args, course):
     stated = stated_price(r, info)
     code = market_currency(args)
     text = price_label(text, code) or price_label(stated, code) or foreign_price(stated, code)
+    if not text:
+        text = price_label(visit_budget(info, args), code)
     if not text and not course and not r.get("avg_price_jpy") and r.get("budget_lunch_low") and (
             not getattr(args, "budget", None) or _query_meal(args) == "lunch"):
         return _t(args, "budget_approx", n=f"{r['budget_lunch_low']:,}")
@@ -655,16 +674,34 @@ def _price_range(r, info, args, course):
 
 def _meta_and_honours(r, info, args, _walk_min, price):
     """Station with walk and price range, then honours, then the shop's own introduction."""
-    bits = [_station_walk_html(args, r)] if _walk_min else []
+    area, _ = venue_labels(r, info)
+    place = _station_walk_html(args, r, locality=area, access=info.get("access"))
+    # Keep the full taxonomy for matching. Only one category belongs in the header.
+    kind = (_esc(food_alternative_label(args, r)) if r.get("regional_dish") else
+            re.split(r"[,，、・]| +/ +| · ", _sub_line(r, info, args), maxsplit=1)[0].strip())
+    if place and kind and not r.get("regional_dish"):
+        title, _ = venue_title(args, r["name"], info.get("venue_alias"))
+        if _esc(title).casefold().endswith(kind.casefold()):
+            kind = ""
+    bits = [f'<div class="meta">{place}</div>'] if place else []
+    kind = kind or ("" if place else _esc(_t(args, "details_missing")))
     if price:
-        bits.append(f"<b>{_esc(price)}</b>")
-    meta_html = f'<div class="meta">{" · ".join(bits)}</div>' if bits else ""
+        if is_price_tier(price):
+            label = _esc(_t(args, "price_tier", n=price))
+        elif price.startswith((_t(args, "menu_prices", n="").strip(), _t(args, "budget_approx", n="").strip())):
+            label = _esc(price)
+        else:
+            label = _t(args, "card_price", n=f"<span>{_esc(price)}</span>")
+    else:
+        label = _esc(_t(args, "price_missing"))
+    bits.append(f'<div class="food-price"><span>{kind}</span><b>{label}</b></div>')
+    meta_html = f'<div class="venue-facts">{"".join(bits)}</div>'
     honours = sorted(held(r, info) or [], key=_honour_rank)
     honour_html = f'<div class="honours-row">{"".join(_honour_pill(args, h, _compare_pill) for h in honours)}</div>' if honours else ""
     intro = translate_description_cached(
         str(info.get("description") or r.get("description") or "").strip(), _lang(args))
     intro_html = f'<details class="intro"><summary><span>{_esc(intro)}</span>{CHEVRON}</summary></details>' if intro else ""
-    return meta_html + honour_html + intro_html
+    return meta_html, honour_html + intro_html
 
 
 def _week_text(args, rows):
@@ -743,9 +780,10 @@ def _booking_terms(info, args, row=None):
 def _information(info, r, args, _online_booking_val, terms, course):
     _svc_charge, _pay, _rules, _allergy_warns, _avoid_warns = terms
     alias = info.get("venue_alias")
-    _addr = info.get("address") or r.get("address")
-    _addr_html = (f'<a href="https://maps.google.com/?q={urllib.parse.quote_plus((alias or r.get("name") or "") + " " + _addr)}" '
-                  f'target="_blank" rel="noopener">{_esc(_addr)}</a>') if _addr else None
+    _addr = venue_address(r, info)
+    query = " ".join(filter(None, (alias or r.get("name"), _addr)))
+    _addr_html = address_html(args, _addr, "https://maps.google.com/?q=" + urllib.parse.quote_plus(query),
+                              display=info.get("address_display"))
     discount = info.get("max_discount_percent") or r.get("max_discount_percent")
     offer = info.get("deal_badge") or r.get("deal_badge")
     if type(discount) is int and 0 < discount <= 100:
@@ -768,6 +806,7 @@ def _information(info, r, args, _online_booking_val, terms, course):
              + (f"（{_vw['evidence']}）" if _vw.get("evidence") else "")
              for _vw in _avoid_warns if _vw["level"] in ("primary", "present")] if x)) or None),
         ("train", "access", _esc(_access_walk(args, info.get("access"))) if info.get("access") else None),
+
         ("pin", "address", _addr_html),
         ("phone", "phone", _tel_html(info.get("telephone") or r.get("telephone") or (info.get("google") or {}).get("telephone"))),
     ] if v]
@@ -841,15 +880,15 @@ def _hero_section(photos, rank, rated, r, args):
         return (
             f'<div class="hero" style="height:186px;background-image:url(\'{_esc(hero)}\');'
             f'background-size:cover;background-position:center">'
-            f'<a href="{_esc(hero)}" target="_blank" rel="noopener" style="display:block;height:186px" aria-label="photo"></a>'
+            f'<a href="{_esc(photo_link(hero))}" target="_blank" rel="noopener" style="display:block;height:186px" aria-label="photo"></a>'
             f'{overlays}</div>'
         )
     # Each slide paints a `div role="img"`, the form the media pass embeds or removes together with its link.
     # The dots count the slides that are left, so they are drawn in the browser.
     slides = "".join(
-        f'<a href="{_esc(u)}" target="_blank" rel="noopener" aria-label="photo {i}" '
+        f'<a href="{_esc(photo_link(u))}" target="_blank" rel="noopener" aria-label="photo {i}" '
         f'style="flex:0 0 100%;width:100%;height:186px;scroll-snap-align:start;display:block">'
-        f'<div role="img" style="height:186px;background-image:url(\'{_esc(u if i == 1 else small_photo(u))}\');'
+        f'<div role="img" style="height:186px;background-image:url(\'{_esc(u)}\');'
         f'background-size:cover;background-position:center"></div></a>'
         for i, u in enumerate(photos, 1)
     )
@@ -864,7 +903,7 @@ def _hero_section(photos, rank, rated, r, args):
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
     provider_names = provider_names or {}
     # A card embeds five photos in page order: leave one for the recommended course.
-    photos = restaurant_photos(info, r.get("photo_url"))[:4 if course and course.get("photo_url") else 5]
+    photos = card_photos(info, r.get("photo_url"))[:4 if course and course.get("photo_url") else 5]
     times = r.get("available_times") or []
     note_parts = []
     google = info.get("google") or {}
@@ -884,21 +923,32 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         _walk_min = int(_m.group(1)) if _m else None
 
     price = _price_range(r, info, args, course)
-    meta_block = (
-        _meta_and_honours(r, info, args, _walk_min, price)
-        + _stat_strip(r, info, args, rated, google, _unrated, provider_names)
-    )
+    facts_line, details = _meta_and_honours(r, info, args, _walk_min, price)
+    meta_block = _stat_strip(r, info, args, rated, google, _unrated, provider_names) + details
     info_block, fav_html = _information(info, r, args, _online_booking_val, terms, course)
     hero_block = _hero_section(photos, rank, rated, r, args)
     score = r.get("score")
     shared = " · ".join(filter(None, (r["name"], _station_walk(args, r) if _walk_min else None, price,
                                       _t(args, "rec_score", n=round(score)) if isinstance(score, (int, float)) else None)))
 
+    title, original = venue_title(args, r["name"], info.get("venue_alias"))
+    branch = venue_branch(r, info)
+    if branch:
+        base = re.sub(r"\s+[-–—·]?\s*" + re.escape(branch) + "$", "", title, flags=re.I)
+        if base == title and branch.casefold() in title.casefold():
+            branch = ""
+        title = base or title
+    subtitle = f'<span data-source-label>{_esc(original)}</span>' if original else ""
+    if branch and not (original and branch.casefold() in original.casefold()):
+        subtitle += f'<span class="branch">{_esc(branch)}</span>'
+    links = [{"provider": r.get("provider") or DEFAULT, "url": r["url"]}, *(r.get("also_on") or [])]
+    if google.get("place_id") and google.get("url"):
+        links.append({"provider": MAP_SOURCE, "url": google["url"], "rating": google.get("rating")})
     return render_template("recommendation.html",
         card_css=CARD_CSS,
         hero_block=hero_block,
-        venue_name=_esc(venue_title(args, r['name'], info.get('venue_alias'))[0]),
-        sub_line=_sub_line(r, info, args),
+        venue_name=_esc(title), original_name=subtitle,
+        facts_line=facts_line,
         title_actions=share_button(args, r["name"], shared, r["url"]) + fav_html,
         meta_block=meta_block,
         must_order_block=must_order_html,
@@ -906,9 +956,6 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
         plan_menu_block=plan_menu_block,
         availability=avail_html,
         information_block=info_block,
-        source_label=_platform_badges(
-            {"also_on": [{"provider": r.get("provider") or DEFAULT, "url": r["url"]}] + (r.get("also_on") or [])},
-            provider_names,
-        ),
+        source_label=_platform_badges({"also_on": links}, provider_names),
         copy_script=COPY_SCRIPT,
     )

@@ -12,6 +12,7 @@ from os.path import commonprefix
 from statistics import median
 
 from tabetai.domain.cuisines import CUISINES
+from tabetai.domain.street_address import street_evidence
 from tabetai.domain.venue_aliases import BRANCHES, BRANDS
 
 SAME_PIN_M = 5
@@ -29,13 +30,15 @@ def _label(text):
 # One character as Japan, Taiwan and China write it: 夏慕尼鉄板燒 and 夏慕尼鐵板燒 are one shop.
 _ONE_SPELLING = str.maketrans({other: first for first, *others in (
     "鉄鐵铁 焼燒烧 黒黑 竜龍龙 寿壽 亜亞亚 沢澤泽 浜濱滨 辺邊边 斎齋斋 斉齊齐 広廣广 国國 豊豐丰 桜櫻樱 恵惠 鶏雞鷄鸡 麺麵"
-    " 台臺 浅淺 総總总 塩鹽盐 巻卷 気氣气 楽樂乐 栄榮荣 円圓圆 鍋锅 飯饭 館馆 園园 東东 門门 蔵藏 滝瀧 湯汤").split() for other in others})
+    " 台臺 鴨鸭 興兴 宮宫 浅淺 総總总 塩鹽盐 巻卷 気氣气 楽樂乐 栄榮荣 円圓圆 鍋锅 飯饭 館馆 園园 東东 門门 蔵藏 滝瀧 湯汤").split() for other in others})
 
 
 @lru_cache(maxsize=2048)
 def _parts(name):
     """(name without spaces, marks or branch; the branch, if it names one)."""
     text = unicodedata.normalize("NFKC", name or "").casefold()
+    text = re.sub(r"\(([^() ]+店)\)$", r" \1", text)
+    text = re.sub(r"^restaurant\s+(?=\w+\s+\w+)", "", text)
     # Listings add slogans and readings in brackets: 【個室完備】, 一蘭 (いちらん).
     text = (re.sub(r"【[^】]*】|\([^)]*\)", " ", text).strip() or text).strip()
     # A separator may mark the start of a branch even when there is no space.
@@ -258,11 +261,20 @@ def linked_listing(place, page):
     return bool(related_names(place, page) or same_phone(place.get("telephone"), page.get("telephone")))
 
 
+def international_street(a, b):
+    """Leave Japanese blocks to the dedicated floor and chome rules."""
+    if a.get("market") == "JP" or b.get("market") == "JP":
+        return None
+    return street_evidence(a.get("address_ko") or a.get("address"), b.get("address_ko") or b.get("address"))
+
+
 def identity_conflict(a, b):
     """An ID is local to its market, provider and listing namespace."""
     for key in ("market", "branch", "floor", "ward"):
         if a.get(key) and b.get(key) and str(a[key]).strip() != str(b[key]).strip():
             return True
+    if international_street(a, b) is False:
+        return True
     if a.get("provider") and a["provider"] == b.get("provider"):
         if a.get("namespace") != b.get("namespace"):
             return True
@@ -321,7 +333,7 @@ def _address_parts(address):
     text = re.sub(r"(?<=\d)\s+(?=\d)", "/", text)
     text = re.sub(r"[−‐‑–—ー](?=\d)", "-", re.sub(r"\s+", "", text))
     text = re.sub(r"〒?\d{3}-\d{4}(?!\d)", "", text)
-    ward = re.search(r"([一-龥]{1,6}区)", text)
+    ward = re.search(r"([一-龥]{1,6}区)", re.sub(r"(?<=\d)[號号]", "/", text))
     text = re.sub(
         r"(?<![一二三四五六七八九十])[一二三四五六七八九十](?=丁目)",
         lambda m: str("〇一二三四五六七八九十".index(m[0])),
@@ -374,8 +386,62 @@ def phone_would_prove(a, b):
 
 def can_prove_same_place(row):
     """A necessary condition for same_place to return True, never a match by itself."""
-    # Without coordinates, the only positive path needs both street and phone.
-    return bool(row.get("geo") or (row.get("address") and row.get("telephone")))
+    return bool(row.get("geo") or row.get("address") or row.get("address_ko"))
+
+
+def _joint_brand(label):
+    # Preserve both brands. Only the separator varies between catalogs.
+    parts = re.fullmatch(r"([一-鿿]{2,})\s*[&＆xX×]\s*([一-鿿]{2,})", label)
+    return parts.groups() if parts else None
+
+
+def expanded_label(a, b):
+    """A name containing one extra food descriptor, keeping both ends intact."""
+    for left in names(a):
+        for right in names(b):
+            if (joint := _joint_brand(left)) and joint == _joint_brand(right):
+                return True
+            if not left.isascii() or not right.isascii():
+                continue
+            short, long = sorted((re.findall(r"[a-z0-9]+", x.casefold()) for x in (left, right)), key=len)
+            if len(short) < 3 or len(long) != len(short) + 1:
+                continue
+            if any(long[i] in {"roasters", "kambing", "restaurant", "cafe"}
+                   and long[:i] + long[i+1:] == short for i in range(1, len(long)-1)):
+                return True
+    return False
+
+
+def _italian_pizzeria(a, b):
+    """Require a shared brand and exact street entrance for differing pizza labels."""
+    def evidence(row):
+        address = str(row.get("address") or "").casefold()
+        door = re.match(r"(via [^,0-9]+?),? +(\d+[a-z]?)(?=,|$)", address)
+        if not door or re.search(r"\b(?:interno|piano|scala|hotel|suite)\b", address):
+            return None
+        label = re.match(r"^([\w'’]+(?: +[\w'’]+)+) +(?:pizza espressa$|pizzeria restaurant(?: - .+)?$)",
+                         str(row.get("name") or "").casefold())
+        return (door.groups(), label[1]) if label and len(label[1]) >= 8 else None
+
+    left = evidence(a)
+    return bool(left and left == evidence(b))
+
+
+def _expanded_name(a, b, apart):
+    if apart is None or apart > 80 or not same_phone(a.get("telephone"), b.get("telephone")):
+        return False
+    if _italian_pizzeria(a, b):
+        return True
+    if apart > 20:
+        return False
+    for row in (a, b):
+        address = str(row.get("address") or "")
+        if not address or _SHARED_DESK.search(f"{names(row)} {address}") or re.search(r"\b(?:unit|suite|mall)\b", address, re.I):
+            return False
+    # Both street numbers must corroborate the pin, including where a
+    # provider prefixes the number with a road name.
+    numbers = [re.search(r"(?<![0-9])[0-9]{1,5}(?![0-9])", str(row["address"])) for row in (a, b)]
+    return all(numbers) and numbers[0][0] == numbers[1][0] and expanded_label(a, b)
 
 
 def same_place(a, b):
@@ -390,7 +456,8 @@ def same_place(a, b):
     # Only a full match counts: part of a name plus a hotel's shared phone proves nothing.
     pairs += [("equal", x, y) for x in _own_names(a) for y in _own_names(b) if _names(x, y) == "equal"]
     reading = bool(pairs) and all(n == "different" for n, _, _ in pairs)
-    if reading and not any(_one_reading(x, y) for _, x, y in pairs):
+    expanded = reading and _expanded_name(a, b, apart)
+    if reading and not expanded and not any(_one_reading(x, y) for _, x, y in pairs):
         return False
     parts = [(_parts(x), _parts(y)) for x in names(a) for y in names(b)]
     # One name shared down to the branch settles it: another label may be a translation of it.
@@ -402,13 +469,16 @@ def same_place(a, b):
     if left[0] and right[0] and not left[0] & right[0] or left[1] and right[1] and left[1] != right[1]:
         return False
     phone, other_phone = _digits(a.get("telephone")), _digits(b.get("telephone"))
-    same_phone = bool(phone and phone == other_phone)
+    phones_equal = bool(phone and phone == other_phone) or bool(
+        a.get("telephone") and b.get("telephone") and same_phone(a["telephone"], b["telephone"]))
     same_street = bool(left[2] and left[2] == right[2])
+    if expanded:
+        return True
     if reading:
         # Everything else has to agree. Restaurants in one hotel share its phone, door and pin.
         hotel = any(_SHARED_DESK.search(f"{names(row)} {row.get('address')}") for row in (a, b))
         door = same_street and left[3] == right[3] and apart is not None and apart <= SAME_SPOT_M
-        return True if same_phone and door and not hotel else None
+        return True if phones_equal and door and not hotel else None
     if same_street and left[3] != right[3]:
         # Listings misprint the last number. The same full name on the same spot is one shop.
         misprint = (
@@ -419,14 +489,22 @@ def same_place(a, b):
         )
         if not misprint:
             return False
-        return True if same_phone or not (phone and other_phone) else None
+        return True if phones_equal or not (phone and other_phone) else None
+    if not same_street and international_street(a, b) is True:
+        # Full names include the branch. A street match cannot reconcile
+        # unrelated shops in a mall or two contradictory contact numbers.
+        full = any(_label(x.casefold()) == _label(y.casefold()) and _label(x) for x in names(a) for y in names(b))
+        if a.get("telephone") and b.get("telephone") and not phones_equal:
+            return None
+        if full:
+            return True
     if apart is None:
-        if same_street and same_phone and any(n == "equal" for n, _, _ in pairs):
+        if same_street and phones_equal and any(n == "equal" for n, _, _ in pairs):
             return True
         return None
     for relation, x, y in pairs:
         if relation == "equal" and (apart <= SAME_SPOT_M or _parts(x)[1] and _parts(y)[1]):
             return True
-        if relation in ("similar", "equal") and same_phone:
+        if relation in ("similar", "equal") and phones_equal:
             return True
     return None

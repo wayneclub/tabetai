@@ -16,14 +16,14 @@ CARD_CSS = _MUSE_DIR.joinpath("card.css").read_text(encoding="utf-8")
 
 @lru_cache(maxsize=None)
 def platform_icon_data_uri(provider: str) -> str | None:
-    """Return an offline base64 data URI for a local platform PNG logo, or None."""
+    """Return an offline base64 data URI for a local platform WebP logo, or None."""
     if not provider:
         return None
-    path = _PLATFORMS_DIR / f"{provider}.png"
+    path = _PLATFORMS_DIR / f"{provider}.webp"
     if not path.is_file():
         return None
     encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
+    return f"data:image/webp;base64,{encoded}"
 
 
 def platform_logo_html(provider: str, name: str = "", size: int = 20, *, radius: int | None = None) -> str:
@@ -43,7 +43,7 @@ def platform_logo_html(provider: str, name: str = "", size: int = 20, *, radius:
             f'style="display:inline-block;flex:0 0 {size}px;width:{size}px;height:{size}px;'
             f'border-radius:{r}px;background-color:{bg};background-image:url(\'{uri}\');'
             f'background-size:{bg_size};background-position:center;background-repeat:no-repeat;'
-            f'border:.5px solid rgba(15,23,42,.1);box-sizing:border-box;vertical-align:middle"></span>'
+            f'background-origin:border-box;border:0;box-sizing:border-box;vertical-align:middle"></span>'
         )
     short = htmlmod.escape((name or "?")[:1].upper(), quote=True)
     return (

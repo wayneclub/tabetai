@@ -274,6 +274,7 @@ def _extract_menu(packages: list[dict[str, Any]]) -> dict[str, Any]:
         "dishes": dishes,
         "menu": dishes,
         "menu_photos": photos,
+        "menu_board_urls": [],  # package photos include plated food
         "food_photo_urls": list(dict.fromkeys(d["photo_url"] for d in dishes if d.get("photo_url"))),
         "menu_status": "loaded" if (dishes or photos) else "unavailable",
     }
@@ -299,8 +300,6 @@ def _photo_urls(detail_item: dict[str, Any], packages: list[dict[str, Any]] | No
             if isinstance(imgs, list):
                 for img in imgs:
                     add(img)
-    if not photos:
-        add(attrs.get("logo_url"))
     return photos
 
 
@@ -524,6 +523,7 @@ class HungryHubCatalog(ReviewList):
 
         if include_photos:
             row["photos"] = _photo_urls(raw_detail, packages)
+            row["hero_photo_urls"] = row["photos"][:5]
         if include_menu:
             row.update(_extract_menu(packages))
             if "packages" in failed:

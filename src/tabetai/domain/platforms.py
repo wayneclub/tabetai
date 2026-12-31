@@ -23,6 +23,7 @@ class Facts(NamedTuple):
     map_identity: bool = False
     verified_map_link: bool = False
     official_lookup: bool = False
+    name_lookup_priority: int = 0
     listing_link: str = ""
     seat_markets: tuple[str, ...] = ()
     partner_menu: bool = False

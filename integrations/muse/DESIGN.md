@@ -68,9 +68,12 @@ This file covers looks only, not when a card is shown or which options follow it
   and share and copy (`share_button()`, `copy_button()`, `COPY_SCRIPT`). A tick shows only after a real copy. The rest is `<details>`.
 - **Selectable text**: `user-select:text` on the card. Only controls opt out, so
   people can copy names, addresses and booking numbers.
-- **Words**: fixed text comes from `strings.json` in all five languages. Restaurant names and
-  addresses stay original. On two-call cards a changed menu label also shows its source.
-- **Platform logos**: `platform_logo_html()`, from `platforms/*.png` in this folder, with `logo_bg` and `logo_size` in
+- **Words**: fixed text comes from `strings.json` in all five languages. Show the venue name in the reader's language above the original sign when they differ. Keep the branch.
+  Show the source address verbatim as a map link with a copy button on recommendations and receipts.
+  Put a validated translation below the local line. Copy only the source.
+  On itinerary meals it expands under the address label and is selectable without a script.
+  Omit missing addresses. Keep comparison, favorites lists, platform choices and pickers compact. Show each translated dish above its source name.
+- **Platform logos**: `platform_logo_html()`, from `platforms/*.webp` in this folder, with `logo_bg` and `logo_size` in
   `platforms.json`. A platform without a file shows its first letter.
 - **No outside files**: no CDN, web font or remote script.
 - **Shared helpers**: reuse `card.css` classes and `common.py` helpers such as `face_svg()`.
@@ -80,13 +83,13 @@ This file covers looks only, not when a card is shown or which options follow it
 
 In this order:
 
-1. **Photos**, 186px, up to five, turning every 4 seconds until touched. Tap opens the original. Rank top left. Top right the match score, or the
+1. **Photos**, 186px, up to five, turning every 4 seconds until touched unless reduced motion is on. Use lossless WebP display copies on every slide. Tap opens the original. Rank top left. Top right the match score, or the
    rating when there is no score. A recommended course with a photo takes the fifth place.
-2. **Name**, with other name, regional dish and cuisine below, share and heart on the right.
-3. **Meta**: station, walk (80m a minute, red over 20) and price range, or the lowest known budget. Then honours, centered, and the
-   shop's own introduction on two lines, tap for all. It is left out when it is Japanese and the card is not.
+2. **Name**, original sign directly below when different, then a verified branch if distinct. Share and heart on the right.
+3. **Meta**: station or area and walk (80m a minute, red over 20). Next line pairs one cuisine on the left with the labeled price, menu range, price tier or missing price on the right. Let the price wrap on narrow screens.
 4. **Figures**: rating, reviews (rounded down to hundreds with "+"), heat, average spend. A missing rating is said below. The line
    under them opens every platform's rating with logo and count. Google's row links to Maps and carries the share of 4 stars or more.
+   Then centered honours and a two-line expandable introduction. Hide untranslated Japanese prose outside Japanese.
 5. **Reviews** (評價): one or two sentences, strengths with the marker and weaknesses red, then pills by a smile and a frown, then what
    Google reviews mention. Tap to open the original excerpts.
 6. **Must-order**: food left, drinks right, a bar per dish. `extract_dishes()` counts the reviews that name it; with their ratings the bar splits

@@ -43,13 +43,16 @@ def vacancy(args, *, catalog: VenueCatalog):
                 raise ValueError("restaurant name could not be resolved")
         query = SearchQuery(area=args.area, destination=getattr(args, "destination", None), keyword=name, vacancy_date=args.date,
                             vacancy_time=args.time, people=args.people, locale=args.locale)
-        searched = True
-        try:
-            rows = catalog.search(query)
-        except ValueError as error:
-            # A known restaurant needs no area: ask it directly below.
-            if not (target_id and _no_area(error)):
-                raise
+        if callable(getattr(catalog, "search", None)):
+            searched = True
+            try:
+                rows = catalog.search(query)
+            except ValueError as error:
+                # A known restaurant needs no area: ask it directly below.
+                if not (target_id and _no_area(error)):
+                    raise
+                rows, searched = [], False
+        else:
             rows, searched = [], False
         if target_id:
             matches = [r for r in rows if r.get("id") == target_id]

@@ -259,7 +259,7 @@ class _Enrichment:
             return
         options = {"preview": True} if is_preview(self.args, self.run.chosen) else {}
         for r, info in [x for x in found if not x[1].get("_enrich_failed")][: self.plan.output_count]:
-            if r["url"] not in self.links:
+            if not info.get("_detail_deferred") and r["url"] not in self.links:
                 self.links[r["url"]] = self.reader.background(self.run.others.matches, r, info, self.args.locale, **options)
 
     def _ask_seats(self, row, info):

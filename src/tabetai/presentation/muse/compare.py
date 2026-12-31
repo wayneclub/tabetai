@@ -3,11 +3,11 @@
 import os
 import re
 
-from tabetai.presentation.muse.common import over_budget_text
+from tabetai.presentation.muse.common import is_price_tier, over_budget_text
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
-from tabetai.presentation.muse.assets import CARD_CSS, render_template
+from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
 from tabetai.presentation.muse.common import (
     CHEVRON,
     COPY_SCRIPT,
@@ -390,9 +390,12 @@ def _comparison_stats(r, args, rated):
     price = price_label(r.get("budget_range"), code) or price_label(r.get("price_text"), code) or foreign_price(r.get("price_text"), code) or (f"¥{usual:,}" if usual else None)
     if not price and r.get("menu_price_range"):
         price = _t(args, "menu_prices", n=money_label(r["menu_price_range"], code) or r["menu_price_range"])
+    if is_price_tier(price):
+        price = _t(args, "price_tier", n=price)
     star = f'<span style="color:var(--c-accent)">{icon("star", filled=True)}</span>'
     parts = []
     if rated:
+        star = platform_logo_html(rated[0].provider, rated[0].platform, size=16) + star
         source = "" if rated[0].platform == MAIN else f"{_esc(rated[0].platform)} "
         parts.append(f'<span class="cmp-st">{star}{source}{rated[0].value:.2f}</span>')
     if walk:

@@ -7,7 +7,7 @@ import urllib.parse
 
 from tabetai.domain.cancel_fees import cancel_steps
 from tabetai.localization.i18n import _weekday, _lang, _normalize_place, _t
-from tabetai.localization.translate import lookup, parse_access, render_access, place_label
+from tabetai.localization.translate import address_gloss, lookup, parse_access, render_access, place_label
 from tabetai.domain.ranking import _dist
 from tabetai.domain.signals.offers import walk_in_only
 
@@ -121,6 +121,22 @@ def copy_button(args, text, what):
             f'<span>{icon("copy")}</span></button>')
 
 
+def _beside(value, button):
+    return f'<span style="display:flex;align-items:flex-start;gap:8px"><span style="min-width:0">{value}</span>{button}</span>'
+
+
+def address_html(args, address, maps_url, *, copy=True, display=None):
+    """Keep the provider spelling selectable even in script-free cards."""
+    if not address or not address.strip():
+        return ""
+    link = f'<a href="{_esc(maps_url)}" target="_blank" rel="noopener">{_esc(address)}</a>'
+    line = _beside(link, copy_button(args, address, _t(args, "address"))) if copy else link
+    gloss = address_gloss(address, display) or address_gloss(address, lookup(address, _lang(args)))
+    if gloss:
+        line += f'<span data-source-label style="display:block;color:var(--c-muted)">{_esc(gloss)}</span>'
+    return line
+
+
 def _mark(state):
     """The sign of a day: a moon when the shop is closed, else a dot for its seats. Both take the same height."""
     if state == "rest":
@@ -230,8 +246,26 @@ def _reviews_plus(n):
     return f"{n//100*100}+" if n and n >= 100 else str(n or "")
 
 
-def _station_walk_html(args, r):
-    base = place_label(r, _lang(args))
+def _station_walk_html(args, r, *, locality=None, access=None):
+    from tabetai.localization.access import render_station
+
+    lang = _lang(args)
+    parsed = r.get("access_info") or parse_access(access or r.get("access") or "") or {}
+    # Match the named station before using a duration. The first route may
+    # be to another station, even when it is a shorter walk.
+    for segment in parsed.get("segments") or ():
+        mins = segment.get("walk_minutes")
+        if not isinstance(mins, int) or mins <= 0:
+            continue
+        for station in segment.get("stations") or ():
+            if not station or (locality and render_station(locality, lang) != render_station(station, lang)):
+                continue
+            label = render_station(station, lang)
+            far = " far" if mins > 20 else ""
+            return (f'{_esc(label)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap">'
+                    f'{icon("walk")}{_esc(_t(args, "walk_short", n=mins))}</span>')
+    base = place_label(r, _lang(args)) if locality is None else (
+        lookup(locality, _lang(args)) or place_label({**r, "area_genre": locality}, _lang(args)))
     d = _dist(r)
     if not d: return _esc(base)
     mins = max(1, round(d/80))
@@ -307,7 +341,8 @@ _MONEY = re.compile(
 def market_currency(args):
     """The destination's currency code, for prices a platform wrote with a bare sign."""
     from tabetai.domain.market_directory import MARKET_DIRECTORY
-    market = getattr(args, "market", None) or getattr(args, "resolved_market", None)
+    from tabetai.domain.local_calendar import market_of
+    market = market_of(args)
     return MARKET_DIRECTORY.get(market, (None, None))[1]
 
 
@@ -385,6 +420,11 @@ def money_label(text, currency=None):
     return f"{sign}{_amount(amount, code)}{unit}"
 
 
+def is_price_tier(text):
+    """Repeated currency signs describe a platform tier, never a monetary amount."""
+    return bool(re.fullmatch(r"[$€£¥₩฿₹]{1,5}(?:\s*[-–]\s*[$€£¥₩฿₹]{1,5})?", str(text).strip()))
+
+
 def price_label(text, currency=None):
     """One price or range in the card style, or None when the text is something else."""
     return money_label(text, currency)
@@ -411,7 +451,7 @@ def venue_title(args, name, alias=None):
     name = str(name or "").strip()
     translated = lookup(name, _lang(args)) if name else None
     if translated and translated.strip() and translated.strip() != name:
-        return translated.strip(), name
+        return translated.strip(), str(alias or name).strip() if str(alias or "").strip() != translated.strip() else name
     alias = str(alias or "").strip()
     return name, alias if alias and alias != name else None
 

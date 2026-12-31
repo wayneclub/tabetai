@@ -54,7 +54,7 @@ weather lookup; skip if slow, never invent. Load `widget` via `tool_search.load_
 (`--date YYYY-MM-DD --time HH:MM --people N --budget LOCAL --meal lunch|dinner`):
 
 ```bash
-python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 1 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW
+python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 5 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW
 ```
 
 `--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
