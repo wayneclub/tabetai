@@ -365,7 +365,7 @@ _ON_SALE = timedelta(days=92)  # how far ahead the site sells
 _STATES = {"sold_out": "full", "no_booking_day": "closed"}
 
 
-class TheForkCatalog(ReviewList):
+class TheForkCatalog(day_times.KnownLimits, ReviewList):
     """Read-only TheFork catalog implementation."""
 
     accepts_preferences = True
@@ -530,6 +530,8 @@ class TheForkCatalog(ReviewList):
         sizes = (found.get("AvailabilityPartySizes") or {}).get("availabilityPartySizes")
         if not sizes and sizes is not None and not days:
             return [], "no_online_booking"  # listed for its reviews only
+        if sizes:
+            self.keep_limits(rid, min(sizes), max(sizes))
         if sizes and (people not in sizes):
             return [], day_times.outside_limits(people, min(sizes), max(sizes))
         times = sorted({slot["dateTime"][11:16] for slot in slots if isinstance(slot, dict) and slot.get("hasNormalStock")
@@ -545,6 +547,19 @@ class TheForkCatalog(ReviewList):
         times = {one: self._discounts.get((rid, one, people)) for one in states}
         found = {"day_states": states, "day_offers": {one: days.get(one) for one in states}, "time_offers": times}
         return {key: kept for key, by_day in found.items() if (kept := {one: value for one, value in by_day.items() if value})}
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read for all days and sizes."""
+        target = str(list_workflow.target_of(venue, "url", "id"))
+        rid = client.restaurant_id(target)
+        point = client.resolve_city_point(venue.get("area"), venue.get("country") or client.market_from_url(target))
+
+        def read():
+            told = self._client.fetch_times(rid, days, sizes, timezone=point[3] if point else "Europe/Paris")
+            return {(day, size): {slot["dateTime"][11:16]: _percent(slot) or None for slot in slots if isinstance(slot, dict)
+                                  and slot.get("hasNormalStock") and str(slot.get("dateTime") or "").startswith(day)}
+                    for (day, size), slots in told.items()}
+        return [read] if rid else []
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.seats_answer(page, day, people, clock)[0]

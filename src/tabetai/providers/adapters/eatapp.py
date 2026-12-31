@@ -267,6 +267,7 @@ def booking_check(args, *, catalog: EatAppCatalog | None = None) -> dict[str, An
         "slots": times,
         "slot_count": len(times),
         **day_times.listed(times, getattr(args, "time", None), why, last),
+        "booking_limits": day_times.limits(last=last),
         "booking_url": client.reserve_url(slug, locale=locale),
         "guest_booking": True,
         "account_required": False,

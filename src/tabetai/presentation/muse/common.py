@@ -161,14 +161,17 @@ def shown_offers(times, percents):
     return max(found, default=0), percents if len(set(found)) > 1 else {}
 
 
-def day_strip(args, states, chosen, *, pressable=False, offers=None, seller=None, known=None):
+def day_strip(args, states, chosen, *, pressable=False, offers=None, seller=None, known=None, last=None):
     """One week of days, each with a dot for its seats, and the legend of the dots shown.
 
     `states` maps each day in order to a state of `domain.seat_days`, or None where nothing was read.
     `known` has every day that a calendar told, for the weeks and months that the reader turns to.
     `offers` maps a day to its best discount in percent on the platform `seller`. Only a day with seats shows it.
+    `last` is the last day on sale. Later days, and those without online booking, cannot be chosen, and the legend names it.
     Without scripts the week stays as it is. With them it turns by week and month, and a pressed day sends `calday`."""
     known = {**(known or {}), **states}
+    if last:  # a day with seats says more than the page's own limit
+        last = max([last, chosen, *(day for day, state in known.items() if state in ("open", "few"))])
     offers = {day: percent for day, percent in (offers or {}).items() if percent and known.get(day) in ("open", "few")}
     words = {state: _esc(_t(args, _SEAT_WORDS.get(state, "avail_tbc"))) for state in (*_SEAT_WORDS, None)}
     cells = ""
@@ -176,13 +179,16 @@ def day_strip(args, states, chosen, *, pressable=False, offers=None, seller=None
         kind = f"{'' if state in ('open', 'few') else ' none'}{' sel' if day == chosen else ''}"
         inner = (f'<span class="dw">{_weekday(args, day)}</span><span class="dn">{int(day[8:10])}</span>'
                  + _mark(state) + f'<span class="sr-only">{words[state]}</span>' + offer_badge(offers.get(day)))
-        cells += (f'<button type="button" class="cal-day{kind}" data-day="{day}" aria-pressed="{str(day == chosen).lower()}">{inner}</button>'
+        locked = " disabled" if state in _LOCKED or last and day > last else ""
+        cells += (f'<button type="button" class="cal-day{kind}" data-day="{day}"{locked} aria-pressed="{str(day == chosen).lower()}">{inner}</button>'
                   if pressable else f'<div class="cal-day{kind}">{inner}</div>')
     offer_key = f'<span><b class="offer">%</b>{_esc(_t(args, "offer_note", name=seller))}</span>' if offers else ""
     legend = "".join(f'<span>{_mark(state)}{words[state]}</span>' for state in words if state in states.values())
+    last_key = f'<span>{_esc(last_day_label(args, last))}</span>' if last else ""
     months = "–".join(dict.fromkeys(f"{day[:4]}/{int(day[5:7])}" for day in (min(states), max(states))))
     data = {
         "lang": _lang(args), "first": min(states), "sel": chosen, "press": pressable, "offers": offers, "offerKey": offer_key,
+        "last": last or "", "lastKey": last_key, "locked": _LOCKED,
         "states": {day: state for day, state in known.items() if state and day >= min(states)},
         "marks": {state or "": _mark(state) for state in words}, "words": {state or "": word for state, word in words.items()},
         "days": [_weekday(args, f"2027-02-{day:02}") for day in range(7, 14)],  # from Sunday
@@ -191,16 +197,33 @@ def day_strip(args, states, chosen, *, pressable=False, offers=None, seller=None
     script = CALENDAR_SCRIPT.replace("$data", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
     return (f'<div class="cal"><div class="sec-title"><span>{months}</span></div>'
             f'<div class="cal-strip" style="display:grid;grid-template-columns:repeat({len(states)},minmax(0,1fr))">{cells}</div>'
-            f'<div class="cal-legend">{legend}{offer_key if offers.keys() & states.keys() else ""}</div>{script}</div>')
+            f'<div class="cal-legend">{legend}{offer_key if offers.keys() & states.keys() else ""}{last_key}</div>{script}</div>')
 
 
-_SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "closed": "seats_closed", "rest": "seats_rest"}
+def last_day_label(args, day):
+    return _t(args, "limit_last", date=f"{int(day[5:7])}/{int(day[8:10])}")
 
 
-# What a card says below the calendar for a day whose times it does not have, by the state of the day.
-DAY_WORDS = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "closed": "seats_closed", "rest": "seats_rest", "": "avail_tbc"}
+_LOCKED = ("closed", "rest")  # a full day can still be waited for
+_SEAT_WORDS = {"open": "seats_open", "few": "seats_few", "full": "seats_full", "empty": "seats_none", "closed": "seats_closed", "rest": "seats_rest"}
 
-# Turns the static week into a calendar. `calday` tells the card which day was pressed, `calgo` shows a day.
+
+_DAY_WORDS = {"open": "ask_times", "few": "ask_times", "full": "seats_full", "empty": "seats_none", "closed": "seats_closed", "rest": "seats_rest"}
+
+
+def day_hint(args, state, day="{day}"):
+    """What a card says of a day whose times it does not have: an icon and a few words. Without `day` a script fills it in."""
+    asks = state in ("open", "few")
+    shown = f"{int(day[5:7])}/{int(day[8:10])}" if day != "{day}" else day
+    return f'{icon("clock" if asks else "info", 13)}<span>{_esc(_t(args, _DAY_WORDS.get(state, "avail_tbc"), **({"day": shown} if asks else {})))}</span>'
+
+
+def day_hints(args):
+    """`day_hint` of every state, for a script."""
+    return {state: day_hint(args, state) for state in (*_DAY_WORDS, "")}
+
+# Turns the static week into a calendar. `calday` tells the card which day was pressed, `calgo` shows a day,
+# and `calstates` brings the states of the days for another party size.
 CALENDAR_SCRIPT = (
     '<script>(function(){var D=$data,root=document.currentScript.parentElement,grid=root.querySelector(".cal-strip"),'
     'legend=root.querySelector(".cal-legend"),old=root.querySelector(".sec-title"),mode="week",panel="",sel=D.sel,start=D.first,ym=D.first.slice(0,7);'
@@ -212,7 +235,7 @@ CALENDAR_SCRIPT = (
     'function label(d,o){o.timeZone="UTC";return new Intl.DateTimeFormat(D.lang,o).format(utc(d));}'
     'function week(d){return d<=D.first?D.first:add(D.first,Math.floor((utc(d)-utc(D.first))/6048e5)*7);}'
     'function opening(m){return m===sel.slice(0,7)?week(sel):m+"-01"<D.first?D.first:m+"-01";}'
-    'var end=moved(ym,12),bar=el("div","cal-bar"),foot=el("div","cal-foot"),modes=el("div","view-toggle"),seen;'
+    'var end=moved(ym,12);if(D.last&&D.last.slice(0,7)<end)end=D.last.slice(0,7);var bar=el("div","cal-bar"),foot=el("div","cal-foot"),modes=el("div","view-toggle"),seen;'
     'var prev=el("button","cal-arrow","\u2039",function(){turn(-1);}),next=el("button","cal-arrow","\u203a",function(){turn(1);});'
     'var yb=el("button","cal-title-btn","",function(){open("year");}),mb=el("button","cal-title-btn","",function(){open("month");}),mid=el("div","cal-ym");'
     '(D.lang==="en"?[mb,yb]:[yb,mb]).forEach(function(b){mid.appendChild(b);});[prev,mid,next].forEach(function(b){bar.appendChild(b);});'
@@ -226,11 +249,11 @@ CALENDAR_SCRIPT = (
     'function go(m){ym=m<D.first.slice(0,7)?D.first.slice(0,7):m;start=opening(ym);}'
     'function choose(d,keys){sel=d;draw();var c=grid.querySelector(".sel");if(c&&keys)c.focus({preventScroll:true});tell();}'
     'function tell(){root.dispatchEvent(new CustomEvent("calday",{bubbles:true,detail:{day:sel,state:D.states[sel]||""}}));}'
-    'function cell(d,inWeek){var s=D.states[d]||"",past=d<D.first,on=d===sel,b=el(D.press?"button":"div","cal-day"+(s==="open"||s==="few"?"":" none")+(on?" sel":"")+(past?" past":""),'
+    'function cell(d,inWeek){var s=D.states[d]||"",past=d<D.first||D.last&&d>D.last,on=d===sel,b=el(D.press?"button":"div","cal-day"+(s==="open"||s==="few"?"":" none")+(on?" sel":"")+(past?" past":""),'
     '(inWeek?\'<span class="dw">\'+D.days[utc(d).getUTCDay()]+"</span>":"")+\'<span class="dn">\'+(+d.slice(8))+"</span>");'
     'if(!past){seen[s]=1;b.insertAdjacentHTML("beforeend",D.marks[s]+\'<span class="sr-only">\'+D.words[s]+"</span>");'
     'if(D.offers[d]){seen.offer=1;b.insertAdjacentHTML("beforeend",\'<span class="offer">-\'+D.offers[d]+"%</span>");}}'
-    'if(D.press){b.dataset.day=d;b.disabled=past;b.setAttribute("aria-pressed",on);b.onclick=function(e){choose(d,!e.detail);};}grid.appendChild(b);}'
+    'if(D.press){b.dataset.day=d;b.disabled=past||D.locked.indexOf(s)>=0;b.setAttribute("aria-pressed",on);b.onclick=function(e){choose(d,!e.detail);};}grid.appendChild(b);}'
     'function option(text,on,off,press){var b=el("button","cal-opt"+(on?" on":""),text,press);b.disabled=off;grid.appendChild(b);}'
     'function draw(){seen={};grid.innerHTML="";var i,d,y=ym.slice(0,4),first=D.first.slice(0,7);'
     'grid.classList.toggle("month",mode==="month"&&!panel);grid.style.gridTemplateColumns="repeat("+(panel?4:7)+",minmax(0,1fr))";'
@@ -241,9 +264,10 @@ CALENDAR_SCRIPT = (
     'else if(mode==="week")for(i=0;i<7;i++)cell(add(start,i),true);'
     'else{D.days.forEach(function(n){grid.appendChild(el("span","cal-dow",n));});'
     'for(i=utc(ym+"-01").getUTCDay();i>0;i--)grid.appendChild(el("span",""));for(d=ym+"-01";d.slice(0,7)===ym;d=add(d,1))cell(d);}'
-    'legend.innerHTML=Object.keys(D.words).filter(function(s){return seen[s];}).map(function(s){return"<span>"+D.marks[s]+D.words[s]+"</span>";}).join("")+(seen.offer?D.offerKey:"");'
-    'foot.hidden=!!panel;prev.disabled=mode==="week"?start<=D.first:ym<=first;next.disabled=ym>=end;'
+    'legend.innerHTML=Object.keys(D.words).filter(function(s){return seen[s];}).map(function(s){return"<span>"+D.marks[s]+D.words[s]+"</span>";}).join("")+(seen.offer?D.offerKey:"")+D.lastKey;'
+    'foot.hidden=!!panel;prev.disabled=mode==="week"?start<=D.first:ym<=first;next.disabled=mode==="week"?add(start,7)>(D.last||end+"-31"):ym>=end;'
     'modes.querySelectorAll("button").forEach(function(b){var on=b.dataset.mode===mode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}'
+    'root.addEventListener("calstates",function(e){D.states=e.detail;draw();});'
     'root.addEventListener("calgo",function(e){sel=e.detail;start=week(sel);ym=start.slice(0,7);draw();tell();});start=week(sel);ym=start.slice(0,7);draw();})();</script>'
 )
 

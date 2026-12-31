@@ -342,6 +342,7 @@ class _Commands:
                                     link_lookup=lookup, links=links, witnesses=registry.witnesses(market, primary),
                                     own_site=_own_site(market))
             card = write_sellers(options, found, LABELS, options.card) if options.card else None
+            found.pop("seat_grid", None)  # for the card only
             return {**found, "card": card} if card else found
         return provider.booking_check(options)
 

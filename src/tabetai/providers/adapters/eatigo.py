@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import replace
 import re
 from typing import Any
+from functools import partial
 
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
@@ -257,7 +258,7 @@ def _photo_urls(detail: dict[str, Any]) -> list[str]:
     return photos
 
 
-class EatigoCatalog(ReviewList):
+class EatigoCatalog(day_times.KnownLimits, ReviewList):
     """Read-only ``VenueCatalog`` implementation for Eatigo."""
 
     def __init__(self, *, opener=None):
@@ -411,9 +412,21 @@ class EatigoCatalog(ReviewList):
             return [], ("party_too_small" if people < 2 else "party_too_large") if other else None, None
         times = sorted({start[11:16] for start in starts if start.startswith(day)})
         last = str(found.get("end_day") or "")[:10]
+        self.keep_limits(ident, last=last)
         if times:
             return times, None, None
         return [], "not_open_yet" if last and day > last else "sold_out", last or None
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read for each party size. It names every day on sale."""
+        ident = client.restaurant_id(str(target_of(venue, "url", "id")))
+        product = client.branch_detail(ident, opener=self._opener).get("pid") if ident else None
+
+        def read(size):
+            slots = (client.arrival_times(ident, product, size, opener=self._opener) or {}).get("slots") or []
+            starts = sorted(str(slot.get("slot") or "") for slot in slots if isinstance(slot, dict))
+            return {(day, size): {start[11:16]: None for start in starts if start.startswith(day)} for day in days}
+        return [partial(read, size) for size in sizes] if product else []
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.seats_answer(page, day, people, clock)[0]

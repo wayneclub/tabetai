@@ -725,6 +725,12 @@ class OtherSources:
                 return {**known, "provider": page["provider"]}
         return {}
 
+    def limits_of(self, pages):
+        """Whom and until when the platform takes bookings, by the seat reads. With several platforms none speaks for all."""
+        pages = [page for page in pages if (page.get("proven") or page.get("same_place")) and self._seat_reader(page.get("provider"))]
+        read = self._seat_reader(pages[0]["provider"], "limits_of") if len(pages) == 1 else None
+        return read(pages[0]) if read else {}
+
     def partner_days(self, pages, days, people, clock):
         """Days without a seat yet, filled from the first partner page that sells one. None found stays unknown.
 

@@ -11,6 +11,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from urllib.error import HTTPError
+from functools import partial
+from datetime import date as _date, timedelta
 
 from tabetai.domain.review_distribution import counts
 from tabetai.domain.review_integrity import audit as audit_reviews
@@ -838,10 +840,10 @@ def _other_hours(clock: str) -> list[str]:
 
 
 def _availability_variables(restaurant_ids: list[int], date: str, time: str, people: int,
-                            database_region: str = "AP") -> dict:
+                            database_region: str = "AP", more_days: int = 0) -> dict:
     return {
         "onlyPop": False,
-        "forwardDays": 0,
+        "forwardDays": more_days,
         "requireTimes": False,
         "requireTypes": [],
         "privilegedAccess": list(_PRIVILEGED_ACCESS),
@@ -1336,11 +1338,12 @@ class OpenTableCatalog(VenueCatalog):
 
     times_near_hour = True  # one answer covers three hours on each side of the asked time
 
-    def _availability(self, url: str, rid: str, date: str, time: str, people: int, locale: str) -> dict | None:
-        """One answer about one hour, or None when it could not be read."""
+    def _availability(self, url: str, rid: str, date: str, time: str, people: int, locale: str,
+                      more_days: int = 0) -> dict | None:
+        """One answer about one hour, or None when it could not be read. `more_days` asks for that hour on the days after too."""
         host, region, lang = _region_and_lang(url, locale)
         # Every region answered the same for restaurants in eight countries (2026-12-30).
-        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region or "NA")
+        vars_ = _availability_variables([int(rid)], date, time, people, database_region=region or "NA", more_days=more_days)
         # www.opentable.com.tw serves RestaurantsAvailability over plain HTTP for both NA and AP
         # regions (verified 2026-12-28). Fall back to BrowserSession on the source host if unavailable.
         for read in (
@@ -1360,6 +1363,27 @@ class OpenTableCatalog(VenueCatalog):
             return []
         payload = self._availability(url, rid, date, time, people, locale)
         return _parse_availability_slots(payload, rid, base_time=time) if payload else []
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read for each party size, with the times near the hour on every day."""
+        url, clock = venue.get("url") or "", time or "19:00"
+        rid = restaurant_id(url)
+
+        def read(size):
+            first = _date.fromisoformat(days[0])
+            payload = self._availability(url, rid, days[0], clock, size, "en", more_days=(_date.fromisoformat(days[-1]) - first).days)
+            found = {}
+            for row in ((payload or {}).get("data") or {}).get("availability") or []:
+                for told in (row or {}).get("availabilityDays") or []:
+                    day = (first + timedelta(days=int(told.get("dayOffset") or 0))).isoformat()
+                    part = {"data": {"availability": [{**row, "availabilityDays": [told]}]}}
+                    times = sorted({slot["time"] for slot in _parse_availability_slots(part, rid, base_time=clock)})
+                    why = _no_times_reasons(part, rid)
+                    # Nothing near this hour does not speak for the rest of the day.
+                    if day in days and (times or why and not why & _EMPTY_HOUR):
+                        found[day, size] = dict.fromkeys(times)
+            return found
+        return [partial(read, size) for size in sizes] if rid and _RID_RE.match(rid) else []
 
     def day_times(self, url: str, date: str, people: int = 2, locale: str = "tw", time: str = "18:00") -> tuple[list[dict], str | None]:
         """Times on sale nearest the hour, or why the day has none.

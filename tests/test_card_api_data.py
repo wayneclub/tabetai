@@ -13,7 +13,7 @@ from tabetai.domain.seat_days import best_of
 from tabetai.presentation.muse.receipt import render_success_card, success_card
 from tabetai.presentation.muse.recommendation import _render_card
 from tabetai.presentation.muse.sellers import render_sellers
-from tabetai.providers.adapters import booking, tabelog
+from tabetai.providers.adapters import booking, day_times, tabelog
 
 ARGS = Namespace(lang="en", date="2027-02-01", time="19:00", people=2, budget=None, meal="dinner")
 SHOP = {"name": "Shop", "url": "https://shop.example/", "provider": "tabelog"}
@@ -27,11 +27,11 @@ class SeatDaysTest(TestCase):
         card = self.week({"2027-02-02": "full", "2027-02-03": "few", "2027-03-01": "open"})
         self.assertEqual(card.count('class="cal-day'), 3)  # a day outside the week or without a state is left out
         self.assertIn('data-date="2027-02-01" data-time="19:00"', card)
-        self.assertRegex(card, r'data-day="2027-02-03" hidden><span class="avnone">Seats this day')
+        self.assertRegex(card, r'data-day="2027-02-03" hidden><span class="avnone"><svg.*?</svg><span>Say “2/3”')
 
     def test_a_read_day_without_times_is_not_called_open(self):
         read = ({"date": "2027-02-01", "times": ["19:00"]}, {"date": "2027-02-02", "times": []})
-        self.assertRegex(self.week({"2027-02-02": "open"}, read), r'data-day="2027-02-02" hidden><span class="avnone">Confirm')
+        self.assertRegex(self.week({"2027-02-02": "open"}, read), r'data-day="2027-02-02" hidden><span class="avnone"><svg.*?</svg><span>Confirm')
 
     def test_tabelog_marks_become_states(self):
         self.assertEqual(tabelog.day_states({"20270201": 0, "20270202": 2, "20270203": 3, "20270204": 9}),
@@ -131,8 +131,101 @@ class PeopleTest(TestCase):
         self.assertEqual(_shown(page).count('class="guest-btn"'), 2)
         data = json.loads(re.search(r"var D=(\{.*?\}),card=", page)[1])
         self.assertEqual((data["n"], data["day"], data["time"], len(data["counts"])), (2, "2027-02-01", "19:00", 12))
-        self.assertEqual(data["note"], "These seats are for 2 guests. Say “{new}” and I will check again.")
-        self.assertIn('"15": "15 guests"', render_sellers(ARGS, {**found, "people": 15}, {}))
+        self.assertIn("<span>Say “{new}” to check again</span>", data["party"])
+        self.assertIn("<span>Say “{day}” for its times</span>", data["days"]["open"])
+        self.assertIn('"15":"15 guests"', render_sellers(ARGS, {**found, "people": 15}, {}))
+
+
+class SeatGridTest(TestCase):
+    """Each platform keeps its own times for each day and party size, and the card holds them: it cannot ask again."""
+
+    def page(self, grid, choices=("thefork", "openrice"), **more):
+        return render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2,
+                                     "choices": [{"provider": name} for name in choices], "seat_grid": grid,
+                                     "providers": {name: {"slots": ["19:00"], **more.get(name, {})} for name in choices}}, {})
+
+    def data(self, page):
+        return json.loads(re.search(r"var D=(\{.*?\}),card=", page)[1])
+
+    def test_the_card_holds_the_times_of_other_days_and_sizes(self):
+        data = self.data(self.page({"thefork": {"2027-02-01": {1: {}, 2: {"19:00": None}}, "2027-02-02": {2: {"18:00": None, "20:00": 20}, 4: {"19:00": None}}}}))
+        told = lambda size, day: data["lists"][data["grid"]["thefork"][size][day]]
+        self.assertEqual([told("1", "2027-02-01"), told("2", "2027-02-02"), told("4", "2027-02-02")], [[], ["18:00", ["20:00", 20]], ["19:00"]])
+        self.assertEqual(data["grid"]["thefork"]["4"], {"2027-02-02": data["grid"]["thefork"]["2"]["2027-02-01"]})  # equal times are written once
+        self.assertNotIn("openrice", data["grid"])
+
+    def test_the_dots_follow_the_party_and_an_unread_platform_leaves_them_open(self):
+        day, calendar = "2027-02-02", {"day_states": {"2027-02-02": "open", "2027-02-03": "rest"}}
+        states = self.data(self.page({"thefork": {day: {2: {"19:00": None}, 3: {}, 4: {}}}, "openrice": {day: {3: {}}}}, thefork=calendar, openrice=calendar))["states"]
+        self.assertEqual([states[size].get(day) for size in "234"], ["open", "empty", None])
+        self.assertEqual({states[size]["2027-02-03"] for size in "0234"}, {"rest"})
+        self.assertNotIn(day, states["0"])  # the calendar was read for the asked party
+
+    def test_a_free_cancellation_date_holds_for_the_asked_day_only(self):
+        page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "providers": {"tabelog": {"slots": ["19:00"]}},
+                                     "choices": [{"provider": "tabelog", "free_until": "2027-01-31 05:59 JST"}]}, {})
+        self.assertRegex(page, r'<span data-day="asked">[^<]*2027-01-31[^<]*</span><span data-day="other" hidden>[^<2]+</span>')
+
+    def test_the_grid_alone_makes_a_calendar(self):
+        self.assertRegex(_shown(self.page({"thefork": {"2027-02-02": {2: {"19:00": None}}}})), 'data-day="2027-02-02"')
+        self.assertNotIn('class="sell-week"', self.page({}))
+
+    def test_a_platform_that_sells_only_to_another_size_has_a_row(self):
+        day = "2027-02-01"
+        page = self.page({"chope": {day: {2: {}, 4: {"19:00": None}}}, "eatigo": {day: {2: {}, 3: {}}}, "naver": {day: {4: {"19:00": None}}}})
+        self.assertEqual(re.findall(r'class="sell-row" data-provider="(\w+)"', page), ["thefork", "openrice", "chope"])
+        self.assertIn('<div class="sell-none">No times for 2 guests</div>', page)
+
+
+class LimitsTest(TestCase):
+    """What the platforms refuse cannot be chosen, and few words say why."""
+    WEEK = {"2027-02-02": "closed", "2027-02-03": "full", "2027-02-04": "rest"}
+
+    def page(self, first, second, people=2, **providers):
+        return render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": people,
+                                     "choices": [{"provider": "thefork"}, {"provider": "openrice"}], "providers": {
+            "thefork": {"slots": ["19:00"], "booking_limits": first, "day_states": self.WEEK},
+            "openrice": {"slots": ["19:00"], "booking_limits": second, "day_states": getattr(self, "week", {})}, **providers}}, {"thefork": "TheFork", "openrice": "OpenRice", "chope": "Chope"})
+
+    def script(self, page, end):
+        return json.loads(re.search(r"var D=(\{.*?\})," + end, page)[1])
+
+    def test_the_widest_limits_hold_for_the_card_and_each_row_names_its_own(self):
+        page = self.page({"min_people": 2, "max_people": 6, "last_day": "2027-02-20"}, {"min_people": 3, "max_people": 8, "last_day": "2027-02-28"})
+        self.assertEqual(list(self.script(page, "card=")["counts"]), ["2", "3", "4", "5", "6", "7", "8"])
+        self.assertEqual(self.script(page, "root=")["last"], "2027-02-28")
+        shown = _shown(page)
+        self.assertEqual(shown.count("Bookable to 2/28"), 1)  # below the calendar only
+        self.assertRegex(shown, r'data-least="2" data-most="6"><svg.*?</svg>2–6 guests</span><span class="pill limit" data-last="2027-02-20"><svg.*?</svg>Bookable to 2/20</span>')
+        self.assertIn("3–8 guests</span>", shown)
+
+    def test_one_platform_without_a_limit_leaves_the_choice_open(self):
+        page = self.page({"max_people": 6, "last_day": "2027-02-20"}, {})
+        self.assertEqual((len(self.script(page, "card=")["counts"]), self.script(page, "root=")["last"]), (12, ""))
+        self.assertIn("Up to 6 guests</span>", _shown(page))
+        self.assertIn("Bookable to 2/20</span>", _shown(page))
+        self.assertNotIn("Up to", _shown(self.page({"max_people": 40}, {})))  # the stepper never gets there
+
+    def test_a_platform_that_refuses_the_party_is_named(self):
+        self.assertIn("Chope · At least 4 guests", _shown(self.page({}, {}, chope={"booking_limits": {"min_people": 4}})))
+        self.assertNotIn("Chope", _shown(self.page({}, {}, people=4, chope={"booking_limits": {"min_people": 4}})))
+
+    def test_days_without_booking_are_locked_and_a_full_one_is_not(self):
+        locked = lambda page: re.findall(r'data-day="([\d-]+)" disabled', _shown(page))
+        self.assertEqual(locked(self.page({}, {})), ["2027-02-04"])  # OpenRice did not say whether it sells on 2/2
+        self.week = {"2027-02-02": "closed"}
+        self.assertEqual(locked(self.page({}, {})), ["2027-02-02", "2027-02-04"])
+        card = _render_card(1, {**SHOP, "day_states": {}, "booking_limits": {"last_day": "2027-02-03"}}, {}, None, ARGS, "", None,
+                            [{"date": "2027-02-01", "times": ["19:00"]}, {"date": "2027-02-02", "times": ["19:00"]}, {"date": "2027-02-05", "times": []}])
+        self.assertEqual(re.findall(r'data-day="([\d-]+)" disabled', _shown(card)), ["2027-02-05"])
+        self.assertIn("Bookable to 2/3", _shown(card))
+
+    def test_limits_are_kept_per_restaurant(self):
+        self.assertEqual(day_times.limits("1", 0, "2027-02-03T00:00"), {"last_day": "2027-02-03"})
+        shop = type("Shop", (day_times.KnownLimits,), {"restaurant_id": lambda self, url: url[-1]})()
+        shop.keep_limits("7", 2, 6)
+        self.assertEqual(shop.limits_of({"url": "https://p.example/7"}), {"min_people": 2, "max_people": 6})
+        self.assertEqual(shop.limits_of({"url": "https://p.example/8"}), {})
 
 
 class OfferTest(TestCase):
@@ -171,7 +264,7 @@ class OfferTest(TestCase):
                                          "thefork": {"slots": [{"time": "12:00"}, {"time": "19:00", "discount_percent": 20}], **week,
                                                      "day_offers": {"2027-02-01": 20, "2027-02-02": 30}}}},
                               {"thefork": "TheFork", "opentable": "OpenTable"})
-        shared, other, own = _shown(page).split('<div class="sell-row">')
+        shared, other, own = _shown(page).split('<div class="sell-row"')
         self.assertNotIn('class="offer"', shared.split('class="sell-week"')[1] + other)
         self.assertIn('19:00</button><span class="offer">-20%</span>', own)
         self.assertIn('<span class="offer">-30%</span> 2/2 · <span class="offer">-20%</span> 2/1', own)
@@ -180,7 +273,7 @@ class OfferTest(TestCase):
         slots = [{"time": time, "discount_percent": 30} for time in ("18:00", "19:00")]
         page = render_sellers(ARGS, {"venue": {"name": "Shop"}, "date": "2027-02-01", "time": "19:00", "people": 2, "choices": [{"provider": "thefork"}],
                                      "providers": {"thefork": {"slots": slots, "day_offers": {"2027-02-01": 30}}}}, {})
-        self.assertEqual(page.count('<span class="offer">'), 1)
+        self.assertEqual(_shown(page).count('<span class="offer">'), 1)
         self.assertIn('-30%</span> 2/1', page)
 
 

@@ -84,7 +84,7 @@ class CardTest(TestCase):
         for offset in range(3):
             self.assertIn(f'data-day="{self.day(offset)}"', page)
         self.assertEqual(page.count('<span class="sr-only">休息</span>'), 3)
-        self.assertEqual(page.count('<span class="avnone">休息</span>'), 3)
+        self.assertEqual(len(re.findall('<span class="avnone"><svg.*?</svg><span>休息</span>', page)), 3)
         self.assertEqual(page.count('viewBox="0 0 24 24" fill="currentColor"'), 4)  # three days and the legend
         self.assertNotIn("已滿", page)
         self.assertRegex(_opening_hours(self.info, self.args), f'^<b style="color:var\\(--c-bad\\)">{self.first.month}/{self.first.day} 休息</b><br>每天 17:00–23:00<br>另休 ')

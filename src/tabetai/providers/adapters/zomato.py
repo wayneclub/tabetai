@@ -444,6 +444,7 @@ class ZomatoCatalog(ReviewList):
             "slots": slots,
             "slot_count": len(slots),
             **day_times.listed(slots, time, why, last),
+            "booking_limits": day_times.limits(*((days.get(visit_date) or {}).get(key) for key in ("minPartySize", "maxPartySize")), last),
             "min_party_size": book_meta.get("min_party_size"),
             "max_party_size": book_meta.get("max_party_size"),
             "notice": book_meta.get("notice") or "",

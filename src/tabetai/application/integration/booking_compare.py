@@ -13,6 +13,7 @@ from tabetai.application.integration.records import (
     plans_from_check,
     record,
 )
+from tabetai.application.integration.seat_grid import SeatGrid
 from tabetai.application.integration.venue_lookup import confirmed_match, linked_match
 from tabetai.domain.booking_points import points
 from tabetai.domain.course_rules import eligible_plans
@@ -69,7 +70,7 @@ def _summarize_check(pname: str, url: str | None, checked: dict) -> dict:
         slots = checked.get("available_times") or []
     return {
         "status": "ok",
-        **{k: checked[k] for k in ("reason", "availability_reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states", "day_offers") if checked.get(k)},
+        **{k: checked[k] for k in ("reason", "availability_reason", "read_failed", "course_required", "to_confirm", "open_until", "day_states", "day_offers", "booking_limits") if checked.get(k)},
         "provider": pname,
         "url": url or checked.get("form_url"),
         "form_url": checked.get("form_url"),
@@ -504,6 +505,7 @@ class _BookingComparison:
         self.patience = patience
         self.witnesses = witnesses
         self.own_site = own_site
+        self.grid = SeatGrid() if getattr(args, "card", None) else None  # only the card shows them
         self.own = None  # what the booking pages on the restaurant's own site answered
         self.namesakes = []  # other places of the asked name, seen by a witness
         self.pages = {}
@@ -686,6 +688,8 @@ class _BookingComparison:
             started = utc_now_iso()
             checked = dict(check_fn(sub))
             checked.setdefault("checked_at", started)
+            if self.grid:
+                self.grid.follow(pname, cat, sub, matched, checked)
             return pname, _summarize_check(pname, matched["url"], checked), matched, checked
         except Exception as error:
             status = getattr(error, "code", None) or getattr(error, "status", None)
@@ -886,5 +890,6 @@ class _BookingComparison:
             "not_open_yet": {n: r.get("open_until") for n, r in self.results.items()
                              if r.get("open_until") or r.get("availability_status") == "not_open_yet"},
             "providers": self.results,
+            **({"seat_grid": self.grid.collect() if len(self.choices) > 1 else {}} if self.grid else {}),
             **({OWN_SITE: {"state": self.own["state"], "url": self._own_url()}} if self.own else {}),
         }

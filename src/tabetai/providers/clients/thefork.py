@@ -903,6 +903,16 @@ class TheForkClient:
             referer=restaurant_url(rid),
         )
 
+    def fetch_times(self, rid: str, days: list[str], sizes: list[int], *, timezone: str = "Europe/Paris") -> dict[tuple[str, int], Any]:
+        """The start times of many days and party sizes in one request, as `AvailabilityTimeSlots` gives them for one."""
+        cells = {f"c{index}": (date.fromisoformat(day).isoformat(), int(size)) for index, (day, size) in enumerate((day, size) for day in days for size in sizes)}
+        fields = " ".join(f'{key}: availabilityTimeSlots(restaurantId: $restaurantId, date: "{day}", partySize: {size}) '
+                          "{ dateTime hasNormalStock bestOffer { discountPercentage } }" for key, (day, size) in cells.items())
+        answer = self.batch([{"operationName": "AvailabilityTimeSlots", "variables": {"restaurantId": rid},
+                              "query": f"query AvailabilityTimeSlots($restaurantId: IntOrUUID!) {{ {fields} }}"}],
+                            timezone=timezone, referer=restaurant_url(rid)).get("AvailabilityTimeSlots") or {}
+        return {cell: answer[key] for key, cell in cells.items() if isinstance(answer.get(key), list)}
+
     def fetch_seo_list(
         self,
         country_id: str,

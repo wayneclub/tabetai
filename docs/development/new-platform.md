@@ -66,6 +66,24 @@ Finish a step before the next one. Most repairs came from starting with the card
 | One table kind that fails must not hide the others. | A server error for one Naver item hid every free time. |
 | Read party limits from the item **and** from each start time. | The limits were on the start time only, so seats stayed unknown. |
 | A failed or missing seat reader must not end the whole search. | A dated search in Korea stopped without cards. |
+- Return the limits that the seat read tells as `booking_limits` (`day_times.limits`, or `KnownLimits` on a catalog):
+  the smallest and largest party and the last day on sale. The card shows them beside the platform's own name. Do not
+  take the end of a calendar for the last day on sale unless the site says so: Hot Pepper shows two months at a time.
+- **A card cannot ask again.** It is static HTML, so every day and party size that a reader may turn to is read before
+  it is made, by `integration/seat_grid.py`: 14 days and 8 sizes from a platform that answers for many at once, else
+  one week and 6 sizes, for at most 10 seconds after the first answers. Look for the wide answer first and give the
+  catalog `seat_reads(venue, days, sizes, time)`:
+
+  | Platform | One request holds |
+  |---|---|
+  | inline, Naver, TheFork | many days and all sizes (TheFork: GraphQL aliases) |
+  | Eatigo, OpenTable (`forwardDays`) | many days of one size |
+  | OpenRice | all sizes of one day |
+  | Catchtable | the sizes that each day takes, then the times of one day and size |
+
+  Any other catalog is asked through `availability_slots`, one day and size at a time. An empty value means that the
+  site answered without a time. A failed read must raise, because the card then says that nobody knows. OpenTable and
+  TableCheck answer for the hours around the asked one, so an empty answer there is no empty day.
 
 ### Clock, hours and dates
 

@@ -221,6 +221,14 @@ class OpenRiceSeatsTest(unittest.TestCase):
         self.assertIn("seat=2", sent[0])
         self.assertEqual(len(sent), 1)
 
+    def test_one_read_holds_the_times_of_every_party(self):
+        row = {"poiId": 541080, "name": "Sample Kitchen", "tmBookingWidget": {"poiBookingInfo": {"minSeatPerBook": 2}, "timeSlots": [
+            {"timeSlot": "18:30", "bookableSeats": 9}, {"timeSlot": "19:00", "bookableSeats": 2}]}}
+        catalog = openrice.OpenRiceCatalog(opener=lambda request, _: json.dumps({"paginationResult": {"results": [row]}}).encode())
+        reads = catalog.seat_reads({"url": OPENRICE}, [DAY, "2027-01-09"], [2, 1, 3, 10])
+        self.assertEqual(len(reads), 2)
+        self.assertEqual({size: list(times) for (_, size), times in reads[0]().items()}, {2: ["18:30", "19:00"], 1: [], 3: ["18:30"], 10: []})
+
     def test_times_beyond_its_own_limits_are_not_offered(self):
         free = [("19:00", 99, False)]
         self.assertEqual(openrice_check(free)[0], True)

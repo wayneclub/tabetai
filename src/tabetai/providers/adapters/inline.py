@@ -649,6 +649,23 @@ class InlineCatalog:
         last = max((row["date"] for row in rows if isinstance(row, dict) and row.get("date")), default="")
         return [], "not_open_yet" if last and day > last else None, last or None
 
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read: every start time names the party sizes that it takes, for a range of days."""
+        parsed = client.parse_booking_url(venue.get("url"))
+        branch = venue.get("branch_id") or (parsed[1] if parsed else str(venue.get("id") or "").rpartition("/")[2])
+
+        def read():
+            raw = client.bookable_timeslots(branch, days[0], end_date=days[-1], people=sizes, opener=self._opener)
+            if not raw.get("result"):
+                return {}
+            found = {(day, size): {} for day in days for size in sizes}
+            for slot in client.parse_bookable_timeslots(raw):
+                for size in slot["party_sizes"]:
+                    if (slot["date"], size) in found:
+                        found[slot["date"], size][slot["time"]] = None
+            return found
+        return [read] if branch else []
+
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""
         return self.seats_answer(page, day, people, clock)[0]

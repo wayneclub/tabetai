@@ -11,6 +11,7 @@ from dataclasses import replace
 import re
 from typing import Any
 from urllib.parse import urlsplit
+from functools import partial
 
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.ports.catalog import SearchQuery
@@ -249,12 +250,17 @@ def _photo_urls(detail: dict[str, Any], source: dict[str, Any], reviews: list[di
 _PAGE = 15
 
 
-class OpenRiceCatalog(ReviewList):
+def _times_for(slots, people):
+    return sorted({slot["timeSlot"] for slot in slots if not slot.get("isDisabled") and (slot.get("bookableSeats") or 0) >= people})
+
+
+class OpenRiceCatalog(day_times.KnownLimits, ReviewList):
     """Read-only ``VenueCatalog`` implementation for OpenRice."""
 
     def __init__(self, *, opener=None):
         self._opener = opener
         self._listed = {}
+        self._slots = {}  # (restaurant, day): the slots and rules of the last read
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -402,13 +408,28 @@ class OpenRiceCatalog(ReviewList):
             return [], "no_online_booking", None
         # The site lists times even for a party or a day that it does not take.
         rules = widget.get("poiBookingInfo") or {}
+        self.keep_limits(ident, rules.get("minSeatPerBook"), rules.get("maxSeatPerBook"), rules.get("maxBookingDate"))
         if why := day_times.outside_limits(people, rules.get("minSeatPerBook"), rules.get("maxSeatPerBook")):
             return [], why, None
         if day > (rules.get("maxBookingDate") or day):
             return [], "not_open_yet", rules["maxBookingDate"]
         slots = widget.get("timeSlots") or [] if dated else []
-        times = sorted({slot["timeSlot"] for slot in slots if not slot.get("isDisabled") and (slot.get("bookableSeats") or 0) >= people})
+        self._slots[ident, day] = slots, rules
+        times = _times_for(slots, people)
         return times, "sold_out" if slots and not times else None, None
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One search for each day of a week. Every slot tells how many seats it has left, so it answers for each size."""
+        ident = client.restaurant_id(str(target_of(venue, "url", "id")))
+
+        def read(day):
+            self.day_answer(venue, day, sizes[0])
+            if not (told := self._slots.get((ident, day))):
+                return {}  # left out of the search of that day
+            slots, rules = told
+            return {(day, size): {} if day_times.outside_limits(size, rules.get("minSeatPerBook"), rules.get("maxSeatPerBook"))
+                    else dict.fromkeys(_times_for(slots, size)) for size in sizes} if slots else {}
+        return [partial(read, day) for day in days[:7]]
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.seats_answer(page, day, people, clock)[0]

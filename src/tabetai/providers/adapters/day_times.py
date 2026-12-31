@@ -24,6 +24,23 @@ def other_party(people: int, finds_table) -> str | None:
     return "no_table_for_this_party" if people != 2 and finds_table(2) else None
 
 
+def limits(least=None, most=None, last=None) -> dict[str, Any]:
+    """Whom and until when a restaurant takes bookings online, by its own page. What the page does not say is left out."""
+    least, most = (int(size) if str(size or "").isdigit() and int(size) > 0 else None for size in (least, most))
+    return {**({"min_people": least} if least and least > 1 else {}), **({"max_people": most} if most else {}),
+            **({"last_day": str(last)[:10]} if last else {})}
+
+
+class KnownLimits:
+    """For a catalog whose seat reads also tell the limits of the restaurant. `limits_of` sends no request."""
+
+    def keep_limits(self, ident, *told, **more) -> None:
+        self.__dict__.setdefault("_limits", {})[ident] = limits(*told, **more)
+
+    def limits_of(self, venue: dict[str, Any]) -> dict[str, Any]:
+        return self.__dict__.get("_limits", {}).get(self.restaurant_id(str(venue.get("url") or venue.get("id") or ""))) or {}
+
+
 def outside_limits(people: int, least: int | None, most: int | None) -> str | None:
     """Why the restaurant never takes a party of this size, by the limits that its page states."""
     return "party_too_small" if people < (least or 1) else "party_too_large" if people > (most or people) else None
@@ -61,6 +78,7 @@ def booking_check(args, catalog, provider: str) -> dict[str, Any]:
     result = {
         "provider": provider, "id": ident, "date": args.date, "time": wanted, "people": people, "slots": slots,
         **listed(times, wanted, why, until),
+        **({"booking_limits": told} if (told := catalog.limits_of(venue) if hasattr(catalog, "limits_of") else limits(last=until)) else {}),
         "form_url": page,
         "form": {"note": "Courses, deposits and sign-in are shown on the booking page."},
     }

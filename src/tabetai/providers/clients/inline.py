@@ -255,7 +255,7 @@ def bookable_timeslots(
     branch_id: str,
     date: str,
     *,
-    people: int = 2,
+    people: int | list[int] = 2,
     end_date: str | None = None,
     tz_offset: str = "+08:00",
     timeout: float = 15.0,
@@ -269,7 +269,7 @@ def bookable_timeslots(
         "branchId": bid,
         "startTime": f"{date}T00:00:00{tz_offset}",
         "endTime": f"{end_date or date}T23:59:59{tz_offset}",
-        "flexibleGroupSize": [max(1, int(people))],
+        "flexibleGroupSize": [max(1, int(size)) for size in (people if isinstance(people, (list, tuple)) else [people])],
     })
     return data if isinstance(data, dict) else {}
 

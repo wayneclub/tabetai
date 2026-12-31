@@ -401,7 +401,7 @@ class OwnSeatsTest(TestCase):
     def test_times_seen_before_the_choice_stay_when_the_partner_page_is_late(self):
         from tabetai.application.recommendation.preparation import _Reads
         asked = []
-        later = SimpleNamespace(calendar=lambda *_: {}, partner_days=lambda pages, days, people, clock: asked.extend(p["url"] for p in pages) or days,
+        later = SimpleNamespace(calendar=lambda *_: {}, limits_of=lambda *_: {}, partner_days=lambda pages, days, people, clock: asked.extend(p["url"] for p in pages) or days,
                                 ready_matches=lambda url: [{"url": "https://p.example/2"}])
         args = SimpleNamespace(limit=5, date="2027-01-12", time="19:00", people=2)
         run = SimpleNamespace(args=args, others=later, catalog=None,

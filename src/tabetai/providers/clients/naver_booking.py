@@ -126,13 +126,23 @@ def days_on_sale(business: str, item: str, first: str, last: str, *, opener: Cal
     return sorted(day for day, state in days.items() if state.get("isSaleDay") and state.get("isBusinessDay") and not state.get("isHoliday"))
 
 
-def day_schedule(business: str, item: str, day: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
-    """The start times of one item on one day: `time`, `on_sale` and what is `left`.
+def schedule(business: str, item: str, first: str, last: str, *, opener: Callable | None = None) -> dict[str, list[dict[str, Any]]]:
+    """The start times of one item on each day from `first` to `last`: `time`, `on_sale` and what is `left`.
 
     `least` and `most` are what one booking may take, counted like `left`. No `most` means as many as are left."""
-    schedule = _schedule("hourlySchedule", DAY_QUERY, business, item, day, day, opener)
-    hourly = schedule.get("hourly") or [] if "hourly" in schedule else None  # empty when this item has no hours that day
+    answer = _schedule("hourlySchedule", DAY_QUERY, business, item, first, last, opener)
+    hourly = answer.get("hourly") or [] if "hourly" in answer else None  # empty when this item has no hours then
     if not isinstance(hourly, list):
         raise ValueError("Naver Booking gave no times for this day")
-    return [{"time": slot["unitStartTime"][11:16], "on_sale": bool(slot.get("isUnitBusinessDay") and slot.get("isUnitSaleDay")),
-             "left": _left(slot), "least": slot.get("minBookingCount") or None, "most": slot.get("maxBookingCount") or None} for slot in hourly if str(slot.get("unitStartTime") or "").startswith(day)]
+    days: dict[str, list[dict[str, Any]]] = {}
+    for slot in hourly:
+        start = str(slot.get("unitStartTime") or "")
+        days.setdefault(start[:10], []).append(
+            {"time": start[11:16], "on_sale": bool(slot.get("isUnitBusinessDay") and slot.get("isUnitSaleDay")),
+             "left": _left(slot), "least": slot.get("minBookingCount") or None, "most": slot.get("maxBookingCount") or None})
+    return days
+
+
+def day_schedule(business: str, item: str, day: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
+    """`schedule` of one day."""
+    return schedule(business, item, day, day, opener=opener).get(day, [])

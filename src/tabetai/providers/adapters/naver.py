@@ -282,7 +282,34 @@ def _photo_urls(detail: dict[str, Any], gallery: list[dict[str, Any]], reviews: 
     return photos
 
 
-class NaverCatalog:
+def _times_for(items, days, people, day, now):
+    """The times this party can book, whether a table is taken, and what kept it from the other slots (None: a table is
+    left, for a party of unknown size)."""
+    now = now.strftime("%Y-%m-%d %H:%M")
+    times, taken, limits = set(), False, []
+    for item, slot in ((item, slot) for item, found in zip(items, days) for slot in found or ()):
+        if not slot["on_sale"] or f"{day} {slot['time']}" <= now:
+            continue
+        # A party takes one whole table, or as many places as it has people. The page counts them the same way.
+        limit = item if item["by_table"] else {key: slot[key] or item[key] for key in ("least", "most")}
+        needed = (slot["least"] or 1) if item["by_table"] else people
+        if item["by_table"] and not item["most"]:
+            if slot["left"] > 0:
+                limits.append(None)
+            else:
+                taken = True
+        elif people < (limit["least"] or 1):
+            limits.append("party_too_small")
+        elif people > (limit["most"] or people):
+            limits.append("party_too_large")
+        elif slot["left"] >= needed:
+            times.add(slot["time"])
+        else:
+            taken = True
+    return times, taken, limits
+
+
+class NaverCatalog(day_times.KnownLimits):
     """Read-only ``VenueCatalog`` implementation for Naver Place."""
 
     def __init__(self, *, opener=None):
@@ -440,6 +467,8 @@ class NaverCatalog:
         items = naver_booking.table_items(business, opener=self._opener) if business else []
         if not items:
             return [], "no_online_booking", None
+        most = [item["most"] for item in items]
+        self.keep_limits(ident, min(item["least"] or 1 for item in items), max(most) if all(most) else None)
 
         def times_of(item):
             try:
@@ -463,30 +492,32 @@ class NaverCatalog:
                 opened = max((max(found, default="") for found in pool.map(
                     lambda item: naver_booking.days_on_sale(business, item["id"], first, last, opener=self._opener), items)), default="")
                 return [], ("not_open_yet" if day > opened else "no_booking_day") if opened else None, opened if day > opened else None
-        now = today.strftime("%Y-%m-%d %H:%M")
-        times, taken, limits = set(), False, [size for size in sizes if size]
-        for item, slot in ((item, slot) for item, found in zip(items, days) for slot in found):
-            if not slot["on_sale"] or f"{day} {slot['time']}" <= now:
-                continue
-            # A party takes one whole table, or as many places as it has people. The page counts them the same way.
-            limit = item if item["by_table"] else {key: slot[key] or item[key] for key in ("least", "most")}
-            needed = (slot["least"] or 1) if item["by_table"] else people
-            if item["by_table"] and not item["most"]:
-                if slot["left"] > 0:
-                    limits.append(None)  # a table is left, for a party of unknown size
-                else:
-                    taken = True
-            elif people < (limit["least"] or 1):
-                limits.append("party_too_small")
-            elif people > (limit["most"] or people):
-                limits.append("party_too_large")
-            elif slot["left"] >= needed:
-                times.add(slot["time"])
-            else:
-                taken = True
+        times, taken, limits = _times_for(items, days, people, day, today)
+        limits += [size for size in sizes if size]
         if times or None in limits or unread:
             return sorted(times), None, None
         return [], "sold_out" if taken else limits[0] if len(set(limits)) == 1 else None, None
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read: each kind of table answers for all days at once, with the parties it takes."""
+        def read():
+            ident = client.restaurant_id(str(list_workflow.target_of(venue, "url", "id")))
+            business = client.booking_business(ident, opener=self._opener)
+            items = naver_booking.table_items(business, opener=self._opener) if business else []
+            if not items:
+                return {}
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                told = list(pool.map(lambda item: optional(lambda: naver_booking.schedule(
+                    business, item["id"], days[0], days[-1], opener=self._opener), None)[0], items))
+            found, now = {}, datetime.now(_KOREA)
+            for day in days:
+                slots = [None if by_day is None else by_day.get(day, []) for by_day in told]
+                for size in sizes:
+                    times, _, limits = _times_for(items, slots, size, day, now)
+                    if times or not (None in limits or None in slots):  # an unread kind may still have a table
+                        found[day, size] = dict.fromkeys(sorted(times))
+            return found
+        return [read]
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         return self.seats_answer(page, day, people, clock)[0]

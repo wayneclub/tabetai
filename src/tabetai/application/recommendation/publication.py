@@ -263,6 +263,7 @@ def _place_fields(args, candidates, card):
         if card.online is False
         else (r.get("available_times") or []),
         "availability_7d": card.days,
+        **({"booking_limits": r["booking_limits"]} if r.get("booking_limits") else {}),
         **({"seat_offers": {**offers, "days": {day: offers["days"][day] for day in sorted(offers["days"])[:7]}}}
            if (offers := r.get("seat_offers")) else {}),  # the card has the later ones
     }

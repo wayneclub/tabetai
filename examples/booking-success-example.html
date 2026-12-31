@@ -156,6 +156,7 @@ button.cal-day:hover{background:var(--c-soft)}
 .dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:0 0 auto;background:var(--c-pos)}
 .dot.few{background:#e08a1e}
 .dot.full{background:var(--c-neg)}
+.dot.empty{background:var(--c-muted);opacity:.45}
 .dot.none{background:var(--c-line)}
 .dot.closed{background:none;border:1.5px solid var(--c-muted)}
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 11px;margin-top:8px;font-size:12px;color:var(--c-muted)}
@@ -181,7 +182,7 @@ button.cal-day:hover{background:var(--c-soft)}
 .avslot{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px}
 .avrow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--c-line-soft)}
 .avrow[hidden]{display:none}
-.avnone{font-size:12px;color:var(--c-muted)}
+.avnone{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--c-muted)}
 .avchips{display:flex;align-items:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 4px 2px 1px}
 .avchips::-webkit-scrollbar{display:none}
 .avchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-soft);color:var(--c-ink);font:inherit;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -232,8 +233,13 @@ button.avchip{cursor:pointer}
 .guest-btn::after{content:"";position:absolute;inset:-4px}
 .guest-btn:disabled{opacity:.35;cursor:default}
 .guest-btn[hidden],.sell-recheck[hidden]{display:none}
-.sell-recheck{padding:10px 16px;border-bottom:1px solid var(--c-line-soft);font-size:12px;line-height:1.45;color:var(--c-accent)}
-.sell-stale{opacity:.35;pointer-events:none}
+.sell-recheck{display:flex;align-items:center;gap:6px;padding:9px 16px;border-bottom:1px solid var(--c-line-soft);font-size:12px;line-height:1.45;color:var(--c-accent)}
+.pill.limit{gap:4px;background:transparent;color:var(--c-muted);font-weight:600}
+.pill.limit.hit{background:var(--c-bad-bg);color:var(--c-bad);border-color:var(--c-bad-bd)}
+.sell-stale{pointer-events:none}
+.sell-row [hidden]{display:none!important}
+.sell-row .sell-none{margin-top:8px;font-size:12px;color:var(--c-muted)}
+.sell-stale .avchips,.sell-stale .sell-note,.sell-stale .sell-none,.sell-stale .sell-brand,.sell-stale .pill:not(.hit){opacity:.35}
 .sell-body{padding:2px 16px 14px}
 .sell-row{padding:13px 0}
 .sell-row+.sell-row{border-top:1px solid var(--c-line-soft)}

@@ -11,6 +11,7 @@ from typing import Any, Callable
 
 from tabetai.domain.values import utc_now_iso
 from tabetai.domain.venue_data import seats
+from tabetai.providers.adapters import day_times
 from tabetai.providers.clients import covermanager as client
 from tabetai.providers.transport.cooldown import optional
 from tabetai.providers.transport.reading import Opener
@@ -81,6 +82,7 @@ def _check_payload(
         "guest_booking": True,
         "account_required": False,
         "available": bool(slots),
+        "booking_limits": day_times.limits(least, most),
         "slot_available": (any(s["time"] == time for s in slots) if time else None),
     }
     seen = seats(checked, date=date, people=people, time=time, as_of=utc_now_iso())

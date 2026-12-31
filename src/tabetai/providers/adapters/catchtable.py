@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 import re
 from typing import Any
+from functools import partial
 
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import search_word
@@ -649,6 +650,18 @@ class CatchtableCatalog:
         if raw.get("timeSlotState") == "PERSON_COUNT_OUT_OF_RANGE":
             return [], "party_too_small" if people < 2 else "party_too_large"
         return times, None if times else _NO_TIMES.get(raw.get("timeSlotState"))
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """Its calendar names the party sizes that each day still takes, so only those are asked for their times."""
+        shop_ref = venue.get("shop_ref") or client.shop_detail(client.restaurant_id(str(list_workflow.target_of(venue, "url", "id"))), opener=self._opener)["shopRef"]
+        rows = {row.get("date"): row for row in client.day_slots(shop_ref, opener=self._opener).get("daySlotList") or [] if isinstance(row, dict)}
+        taken = {day: rows[day].get("availablePersonCounts") or [] for day in days if day in rows}
+        cells = [(day, size) for size in sizes for day in days[:7] if size in taken.get(day, ())]
+
+        def read(day, size):
+            return {(day, size): dict.fromkeys(self.day_times({"shop_ref": shop_ref}, day, size)[0])}
+        return [lambda: {(day, size): {} for day, open_to in taken.items() for size in sizes if size not in open_to},
+                *(partial(read, *cell) for cell in cells[:36])]
 
     def seats(self, page: dict[str, Any], day: str, people: int, clock: str) -> list[str]:
         """Start times on sale that day for a page from `counterpart`."""

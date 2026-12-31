@@ -29,6 +29,7 @@ from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters.list_workflow import (
     BY_RATING, BY_REVIEWS, genre_mark, limit, order, ranked, target_of, with_gallery,
 )
+from tabetai.providers.adapters import day_times
 from tabetai.providers.clients import google_places, google_reserve, yelp as client
 from tabetai.providers.clients.listing import passes_rating
 from tabetai.providers.transport.cooldown import optional
@@ -618,6 +619,7 @@ class YelpCatalog:
             "timezone": found.get("timezone"),
             "party_sizes": found.get("party_sizes") or [],
             "party_size_matched": found.get("party_size_matched"),
+            "booking_limits": day_times.limits(min(sizes), max(sizes)) if (sizes := found.get("party_sizes")) else {},
             "availability_status": found.get("availability_status") or "unknown",
             "slot_available": found.get("slot_available"),
             "slots": slots,

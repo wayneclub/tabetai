@@ -233,6 +233,10 @@ class _Reads:
             known = {**known, "provider": r.get("provider")}
         elif run.others:
             known = run.others.calendar([{**r, "proven": True}, *pages], run.args.date, people)
+        told = getattr(self.run.catalog, "limits_of", None)
+        limits = told(r) if told and not pages else run.others.limits_of([{**r, "proven": True}, *pages]) if run.others else {}
+        if limits:
+            r["booking_limits"] = limits
         if known.get("day_states"):
             r["day_states"] = known["day_states"] | (r.get("day_states") or {})
         if known.get("day_offers"):

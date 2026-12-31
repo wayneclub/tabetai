@@ -7,7 +7,7 @@ import urllib.parse
 
 from tabetai.domain.review_distribution import evidence as review_evidence
 from tabetai.domain.spend import listing_spend, states_spend
-from tabetai.presentation.muse.common import DAY_WORDS, is_price_tier, over_budget_text
+from tabetai.presentation.muse.common import day_hint, day_hints, is_price_tier, over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.food_hours import restaurant_visit, with_seat
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE, facts
@@ -362,7 +362,7 @@ _SEATS_SCRIPT = (
     'function all(q,f){box.querySelectorAll(q).forEach(f);}'
     'cal.addEventListener("calday",function(e){var d=e.detail.day,found=false;'
     'all(".avrow[data-day]",function(row){row.hidden=row.dataset.day!==d;found=found||!row.hidden;});'
-    'other.hidden=found;other.firstChild.textContent=words[e.detail.state]||words[""];});'
+    'other.hidden=found;other.firstChild.innerHTML=(words[e.detail.state]||words[""]).replace("{day}",+d.slice(5,7)+"/"+ +d.slice(8));});'
     'function pick(d,t){all(".avchip",function(c){c.classList.toggle("sel",c.dataset.date===d&&c.dataset.time===t);});}'
     'function read(){return window.hatchWidget.getState({favorites:[],selections:{}});}'
     'try{var s=(read().selections||{})[name];if(s&&box.querySelector(\'.avrow[data-day="\'+s.date+\'"]\')){cal.dispatchEvent(new CustomEvent("calgo",{detail:s.date}));pick(s.date,s.time);}}catch(e){}'
@@ -407,11 +407,11 @@ def _availability_section(_online_booking_val, availability_7d, args, r, info, p
                         f'data-date="{day}" data-time="{t}"{seller if percents.get(t) else ""}>{_clock_label(t)}</button>', badges.get(t)) for t in read.get(day) or ())
         rows += (f'<div class="avrow" data-day="{day}"{"" if day == chosen else " hidden"}>'
                  + (f'<div class="avchips">{chips}</div>' if chips
-                    else f'<span class="avnone">{_esc(_t(args, DAY_WORDS.get(state, "avail_tbc")))}</span>') + "</div>")
+                    else f'<span class="avnone">{day_hint(args, state, day)}</span>') + "</div>")
     rows += '<div class="avrow avother" hidden><span class="avnone"></span></div>'  # a day of another week, by its state
-    texts = {state: _t(args, key) for state, key in DAY_WORDS.items()}
-    script = _SEATS_SCRIPT.replace("$words", json.dumps(texts, ensure_ascii=False).replace("<", "\\u003c")).replace("$name", json.dumps(r["name"], ensure_ascii=False).replace("<", "\\u003c"))
+    script = _SEATS_SCRIPT.replace("$words", json.dumps(day_hints(args), ensure_ascii=False).replace("<", "\\u003c")).replace("$name", json.dumps(r["name"], ensure_ascii=False).replace("<", "\\u003c"))
     strip = day_strip(args, states, chosen, pressable=True, offers=by_day, known={**known, **dict.fromkeys(rest - read.keys(), "rest")},
+                      last=(r.get("booking_limits") or {}).get("last_day"),
                       seller=(provider_names or {}).get(offers["provider"], offers["provider"]) if offers else None)
     return (f'<section class="availwrap" aria-label="{_esc(_t(args, "avail_title"))}">'
             f'{strip}{rows}{script}</section>')

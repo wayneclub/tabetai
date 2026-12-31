@@ -10,6 +10,7 @@ import urllib.request
 import zlib
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+from functools import partial
 
 from tabetai.domain.local_calendar import destination_for
 from tabetai.domain.awards import labels, latest
@@ -1343,6 +1344,19 @@ class TableCheckCatalog:
         if not raw_slots and isinstance(payload.get("shop"), dict):
             raw_slots = payload["shop"].get("slots") or []
         return _extract_times(raw_slots)
+
+    def seat_reads(self, venue, days, sizes, time=None):
+        """One read for each day and size. A day without a time near the hour is asked for lunch and dinner too."""
+        slug = venue.get("id") or shop_slug(venue.get("url") or "")
+        kinds = self._seating_ids(slug, days[0], sizes[0], "en")
+
+        def read(day, size):
+            times = self._times_on(slug, size, time=time, service_category_ids=kinds)(day)
+            if time and not times:
+                times = self._times_on(slug, size, service_category_ids=kinds)(day)
+            return {(day, size): dict.fromkeys(times)}
+        cells = [(days[0], size) for size in sizes] + [(day, size) for size in sizes[:6] for day in days[1:7]]
+        return [partial(read, *cell) for cell in cells[:36]]
 
     def enrich(
         self,

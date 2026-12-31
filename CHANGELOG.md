@@ -14,15 +14,21 @@ In the same commit, keep one summary line for each language above them, about ev
 The tests fail without all five:
 Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (ko): -->
 
-Summary (zh-TW): 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。
-Summary (zh-CN): 平台比较卡片上，Zenchef、CoverManager、ResDiary、DISH 等订位系统也会显示自己的图标，TheFork、Zomato、SevenRooms 和 Reztoran 换成正式图标。
-Summary (en): Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too.
-Summary (ja): サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。
-Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요.
+Summary (zh-TW): 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。多平台小卡能直接切換日期和人數，各平台各自顯示時段和訂位限制，多半不必再查一次。
+Summary (zh-CN): 平台比较卡片上，Zenchef、CoverManager、ResDiary、DISH 等订位系统也会显示自己的图标，TheFork、Zomato、SevenRooms 和 Reztoran 换成正式图标。多平台卡片能直接切换日期和人数，各平台各自显示时段和订位限制，多半不必再查一次。
+Summary (en): Platform comparison cards show the real icons of Zenchef, CoverManager, ResDiary and DISH, and TheFork, Zomato, SevenRooms and Reztoran have their real icons too. A card with several platforms now holds the times of other days and party sizes, so you can switch between them, mostly without a new check.
+Summary (ja): サイト比較カードに Zenchef、CoverManager、ResDiary、DISH などの予約システムのアイコンが表示されます。TheFork、Zomato、SevenRooms、Reztoran も正式なアイコンになりました。複数サイトのカードでは、日付や人数を変えるとサイトごとの空き時間と予約条件がそのまま出て、多くの場合は調べ直しが不要です。
+Summary (ko): 플랫폼 비교 카드에 Zenchef, CoverManager, ResDiary, DISH 같은 예약 시스템의 아이콘이 표시되고, TheFork, Zomato, SevenRooms, Reztoran도 공식 아이콘으로 바뀌었어요. 여러 플랫폼 카드에서는 날짜와 인원을 바꾸면 플랫폼별 시간과 예약 조건이 바로 나와, 대부분 다시 확인할 필요가 없어요.
+
+### Added
+
+- The platform card shows the start times of each platform for another day or party size at once, because a table for two is often no table for four. The times of one or two weeks and up to 8 people are read before the card is made, which can take up to 10 seconds longer. The dots of the calendar follow the party size. A platform with seats only for other sizes is listed too. The card asks for a new check only for what could not be read.
+- Each platform names its own limits, such as "2–6 guests" or the last day on sale, and only that platform is marked when your choice breaks them. The calendar and the party size stop only where no platform of the card takes a booking.
 
 ### Fixed
 
 - Zenchef, CoverManager, ResDiary, DISH, Resty and Toreta show their own icon on cards instead of a single letter. TheFork, Zomato, SevenRooms and Reztoran show their real icon instead of initials.
+- The platform card no longer shows the free cancellation date of the checked day after you choose another day.
 
 ## [1.3.0] - 2026-12-31
 
