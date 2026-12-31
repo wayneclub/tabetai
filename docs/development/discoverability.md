@@ -4,13 +4,12 @@ There are three separate paths. None automatically installs the skill.
 
 1. **GitHub search**: use an accurate repository description and topics.
    Repository description (set manually in GitHub settings, the connector
-   cannot change it): “Muse skill that compares real table availability, course prices and ratings across Tabelog, OpenTable, CatchTable and local platforms, watches sold-out restaurants for cancellations, and books for you in Japan, Korea, Taiwan, the US, Thailand, Hong Kong and Singapore.”
+   cannot change it): “Open-source global restaurant finder and booking assistant for Muse. Compare real table availability, course prices, and ratings worldwide across Tabelog, OpenTable, CatchTable, Google Maps, and local platforms — with waitlist watching and booking where supported.”
    Homepage: `https://tabetai.wayneclub.com/`
    Topics (set manually, at most 20): `muse-skill, agent-skills, restaurant-booking, waitlist, tabelog, tablecheck, ikyu, hot-pepper, omakase, opentable, resy, yelp, catchtable, naver-map, kakao-map, inline-booking, ifoodie, wongnai, openrice, tripadvisor`.
    Coverage is tiered and must stay honest: Japan, Korea, Taiwan and the US
-   are the most complete; Thailand (Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out), Hong Kong
-   (OpenRice, Eatigo) and Singapore (Hungry Hub, Chope, Eatigo, Grab Dine Out) use their local
-   catalogs; most other regions can still find and compare restaurants, with
+   are the most complete. The other markets in `content/facts.json` use their
+   local platforms, and other regions can still find and compare restaurants, with
    booking only where a local platform allows it. Never promise a booking.
    [GitHub uses repository topics for discovery](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics).
    Do not advertise Dot or MCP as supported.

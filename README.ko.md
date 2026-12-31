@@ -55,27 +55,29 @@ Muse가 skill 파일을 자신의 custom skills에 복사합니다. 위 문장�
 | **한국** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
 | **대만** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
 | **미국** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
-| **홍콩** | ✓ | ✓ | — | — | ✓ | OpenRice, Eatigo, Google Maps, Tripadvisor, OpenTable |
-| **싱가포르** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **홍콩** | ✓ | ✓ | ✓ | — | ✓ | OpenRice, Eatigo, inline, Google Maps, Tripadvisor, OpenTable |
+| **싱가포르** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, Google Maps, Tripadvisor, OpenTable |
 | **태국** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **말레이시아** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **베트남** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **인도네시아** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **필리핀** | ✓ | ✓ | — | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **필리핀** | ✓ | ✓ | ✓ | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **캐나다** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
 | **호주** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
-| **프랑스** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **스페인** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **이탈리아** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **영국** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **독일** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **네덜란드** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **벨기에** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **스위스** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **포르투갈** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **오스트리아** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **스웨덴** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **폴란드** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **프랑스** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **스페인** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **이탈리아** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **영국** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **독일** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **네덜란드** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **벨기에** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **스위스** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **포르투갈** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **오스트리아** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **스웨덴** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **폴란드** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **아랍에미리트** | ✓ | ✓ | ✓ | — | ✓ | Zomato, Eat App, Google Maps, Tripadvisor, OpenTable |
+| **튀르키예** | ✓ | ✓ | ✓ | — | ✓ | Reztoran, Google Maps, Tripadvisor, OpenTable |
 | **전 세계 기타 지역** | ✓ | ✓ | — | — | — | Google Maps, Tripadvisor, OpenTable(지원 지역) |
 
 선택 사항인 맛집 노트 보충: RedNote(공개 노트 조회). SevenRooms: 가게 예약 링크를 주면 상세 정보와 빈자리를 확인해 예약 링크를 드려요(검색은 안 돼요).

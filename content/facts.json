@@ -62,10 +62,19 @@
         {
           "caps": [
             "find",
+            "ratings",
+            "seats"
+          ],
+          "names": [
+            "Naver Place"
+          ]
+        },
+        {
+          "caps": [
+            "find",
             "ratings"
           ],
           "names": [
-            "Naver Place",
             "Kakao Map"
           ]
         },
@@ -190,10 +199,20 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
             "Eatigo"
+          ]
+        },
+        {
+          "caps": [
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "inline"
           ]
         },
         {
@@ -228,7 +247,8 @@
           ],
           "names": [
             "Hungry Hub",
-            "Chope"
+            "Chope",
+            "Eatigo"
           ]
         },
         {
@@ -238,8 +258,16 @@
             "booking_link"
           ],
           "names": [
-            "Eatigo",
             "Grab Dine Out"
+          ]
+        },
+        {
+          "caps": [
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "inline"
           ]
         },
         {
@@ -283,7 +311,8 @@
           ],
           "names": [
             "Hungry Hub",
-            "Chope"
+            "Chope",
+            "Eatigo"
           ]
         },
         {
@@ -293,7 +322,6 @@
             "booking_link"
           ],
           "names": [
-            "Eatigo",
             "Grab Dine Out"
           ]
         },
@@ -328,7 +356,8 @@
             "booking_link"
           ],
           "names": [
-            "Hungry Hub"
+            "Hungry Hub",
+            "Eatigo"
           ]
         },
         {
@@ -338,7 +367,6 @@
             "booking_link"
           ],
           "names": [
-            "Eatigo",
             "Grab Dine Out"
           ]
         },
@@ -457,10 +485,20 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
-            "Eatigo",
+            "Eatigo"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "booking_link"
+          ],
+          "names": [
             "Grab Dine Out"
           ]
         },
@@ -548,6 +586,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -582,6 +621,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -616,6 +656,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -650,6 +691,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -684,6 +726,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -718,6 +761,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -752,6 +796,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -786,6 +831,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -820,6 +866,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -854,6 +901,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -888,6 +936,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -922,6 +971,7 @@
           "caps": [
             "find",
             "ratings",
+            "seats",
             "booking_link"
           ],
           "names": [
@@ -938,6 +988,75 @@
             "OpenTable",
             "Tripadvisor",
             "Google Maps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "united_arab_emirates",
+      "names": {
+        "en": "United Arab Emirates",
+        "ja": "アラブ首長国連邦",
+        "ko": "아랍에미리트",
+        "zh-CN": "阿联酋",
+        "zh-TW": "阿聯"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "Zomato",
+            "Eat App"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turkey",
+      "names": {
+        "en": "Turkey",
+        "ja": "トルコ",
+        "ko": "튀르키예",
+        "zh-CN": "土耳其",
+        "zh-TW": "土耳其"
+      },
+      "platforms": [
+        {
+          "caps": [
+            "find",
+            "ratings",
+            "seats",
+            "booking_link"
+          ],
+          "names": [
+            "Reztoran"
+          ]
+        },
+        {
+          "caps": [
+            "find",
+            "ratings"
+          ],
+          "names": [
+            "Google Maps",
+            "Tripadvisor",
+            "OpenTable"
           ]
         }
       ]

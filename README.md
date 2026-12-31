@@ -55,27 +55,29 @@ Your Muse could, in principle, check restaurants one by one in a browser. Tabeta
 | **Korea** | ✓ | ✓ | ✓ | — | — | Naver Place, Kakao Map, Catchtable, Tripadvisor |
 | **Taiwan** | ✓ | ✓ | ✓ | — | ✓ | inline, iFoodie, Google Maps, Tripadvisor, OpenTable |
 | **United States** | ✓ | ✓ | ✓ | ✓ | — | OpenTable, Resy, Yelp, Google Maps, Tripadvisor |
-| **Hong Kong** | ✓ | ✓ | — | — | ✓ | OpenRice, Eatigo, Google Maps, Tripadvisor, OpenTable |
-| **Singapore** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Hong Kong** | ✓ | ✓ | ✓ | — | ✓ | OpenRice, Eatigo, inline, Google Maps, Tripadvisor, OpenTable |
+| **Singapore** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, Google Maps, Tripadvisor, OpenTable |
 | **Thailand** | ✓ | ✓ | ✓ | — | ✓ | Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **Malaysia** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **Vietnam** | ✓ | ✓ | ✓ | — | ✓ | Hungry Hub, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **Indonesia** | ✓ | ✓ | ✓ | — | ✓ | Chope, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
-| **Philippines** | ✓ | ✓ | — | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
+| **Philippines** | ✓ | ✓ | ✓ | — | ✓ | Eatigo, Grab Dine Out, Google Maps, Tripadvisor, OpenTable |
 | **Canada** | ✓ | ✓ | ✓ | — | — | Resy, Yelp, OpenTable, Tripadvisor, Google Maps |
 | **Australia** | ✓ | ✓ | — | — | — | Yelp, OpenTable, Tripadvisor, Google Maps |
-| **France** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Spain** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Italy** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **United Kingdom** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Germany** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Netherlands** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Belgium** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Switzerland** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Portugal** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Austria** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Sweden** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
-| **Poland** | ✓ | ✓ | — | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **France** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Spain** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Italy** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **United Kingdom** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Germany** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Netherlands** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Belgium** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Switzerland** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Portugal** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Austria** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Sweden** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **Poland** | ✓ | ✓ | ✓ | — | ✓ | TheFork, Yelp, OpenTable, Tripadvisor, Google Maps |
+| **United Arab Emirates** | ✓ | ✓ | ✓ | — | ✓ | Zomato, Eat App, Google Maps, Tripadvisor, OpenTable |
+| **Turkey** | ✓ | ✓ | ✓ | — | ✓ | Reztoran, Google Maps, Tripadvisor, OpenTable |
 | **Other regions worldwide** | ✓ | ✓ | — | — | — | Google Maps, Tripadvisor, OpenTable (where available) |
 
 Optional food-note supplement: RedNote (public note lookup). SevenRooms: bring a restaurant's booking link and Tabi reads its details and free tables, then gives you the booking link (no search).

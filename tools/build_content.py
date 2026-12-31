@@ -156,8 +156,7 @@ def countries_sentence(data):
                 names = group["names"][0]
             groups.append(f"{names} for {join_caps('en', group['caps'], caps)}")
         name = country["names"]["en"]
-        if name == "United States":
-            name = "the US"
+        name = {"United States": "the US", "United Arab Emirates": "the United Arab Emirates"}.get(name, name)
         parts.append(f"{name} (" + "; ".join(groups) + ")")
     return ", ".join(parts[:-1]) + ", and " + parts[-1]
 
@@ -182,7 +181,7 @@ def render_llms(data=None):
         f"Supported countries and main platforms: {countries_sentence(data)}, plus optional "
         f"{data['optional_supplement']} food-note lookup. {data['known_venue']['note']['en']} "
         "Japan, Korea, Taiwan and the US are the most "
-        "complete; Southeast Asia, Europe, Canada and Australia use their local platforms, with "
+        "complete; Southeast Asia, Europe, the Middle East, Canada and Australia use their local platforms, with "
         "booking only where a local platform allows it and never guaranteed. "
         "Features include AI review summaries (pros, cons, and "
         "must-order dishes), seasonal, time-of-day and weather aware recommendations, open-now "

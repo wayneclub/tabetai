@@ -111,6 +111,29 @@ class GeneratedContentTest(unittest.TestCase):
         self.assertEqual(re.findall(r'"description": "([^"]*)"', page), [english])
         self.assertIn(f'<div id="introExtra"><p>{chinese}</p><p lang="en">{english}</p>', page)
 
+        guide = (ROOT / "docs/development/discoverability.md").read_text(encoding="utf-8")
+        self.assertIn(f"“{english}”", guide)  # what the GitHub description should say
+
+    def test_public_lists_name_every_market_and_platform_with_seats(self):
+        """Turkey, the Emirates and half of the platforms that show free tables were once missing."""
+        sys.path.insert(0, str(ROOT / "src"))
+        from tabetai.providers import markets
+        codes = {"japan": "JP", "korea": "KR", "taiwan": "TW", "united_states": "US", "hong_kong": "HK", "singapore": "SG",
+                 "thailand": "TH", "malaysia": "MY", "vietnam": "VN", "indonesia": "ID", "philippines": "PH", "canada": "CA",
+                 "australia": "AU", "france": "FR", "spain": "ES", "italy": "IT", "united_kingdom": "GB", "germany": "DE",
+                 "netherlands": "NL", "belgium": "BE", "switzerland": "CH", "portugal": "PT", "austria": "AT", "sweden": "SE",
+                 "poland": "PL", "united_arab_emirates": "AE", "turkey": "TR"}
+        plain = lambda name: re.sub("[ _]|place$", "", name.casefold())  # noqa: E731
+        listed = {codes[country["id"]]: country["platforms"] for country in build_content.facts()["countries"]}
+        self.assertEqual(set(markets._ROUTES) - set(listed), {"CN"})  # not advertised: only map listings
+        for market, groups in listed.items():
+            shown = {plain(name) for group in groups if "seats" in group["caps"] for name in group["names"]}
+            routed = {plain(name) for name in markets._ROUTES.get(market, {}).get("seats", markets.Route()).direct}
+            self.assertLessEqual(routed, shown, market)
+        for lang in build_content.LANGS:
+            intro = build_content.load(f"i18n/site/about-{lang}.json")["countries_intro"]
+            self.assertIn(str(len(listed)), intro, lang)
+
     def test_every_language_discloses_the_same_third_parties(self):
         """One language's line once sat in another language's page."""
         counts = {lang: [body.count("<li>") for _, body in build_content.load(f"i18n/site/home-{lang}.json")["privacy"]["sections"]]
