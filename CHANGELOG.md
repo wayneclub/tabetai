@@ -40,6 +40,7 @@ Summary (zh-TW): / Summary (zh-CN): / Summary (en): / Summary (ja): / Summary (k
 - Every platform outside Japan now says why a day shows no free time when it knows: not on sale yet and until which day, closed, no online booking, a party that is too small or too large, or a table only for two. The comparison shows the reason too.
 - When platforms are compared, one that already found the restaurant gets more time, so slow ones such as Zomato and Hungry Hub are left out less often. One that still does not answer keeps its link.
 - A seat comparison no longer waits behind other searches on the same computer.
+- Cities are understood by their own names too: Roma, Milano, Lisboa, København, München, Hà Nội and others.
 - Hungry Hub finds a restaurant by name in under a second instead of up to 14.
 - Hungry Hub says why a day has no free time: not on sale yet and until which day, no booking that day, full, or a table only for a smaller party.
 - The website's privacy policy now names the restaurant platforms used in each region, the three small services Tabetai runs, and what each of them receives. It also says that a problem report you approve is posted publicly on GitHub.

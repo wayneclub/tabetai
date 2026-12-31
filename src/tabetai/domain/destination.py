@@ -110,6 +110,16 @@ _MORE_CITIES = {
     "NZ": "christchurch|rotorua|基督城|威靈頓|惠灵顿|クライストチャーチ",
 }
 _CITIES.update({market: "|".join(filter(None, (_CITIES.get(market), names))) for market, names in _MORE_CITIES.items()})
+# What a city is called at home: --area Roma, and an address in Roma for a name with "Rome".
+OWN_NAMES = {
+    "IT": {"roma": "rome", "milano": "milan", "firenze": "florence", "venezia": "venice", "napoli": "naples", "torino": "turin"},
+    "DE": {"münchen": "munich", "köln": "cologne", "nürnberg": "nuremberg"}, "AT": {"wien": "vienna"}, "CH": {"genève": "geneva", "zürich": "zurich"},
+    "PT": {"lisboa": "lisbon"}, "ES": {"sevilla": "seville"}, "BE": {"bruxelles": "brussels", "brussel": "brussels", "antwerpen": "antwerp", "brugge": "bruges"},
+    "DK": {"københavn": "copenhagen"}, "SE": {"göteborg": "gothenburg"}, "CZ": {"praha": "prague"}, "PL": {"warszawa": "warsaw", "kraków": "krakow"},
+    "NL": {"den haag": "the hague"}, "GR": {"athina": "athens"}, "RO": {"bucurești": "bucharest"}, "RS": {"beograd": "belgrade"},
+    "TR": {"i̇stanbul": "istanbul"}, "VN": {"hà nội": "hanoi", "sài gòn": "saigon", "đà nẵng": "da nang", "hội an": "hoi an", "hồ chí minh": "ho chi minh city"},
+}
+_CITIES.update({market: "|".join(filter(None, (_CITIES.get(market), *names, *names.values()))) for market, names in OWN_NAMES.items()})
 # In countries with several time zones a city is listed under its zone, so a dated search needs no further question.
 _ZONED_CITIES = {
     "America/New_York": ("US", "queens|bronx|flushing|long island city|pittsburgh|baltimore|detroit|charlotte|savannah|charleston|tampa|key west|"
@@ -157,8 +167,11 @@ def _words(text):
     return [w.strip() for w in text.split("|") if w.strip()]
 
 
+_NOT_BEFORE = {"roma": "(?! (?:norte|sur))"}  # parts of Mexico City
+
+
 def _city(words):
-    latin = "|".join(re.escape(w) for w in words if w.isascii())
+    latin = "|".join(re.escape(w) + _NOT_BEFORE.get(w, "") for w in words if w.isascii())
     # A name without spaces may run on (紐約東村), but only from the start of a word: 西パリ is not Paris.
     others = "|".join(re.escape(w) for w in words if not w.isascii())
     return re.compile("|".join(filter(None, (rf"(?<![a-z])(?:{latin})(?![a-z])" if latin else "",
@@ -198,7 +211,7 @@ _CITY_ZONES = {
     "America/Denver": "denver|丹佛",
     "Asia/Jakarta": "jakarta|雅加達|雅加达|ジャカルタ|자카르타",
     "Asia/Makassar": "bali|ubud|峇里島|巴厘岛|バリ島|발리",
-    "Europe/Lisbon": "lisbon|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
+    "Europe/Lisbon": "lisbon|lisboa|porto|里斯本|波多|リスボン|ポルト|리스본|포르투",
     "America/Los_Angeles": ("los angeles|la|san francisco|sf|san diego|聖地牙哥|圣地亚哥|san jose|las vegas|seattle|洛杉磯|洛杉矶"
            "|舊金山|旧金山|三藩市|拉斯維加斯|拉斯维加斯|西雅圖|西雅图|ロサンゼルス|サンフランシスコ|ラスベガス|シアトル|로스앤젤레스|샌프란시스코|라스베이거스|시애틀"),
     "Pacific/Honolulu": "honolulu|waikiki|hawaii|夏威夷|檀香山|ホノルル|ワイキキ|ハワイ|하와이|호놀룰루",

@@ -158,6 +158,10 @@ class BigCityTest(TestCase):
         for name in _LOCALITIES:
             self.assertFalse(area_path(name) or name in PLACES, name)
         self.assertEqual(resolve_destination("Vienna, VA")["market"], "US")
+        for own, market, zone in (("Roma", "IT", "Europe/Rome"), ("Lisboa", "PT", "Europe/Lisbon"), ("København", "DK", "Europe/Copenhagen"),
+                                  ("Roma Norte, Mexico City", "MX", "America/Mexico_City")):  # as the city calls itself
+            found = resolve_destination(own)
+            self.assertEqual((found["market"], found["timezone"]), (market, zone))
 
     def test_an_unknown_name_says_how_to_go_on(self):
         with self.assertRaises(ValueError) as caught:
