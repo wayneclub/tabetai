@@ -2,9 +2,11 @@
 from datetime import date
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 from types import SimpleNamespace
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,6 +135,53 @@ class KnowledgeTest(TestCase):
             runner.assert_called_once()
             upload.assert_called_once_with("/v3/scan",{"platforms":{},"areas":{},"foods":{},
                 "scanContract":1,"semantic_sha256":digest})
+
+    @skipUnless(shutil.which("node"), "requires Node for cross-runtime coverage contract")
+    def test_runner_scope_round_trips_through_strict_worker_and_dedup(self):
+        import knowledge_scan as tool
+        from copy import deepcopy
+        digest = tool.bundled_catalog().semantic_sha256
+        day = "2027-01-01"
+        names = tool.platforms()
+        scope = {f"{market}/{area}": [0, 0] for market, areas in tool.shared_pool._PUBLIC.items() for area in areas}
+        complete = {
+            "scanContract": tool.SCAN_CONTRACT, "semantic_sha256": digest,
+            "platforms": {name: [0, 0, 3, 0, 0] for name in names}, "areas": scope,
+            "foods": {}, "menuDetails": {name: {"state": "empty", "items": 0, "photos": 0, "links": 0}
+                                        for name in names},
+        }
+        partial = deepcopy(complete)
+        partial["menuDetails"][names[0]]["state"] = "partial"
+        invalid = deepcopy(complete)
+        invalid["platforms"]["unknown_provider"] = [0, 0, 0, 0, 0]
+        script = """
+import {readFileSync} from 'node:fs';
+import {recordScan,knowledge} from './infra/learn/knowledge.mjs';
+globalThis.fetch=()=>{throw Error('offline coverage contract attempted network')};
+const input=JSON.parse(readFileSync(0,'utf8'));
+let row=null;
+const db={prepare:()=>({bind:(day,summary)=>({run:async()=>{row={day,summary}}}),first:async()=>row})};
+const results=[];
+for(const body of input.bodies){
+  const text=JSON.stringify(body);
+  const response=await recordScan(new Request('https://example.invalid/v3/scan',{
+    method:'POST',headers:{'Content-Length':String(Buffer.byteLength(text))},body:text}),db,input.day);
+  const publicResponse=await knowledge('/v3/knowledge',{DB:db},Date.now());
+  results.push({status:response.status,public:await publicResponse.json()});
+}
+console.log(JSON.stringify(results));
+"""
+        result = subprocess.run(
+            [shutil.which("node"), "--input-type=module", "-e", script], cwd=ROOT,
+            input=json.dumps({"day": day, "bodies": [complete, partial, invalid]}),
+            text=True, capture_output=True, check=True, timeout=15,
+        )
+        good, incomplete, denied = json.loads(result.stdout)
+        self.assertEqual([good["status"], incomplete["status"], denied["status"]], [200, 200, 400])
+        self.assertEqual(good["public"]["scan"], {"day": day, **complete})
+        self.assertTrue(tool.already_complete(good["public"], day, digest))
+        self.assertFalse(tool.already_complete(incomplete["public"], day, digest))
+        self.assertEqual(denied["public"]["scan"], incomplete["public"]["scan"])
 
     def test_disagreeing_detail_id_is_rejected(self):
         c = MagicMock()
