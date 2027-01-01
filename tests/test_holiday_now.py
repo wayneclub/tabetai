@@ -24,6 +24,9 @@ OPEN = {"status": "special", "intervals": [[360, 600]]}
 
 class Catalog:
     """Fifteen fictitious LA branches. Only branch 1 sells the requested time."""
+    def __init__(self, *, has_seat=True, hours="Daily 06:00-20:00"):
+        self.has_seat, self.hours = has_seat, hours
+
     def search_page(self, q):
         return self.search(q), False
 
@@ -31,11 +34,11 @@ class Catalog:
         return [dict(id=str(n), url=f"https://example.invalid/place/{n}", name=f"Sample Cafe {n}",
                      provider="opentable", market="US", rating=4.6, reviews=250,
                      geo={"lat": 34.04 + n * .002, "lng": -118.26},
-                     area_genre="Los Angeles / Cafe", cuisine="Cafe", available_times=["07:00"] if n == 1 and q.vacancy_date else [])
+                     area_genre="Los Angeles / Cafe", cuisine="Cafe", available_times=["07:00"] if self.has_seat and n == 1 and q.vacancy_date else [])
                 for n in range(1, 16)]
 
     def enrich(self, row, locale, **options):
-        return {"hours": "Daily 06:00-20:00", "online_booking": True,
+        return {"hours": self.hours, "online_booking": True,
                 "reviews_recent": [{"excerpt": "Sample review", "rating": 4}]}
 
     def availability_slots(self, *args, **kw):
@@ -48,8 +51,8 @@ class Clock(datetime):
         return datetime(2027, 1, 1, 6, 30, tzinfo=ZoneInfo("America/Los_Angeles")).astimezone(tz)
 
 
-def simulate(confirmed=4):
-    primary = Catalog()
+def simulate(confirmed=4, *, has_seat=True, hours="Daily 06:00-20:00", lang="zh-TW", with_delivery=False, confirmed_only=False):
+    primary = Catalog(has_seat=has_seat, hours=hours)
     q = SearchQuery(market="US", area="Los Angeles")
     # Distinct URLs on a second catalog require the real same-branch resolver.
     # None of the Google listings carries a booking time.
@@ -61,15 +64,36 @@ def simulate(confirmed=4):
     others.wait_pages(1)
     with TemporaryDirectory() as out:
         argv = ["tabetai", "recommend", "--area", "Los Angeles", "--market", "US", "--now",
-                "--lang", "zh-TW", "--also", "all", "--photos", "5", "--out-dir", out]
+                "--lang", lang, "--also", "all", "--photos", "5", "--with-compare", "--out-dir", out]
+        if with_delivery:
+            from tests.test_next_five import Host
+            host = Host(lambda decision: list(range(decision["count"])))
+            argv.extend(["--muse-assist", str(Path(out) / "host")])
+        else:
+            host = None
+        if confirmed_only:
+            argv.append("--confirmed-only")
         capture = io.StringIO()
         with patch.object(sys, "argv", argv), patch("datetime.datetime", Clock), \
                 patch("tabetai.entry.warm"), patch("tabetai.commands.recommendation._sources", return_value=(primary, others)), \
-                patch("tabetai.commands.recommendation._google_facts", return_value=None), redirect_stdout(capture):
+                patch("tabetai.commands.recommendation._google_facts", return_value=None), \
+                patch("tabetai.application.host.card_assist.Exchange", return_value=host), redirect_stdout(capture):
             main()
-        json.loads(capture.getvalue())  # CLI completes with a JSON response.
+        delivery = json.loads(capture.getvalue())  # CLI completes with a JSON response.
         saved = json.loads((Path(out) / "recommend-summary.json").read_text())
-        return saved
+        if with_delivery:
+            names = {row["name"] for row in saved["alternatives"]}
+            if host.asked.get("decision"):
+                assert not names.intersection(row["name"] for row in host.asked["decision"]["candidates"])
+            # Comparison and recommendation files are the real published
+            # artifacts, not a rendering of the independent leads.
+            if saved.get("compare_html"):
+                html = Path(saved["compare_html"]).read_text()
+                assert not any(f">{name}<" in html for name in names)
+            for row in saved["restaurants"]:
+                html = Path(row["card_html"]).read_text()
+                assert '<button type="button" class="avchip' not in html
+        return (saved, delivery) if with_delivery else saved
 
 
 class HolidayRunTest(TestCase):

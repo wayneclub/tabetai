@@ -801,8 +801,8 @@ def completed(info, pages):
         # reservation, a menu, or a price. Keep that provenance separate.
         if ((page.get("same_place") is True or page.get("proven") is True)
                 and page.get("provider") and page.get("url")
-                and any(page.get(key) for key in ("hours", "some_hours", "dated_hours"))):
-            source = {k: page[k] for k in ("provider", "url", "hours", "some_hours", "dated_hours") if page.get(k)}
+                and any(page.get(key) for key in ("hours", "some_hours", "dated_hours", "closed"))):
+            source = {k: page[k] for k in ("provider", "url", "hours", "some_hours", "dated_hours", "closed") if page.get(k)}
             info["counterpart_hours"] = [s for s in info.get("counterpart_hours", ())
                                          if s["url"] != source["url"]] + [source]
         if not page.get("proven"):
@@ -814,6 +814,8 @@ def completed(info, pages):
                 info[key] = page[key]
                 if key == "price_text" and page.get("provider"):
                     info["price_provider"] = page["provider"]
+                if key == "hours" and page.get("provider"):
+                    info["hours_provider"] = page["provider"]
         if page.get("photo_urls") and len(restaurant_photos(info)) < 5:
             info["additional_photo_urls"] = [*(info.get("additional_photo_urls") or []), *page["photo_urls"][:5]]
         if page.get("photo_url") and not info.get("photo_url"):

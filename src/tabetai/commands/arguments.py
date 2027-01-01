@@ -252,6 +252,7 @@ def _recommend_options(sub, command_name):
         "--now", action="store_true",
         help="eat or drink now: takes today and the next half hour at the destination instead of --date and --time",
     )
+    rc.add_argument("--confirmed-only", action="store_true", help="with --now, omit the separate unconfirmed leads")
     rc.add_argument("--people", type=int, default=None)
     rc.add_argument(
         "--temp", type=float, default=None,

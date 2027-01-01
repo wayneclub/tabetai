@@ -28,15 +28,20 @@ always wins.
 ## Going now
 
 - "現在", "馬上", "等一下": add `--now` instead of `--date` and `--time`. The program takes the
-  clock at the place and the next half hour. "Tonight" needs a time, so pass that.
-- Places listed as closed then, and places whose hours could not be confirmed, are already left out.
-  `visit` holds the time used and how many were closed. Only when nothing could be confirmed open
-  do unconfirmed places appear, with `visit.hours_unconfirmed` true: say plainly that their hours
-  are unconfirmed and to phone first, never present them as open.
-- Say what is known about each card, in a few words. `requested_slot` available: a seat was open when
-  checked, so book before going. `open_then` open: open by its listed hours, seats unknown. `open_then`
-  unknown: neither is known, so phone first.
-- If they must be sure of a seat, name only the places with `requested_slot` available and say how many there are.
+  clock at the place and the next half hour. "Tonight" needs a time, so pass that. Add `--confirmed-only` when
+  the user wants only confirmed opening hours.
+- Show the confirmed cards as delivered. The time in `visit` is the estimated local arrival; listed service does
+  not guarantee a walk-in seat. Do not show reservation availability on a recommendation card. If
+  `visit_assessment.notice` is present, mention it before the user leaves.
+- When confirmed cards are fewer than requested, show `alternatives` in their own short section using
+  `alternative_heading` and their supplied labels. They are unconfirmed, not ranked cards, not part of the
+  comparison or Pick for me; show no reservation details. Briefly say which source has ordinary hours covering arrival,
+  without claiming those hours apply to a holiday.
+- Offer `visit_actions` after the confirmed cards and alternatives, including when there are no cards. Do not
+  widen the area or change the meal time without the user's choice.
+- To check a lead, use its original URL and the same local arrival. Verify the current time-specific hours
+  on the exact branch's public page (or show its contact details). Do not change it to confirmed without new evidence,
+  infer opening from its popularity, or make a booking.
 - Listed hours do not show a sudden closing or a private party.
 
 ## Sights

@@ -17,7 +17,9 @@ from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
-from tabetai.domain.food_hours import contradicts_seat, restaurant_visit, with_seat
+from tabetai.domain.food_hours import restaurant_visit, with_seat
+from tabetai.domain.visit_policy import assess_visit
+from tabetai.application.recommendation.alternatives import alternatives, confirmed_assessment, delivery_fields
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.labels import guest_name
@@ -258,7 +260,8 @@ def _place_fields(args, candidates, card):
         if args.date
         else "not_checked",
         **({"open_then": {k: v for k, v in visit.items() if v is not None}}
-           if (visit := with_seat(restaurant_visit(r, info, args.date, args.time, destination_for(args)), r, args.time)) else {}),
+           if (visit := (info.get("_visit_assessment") or {}).get("open_then") or with_seat(restaurant_visit(r, info, args.date, args.time, destination_for(args)), r, args.time)) else {}),
+        **({"visit_assessment": confirmed_assessment(info["_visit_assessment"], args)} if info.get("_visit_assessment") else {}),
         "available_times": []
         if card.online is False
         else (r.get("available_times") or []),
@@ -441,6 +444,7 @@ def _file_size(path):
 
 def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards, render_card, write_compare):
     args, assist, first_rank, summary = run.args, run.assist, run.first_rank, candidates.summary
+    published, late_leads, late_rejected = [], [], []
     with preserve_labels(cards.preserved if assist else (), cards.translations if assist else {}):
         match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
                                 getattr(args, "market", "JP"))
@@ -448,15 +452,19 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
         for source_rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
             row, info = item[0], prefetched[0]
             if getattr(args, "now", False):
-                visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
-                if visit and visit["status"] != "open" and (not candidates.matches_slot(row) or contradicts_seat(visit)):
-                    # A late provider update can invalidate a selection. Keep
-                    # summaries attached to their original shops, not the gaps.
-                    key = "closed_at_visit" if visit["status"] == "closed" else "unconfirmed_at_visit"
+                assessment = assess_visit(row, info, args)
+                if assessment["tier"] != "confirmed":
+                    visit = assessment["open_then"] or {}
+                    key = "closed_at_visit" if visit.get("status") == "closed" else "unconfirmed_at_visit"
                     summary["discovery"][key] = summary["discovery"].get(key, 0) + 1
-                    if visit["status"] == "unknown":
+                    if key == "unconfirmed_at_visit":
                         summary["discovery"]["hours_unconfirmed"] = True
+                    if assessment["tier"] in {"likely", "check_first"} and not needs(args):
+                        late_leads.append((row, info))
+                    elif assessment["tier"] == "excluded":
+                        late_rejected.append((row, info))
                     continue
+                info["_visit_assessment"] = assessment
             rank += 1
             texts = cards.summaries if rank == source_rank else {str(rank): cards.summaries.get(str(source_rank)) or cards.summaries.get(row["name"])}
             card = _shown(args, match, texts, rank, item, prefetched)
@@ -466,6 +474,12 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             card.honours = held(card.row, card.info)
             shown = "restaurants" if rank < first_rank + args.limit else "more_restaurants"
             summary[shown].append(_record(args, candidates, card, assist))
+            published.append((row, info))
+        if getattr(args, "now", False):
+            summary["alternatives"], summary["visit_metrics"] = alternatives(
+                args, published, [*selection.visit_leads, *late_leads],
+                [*selection.rejected_visits, *late_rejected], count=len(summary["restaurants"]))
+            summary.update(delivery_fields(args, summary["alternatives"], count=len(summary["restaurants"])))
         _finish(run, candidates, selection, cards, write_compare)
         return summary
 
@@ -512,7 +526,10 @@ def _finish(run, candidates, selection, cards, write_compare):
     # The comparison is generated when the user asks for it. The pick is needed at once.
     summary["pick"] = pick_for_me(summary["restaurants"])
     summary["compare_html"] = None
-    if not summary["restaurants"]:
+    if getattr(args, "now", False) and len(summary["restaurants"]) < args.limit:
+        summary["next_step"] = ("Show the independent checkable alternatives, if any. Offer to verify one, change the time, "
+                                "or widen the area only if the user wants. Do not treat leads as open.")
+    elif not summary["restaurants"]:
         summary["next_step"] = ("The program found nothing for this request. Judge from the chat what helps most: the web "
                                 "for the same wish (references/errors.md), or another area or cuisine.")
     summary["compare_deferred"] = not getattr(args, "with_compare", False)

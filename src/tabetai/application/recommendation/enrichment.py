@@ -2,7 +2,7 @@
 
 import time
 from concurrent.futures import wait
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 from tabetai.domain.spend import with_detail_price
@@ -17,6 +17,7 @@ from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
 from tabetai.domain.food_hours import contradicts_seat, restaurant_visit
+from tabetai.domain.visit_policy import assess_visit
 from tabetai.domain.market_food import menu_evidence, ranking_matcher
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
@@ -67,6 +68,8 @@ class Selection:
     selection_time: float
     enrichment_elapsed: float
     links: dict
+    visit_leads: list = field(default_factory=list)
+    rejected_visits: list = field(default_factory=list)
 
 
 def leading_filter(leading, combined):
@@ -105,7 +108,7 @@ class _Enrichment:
         # A later batch asks again, because it also reads the courses there.
         self.links = {} if self.run.chosen and getattr(self.args, "also_courses", False) else self.reader.links
         self.seats_asked, self.spare_rows = {}, []  # lookups by url, and the asked places below the ones read
-        self.shut, self.unconfirmed = set(), {}
+        self.shut, self.unconfirmed, self.rejected_visits = set(), {}, {}
 
     def execute(self):
         self.prepare_reader()
@@ -330,15 +333,22 @@ class _Enrichment:
         return [value for value in (row.get("name"), row.get("area_genre"), row.get("cuisine"),
                                     *(row.get("categories") or ())) if isinstance(value, str)]
 
-    def _window(self, info, row=None):
-        # A list row can carry the hours its detail page never repeats
-        # (Yelp going now, Tripadvisor): either source confirms the visit.
-        if row and self.args.date and not info.get("google"):
+    def _visit_info(self, row, info):
+        # Preserve a finished, verified identity's dated hours even when the
+        # current row is revisited with only its listing during host selection.
+        if row and self.args.date:
+            if (previous := self.unconfirmed.get(row["url"])) and previous[1]:
+                info = {**previous[1], **info}
             read = getattr(self.run.google, "opening", None)
-            if read and (opening := read(row["url"])):
-                info = {**info, "google": opening}
-        return restaurant_visit(row or {}, info, self.args.date, self.args.time,
-                        destination_for(self.args))
+            if read and (getattr(self.args, "now", False) or not info.get("google")) and (opening := read(row["url"])):
+                info = {**info, "google": {**(info.get("google") or {}), **opening}}
+        return info
+
+    def _window(self, info, row=None):
+        info = self._visit_info(row, info)
+        if getattr(self.args, "now", False):
+            return assess_visit(row or {}, info, self.args)["open_then"]
+        return restaurant_visit(row or {}, info, self.args.date, self.args.time, destination_for(self.args))
 
     def _learn_dates(self, items):
         """Wait shortly for the hours that the map lists for the asked day. They can close a place whose page says nothing."""
@@ -352,16 +362,29 @@ class _Enrichment:
 
     def _shut(self, row, info):
         """Not offered at the asked time: listed closed, or --now with hours
-        nobody could confirm. A confirmed seat keeps the place either way.
-        Unconfirmed places are remembered for the honest fallback below."""
-        window = self._window(info, row)
-        if not window or self.candidates.matches_slot(row) and not contradicts_seat(window):
-            return False
-        if window["status"] == "closed":
-            self.shut.add(row["url"])
+        nobody could confirm. Explicit closures outrank a service-time hint.
+        Unconfirmed places are retained separately from the ranking."""
+        if getattr(self.args, "now", False):
+            info = self._visit_info(row, info)
+            assessment = assess_visit(row, info, self.args)
+            window = assessment["open_then"] or {}
+            if assessment["tier"] == "confirmed":
+                self.unconfirmed.pop(row["url"], None)
+                return False
+            if (window.get("status") == "closed" or contradicts_seat(window)
+                    or window.get("reason") == "drinks_only"
+                    or any(reason in {"explicit_closure", "ordinary_hours_conflict"} for reason in assessment["reason_codes"])):
+                self.shut.add(row["url"])
+                self.rejected_visits[row["url"]] = (row, info)
+                self.unconfirmed.pop(row["url"], None)
+            else:
+                # Keep candidates for the independent, positive-evidence-only
+                # leads. They are never passed to the host's ranking.
+                self.unconfirmed[row["url"]] = (row, info)
             return True
-        if window["status"] == "unknown" and getattr(self.args, "now", False):
-            self.unconfirmed[row["url"]] = (row, info)
+        window = self._window(info, row)
+        if window and window["status"] == "closed" and not (self.candidates.matches_slot(row) and not contradicts_seat(window)):
+            self.shut.add(row["url"])
             return True
         return False
 
@@ -599,13 +622,9 @@ class _Enrichment:
                 seat = self.seats_asked.get(row["url"])
                 if seat and seat.done() and not seat.cancelled() and not seat.exception() and self._fits(seat.result()):
                     row.update(available_times=seat.result(), seats_found=True)
-                window = self._window(info, row)
-                if window and (window["status"] == "open" or self.candidates.matches_slot(row) and not contradicts_seat(window)):
-                    self.unconfirmed.pop(row["url"], None)
+                info = self._visit_info(row, info)
+                if not self._shut(row, info):
                     rescued.append(self._assess(row, info))
-                elif window and window["status"] == "closed":
-                    self.unconfirmed.pop(row["url"], None)
-                    self.shut.add(row["url"])
             if rescued:
                 self.enriched = distinct(self.enriched + rescued, prefer=self._prefer, shown=self.shown)
 
@@ -749,6 +768,35 @@ class _Enrichment:
             self.candidates.regional["selection"] = "host_once"
             self.selection_time = time.monotonic() - start
 
+    def _visit_leads(self):
+        """Lightweight candidates passing the original request, without widening it."""
+        if not getattr(self.args, "now", False):
+            return []
+        conditions = needs(self.args)
+        # Without the host's dietary assessment, do not present leads as
+        # suitable for a hard dietary condition or a saved restriction.
+        if any(conditions.get(key) for key in ("allergy", "avoid", "no_raw", "saved")) or any(
+                value in DIET_SEARCHES for value in conditions.get("preferences", ())):
+            return []
+        leads = []
+        for row, info in self.unconfirmed.values():
+            if (info.get("_enrich_failed") or not self.candidates.cuisine_match(row)
+                    or not meal_compatible(row, self.candidates.requested_meal, info)
+                    or self.args.budget and self.candidates.price_tier(row) > 1
+                    or not self._ayce_fits(row, info) or self.direct_food and self.food_rank((row, info)) > 2):
+                continue
+            info = self._visit_info(row, info)
+            if self.run.others:
+                ready = getattr(self.run.others, "ready_matches", None)
+                if ready:
+                    info = completed(info, ready(row["url"]))
+            leads.append((row, info))
+        # Preserve the same shortlist quality order; the public policy will
+        # place likely leads before the ones that need a special-hours check.
+        order = {row["url"]: i for i, row in enumerate([*self.pool, *self.unread])}
+        leads.sort(key=lambda pair: order.get(pair[0]["url"], len(order)))
+        return leads
+
     def result(self):
         self.candidates.summary["discovery"].update(
             enriched_candidates=self.candidate_count,
@@ -760,5 +808,5 @@ class _Enrichment:
         )
         return Selection(
             self.enriched, self.checked, self._assess, self.menu_reads, self.photo_reads, self.combined_reply, self.selection_time,
-            self.enrichment_elapsed, self.links
+            self.enrichment_elapsed, self.links, self._visit_leads(), list(self.rejected_visits.values())
         )

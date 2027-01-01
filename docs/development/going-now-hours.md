@@ -15,7 +15,13 @@ In a holiday search, use these checks in order:
    should not be presented as confirmation.
 3. Count actual exact-time seats separately from walk-in hours. Preserve honest
    short or zero results; do not ask the host to invent replacement cards.
-4. Compare the discovery, enrichment, and host timings independently. A host
+4. When fewer confirmed results are available, offer at most three positive-evidence
+   leads in a separate section. Ordinary hours do not confirm opening on a holiday.
+   Explicit closure, contradicted hours, unproven identity and no positive signal
+   never become leads. Near-closing margins and local-date context affect the
+   assessment, not the food quality ranking. The same policy runs before
+   enrichment admits a card and again before publication.
+5. Compare the discovery, enrichment, and host timings independently. A host
    translation/review pass for a nonempty list is not provider latency. A known
    pause skips **new** lookups; it does not erase a previously confirmed result.
 
@@ -34,3 +40,28 @@ provider's historical response or an estimate of live latency.
 Fast-food and chain classification is independent of holiday hours:
 OpenStreetMap accepts fast-food venues, and discovery spreads repeated branches
 within a quality tier. Neither rule requires five results or proves availability.
+
+
+## Delivery contract
+
+`restaurants`, `more_restaurants`, comparison, and pick retain confirmed cards only
+for `--now`. `alternatives` is a lightweight list of name, URL, provider, and
+`visit_assessment` with its localized label. It has no rank or reservation
+inventory. Its cap is the lesser of three or the shortfall from five (and never
+above the requested limit). `--confirmed-only` omits leads when requested. `visit_actions` offers verification, a changed
+time, or wider area on explicit choice. These changes are additive to the
+existing `open_then` evidence and `delivery_metrics` schema.
+
+The initial decision margins are 00:00–07:59 and 22:00–23:59, the applicable
+holiday calendar, and thirty minutes to a known closing or last order.
+Positive ordinary-week evidence without confirmation may give `likely` in
+ordinary context or `check_first` in an elevated-risk context. These are
+categories, not calibrated probabilities. A timestamp is null when its
+source does not supply one. No additional network request is needed to build
+the section, and no additional menu or review fetch is made for leads.
+
+Track `visit_metrics` separately from booking-slot coverage. Evaluate
+false-open rates only against independently adjudicated ground truth, record
+label coverage and unknowns, and compare the same local instant against a
+sanitized replay. The timing and counts of fictional fixtures do not measure
+live availability.

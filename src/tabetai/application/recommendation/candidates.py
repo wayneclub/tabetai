@@ -423,7 +423,7 @@ class _Discovery:
         # Landmark sub-areas can be sparse (Osaka Castle sukiyaki: 1 result);
         # widen to the parent area so the ranking can fill, and disclose it.
         self._landmark = getattr(self.catalog, "landmark", lambda a: None)(self.args.area) if self.args.area else None
-        if self._landmark and not self.direction and sum(self.cuisine_match(row) for row in self.pool_all) < self.plan.output_count:
+        if self._landmark and not getattr(self.args, "now", False) and not self.direction and sum(self.cuisine_match(row) for row in self.pool_all) < self.plan.output_count:
             parent = "/".join(self._landmark["area_path"].split("/")[:2])
             try:
                 extra = candidate_pool(

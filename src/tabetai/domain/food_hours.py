@@ -98,7 +98,7 @@ def _am_pm(text):
     return AM_PM.sub(swap, text)
 
 
-def service_window(text, weekday, minute, day: date | None = None, market: str | dict | None = None):
+def service_window(text, weekday, minute, day: date | None = None, market: str | dict | None = None, *, include_close=False):
     """Classify an arrival minute against listed hours for one weekday.
 
     ``day`` marks national holidays and the year-end period, when ordinary
@@ -172,6 +172,7 @@ def service_window(text, weekday, minute, day: date | None = None, market: str |
                     "status": "open",
                     "reason": "listed_open",
                     "minutes_to_last_order": last - at if last is not None else None,
+                    **({"minutes_to_close": end - at} if include_close else {}),
                 }
     if any(w in ONLY_CLOSES.sub("", low) for w in UNCERTAIN):
         return {**unknown, "reason": "hours_have_exceptions"}

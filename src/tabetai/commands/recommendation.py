@@ -256,7 +256,7 @@ def _delivery(options, result, catalog, others, labels, started):
     ]
     for item, row in zip(delivery["restaurants"], rows):
         item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
-        item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then") if row.get(k)})
+        item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then", "visit_assessment") if row.get(k)})
     if others:
         from tabetai.application.integration.records import alerts
 
@@ -271,9 +271,12 @@ def _delivery(options, result, catalog, others, labels, started):
                              "closed_then": result["discovery"].get("closed_at_visit", 0),
                              "unconfirmed_then": result["discovery"].get("unconfirmed_at_visit", 0),
                              "hours_unconfirmed": bool(result["discovery"].get("hours_unconfirmed"))}
+    if getattr(options, "now", False):
+        delivery.update({key: result[key] for key in ("alternatives", "visit_metrics", "next_step",
+                                                       "alternative_heading", "visit_actions") if key in result})
     delivery["pick"] = result.get("pick")
     delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))
-    delivery["options"] = pick_options(options, rows, delivery["more"], labels)
+    delivery["options"] = pick_options(options, rows, delivery["more"], labels) + delivery.get("visit_actions", [])
     _report_stats(options)
     _offer_update(options, delivery)
     if others and "listed" in result:
@@ -405,7 +408,7 @@ def _run_recommend(options):
         result["delivery_metrics"] = result["media"].get("delivery_metrics", result.get("delivery_metrics", {}))
         if not exchange:
             backups = result["more_restaurants"]
-            result["options"] = pick_options(options, result["restaurants"], len(backups), labels)
+            result["options"] = pick_options(options, result["restaurants"], len(backups), labels) + result.get("visit_actions", [])
             if backups:
                 result["more_options"] = pick_options(options, backups, provider_names=labels)
             return result, result
