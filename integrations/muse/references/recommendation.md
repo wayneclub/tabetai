@@ -45,8 +45,8 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 ```
 
 - `summaries.json` is `{"1": "…"}`, keyed by rank or name.
-- Check `missing_ranks` and `summary.translation.lint_warnings`. Fix or mention what remains.
-- Key `translations.json` by pending text IDs, not strings. Unchanged text remains pending.
+- Check `missing_ranks`, `remaining_pending`, `unapplied_ids` and lint warnings.
+- Key `translations.json` by pending IDs, not strings. Unchanged or unscoped text stays pending.
 - Translate course names by meaning. They are often wordplay: たべごろ is "at its
   best", not "just enough". N品 is N道 and N名様 is N位 in Chinese.
 - Write summaries fully in the user's language (煮干 is 小魚乾). Mark a strength
@@ -56,7 +56,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 ### Check before sending
 
 - Every card file exists. Fewer than five: say why, and never pad with another cuisine.
-- No string is still waiting for translation. Mention any remaining lint warning.
+- Label any still-pending or unapplied text and remaining lint warnings.
 - Say what was assumed or relaxed: people, time, rating floor, area or cuisine.
 - If a photo is missing or a card looks wrong, regenerate it. Never edit HTML.
 

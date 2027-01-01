@@ -628,7 +628,7 @@ cd "$HOME/workspace" && rm -f \
   tabetai-preferences.json tabetai-taste-profile.json \
   tabetai-feedback.json tabetai-history-consent.json \
   tabetai-itinerary.json tabetai-itinerary-draft.json \
-  tabetai-translations.json tabetai-onboarding.json \
+  tabetai-translations.json tabetai-translations-v2.json tabetai-onboarding.json \
   tabetai-stats.json tabetai-update.json \
   tabemasu-favorites.json tabemasu-waitlist.json tabemasu-bookings.json \
   tabetai-favorites.json.lock tabetai-waitlist.json.lock \
