@@ -20,7 +20,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py menu-prepare --
 
 ## Extract exactly what the source says
 
-- Follow printed order and sections. Preserve original names and source pages; add translations separately. Keep descriptions, notes, serving time and channel with each row. Set `source_locale` from established source text or labeling; use null when uncertain or mixed.
+- Follow printed order and sections. Preserve original names and source pages; add translations separately. Keep descriptions, notes, serving time and channel with each row. Set `source_locale` per row or option from evidence; null if uncertain or mixed.
 - Keep printed amounts and only source-shown currency. Keep sizes, sets, add-ons, choices, regular/discount, starting and market prices, tax and per-person qualifiers distinct. Use starting_price or up_to_price for a printed bound, retain its original qualifier in price_display and leave amount_display null. Never turn ranges, bounds, unknown or omitted prices into single amounts.
 - Read legends and symbols as printed before assigning a note to a dish. Include explicit spicy, vegetarian, ingredients, allergen or preparation notes only when they are attached to the dish by the menu. Do not convert silence or a symbol you cannot identify into a safety claim.
 - Label `description_source` values `ai_mate_desc` and `recommend_reasons` as provider-generated; never treat them as restaurant-stated dietary claims.
