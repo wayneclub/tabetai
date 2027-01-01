@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from tabetai.private_json import decode
+
 
 SCHEMA_PATH = Path(__file__).resolve().parents[1] / "knowledge/schemas/food-v1.schema.json"
 MAX_FILE_BYTES = 16 * 1024 * 1024
@@ -28,21 +30,6 @@ KEYWORDS = {"$schema", "$id", "title", "description", "$defs", "$ref", "type",
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False,
                       separators=(",", ":"), allow_nan=False)
-
-
-def _pairs(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON key: {key}")
-        result[key] = value
-    return result
-
-
-def decode(text):
-    def invalid(value):
-        raise ValueError(f"Non-finite JSON number: {value}")
-    return json.loads(text, object_pairs_hook=_pairs, parse_constant=invalid)
 
 
 @lru_cache(maxsize=2)

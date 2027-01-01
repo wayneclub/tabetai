@@ -52,9 +52,9 @@ class ArchitectureTest(TestCase):
             "application": {"application", "domain", "ports", "localization", "storage", "knowledge"},
             "providers": {"providers", "ports", "domain", "knowledge"},
             "presentation": {"presentation", "localization", "domain", "storage", "knowledge"},
-            "localization": {"localization", "knowledge"},
+            "localization": {"localization", "knowledge", "private_json"},
             "commands": {"commands", "providers", "presentation", "application", "storage", "domain", "ports", "localization", "knowledge"},
-            "storage": {"storage", "knowledge"},
+            "storage": {"storage", "knowledge", "private_json"},
             "knowledge": {"knowledge"},
         }
         for layer, allowed in rules.items():
@@ -73,6 +73,10 @@ class ArchitectureTest(TestCase):
                 with self.subTest(path=path.name, dependency=dep):
                     self.assertTrue(dep.startswith("tabetai.knowledge.") or dep.split(".")[0] in sys.stdlib_module_names,
                                     dep)
+
+    def test_private_json_is_a_neutral_stdlib_leaf(self):
+        for dep in dependencies(PKG / "private_json.py"):
+            self.assertIn(dep.split(".")[0], sys.stdlib_module_names, dep)
 
     def test_platform_clients_stay_below_adapters_and_apart(self):
         """A client talks to one platform. Shared words and formats get a module of their own."""

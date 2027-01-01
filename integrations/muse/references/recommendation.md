@@ -46,7 +46,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 
 - `summaries.json` is `{"1": "…"}`, keyed by rank or name.
 - Check `missing_ranks` and `summary.translation.lint_warnings`. Fix or mention what remains.
-- Key `translations.json` by the exact pending text IDs in `strings-to-translate.json`, not by original strings. Unknown/duplicate IDs or a wrong language fail before editing cards. An unchanged original string stays unresolved; mention what could not be translated. The partial glossary and local private translation overlay are reused only within the configured policy; no-cache skips disk reuse, and unreviewed local translations are not exported as public data.
+- Key `translations.json` by pending text IDs, not strings. Unchanged text remains pending.
 - Translate course names by meaning. They are often wordplay: たべごろ is "at its
   best", not "just enough". N品 is N道 and N名様 is N位 in Chinese.
 - Write summaries fully in the user's language (煮干 is 小魚乾). Mark a strength

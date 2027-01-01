@@ -198,7 +198,9 @@ class MenuTranslationTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["variations"][0]["price_text"], "150")
         item["variations"][0]["description"] = "4切"
         result = self.run_menu([item])
-        self.assertEqual([entry["text"] for entry in result["translation_pending"].values()], ["4切"])
+        # A changed description alters the option name's sense context too;
+        # price-only changes above reuse both exact localized fields.
+        self.assertEqual([entry["text"] for entry in result["translation_pending"].values()], ["並盛り", "4切"])
 
     def test_shared_section_notes_and_serialized_context_are_bounded(self):
         rows = [{"name": "Name " + str(i), "source_locale": "und", "section": "Mains",

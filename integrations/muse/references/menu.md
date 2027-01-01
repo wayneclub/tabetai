@@ -14,7 +14,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py menu-prepare --
 - Use returned native or validated cached menus. Read prepared assets only when a task requests them for this branch. Keep the run and request; follow its schema and source IDs.
 - Read assets with Muse in printed order, at most six per batch. Do not re-download, rasterize, re-read or expand them yourself.
 - Continue the same run with `menu-prepare --run <run> --continue <token>`. Give at most one progress update on a long menu.
-- Send newly read original fields to `menu-save --run <run> --brief` as the printed JSON schema on stdin. Leave translations null; only the later validated translation step accepts new localized text. The program merges cached pages and text. Honor validation errors.
+- Send newly read original fields to `menu-save --run <run> --brief` as the printed JSON schema on stdin. Leave translations null; use the separate translation step. The program merges cached pages. Honor validation errors.
 - If `translation_required`, use only `translation_pending` fields, language and context. Preserve qualifiers. Submit `{id: value}` via `menu-save --run <run> --translations --brief`: use a translated string, `{"text": original, "status": "preserved"}` only when deliberately retaining target-readable text or a proper name, and null if unable to translate. Do not mark untranslated text as translated.
 - Repeat each returned translation batch, including native menus. If asked to restart, run `menu-prepare` for the same branch; never reuse old IDs. Show only the validated result.
 

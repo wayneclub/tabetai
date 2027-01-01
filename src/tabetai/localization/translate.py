@@ -39,8 +39,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
-from tabetai.storage.food_knowledge import decode
-from tabetai.storage.private_file import MAX_BYTES, save
+from tabetai.private_json import MAX_BYTES, decode, save
 
 from tabetai.localization.access import parse_access as parse_access
 from tabetai.localization.access import place_label as place_label

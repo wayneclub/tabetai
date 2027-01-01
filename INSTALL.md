@@ -361,9 +361,7 @@ That is the whole install:
   a corrupt installation is repaired only from a valid release. An installed
   newer version is not automatically downgraded.
 - Stage in a fresh directory beside the destination, preserve local files
-  and dependencies, and switch directories only after verification. A failed
-  download, copy, dependency check or verification leaves the previous skill
-  untouched. A failed directory switch restores the previous folder; if that
+  and dependencies, and switch directories only after verification. After a failed download, copy, dependency check or verification, the old version is still in place. A failed directory switch restores the previous folder; if that
   is not possible, its unique backup is retained for recovery. Known retired
   culinary files are not carried into the new skill. The copy does not touch
   the external data directory. Wait for any active skill operation to finish
