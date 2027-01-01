@@ -4,8 +4,8 @@ The learning Worker owns scheduled dispatch. The Python runner reads the same ca
 
 |UTC|Job|
 |---|---|
-|01:37 daily|Run platform probes and a fixed market panel, then recheck evidence gaps|
-|03:37 daily|Retry missing reports or evaluations|
+|01:37 daily|Run platform probes and a fixed aggregate market panel|
+|03:37 daily|Retry missing aggregate reports|
 |06:23 daily|Verify restaurant directory links|
 |05:41 Wednesday|Validate and replace each successful D1 trend feed|
 

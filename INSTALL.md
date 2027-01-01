@@ -669,7 +669,7 @@ Every destination:
 - Tabetai's own read-only index and shared lists:
   `tabetai-index.throbbing-morning-8c2b.workers.dev`,
   `tabetai-pool.throbbing-morning-8c2b.workers.dev`,
-  `tabetai-learn.throbbing-morning-8c2b.workers.dev` (public food and branch evidence)
+  `tabetai-learn.throbbing-morning-8c2b.workers.dev` (aggregate food coverage and trend metadata)
 - SevenRooms: `www.sevenrooms.com`, `sevenrooms.com`, `cdn.sevenrooms.com` (photos)
 - TheFork: `www.thefork.com`, `cdn.thefork.com` (photos)
 - Zenchef: `bookings.zenchef.com`, `bookings-middleware.zenchef.com`
