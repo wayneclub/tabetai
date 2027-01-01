@@ -349,6 +349,36 @@ class RetentionTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"restart with menu-prepare"):
                 finish(run,reading(task,[original(f"s{k}") for k in range(1,8)]),cache=self.cache)
 
+    def test_stale_translation_reply_does_not_reopen_completed_visual_run(self):
+        run,_=self.complete()
+        marker=(run/retention.RUN_MARKER).read_bytes()
+        records={name:(run/name).read_bytes() for name in ("request.json","result.json","translation-pending.json")}
+        cache_before={path:path.read_bytes() for path in (self.root/"local-cache").rglob("*.json")}
+        for payload in ({"obsolete":"Stale text"},["malformed"],None):
+            with self.assertRaises(ValueError):
+                finish_translations(run,payload,cache=self.cache)
+            self.assertEqual((run/retention.RUN_MARKER).read_bytes(),marker)
+            self.assertEqual({name:(run/name).read_bytes() for name in records},records)
+        self.cli(["menu-save","--run",str(run),"--translations","--brief"],
+                 payload={"obsolete":"Stale CLI text"},error=True)
+        self.assertEqual((run/retention.RUN_MARKER).read_bytes(),marker)
+        self.now+=100
+        retry=self.cli(["menu-save","--run",str(run),"--translations","--brief"],payload={})
+        self.assertTrue(retry["localization_complete"])
+        self.assertEqual((run/retention.RUN_MARKER).read_bytes(),marker)
+        self.assertEqual({name:(run/name).read_bytes() for name in records},records)
+        self.assertEqual({path:path.read_bytes() for path in (self.root/"local-cache").rglob("*.json")},cache_before)
+        self.mature(run)
+        preview=retention.prune_generated(run=run,apply=False)
+        self.assertEqual(preview["eligible_runs"],1)
+        self.assertGreater(preview["eligible_files"],0)
+        result=json.loads((run/"result.json").read_bytes())
+        result["items"][0]["name_translation"]="Different fixture text"
+        (run/"result.json").write_text(json.dumps(result))
+        with self.assertRaisesRegex(ValueError,"completed menu run changed"):
+            finish_translations(run,{},cache=self.cache)
+        self.assertEqual((run/retention.RUN_MARKER).read_bytes(),marker)
+
     def test_reopen_before_grace_extends_terminal_and_clock_rollback_protects(self):
         run,task=self.complete();first=self.marker(run)["terminal_at"]
         self.now=first+100

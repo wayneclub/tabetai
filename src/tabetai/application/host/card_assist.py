@@ -324,6 +324,7 @@ def needs_check(rows, args):
 def screen(items, show, exchange, args, lang, name, answer, first_rank=1):
     """One reply writes the text and leaves out places whose dishes do not fit."""
     pending, _ = collect_pending(visible_items(items,scoped=True), lang)
+    pending=[entry for entry in pending if from_entry(entry).renderable]
     request = text_request(items, pending, lang, first_rank)
     asks = asks_for_facts(args)
     places = {}
@@ -433,6 +434,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
     by_url = {item[0]["url"]: item for item in eligible}
     rows = [item[0] for item in eligible]
     pending, _ = collect_pending(visible_items(eligible,scoped=True), lang)
+    pending=[entry for entry in pending if from_entry(entry).renderable]
     indexes = {from_entry(entry): str(i) for i, entry in enumerate(pending, 1)}
     response, wanted = {}, needs(args) if load else {}
     offered = set()  # places whose reviews the host was given

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from tabetai.application.host.media import card_path, card_rows, inline_files
 from tabetai.localization.i18n import DEFAULT_LANG
-from tabetai.localization.card_text import CONTEXTS, branch_scope, from_entry
+from tabetai.localization.card_text import branch_scope, from_entry
 from tabetai.localization.translate import _clean_text, _echo, lint_text, save_translations
 from tabetai.storage.food_knowledge import decode
 from tabetai.storage.private_file import MAX_BYTES
@@ -66,7 +66,7 @@ def _translation_batch(path, root, summary, lang):
         if rendered is None:
             raise ValueError("Invalid translated text")
         candidate=sources[key]
-        if (candidate.context in CONTEXTS and candidate.branch and not _echo(candidate.source,rendered)
+        if (candidate.renderable and not _echo(candidate.source,rendered)
                 and (candidate.context!="review_title" or not candidate.source.endswith(("...","…"))
                      or rendered.endswith(("...","…")))):
             answers[key]=rendered
@@ -81,9 +81,9 @@ def update_cards(args, *, fetch_image, edit_card, edit_translation_ids, write_co
     lang = args.lang or (summary.get("query") or {}).get("lang") or DEFAULT_LANG
     reviews = _load_summaries(getattr(args, "summaries", None))
     translations = getattr(args, "translations", None)
-    done, missing, updated, mapping, applied = [], [], 0, {}, set()
+    done, missing, updated, mapping, completed = [], [], 0, {}, set()
     sources,answers = _translation_batch(translations, root, summary, lang) if translations else ({},{})
-    writes = {}
+    writes,open_markers = {},set()
     for row in card_rows(summary):
         rank = row["rank"]
         path = card_path(root, row["card_html"])
@@ -91,17 +91,21 @@ def update_cards(args, *, fetch_image, edit_card, edit_translation_ids, write_co
         text = reviews.get(str(rank)) or reviews.get(row["name"])
         branch=branch_scope(row)
         changes={key:value for key,value in answers.items() if sources[key].branch==branch}
-        document,matched=edit_translation_ids(original,changes)
-        for key in matched:
-            candidate=sources[key]
-            mapping[candidate]=answers[key]
-            applied.add(key)
+        if translations:
+            document,matched,applied,unfinished=edit_translation_ids(original,changes)
+            expected={key for key,candidate in sources.items() if candidate.renderable and candidate.branch==branch}
+            completed.update(matched & expected)
+            open_markers.update(unfinished & expected)
+            for key in applied & expected:
+                mapping[sources[key]]=answers[key]
+        else:
+            document,matched=original,set()
         document, _, injected = edit_card(document, {}, text, row, lang)
         updated += int(document!=original)
-        plans={answers[key] for key in matched if sources[key].context in ("course","menu_item")
-               and sources[key].source==row.get("plan")}
-        if len(plans)==1:
-            row["plan_display"]=next(iter(plans))
+        plan_ids={key for key,candidate in sources.items() if candidate.branch==branch
+                  and candidate.context in ("course","menu_item") and candidate.source==row.get("plan")}
+        if len(plan_ids)==1 and (key:=next(iter(plan_ids))) in matched and key in changes:
+            row["plan_display"]=changes[key]
         if injected:
             row["review_summary"] = injected
             done.append(rank)
@@ -112,12 +116,17 @@ def update_cards(args, *, fetch_image, edit_card, edit_translation_ids, write_co
 
     out = {}
     if translations:
-        remaining=[candidate.source for key,candidate in sources.items() if key not in applied]
-        lint = [warning for value in mapping.values() for warning in lint_text(value, lang, "translation")]
-        summary.setdefault("translation", {}).update(pending=len(remaining), translated=len(mapping),
+        completed-=open_markers
+        remaining=[candidate.source for key,candidate in sources.items() if key not in completed]
+        lint=list(summary.get("translation",{}).get("lint_warnings") or [])
+        for value in mapping.values():
+            for warning in lint_text(value,lang,"translation"):
+                if warning not in lint:
+                    lint.append(warning)
+        summary.setdefault("translation", {}).update(pending=len(remaining), translated=len(completed),
                                                       lint_warnings=lint)
-        out["translations"] = {"lang": lang, "translated": len(mapping), "cards_updated": updated,
-                               "remaining_pending": remaining, "unapplied_ids": [key for key in sources if key not in applied],
+        out["translations"] = {"lang": lang, "translated": len(completed), "cards_updated": updated,
+                               "remaining_pending": remaining, "unapplied_ids": [key for key in sources if key not in completed],
                                "lint_warnings": lint,
                                "cache_written_local_overlay": save_translations(mapping, lang)}
     if getattr(args, "summaries", None):

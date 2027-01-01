@@ -329,6 +329,11 @@ def menu_record(item):
                          and isinstance(v, (str, int, float)) and not isinstance(v, bool)
                          and (not isinstance(v, float) or math.isfinite(v))}
                 if entry:
+                    # Preserve explicitly attested nested language separately;
+                    # null/invalid means unknown, not the parent item's locale.
+                    if "source_locale" in value:
+                        declared=value["source_locale"]
+                        entry["source_locale"]=declared.strip()[:250] if isinstance(declared,str) and declared.strip() else None
                     variants.append(entry)
         if variants:
             out[key] = variants

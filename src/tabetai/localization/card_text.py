@@ -15,6 +15,7 @@ CONTEXTS = frozenset(("venue_name","venue_area","venue_cuisine","venue_address",
                       "course","menu_item","review_title","review_dish","menu_link"))
 _SCOPE = re.compile(r"[bu]:[0-9a-f]{64}")
 _HASH = re.compile(r"[0-9a-f]{64}")
+_RUN_SCOPE = re.compile(r"(?:u:)?[0-9a-f]{64}")
 _CARD = ContextVar("card_translation_scope", default=(None,None))
 
 
@@ -124,9 +125,13 @@ class TextRef:
     hint: tuple = field(default=(),compare=False,hash=False,repr=False)
 
     @property
+    def renderable(self):
+        return (self.context in CONTEXTS and _SCOPE.fullmatch(self.branch) is not None
+                and _RUN_SCOPE.fullmatch(self.scope) is not None)
+
+    @property
     def cacheable(self):
-        return (self.context in CONTEXTS and self.branch.startswith("b:")
-                and _SCOPE.fullmatch(self.branch) is not None and _HASH.fullmatch(self.scope) is not None)
+        return self.renderable and self.branch.startswith("b:") and _HASH.fullmatch(self.scope) is not None
 
     def payload(self):
         return {"source":self.source,"context":self.context,"branch_scope":self.branch,
@@ -154,8 +159,13 @@ def ref(source,context,*,row=None,info=None,item=None,origin=None):
         ("section",item.get("section") or item.get("category")),("meal",item.get("meal")),
         ("description",item.get("description_original") or item.get("description") or item.get("desc")),
         ("review",item.get("excerpt"))) if text(value) and text(value)!=text(source))
-    return TextRef(text(source),str(context or ""),branch,
-                   _sense(row,info,item,origin) if branch and not no_store else "",_source_locale(source,item,origin,context),hint)
+    scope=_sense(row,info,item,origin) if branch else ""
+    # A no-store source still needs its exact meaning boundary for the
+    # current host answer. Prefix rather than erase the digest: it cannot
+    # match a reusable cache entry or be written to the overlay.
+    if scope and no_store:
+        scope="u:"+scope
+    return TextRef(text(source),str(context or ""),branch,scope,_source_locale(source,item,origin,context),hint)
 
 
 def from_entry(entry):
@@ -165,7 +175,7 @@ def from_entry(entry):
     branch,scope=entry.get("branch_scope",""),entry.get("source_scope","")
     if not isinstance(branch,str) or branch and not _SCOPE.fullmatch(branch):
         branch=""
-    if not isinstance(scope,str) or scope and not _HASH.fullmatch(scope):
+    if not isinstance(scope,str) or scope and not _RUN_SCOPE.fullmatch(scope):
         scope=""
     return TextRef(text(source),str(context or ""),branch,scope,canonical_locale(entry.get("source_locale")))
 

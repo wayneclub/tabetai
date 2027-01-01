@@ -675,7 +675,7 @@ class MenuMuseCache:
                   "source_locale":canonical_locale(source_locale),"target_locale":canonical_locale(target_locale),
                   "translation_version":translation_version,"original_fields":normalized}
         if context is not None:
-            if type(context) is not dict or not set(context) <= {"provider","section","channel","menu","name","description","option_group","option","source_kind","option_collection","source_scope","menu_scope","service","schedule","menu_group","menu_book_order","variant_group","option_description"}:
+            if type(context) is not dict or not set(context) <= {"provider","section","channel","menu","name","description","option_group","option","source_kind","option_collection","source_scope","menu_scope","service","schedule","menu_group","menu_book_order","variant_group","option_description","option_locale_policy"}:
                 raise ValueError("invalid translation context")
             identity["context"] = {key: unicodedata.normalize("NFC", _text(value,key))
                                    for key,value in context.items() if value is not None}

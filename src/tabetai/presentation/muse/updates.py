@@ -1,5 +1,6 @@
 """Edit generated Muse text without modifying attributes or executable content."""
 import re
+from hashlib import sha256
 
 from tabetai.localization.i18n import _translate_text
 from tabetai.presentation.muse.common import _esc, _markup_summary
@@ -25,16 +26,40 @@ def _translate_visible(document, changes):
 _TRANSLATION_MARKER=re.compile(r'(?:<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>)|(<span(?=[^>]*\bdata-translation-id="([0-9a-f]{32})")[^>]*>)([^<]*)(</span>)',re.I|re.S)
 
 
-def edit_translation_ids(document, changes):
-    """Apply only renderer-owned simple text nodes, never a matching source substring."""
-    seen=set()
+_DONE_MARKER=re.compile(r'\sdata-translation-done="([0-9a-f]{64})"')
+
+
+def _done_digest(key,value):
+    return sha256((key+"\0"+value).encode("utf-8")).hexdigest()
+
+
+def edit_translation_ids(document,changes):
+    """Apply exact generated text nodes and carry verified previous completions."""
+    completed,pending,applied=set(),set(),set()
+
     def replace(match):
         key=match[2]
-        if key not in changes:
+        if key is None:
             return match[0]
-        seen.add(key)
-        return match[1]+_esc(changes[key])+match[4]
-    return _TRANSLATION_MARKER.sub(replace,document), seen
+        opening,current=match[1],match[3]
+        done=_DONE_MARKER.findall(opening)
+        if "data-translation-done" in opening:
+            if len(done)!=1 or done[0]!=_done_digest(key,current):
+                raise ValueError("Invalid completed translation marker; regenerate the cards")
+            completed.add(key)
+            if key in changes and _esc(changes[key])!=current:
+                raise ValueError("Translation ID already completed with different text; regenerate the cards")
+            return match[0]
+        if key not in changes:
+            pending.add(key)
+            return match[0]
+        rendered=_esc(changes[key])
+        completed.add(key)
+        applied.add(key)
+        return opening[:-1]+f' data-translation-done="{_done_digest(key,rendered)}">'+rendered+match[4]
+
+    result=_TRANSLATION_MARKER.sub(replace,document)
+    return result,completed-pending,applied,pending
 
 
 def edit_card(document, changes, text, row, lang):

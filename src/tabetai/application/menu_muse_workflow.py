@@ -702,7 +702,10 @@ def _option_slots(item,locale,context_for):
         if not isinstance(options,list) or not options: continue
         if base is None: base=context_for("variant_original")
         translated=collection+"_translation"
-        collection_context={**base,"option_collection":collection}
+        # Old nested entries could have been written under an inherited
+        # parent locale even when an explicit option locale differed. Expire
+        # only that option-specific key family, leaving top-level v5 warm.
+        collection_context={**base,"option_collection":collection,"option_locale_policy":"nested-evidence-v2"}
         if not isinstance(item.get(translated),list) or len(item[translated])!=len(options):
             item[translated]=[None]*len(options)
         for index,option in enumerate(options):
@@ -711,13 +714,16 @@ def _option_slots(item,locale,context_for):
             if not isinstance(option,dict): continue
             if not isinstance(item[translated][index],dict): item[translated][index]={}
             localized=item[translated][index]
+            option_locale=canonical_locale(option.get("source_locale",locale))
             context={**collection_context,**({"option_group":exact_text(option["group"])} if _text(option.get("group")) else {})}
-            for key,field in (("name","variant_original"),("description","description_original"),("group","category_original")):
-                value=option.get(key)
+            for key,field in (("name","variant_original"),("description","description_original"),("group","category_original"),
+                              ("price_qualifier","price_qualifier_original")):
+                value=(_text(option.get("price_qualifier_original")) or option.get(key)
+                       if key=="price_qualifier" else option.get(key))
                 if not _text(value): continue
-                sense={**context,**({"option":exact_text(option["name"])} if key=="description" and _text(option.get("name")) else {}),
-                       **({"option_description":exact_text(option["description"])} if key=="name" and _text(option.get("description")) else {})}
-                yield localized,key,None,{"field":field,"text":exact_text(value),"source_locale":locale,"context":sense}
+                sense={**context,**({"option":exact_text(option["name"])} if key in ("description","price_qualifier") and _text(option.get("name")) else {}),
+                       **({"option_description":exact_text(option["description"])} if key in ("name","price_qualifier") and _text(option.get("description")) else {})}
+                yield localized,key,None,{"field":field,"text":exact_text(value),"source_locale":option_locale,"context":sense}
 
 
 def _slot_value(item,field,index):
@@ -900,29 +906,30 @@ def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=
         return _native_localized(root,state,rows,cache,typed_source=True,owner=owner)
 
 
-def _native_localized(root,state,items,cache,*,typed_source=False,owner=None,prepared_slots=None):
+def _native_localized(root,state,items,cache,*,typed_source=False,owner=None,prepared_slots=None,persist=True):
     request=_request(state["request"])
     cache=_run_cache(cache,state)
     unresolved=state.get("translation_unresolved",[])
     pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source,
                              attribution=state.get("source_attribution"),unresolved=unresolved,
                              prepared_slots=prepared_slots)
-    save(root/"result.json",{"items":items})
-    save(root/"translation-pending.json",pending)
-    if owner:owner.localization(pending,complete=state["complete"],unresolved=unresolved)
+    if persist:
+        save(root/"result.json",{"items":items})
+        save(root/"translation-pending.json",pending)
+        if owner:owner.localization(pending,complete=state["complete"],unresolved=unresolved)
     return {"status":"translation_required" if pending else state.get("final_status","native"), "run":str(root),"restaurant":state["restaurant"],
             "items":[] if pending else items,"translation_pending":pending,"translation_unresolved":unresolved,
             "localization_complete":not pending and not unresolved,"target_locale":request.locale,
             "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False,**_coverage_notice(state),**_cache_notice(state)}
 
 
-def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None,prepared_slots=None):
+def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None,prepared_slots=None,persist=True):
     request=_request(state["request"])
     cache=_run_cache(cache,state)
     if native_items is None:
         before=len(state["warnings"])
         native_items=_native_rows(state["native_items"],request.locale,state["warnings"])
-        if len(state["warnings"])!=before:
+        if persist and len(state["warnings"])!=before:
             save(run/"request.json",state)
     unresolved=state.get("translation_unresolved",[])
     # Keep native and visual evidence in separate result collections while
@@ -933,15 +940,16 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
                              prepared_slots=prepared_slots)
     valid=validate_muse_menu(request,payload)
     result=valid.to_dict()
-    save(run/"result.json",{**result,**({"native_items":native_items} if native_items else {})})
-    save(run/"translation-pending.json",pending)
-    # Keep recognition independent of locale and policy; do not duplicate
-    # target text in the recognition cache or merge native rows into it.
-    recognized={**result,"items":[recognition_item(item) for item in result["items"]]}
-    if cache._on() and status!="cache_hit" and not current_translations:
-        cache.put(request,recognized)
-    if owner:owner.localization(pending,complete=bool(valid.complete and state.get("inventory_complete")
-                                     and not state["warnings"]),unresolved=unresolved)
+    if persist:
+        save(run/"result.json",{**result,**({"native_items":native_items} if native_items else {})})
+        save(run/"translation-pending.json",pending)
+        # Keep recognition independent of locale and policy; do not duplicate
+        # target text in the recognition cache or merge native rows into it.
+        if cache._on() and status!="cache_hit" and not current_translations:
+            recognized={**result,"items":[recognition_item(item) for item in result["items"]]}
+            cache.put(request,recognized)
+        if owner:owner.localization(pending,complete=bool(valid.complete and state.get("inventory_complete")
+                                         and not state["warnings"]),unresolved=unresolved)
     return {"status":"translation_required" if pending else status,"run":str(run),"result":result if not pending else None,
             "translation_pending":pending,"translation_unresolved":unresolved,"localization_complete":not pending and not unresolved,
             "target_locale":request.locale,"restaurant":state["restaurant"],"native_items":[] if pending else native_items,
@@ -1058,7 +1066,7 @@ def _translation_answers(payload,pending):
 
 
 def finish_translations(run,payload,*,cache=None):
-    with owned_run(run,"translate") as owner:
+    with owned_run(run,"translate_validate") as owner:
         return _finish_translations_locked(run,payload,cache=cache,owner=owner)
 
 
@@ -1076,6 +1084,15 @@ def _finish_translations_locked(run,payload,*,cache=None,owner=None):
         raise ValueError("pending translation identity changed; run menu-prepare again")
     answers=_translation_answers(payload,pending)
     unresolved=set(state.get("translation_unresolved",[]))
+    # The existing run lock is held throughout validation. Rejected stale
+    # answers must not erase an already valid terminal retention marker.
+    terminal=owner is not None and owner.marker["terminal_at"] is not None
+    if terminal:
+        owner.verify_terminal_records()
+    idempotent=bool(terminal and not pending and not unresolved and
+                    all(_text(_slot_value(item,field,index)) for item,field,index,_,_ in slots))
+    if owner and not idempotent:
+        owner.begin("translate")
     for key,entry in pending.items():
         answer=answers[key]
         if answer is None:
@@ -1087,12 +1104,13 @@ def _finish_translations_locked(run,payload,*,cache=None,owner=None):
         if key in answers and _slot_value(item,field,index) is None:
             _set_slot(item,field,index,answers[key])
     state["translation_unresolved"]=sorted(unresolved)
-    save(root/"request.json",state)
+    if not idempotent:
+        save(root/"request.json",state)
     if state.get("native_mode"):
-        return _native_localized(root,state,result["items"],cache,typed_source=True,owner=owner,prepared_slots=slots)
+        return _native_localized(root,state,result["items"],cache,typed_source=True,owner=owner,prepared_slots=slots,persist=not idempotent)
     # The previous validated result already contains precisely the native
     # rows, including the empty case. Do not normalize a second, different
     # list under the already-validated continuation identity.
     native_items=result.pop("native_items",[])
     return _localized(root,state,result,cache,current_translations=True,native_items=native_items,owner=owner,
-                      prepared_slots=slots)
+                      prepared_slots=slots,persist=not idempotent)

@@ -219,9 +219,9 @@ def lookup(source,lang,context=None,*,reference=None,item=None,origin=None):
         return None
     lang=canonical_locale(lang)
     key=(lang,candidate)
-    if candidate.branch and key in _preserved.get():
+    if candidate.renderable and key in _preserved.get():
         return candidate.source
-    current=_rendered.get().get(key) if candidate.branch else None
+    current=_rendered.get().get(key) if candidate.renderable else None
     if current:
         return current
     if candidate.cacheable and _cache_enabled():

@@ -113,9 +113,36 @@ class ScopedCardText(TestCase):
         menu=ref("あかつき","menu_item",row=self.a,item=self.item,origin="menu").key("en")[:32]
         review=ref("あかつき","review_title",row=self.a,item=self.review).key("en")[:32]
         markup=f'<h2>あかつき</h2><span data-translation-id="{menu}">あかつき</span><span data-translation-id="{review}">あかつき</span><p>あかつき unrelated</p>'
-        rendered,matched=edit_translation_ids(markup,{menu:"Dish",review:"Title"})
+        rendered,matched,applied,unfinished=edit_translation_ids(markup,{menu:"Dish",review:"Title"})
+        self.assertEqual(unfinished,set())
+        self.assertEqual(applied,{menu,review})
         self.assertEqual(matched,{menu,review})
         self.assertIn(">Dish</span>",rendered)
         self.assertIn(">Title</span>",rendered)
         self.assertIn("<h2>あかつき</h2>",rendered)
         self.assertIn("<p>あかつき unrelated</p>",rendered)
+
+    def test_no_store_same_literal_keeps_exact_run_context_without_overlay(self):
+        items=[{**self.item,"description":"Fixture dish "+letter} for letter in ("A","B")]
+        info={"menu":items,"no_store":True}
+        refs=[ref("あかつき","menu_item",row=self.a,info=info,item=item,origin="menu") for item in items]
+        self.assertEqual(len(set(refs)),2)
+        self.assertTrue(all(candidate.renderable and not candidate.cacheable and candidate.scope.startswith("u:") for candidate in refs))
+        from tabetai.localization.card_text import from_entry
+        self.assertEqual([from_entry(candidate.payload()) for candidate in refs],refs)
+        with patch.object(tr,"_private_overlay",side_effect=AssertionError("No-store cache read")):
+            pending,_=tr.collect_pending(refs,"en")
+            self.assertEqual(len(pending),2)
+            values={candidate:"Fixture dish "+letter for candidate,letter in zip(refs,("A","B"))}
+            self.assertEqual(tr.save_translations(values,"en"),0)
+            with tr.preserve_labels((),{("en",candidate):answer for candidate,answer in values.items()}):
+                args=SimpleNamespace(lang="en",date=None,time=None,people=2,area="Tokyo",genre=None,budget=None)
+                card=_render_card(1,self.a,info,None,args,"",None,[])
+                for candidate,answer in values.items():
+                    self.assertEqual(tr.lookup(candidate.source,"en",reference=candidate),answer)
+                    self.assertIn(f'data-translation-id="{candidate.key("en")[:32]}">{answer}</span>',card)
+            self.assertFalse(self.path.exists())
+        invalid=ref("あかつき","menu_item",row=self.a,info={"menu_scope":{"unsupported":"context"}},item=self.item,origin="menu")
+        self.assertFalse(invalid.renderable)
+        with tr.preserve_labels((),{("en",invalid):"Unsafe unknown scope answer"}):
+            self.assertIsNone(tr.lookup(invalid.source,"en",reference=invalid))

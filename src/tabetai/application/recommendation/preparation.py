@@ -403,7 +403,8 @@ class _HostText:
         self.run, self.selection, self.combined = run, selection, candidates.combined
         self.emitted, self.pending, self.asked_at = emitted, pending, None
         # Labels from late menus were never offered to the host. Show provider text.
-        self.offered = [p for p in pending if not self.combined or from_entry(p) in selection.combined_reply.sources]
+        self.offered = [p for p in pending if (candidate:=from_entry(p)).renderable
+                        and (not self.combined or candidate in selection.combined_reply.sources)]
         self.request = text_request(emitted, self.offered, _lang(run.args), run.first_rank, asks_for_facts(run.args))
         self.wanted = self.request["translations"] or self.request["summaries"]
 
@@ -443,6 +444,8 @@ class _HostText:
             translated=len(self.offered) - len(preserved),
             host_kept=len(preserved),
         )
+        if missing_scope:=sum(not from_entry(entry).renderable for entry in self.pending):
+            stats["unresolved_scope"]=missing_scope
         translations = {(canonical_locale(_lang(self.run.args)), request_ref(self.request,key)): value.strip()
                         for key, value in reply["translations"].items()
                         if self.request["translations"][key][1] != value.strip()}

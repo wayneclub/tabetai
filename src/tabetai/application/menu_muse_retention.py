@@ -294,13 +294,22 @@ class OwnedRun:
     def begin(self,operation):
         if self.marker["reclaim_state"]!="live":
             raise ValueError("generated visual assets were reclaimed; restart with menu-prepare")
-        if operation=="prepare":return
+        if operation in ("prepare","translate_validate"):return
         fields={"terminal_at":None,"records":None,"translation_pending":True}
         if operation in ("continue","finish"):fields["review_complete"]=False
         if operation=="continue":fields["continuation_open"]=True
         try:self._update(**fields)
         except (OSError,ValueError) as exc:
             raise ValueError("cannot reopen owned menu run; restart with menu-prepare") from exc
+
+    def verify_terminal_records(self):
+        """Validate an existing completed run before an idempotent retry."""
+        try:
+            for name,digest in self.marker["records"].items():
+                raw,_=_read_file(self.fd,name,MAX_RECORD_BYTES)
+                _check(sha256(raw).hexdigest()==digest)
+        except (OSError,ValueError,TypeError,AttributeError) as exc:
+            raise ValueError("completed menu run changed; restart with menu-prepare") from exc
 
     def _record(self,**fields):
         try:
