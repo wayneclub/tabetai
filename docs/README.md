@@ -21,6 +21,7 @@
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Module design and reduction plan](architecture/module-design.md) (steps 1–8 built): the whole project, what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.
+- [Going-now hours verification](development/going-now-hours.md): distinguish confirmed opening hours, available seats, and unknown holiday schedules.
 - [Menu platform capability matrix](development/menu-platform-capabilities.md): verified menu and source limits across registered providers.
 - [Adding a platform](development/new-platform.md): order of work, known traps and the live audit for a new platform.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.

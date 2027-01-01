@@ -672,6 +672,8 @@ class OtherSources:
                  **({"google_place_id": row["id"]} if row.get("provider") == MAP_SOURCE and row.get("id") else {})}
 
         def ask(name):
+            if self.report().get(name) in ("paused", "refused"):
+                return None
             try:
                 answer = self.partners[name].counterpart(place, self._market, locale)
                 if answer and (identity_conflict(place, answer) or answer.get("market", self._market) != self._market):
@@ -745,6 +747,8 @@ class OtherSources:
                 try:
                     key = name, page.get("url"), day["date"], people, clock
                     if key not in self._seats:
+                        if self.report().get(name) in ("paused", "refused"):
+                            continue
                         answer = self._seat_reader(name, "seats_answer")
                         self._seats[key] = answer(page, day["date"], people, clock) if answer else (read(page, day["date"], people, clock), None)
                     times, why = self._seats[key]
@@ -791,7 +795,17 @@ def completed(info, pages):
     """A card's facts, with what its own platform lacks taken from proven pages elsewhere, then from guests."""
     info = dict(info)
     for page in pages:
-        if not page.get("proven") or page.get("state", "ok") != "ok":
+        if page.get("state", "ok") != "ok":
+            continue
+        # A verified listing is evidence of this branch's hours, not of a
+        # reservation, a menu, or a price. Keep that provenance separate.
+        if ((page.get("same_place") is True or page.get("proven") is True)
+                and page.get("provider") and page.get("url")
+                and any(page.get(key) for key in ("hours", "some_hours", "dated_hours"))):
+            source = {k: page[k] for k in ("provider", "url", "hours", "some_hours", "dated_hours") if page.get(k)}
+            info["counterpart_hours"] = [s for s in info.get("counterpart_hours", ())
+                                         if s["url"] != source["url"]] + [source]
+        if not page.get("proven"):
             continue
         if not info.get("average_price_text") and page.get("average_price_text") and page.get("provider"):
             info.update(average_price_text=page["average_price_text"], average_provider=page["provider"])

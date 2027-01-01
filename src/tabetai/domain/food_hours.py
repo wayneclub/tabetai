@@ -214,15 +214,36 @@ def restaurant_visit(row, info, day, clock, market=None):
     if not day:
         return regular
     matched = google.get("dated_hours") if isinstance(google, dict) else None
-    dates = matched or info.get("dated_hours") or row.get("dated_hours")
-    if not isinstance(dates, dict):
+    # An unrelated dated entry must not hide the branch's hours for this day.
+    calendars = [(info.get("dated_hours"), row.get("provider")), (row.get("dated_hours"), row.get("provider")),
+                 (matched, MAP_SOURCE)]
+    counterparts = info.get("counterpart_hours") or ()
+    calendars.extend((p.get("dated_hours"), p["provider"]) for p in counterparts)
+    previous = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+    entries = [(d, source) for d, source in calendars if isinstance(d, dict)]
+    relevant = [(d, source) for d, source in entries if day in d]
+    overnight = [(d, source) for d, source in entries if previous in d]
+    dates, provider = next(iter(relevant or overnight), ({}, None))
+    if any(d[day] != dates[day] for d, _ in relevant[1:]):
+        return dict(status="unknown", reason="holiday_hours_unconfirmed",
+                    conflicting_hours=True, minutes_to_last_order=None)
+    if not dates:
+        if regular and regular["reason"] in ("hours_missing", "hours_not_parsed"):
+            # On ordinary days a verified branch's hours may fill missing
+            # evidence; an incomplete week can confirm open but never closed.
+            for page in counterparts:
+                text = page.get("hours") or page.get("some_hours")
+                alt = at_visit(text, day, clock, market)
+                if alt and alt["status"] == "open":
+                    return dict(alt, hours_source=page["provider"])
         return regular
     change = dates.get(day)
-    result = dict(source=MAP_SOURCE if matched else row.get("provider") or MAP_SOURCE, date=day, minutes_to_last_order=None)
+    result = dict(source=provider or MAP_SOURCE, date=day, minutes_to_last_order=None)
     if clock:
         minute = int(clock[:2])*60 + int(clock[3:])
-        previous = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
         carry = [[0, end-1440] for _, end in dates.get(previous, {}).get("intervals", []) if end > 1440]
+        if any(minute < end for _, end in carry) and any(d[previous] != dates[previous] for d, _ in overnight):
+            return dict(result, status="unknown", reason="holiday_hours_unconfirmed", conflicting_hours=True)
         if any(minute < end for _, end in carry):
             if change and change.get("status") != "special":
                 return dict(result, status="unknown", reason="holiday_hours_unconfirmed")
@@ -230,6 +251,8 @@ def restaurant_visit(row, info, day, clock, market=None):
     if not change:
         return regular
     if change["status"] == "uncertain":
+        if change.get("conflicting_hours"):
+            result["conflicting_hours"] = True
         return dict(result, status="unknown", reason="holiday_hours_unconfirmed")
     if change["status"] == "closed":
         return dict(result, status="closed", reason="special_hours_closed")
@@ -242,11 +265,17 @@ def restaurant_visit(row, info, day, clock, market=None):
     return dict(result, status=status, reason="special_hours", intervals=intervals)
 
 
+def contradicts_seat(visit):
+    """An explicit closure or contradictory dated evidence cannot establish an open visit."""
+    return bool(visit and (visit.get("conflicting_hours") or visit.get("reason") == "closed_down"
+                or visit.get("status") == "closed" and visit.get("reason") in {"special_hours", "special_hours_closed"}))
+
+
 def with_seat(visit, row, clock):
     """A table on sale at the asked time says that the place is open then, whatever its usual hours leave unclear.
     It also outweighs the usual hours on the map, but not those of the place's own page."""
     unsure = visit and (visit["status"] == "unknown" or visit.get("hours_source") == MAP_SOURCE and visit["status"] == "closed")
-    if unsure and clock and clock in (row.get("available_times") or ()):
+    if unsure and not contradicts_seat(visit) and clock and clock in (row.get("available_times") or ()):
         return {"status": "open", "reason": "seat_on_sale", "minutes_to_last_order": None}
     return visit
 

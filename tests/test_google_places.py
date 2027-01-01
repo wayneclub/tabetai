@@ -93,7 +93,8 @@ class Client(unittest.TestCase):
             "place_id": PLACE_ID, "rating": 4.5, "reviews": 386, "telephone": "03-1234-5678", "about": "長い紹介"})
 
     def test_same_metadata_response_fills_branch_price_without_a_second_lookup(self):
-        rec = [None] * 179
+        rec = [None] * 204
+        rec[203] = [[[None, 5, [2027, 1, 1], [[None, [[6, 0], [10, 0]]]], 1, 1]]]
         rec[4] = [None, None, "$40–50"]
         rec[10], rec[78], rec[178] = FEATURE, PLACE_ID, [["03-1234-5678"]]
         with patch.object(google_places, "_read", return_value=[None] * 6 + [rec]) as read:
@@ -101,6 +102,7 @@ class Client(unittest.TestCase):
             read.assert_called_once()
             self.assertEqual(meta["price_range"], "$40–50")
             self.assertEqual(meta["telephone"], "03-1234-5678")
+            self.assertEqual(meta["dated_hours"]["2027-01-01"], {"status": "special", "intervals": [[360, 600]]})
             rec[10] = "0x1:0x2"
             self.assertEqual(google_places._read_meta(FEATURE, "ja", None, None), {})
         google = GoogleFacts(None, lambda _: [], stars=lambda _: meta)
@@ -110,6 +112,7 @@ class Client(unittest.TestCase):
             google.start(dict(url=url, name="Shop", price_range=price, geo={"lat": 35.67, "lng": 139.76}), {})
             google.settle([url], 2)
             self.assertEqual(google.of(url)["price_range"], expected)
+            self.assertEqual(google.opening(url)["dated_hours"], meta["dated_hours"])
 
     def test_place_extracts_photos_and_price_range(self):
         def shot(name, sent_with):

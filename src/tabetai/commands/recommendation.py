@@ -159,7 +159,7 @@ def _google_facts(options, market):
             found = {**found, "price_range": google_places.review_meta(feature, lang="en").get("price_range")}
         topics = food_topics(found.get("topics"), options.lang or "ja")
         return {**{key: found[key] for key in ("histogram", "photos", "covers", "street_url",
-                                                   "price_range", "telephone", "hours", "some_hours") if found.get(key)},
+                                                   "price_range", "telephone", "hours", "some_hours", "dated_hours") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 
     named = google_places.SHOP_NAMES.get(market, "en")
@@ -269,6 +269,7 @@ def _delivery(options, result, catalog, others, labels, started):
     if options.date:
         delivery["visit"] = {"date": options.date, "time": options.time,
                              "closed_then": result["discovery"].get("closed_at_visit", 0),
+                             "unconfirmed_then": result["discovery"].get("unconfirmed_at_visit", 0),
                              "hours_unconfirmed": bool(result["discovery"].get("hours_unconfirmed"))}
     delivery["pick"] = result.get("pick")
     delivery["more"] = min(options.limit, len(result.get("next_rows") or ()))

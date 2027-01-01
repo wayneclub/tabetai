@@ -30,12 +30,6 @@ def _today():
     return datetime.now(timezone(timedelta(hours=9))).date()
 
 
-def parallel_reads(read, rows):
-    """Check the small set of uncertain opening hours together, retaining input order."""
-    with ThreadPoolExecutor(max_workers=max(1, len(rows))) as pool:
-        return list(pool.map(read, rows))
-
-
 class Reader:
     """`start` begins a read that a later `read` of the same row picks up.
 

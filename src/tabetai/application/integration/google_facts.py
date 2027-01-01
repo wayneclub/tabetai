@@ -183,11 +183,23 @@ class GoogleFacts:
     def opening(self, url):
         """The hours of the week and of single dates. Use only a finished branch match, without waiting for reviews."""
         found = self._done(self._places.get(url)) or {}
-        return {key: found[key] for key in ("dated_hours", "hours", "some_hours") if found.get(key)}
+        detail = self._done(self._stars.get(url)) or {}
+        hours = {key: found.get(key) or detail[key] for key in ("hours", "some_hours")
+                 if found.get(key) or detail.get(key)}
+        dates = dict(found.get("dated_hours") or {})
+        for day, entry in (detail.get("dated_hours") or {}).items():
+            dates[day] = ({"status": "uncertain", "conflicting_hours": True}
+                          if day in dates and dates[day] != entry else entry)
+        return {**hours, **({"dated_hours": dates} if dates else {})}
 
     def settle_places(self, urls, timeout):
         """Wait up to `timeout` s for the branch matches, which hold the hours of the coming days."""
+        urls = tuple(urls)
+        deadline = time.monotonic() + max(0, timeout)
         wait([job for url in urls if (job := self._places.get(url))], timeout=max(0, timeout))
+        # Branch-matched metadata can carry a dated schedule absent from the listing.
+        wait([job for url in urls if (job := self._stars.get(url))],
+             timeout=max(0, deadline - time.monotonic()))
 
     def of(self, url):
         """What has arrived for this place, or None."""
@@ -204,6 +216,7 @@ class GoogleFacts:
                 result[key] = stars[key]
         if not any(c.isdigit() for c in str(result.get("price_range") or "")) and stars.get("price_range"):
             result["price_range"] = stars["price_range"]
+        result.update(self.opening(url))
         if union:
             result["review_union"] = union
         if not result.get("price_range") and stars.get("price_range"):  # a search by name leaves it out

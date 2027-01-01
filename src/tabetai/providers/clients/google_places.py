@@ -696,7 +696,7 @@ def review_meta(feature, *, lang="ja", gl=None, fetch=fetch_plain):
     """Rating, review total, 1–5 star histogram and review topics from preview/place (no `sig` needed)."""
     if not (isinstance(feature, str) and _FEATURE.fullmatch(feature)):
         raise ValueError("not a Google Maps feature id")
-    return _known(["meta-v2", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
+    return _known(["meta-v3", feature, lang, gl], _FACTS_S, fetch, lambda: _read_meta(feature, lang, gl, fetch))
 
 
 def _read_meta(feature, lang, gl, fetch):
@@ -717,6 +717,8 @@ def _read_meta(feature, lang, gl, fetch):
         if phone := _at(record, 178, 0, 0):
             out["telephone"] = phone
         out.update(_week_hours(record))
+        if dated := _dated_hours(record):
+            out["dated_hours"] = dated
     if isinstance(rating, (int, float)) and 1 <= rating <= 5:
         out["rating"] = rating
     if isinstance(total, int) and total >= 0:

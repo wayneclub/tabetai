@@ -149,13 +149,13 @@ class OfferTest(PassCase):
         self.assertTrue(cards and not ({1, 2, 3} & set(cards)))
         self.assertTrue(all(r["open_then"]["status"] == "open" for r in result["restaurants"]))
 
-    def test_all_unconfirmed_falls_back_honestly(self):
+    def test_all_unconfirmed_returns_no_cards_or_host_request(self):
         host = Host(lambda d: list(range(d["count"])))
         result = self.visit(host, closed=(), unknown=set(range(1, 21)))
-        self.assertTrue(result["restaurants"])
+        self.assertEqual(result["restaurants"], [])
+        self.assertFalse(host.asked)
         self.assertTrue(result["discovery"]["hours_unconfirmed"])
-        self.assertTrue(all(r["open_then"]["status"] == "unknown"
-                            for r in result["restaurants"]))
+        self.assertGreater(result["discovery"]["unconfirmed_at_visit"], 0)
 
     def test_unread_places_with_a_seat_come_before_the_others(self):
         host = Host(lambda d: list(range(d["count"])))

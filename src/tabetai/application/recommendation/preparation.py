@@ -493,7 +493,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
     if google:
         if args.date and not run.chosen and not run.selector:  # only the map knew that some are closed then
             emitted.sort(key=lambda item: _closed_then(args, *item[:2]))
-    text = _HostText(run, candidates, selection, emitted, pending) if assist else None
+    text = _HostText(run, candidates, selection, emitted, pending) if assist and emitted else None
     if text:
         text.ask()
 

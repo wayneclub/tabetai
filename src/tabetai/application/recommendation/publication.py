@@ -17,7 +17,7 @@ from tabetai.application.dietary import evidence, needs
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import identity
 from tabetai.application.search.discovery import classify_slot
-from tabetai.domain.food_hours import restaurant_visit, with_seat
+from tabetai.domain.food_hours import contradicts_seat, restaurant_visit, with_seat
 from tabetai.domain.market_food import listing_matcher, menu_evidence
 from tabetai.domain.awards import held, labels, with_text_honours
 from tabetai.domain.labels import guest_name
@@ -444,8 +444,22 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
     with preserve_labels(cards.preserved if assist else (), cards.translations if assist else {}):
         match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
                                 getattr(args, "market", "JP"))
-        for rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
-            card = _shown(args, match, cards.summaries, rank, item, prefetched)
+        rank = first_rank - 1
+        for source_rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
+            row, info = item[0], prefetched[0]
+            if getattr(args, "now", False):
+                visit = restaurant_visit(row, info, args.date, args.time, destination_for(args))
+                if visit and visit["status"] != "open" and (not candidates.matches_slot(row) or contradicts_seat(visit)):
+                    # A late provider update can invalidate a selection. Keep
+                    # summaries attached to their original shops, not the gaps.
+                    key = "closed_at_visit" if visit["status"] == "closed" else "unconfirmed_at_visit"
+                    summary["discovery"][key] = summary["discovery"].get(key, 0) + 1
+                    if visit["status"] == "unknown":
+                        summary["discovery"]["hours_unconfirmed"] = True
+                    continue
+            rank += 1
+            texts = cards.summaries if rank == source_rank else {str(rank): cards.summaries.get(str(source_rank)) or cards.summaries.get(row["name"])}
+            card = _shown(args, match, texts, rank, item, prefetched)
             with open(card.path, "w", encoding="utf-8") as f:
                 f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
                                     card.review, card.days))
@@ -516,6 +530,6 @@ def _finish(run, candidates, selection, cards, write_compare):
     with open(spath, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     if candidates.ranks_ten:
-        summary["next_rows"] = later = selection.combined_reply.later
+        summary["next_rows"] = later = getattr(selection.combined_reply, "later", [])
         unrated = [row for row in later if row.get("unrated")]
         summary["listed"] = listed + _known_places(cards.emitted) + unrated

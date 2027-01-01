@@ -13,6 +13,23 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 「現在去」只推薦已確認營業的分店；資料不足時回報實際間數。
+Summary (zh-CN): “现在去”仅推荐已确认营业的门店；信息不足时按实际数量返回。
+Summary (en): Going-now searches keep only confirmed branches and report gaps when hours are unavailable.
+Summary (ja): 「今から行く」検索は営業を確認できた店舗だけを表示し、不足分を明示します。
+Summary (ko): 지금 갈 곳을 찾을 때 영업이 확인된 지점만 표시하고 부족한 수를 알려 줍니다.
+Summary (es): Las búsquedas para ir ahora muestran solo sucursales con apertura confirmada e indican cuántos resultados faltan.
+Fixed (zh-TW): 保留同分店的指定日期營業證據；停止重試已暫停的來源
+Fixed (zh-CN): 保留同一门店按日期公布的营业信息；不再重复查询暂停的来源
+Fixed (en): Keep date-specific hours for verified branches; skip new requests to paused providers
+Fixed (ja): 確認済み店舗の日別営業時間を保持し、一時停止中の情報源への再照会を抑止
+Fixed (ko): 확인된 지점의 날짜별 영업시간을 유지하고 일시 중지된 제공처에 새 요청을 보내지 않음
+Fixed (es): Conserva horarios por fecha de sucursales verificadas; evita nuevas consultas a proveedores en pausa
+
+### Fixed
+
+- Carry verified branch hours into going-now recommendations, distinguish unknown hours from closure, and bound secondary lookups without weakening the requirement for evidence. Regular weekly hours alone do not establish opening on a holiday.
+
 ## [2.1.0] - 2027-01-01
 
 Summary (zh-TW): 深化日本、美國、韓國及台灣料理知識；依確切名稱查詢時可取得附來源的未審核地域與料理作法示例，日常推薦仍保持精簡。

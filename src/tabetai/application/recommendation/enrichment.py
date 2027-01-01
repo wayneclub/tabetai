@@ -2,7 +2,6 @@
 
 import time
 from concurrent.futures import wait
-from .reading import parallel_reads
 from dataclasses import dataclass
 from typing import Callable
 
@@ -17,7 +16,7 @@ from tabetai.application.search.dish import found_in
 from tabetai.domain.cuisines import dish_names
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.course_rules import exclusion, pick_course
-from tabetai.domain.food_hours import restaurant_visit
+from tabetai.domain.food_hours import contradicts_seat, restaurant_visit
 from tabetai.domain.market_food import menu_evidence, ranking_matcher
 from tabetai.domain.market_trends import likely_shop
 from tabetai.domain.ranking import (
@@ -328,8 +327,8 @@ class _Enrichment:
                 row.update(available_times=found.result(), seats_found=True)
 
     def _labels(self, row):
-        return [row.get("name"), row.get("area_genre"), row.get("cuisine"),
-                *(row.get("categories") or ())]
+        return [value for value in (row.get("name"), row.get("area_genre"), row.get("cuisine"),
+                                    *(row.get("categories") or ())) if isinstance(value, str)]
 
     def _window(self, info, row=None):
         # A list row can carry the hours its detail page never repeats
@@ -356,7 +355,7 @@ class _Enrichment:
         nobody could confirm. A confirmed seat keeps the place either way.
         Unconfirmed places are remembered for the honest fallback below."""
         window = self._window(info, row)
-        if not window or self.candidates.matches_slot(row):
+        if not window or self.candidates.matches_slot(row) and not contradicts_seat(window):
             return False
         if window["status"] == "closed":
             self.shut.add(row["url"])
@@ -576,7 +575,7 @@ class _Enrichment:
             self.candidates.relax_to_near()
 
     def confirm_hours(self):
-        if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unconfirmed and self.run.others:
+        if not self.run.chosen and getattr(self.args, "now", False) and len(self.enriched) < self.args.limit and self.unconfirmed and (self.run.others or self.run.google):
             # Its own platform lists no hours, but a proven page elsewhere may:
             # ask the partners (Yelp carries hours) before settling for fewer.
             # Bounded and parallel; a place still unconfirmed stays unconfirmed.
@@ -584,18 +583,24 @@ class _Enrichment:
                              if not info.get("_enrich_failed")),
                             key=lambda pair: -context_bonus(self._labels(pair[0]), self.args))[:12]
 
-            def elsewhere(pair):
-                row, info = pair
-                try:
-                    return row, completed(info, self.run.others.matches(row, info, self.args.locale))
-                except Exception:
-                    return row, info
-
-            answered = parallel_reads(elsewhere, asking)
+            for row, info in asking:
+                url = row["url"]
+                if self.run.others and url not in self.links:
+                    self.links[url] = self.reader.background(self.run.others.matches, row, info, self.args.locale)
+            jobs = [self.links[row["url"]] for row, _ in asking if row["url"] in self.links]
+            wait(jobs, timeout=DATES_S)
             rescued = []
-            for row, info in answered:
+            for row, info in asking:
+                job = self.links.get(row["url"])
+                if job and job.done() and not job.cancelled() and job.exception() is None:
+                    info = completed(info, job.result())
+                elif hasattr(self.run.others, "ready_matches"):
+                    info = completed(info, self.run.others.ready_matches(row["url"]))
+                seat = self.seats_asked.get(row["url"])
+                if seat and seat.done() and not seat.cancelled() and not seat.exception() and self._fits(seat.result()):
+                    row.update(available_times=seat.result(), seats_found=True)
                 window = self._window(info, row)
-                if window and window["status"] == "open":
+                if window and (window["status"] == "open" or self.candidates.matches_slot(row) and not contradicts_seat(window)):
                     self.unconfirmed.pop(row["url"], None)
                     rescued.append(self._assess(row, info))
                 elif window and window["status"] == "closed":
@@ -605,15 +610,8 @@ class _Enrichment:
                 self.enriched = distinct(self.enriched + rescued, prefer=self._prefer, shown=self.shown)
 
     def rank(self):
-        self.hours_unconfirmed = False
-        if not self.run.chosen and getattr(self.args, "now", False) and not self.enriched and self.unconfirmed:
-            # Nothing could be confirmed open. Offer the unconfirmed places as
-            # exactly that (open_then stays unknown), never as open, never empty.
-            self.hours_unconfirmed = True
-            self.enriched = distinct(
-                [self._assess(row, info) for row, info in self.unconfirmed.values()
-                 if not info.get("_enrich_failed")],
-                prefer=self._prefer, shown=self.shown)
+        self.hours_unconfirmed = bool(getattr(self.args, "now", False) and self.unconfirmed
+                                      and len(self.enriched) < self.args.limit)
         if not self.run.chosen and self.direct_food and any(self.food_rank(x) <= 2 for x in self.enriched):
             # Do not pad a specific food request with shops known to be another kind.
             self.enriched = [x for x in self.enriched if self.food_rank(x) < 4]
@@ -727,6 +725,13 @@ class _Enrichment:
             if self.args.date:
                 # The host takes them in order, so places with a seat come first within each group.
                 self.unread.sort(key=lambda row: (group(row), self.candidates.slot_rank(row)))
+            if getattr(self.args, "now", False):
+                # An unread row may be offered only when its listing already
+                # confirms this visit. Unknown rows are not host candidates.
+                self.unread = [r for r in self.unread if not self._shut(r, {})]
+                if not self.enriched and not (self.ranks_ten and self.unread):
+                    self.selection_time = time.monotonic() - start
+                    return
             self.enriched, self.combined_reply = combined_choice(
                 self.enriched,
                 self.args.limit,
@@ -750,6 +755,7 @@ class _Enrichment:
             ranked_candidates=len(self.enriched),
             closed_at_visit=len(self.shut),
             hours_unconfirmed=self.hours_unconfirmed,
+            unconfirmed_at_visit=len(self.unconfirmed),
             deferred_menus=sum(bool(item[1].get("_menus_deferred")) for item in self.enriched),
         )
         return Selection(
