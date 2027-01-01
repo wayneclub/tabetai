@@ -51,6 +51,7 @@
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.
 - [Shared menu translation eligibility replay](operations/menu-translation-eligibility.md): synthetic-only residual reuse measurement and approval gate.
+- [Shared menu snapshot contract and capacity replay](operations/menu-shared-storage-contract.md): offline storage contract, synthetic sizing and activation blockers.
 - [Mixed search optimization plan](operations/mixed-search-plan.md) (proposal) covers latency, candidate loss and the five-city comparison.
 - [Decision record: Provider-neutral source layout](decisions/0001-provider-neutral-source-layout.md).
 - [Privacy and third parties](operations/privacy-and-third-parties.md): booking-record privacy rule and external services.
