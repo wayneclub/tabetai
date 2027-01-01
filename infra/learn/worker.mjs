@@ -11,11 +11,13 @@ const json = (data,status=200) => Response.json(data,{status,headers:{"Cache-Con
 function requireValid(condition) {
   if (!condition) throw new TypeError("invalid report");
 }
+const object=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
 function exact(data, keys) {
-  requireValid(data && Object.keys(data).length===keys.length && keys.every(k=>Object.hasOwn(data,k)));
+  requireValid(object(data) && Object.keys(data).length===keys.length && keys.every(k=>Object.hasOwn(data,k)));
 }
 
 export function summarize(input) {
+  requireValid(object(input));
   exact(input.providers,manifest.providers);
   exact(input.quality,manifest.cases);
   // New clients send no title source data. An already in-flight legacy
@@ -34,10 +36,12 @@ export function summarize(input) {
   }
   for (const key of manifest.cases) {
     const row=input.quality[key];
+    requireValid(object(row));
     const [market,,action]=key.split("/");
     const group=totals[market+"/"+action]??={slots:0,returned:0,titles:0,failed:0};
     group.slots+=5;
     if (row.error) {
+      requireValid(typeof row.error==="string"&&row.error.length<=200);
       quality[key]={error:"trial_failed"};
       errors++;
       group.failed++;
@@ -51,7 +55,10 @@ export function summarize(input) {
       clean[field]=v;
     }
     requireValid(clean.delivery<=clean.menu_titles && clean.menu_titles+clean.base+clean.options<=clean.count);
-    if(Number.isFinite(row.seconds)) clean.seconds=row.seconds;
+    if(Object.hasOwn(row,"seconds")) {
+      requireValid(Number.isFinite(row.seconds)&&row.seconds>=0&&row.seconds<=45*60);
+      clean.seconds=row.seconds;
+    }
     if(manifest.providers.includes(row.provider)) clean.provider=row.provider;
     // No title or branch identifier is authorized for cross-user retention.
     // Even a legacy client including the field must not copy it to report.
@@ -100,6 +107,7 @@ async function claim(db,now) {
 }
 
 async function complete(db,input,now) {
+  if(!object(input)) return json({error:"invalid report"},400);
   const {day,lease}=input;
   if(typeof day!=="string" || typeof lease!=="string") return json({},400);
   const valid=await db.prepare("SELECT 1 FROM daily WHERE day=? AND lease=? AND completed IS NULL AND until_ms>?")

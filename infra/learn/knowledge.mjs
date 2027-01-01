@@ -49,7 +49,7 @@ export async function knowledge(path,env,now) {
   const [,market,area]=m;
   const ts=Math.floor(now/1000);
   const [groups,grants]=await Promise.all([
-    directory(env.POOL,market+"/"+area+"/1/all/any/1",ts,true),
+    directory(env.POOL,market+"/"+area+"/1/all/any/1",ts,true,true),
     env.INDEX.prepare(`SELECT v.provider,v.digest,v.name,v.url FROM venues v JOIN index_grants g
       USING (market,provider,digest,url) WHERE v.market=?1 AND v.area=?2 AND g.channel='directory'
       AND g.attribution='none-required' AND g.revoked_at IS NULL AND g.starts_at<=?3 AND g.expires_at>?3

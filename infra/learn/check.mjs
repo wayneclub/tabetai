@@ -57,6 +57,13 @@ assert.deepEqual(job.prior,{});
 assert.equal(job.aggregate_only,true);
 assert.equal((await (await request("claim")).json()).pending,false);
 assert.equal((await request("complete",{...job,...panel,providers:{}})).status,400);
+assert.equal((await request("complete",null)).status,400);
+const caseKey=manifest.cases[0],goodRow=panel.quality[caseKey];
+for(const bad of [null,[],"bad",{...goodRow,seconds:-1},{...goodRow,seconds:2701},
+  {...goodRow,seconds:"1"},{error:{private:prohibitedTitle}}]) {
+  assert.equal((await request("complete",{...job,...panel,quality:{...panel.quality,[caseKey]:bad}})).status,400);
+}
+assert.equal(db.prepare("SELECT completed FROM daily WHERE day=?").get(job.day).completed,null);
 assert.equal((await request("complete",{...job,...panel})).status,200);
 assert.equal((await request("complete",{...job,...panel})).status,409);
 for(const table of ["candidates","menus","revisions","learning_release"])
@@ -173,7 +180,7 @@ console.log("Offline evaluator and historical rights-denied release/read gates p
 const getFeed=(path,headers={})=>worker.fetch(new Request("https://example.org/"+path,{headers}),env);
 assert.equal((await getFeed("v2/food")).status,401);
 assert.equal((await getFeed("v3/recipes")).status,404);
-import {trendDay} from "./trends.mjs";
+import {trendDay,publishTrends,readTrends} from "./trends.mjs";
 assert.equal(trendDay(Date.parse("2026-12-31T14:59:59Z")),"2026-12-31");
 assert.equal(trendDay(Date.parse("2026-12-31T15:00:00Z")),"2027-01-01");
 const feed={schema_version:1,market:"TW",learned:trendDay(now),expires:trendDay(now+45*86400000),trends:[]};
@@ -184,7 +191,57 @@ const older={...feed,learned:trendDay(now-86400000),expires:trendDay(now+44*8640
 assert.equal((await (await request("trends",older)).json()).updated,false);
 assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
 assert.equal((await getFeed("trends/us")).status,404);
-console.log("Retired vocabulary routes and market trend feeds passed");
+const trendRow={dish:"麻辣燙",searches:2,parts:[1.6,2.2,2.3],of_peak:0.8};
+for(const bad of [{...feed,private_blob:prohibitedTitle},{...feed,waiting:[]},
+  {...feed,learned:"2026-02-30",expires:"2026-04-16"},
+  {...feed,trends:[{...trendRow,branch_title:prohibitedTitle}]},
+  {...feed,trends:[{...trendRow,dish:"https://example.invalid/private"}]},
+  {...feed,trends:[{...trendRow,parts:[2,2,0]}]},
+  {...feed,trends:[{...trendRow,source:"datalab"}]},
+  {...feed,trends:[trendRow,trendRow]},
+  {...feed,trends:[null]}]) assert.equal((await request("trends",bad)).status,400);
+assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
+const impossible={...feed,learned:"2026-02-30",expires:"2026-04-16"};
+const impossibleBody=JSON.stringify(impossible);
+assert.equal((await publishTrends(new Request("https://example.invalid/trends",{method:"POST",body:impossibleBody,
+  headers:{"Content-Length":String(Buffer.byteLength(impossibleBody))}}),env.DB,"2026-03-03")).status,400);
+for(const size of [1,65537,-1,NaN]) {
+  const req=new Request("https://example.invalid/trends",{method:"POST",body:JSON.stringify(feed),headers:{"Content-Length":String(size)}});
+  assert.equal((await publishTrends(req,env.DB,trendDay(now))).status,400);
+}
+assert.equal((await request("trends",{...feed,trends:[trendRow]})).status,200);
+const history={...feed,trends:[{...trendRow,private_blob:prohibitedTitle}],unknown:prohibitedTitle};
+const historyBytes=JSON.stringify(history);
+db.prepare("UPDATE food_trends SET payload=? WHERE market='TW'").run(historyBytes);
+const projected=await (await getFeed("trends/tw")).json();
+assert.deepEqual(projected,{...feed,trends:[trendRow]});
+assert.equal(db.prepare("SELECT payload FROM food_trends WHERE market='TW'").get().payload,historyBytes);
+db.prepare("UPDATE food_trends SET payload=? WHERE market='TW'").run(JSON.stringify({...feed,trends:[{dish:"麻辣燙",searches:2}]}));
+assert.equal((await getFeed("trends/tw")).status,404);
+assert.equal((await getFeed("trends/tw")).headers.get("Cache-Control"),"no-store");
+// Verify all four authored feed shapes (including real JP waiting rows and
+// empty US publication) against a fixed source day, not the machine clock.
+for(const market of ["JP","TW","KR","US"]) {
+  const authored=JSON.parse(readFileSync(new URL(`../../editorial/food-authoring/context/food-trends-${market.toLowerCase()}.json`,import.meta.url),"utf8"));
+  const saved=JSON.stringify(authored);
+  const trendDb=new DatabaseSync(":memory:");
+  trendDb.exec(readFileSync(new URL("./schema.sql",import.meta.url),"utf8"));
+  const d={prepare(sql){const stmt=trendDb.prepare(sql); return {bind(...v){return {run:()=>({meta:stmt.run(...v)}),first:()=>stmt.get(...v)}}}}};
+  const localWrite=payload=>{const body=JSON.stringify(payload);return publishTrends(new Request("https://example.invalid/trends",{method:"POST",body,headers:{"Content-Length":String(Buffer.byteLength(body))}}),d,authored.learned)};
+  assert.equal((await localWrite(authored)).status,200,market);
+  assert.deepEqual(await (await readTrends(d,market,authored.learned)).json(),authored,market);
+  assert.equal((await readTrends(d,market,authored.expires)).headers.get("Cache-Control"),"public, max-age=0, must-revalidate");
+  assert.equal((await readTrends(d,market,"9999-12-31")).status,404);
+  if(market==="JP") {
+    const damaged={...authored,waiting:[{...authored.waiting[0],extra:prohibitedTitle},...authored.waiting.slice(1)]};
+    assert.equal((await localWrite(damaged)).status,400);
+    trendDb.prepare("UPDATE food_trends SET payload=? WHERE market='JP'").run(JSON.stringify(damaged));
+    assert.deepEqual(await (await readTrends(d,"JP",authored.learned)).json(),authored);
+  }
+  assert.equal(JSON.stringify(authored),saved);
+  trendDb.close();
+}
+console.log("Retired vocabulary routes, strict trend publication and historical projection passed");
 
 import {branches} from "./knowledge.mjs";
 const group=(provider,slug)=>({provider,rows:[{listing:'sg-nalan-'+provider+'-'+slug,name:'Nalan',url:'https://example.org/'+provider+'/'+slug}]});
@@ -205,6 +262,23 @@ db.exec(`INSERT INTO index_grants VALUES('CA','resy','directory','b','https://re
 assert.equal(await places(),1);
 db.exec("UPDATE index_grants SET revoked_at=unixepoch()");
 assert.equal(await places(),0);
+// Stale rows may remain visible in the Pool, but pre-ranking eligibility
+// must stop them displacing a verified branch from the Learn directory.
+const {directory}=await import("../pool/public-directory.mjs");
+const scope="CA/fixture/1/all/any/1",nowSeconds=Math.floor(now/1000);
+const add=db.prepare("INSERT INTO directory(scope,provider,listing,origin,url,name,cuisine,verified,deadline) VALUES(?,?,?,?,?,?,?,?,0)");
+const health=db.prepare("INSERT INTO directory_health VALUES(?,?,?,?,?,?,?)");
+for(let i=0;i<81;i++) {
+  const listing="fixture-"+i,stale=i<80;
+  add.run(scope,"resy",listing,"https://example.invalid/","https://example.invalid/"+listing,listing,"Cafe",nowSeconds-(stale?1:2));
+  if(stale) health.run(listing,1,nowSeconds,nowSeconds,1,1,0);
+}
+const poolRows=(await directory(env.POOL,scope,nowSeconds,true))[0].rows;
+assert.equal(poolRows.length,80);
+assert.ok(poolRows.every(row=>row.link_status==="stale"));
+const learnRows=(await (await getFeed("v3/index/CA/fixture")).json()).branches;
+assert.equal(learnRows.length,1);
+assert.equal(learnRows[0].name,"fixture-80");
 assert.equal((await request("v3/scan",{},"wrong")).status,401);
 assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{},areas:{"CA/toronto":[1,1]}})).status,200);
 const knowledge=await (await getFeed("v3/knowledge")).json();

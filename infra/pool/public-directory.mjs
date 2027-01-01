@@ -2,20 +2,22 @@ import {readPage} from "./alternate-pages.mjs";
 // The response lease expires, the restaurant does not. Only operator-reviewed
 // evidence of permanent closure or an explicit administrative hold hides it.
 export const DAY=86400;
-export async function directory(db, scope, now, wide=false) {
-  const {results}=await db.prepare(`WITH by_site AS (
+export async function directory(db, scope, now, wide=false, verifiedOnly=false) {
+  const {results}=await db.prepare(`WITH eligible AS (
     SELECT d.*,CASE WHEN h.missing>0 THEN 'unconfirmed'
-      WHEN h.failures>0 OR (f.failures>0 AND f.attempted>=d.verified) OR d.verified<=?2-30*86400 THEN 'stale' ELSE 'verified' END AS link_status,
-      row_number() OVER (PARTITION BY provider,d.origin ORDER BY verified DESC,d.listing) AS turn
+      WHEN h.failures>0 OR (f.failures>0 AND f.attempted>=d.verified) OR d.verified<=?2-30*86400 THEN 'stale' ELSE 'verified' END AS link_status
     FROM directory d LEFT JOIN directory_health h ON h.listing=d.listing AND h.revision=d.revision
     LEFT JOIN directory_feed f ON f.origin=d.origin
     WHERE scope=?1 AND enabled=1 AND verified>0 AND NOT EXISTS
       (SELECT 1 FROM directory_closure c WHERE c.listing=d.listing AND c.url=d.url)
+    ), by_site AS (
+    SELECT *,row_number() OVER (PARTITION BY provider,origin ORDER BY verified DESC,listing) AS turn
+    FROM eligible WHERE ?4=0 OR link_status='verified'
     ), ranked AS (
     SELECT listing,provider,name,url,cuisine,revision,link_status,
     row_number() OVER (PARTITION BY provider ORDER BY turn,verified DESC,listing) AS pos FROM by_site)
     SELECT listing,provider,name,url,cuisine,revision,link_status FROM ranked
-    WHERE pos<=?3 ORDER BY pos,provider LIMIT 80`).bind(scope,now,wide?80:20).all();
+    WHERE pos<=?3 ORDER BY pos,provider LIMIT 80`).bind(scope,now,wide?80:20,verifiedOnly?1:0).all();
   const groups=new Map();
   for (const {provider,revision,link_status,...row} of results) {
     const g=groups.get(provider) || {provider,mode:"supplement",generation:revision,until:now+3600,rows:[]};
