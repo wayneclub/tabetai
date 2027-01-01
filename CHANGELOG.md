@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.1.1] - 2027-01-01
+
 Summary (zh-TW): 「現在去」只推薦已確認營業的分店；資料不足時回報實際間數。
 Summary (zh-CN): “现在去”仅推荐已确认营业的门店；信息不足时按实际数量返回。
 Summary (en): Going-now searches keep only confirmed branches and report gaps when hours are unavailable.
