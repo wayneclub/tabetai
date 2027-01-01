@@ -92,14 +92,24 @@ def _selected_menu_detail(row, provider, locale):
         if needs:
             try:
                 part=reader({**row,**place,"url":row["url"]},locale,data)
-                if isinstance(part,dict):
+                expected_id=place.get("id") or data.get("id")
+                valid=(isinstance(part,dict) and not part.get("link_status") and
+                       part.get("provider") in (None,row["provider"]) and
+                       not (part.get("id") and expected_id and str(part["id"])!=str(expected_id)))
+                if not valid:
+                    # The deferred reader is a second source read, so an
+                    # explicit contradictory identity cannot replace the
+                    # already verified branch's own menu.
+                    data={**data,"menu_status":"partial" if data.get("menu") else "unavailable",
+                          "menu_assets_partial":True}
+                else:
                     if part.get("_menu_failed") and data.get("menu"):
-                        data={**data,"menu_status":"partial"}
+                        data={**data,"menu_status":"partial","menu_assets_partial":True}
                     else:
                         data={**data,**{k:v for k,v in part.items() if k not in ("id","provider","url","name")}}
-                if callable(selected): data["_selected_menu_checked"]=True
-                if row["provider"]=="google_maps" and isinstance(part,dict) and (part.get("official_menu_url") or part.get("menu") or part.get("menu_photos") or part.get("menu_files")):
-                    data.update(menu_provider="official",menu_source="official_menu")
+                    if callable(selected): data["_selected_menu_checked"]=True
+                    if row["provider"]=="google_maps" and (part.get("official_menu_url") or part.get("menu") or part.get("menu_photos") or part.get("menu_files")):
+                        data.update(menu_provider="official",menu_source="official_menu")
             except (OSError,ValueError,RuntimeError):
                 data={**data,"menu_status":"partial" if data.get("menu") else "unavailable","_menu_failed":True}
         return data
@@ -124,7 +134,8 @@ class _Commands:
     def _menu_prepare(self, options):
         from tabetai.application.menu_muse_workflow import prepare, continuation
         from tabetai.providers.transport.plain import fetch_menu_asset, fetch_menu_asset_response
-        from tabetai.providers.official_menu import read_site, read_catalog_site
+        from tabetai.providers.official_menu import read_site, read_catalog_site, site_url
+        from urllib.parse import urlsplit
         if options.run or options.continuation:
             if not options.run or not options.continuation or options.summary or options.index:
                 raise ValueError("menu continuation needs only --run and --continue")
@@ -144,8 +155,24 @@ class _Commands:
             identity={**row,**place,"provider":row["provider"],"official_url":row.get("official_url")}
             if row["provider"]=="google_maps":
                 return read_site(identity,market=row.get("market"))
-            if row.get("official_menu_url"):
-                if known:=read_catalog_site(identity,row["official_menu_url"]): return known
+            link=row.get("official_menu_url")
+            if link and (known:=read_catalog_site(identity,link)):
+                return known
+            direct=site_url(link)
+            home=site_url(identity.get("official_url"))
+            # A provider may publish a direct first-party HTML menu without
+            # a homepage. Prove the branch on that page, reject cross-host
+            # links when a homepage is established, and leave PDFs/photos
+            # to the bounded asset reader instead of fetching them twice.
+            if (direct and direct!=home and not urlsplit(direct).path.lower().endswith(
+                    (".pdf",".png",".jpg",".jpeg",".webp",".tif",".tiff")) and
+                    (not home or urlsplit(direct).hostname==urlsplit(home).hostname)):
+                try:
+                    found=read_site({**identity,"official_url":direct},market=row.get("market"),selected=True)
+                    if found: return {**found,"official_url":home or direct}
+                except (OSError,ValueError,RuntimeError):
+                    # The listed homepage is a separate, branch-verified lead.
+                    pass
             return read_site(identity,market=row.get("market"),selected=True)
         return prepare(options.summary,options.index,options.lang,fetch=lambda url,row:fetch_menu_asset(url),
                        fetch_response=lambda url,row,conditional:fetch_menu_asset_response(url,conditional=conditional),

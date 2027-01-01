@@ -210,6 +210,7 @@ def collect(row,read_detail=None,read_official=None,*,now=None):
     source_complete=_authoritative(row)
     fresh_native=bool(native and source_complete and _fresh_native(row,now))
     official_checked=False
+    official_row=dict(row)
 
     if read_detail and not fresh_native:
         try:
@@ -219,8 +220,18 @@ def collect(row,read_detail=None,read_official=None,*,now=None):
         if isinstance(detail,dict) and detail and not detail.get("link_status") and not detail.get("_enrich_failed"):
             official_checked=(detail.get("menu_provider")=="official" or detail.get("menu_source")=="official_menu" or
                               (row["provider"]==MAP_SOURCE and detail.get("_selected_menu_checked")))
+            # Keep the selected provider branch; use newly observed official
+            # links and missing branch address/ID fields from this verified
+            # detail instead of only the earlier recommendation snapshot.
+            for field in ("official_url","official_menu_url"):
+                if value:=_url(detail.get(field)): official_row[field]=value
+            place=dict(row.get("place") or {})
+            for field in ("id","address"):
+                if not (place.get(field) or row.get(field)) and detail.get(field):
+                    place[field]=detail[field]
+            official_row["place"]=place
             current=_source_native_rows(detail)
-            incoming=_menu_sources(detail,row)
+            incoming=_menu_sources(detail,official_row)
             provider,branch=_source_owner(detail,row)
             channel=detail.get("menu_channel")
             authoritative=_authoritative(detail)
@@ -270,13 +281,38 @@ def collect(row,read_detail=None,read_official=None,*,now=None):
         native=_unconfirmed_native(native,warnings)
         records={url:({**attr,"freshness":"unconfirmed"},False) for url,(attr,is_asset) in records.items()}
 
-    if read_official and not official_checked and row.get("official_url") and not (native and source_complete) and (
-            not native or not any(is_asset for _,is_asset in records.values())):
+    # A partial native menu and a menu photo are not proof that the first-
+    # party menu has been covered. An explicit provider-listed official link
+    # or homepage can supplement them; an authoritative complete native
+    # menu still avoids redundant reads. Direct assets are read only once.
+    official_link=_url(official_row.get("official_menu_url"))
+    # A reviewed catalog mapping can accept an HTTP pointer while fetching
+    # its registered HTTPS source. Generic site reads still require HTTPS.
+    legacy_link=official_row.get("official_menu_url")
+    mapped_pointer=(isinstance(legacy_link,str) and len(legacy_link)<=2048 and legacy_link.startswith("http://"))
+    direct_asset=bool(official_link and urlsplit(official_link).path.lower().endswith(
+                      (".pdf",".png",".jpg",".jpeg",".webp",".tif",".tiff")))
+    if (read_official and not official_checked and not (native and source_complete) and
+            (_url(official_row.get("official_url")) or official_link and not direct_asset or mapped_pointer)):
         try:
-            detail=read_official(row)
-            if isinstance(detail,dict):
-                records.update(_menu_sources(detail,row,official=True))
-                for item in _source_native_rows(detail):
+            detail=read_official(official_row)
+            if isinstance(detail,dict) and detail:
+                official_origin=(_url(detail.get("official_url")) or _url(official_row.get("official_url")) or
+                                 _url(detail.get("official_menu_url")) or official_link)
+                official_data={**detail,"menu_provider":"official","menu_source":"official_menu",
+                               **({"official_url":official_origin} if official_origin else {})}
+                extra_records=_menu_sources(official_data,official_row,official=True)
+                extra_items=_source_native_rows(official_data)
+                if source_complete and (extra_records or extra_items):
+                    # A completed provider image inventory does not make
+                    # independently found native HTML cover those images.
+                    source_complete=False
+                    warnings.append("independent official menu sources retained; inventory not verified together")
+                records.update(extra_records)
+                _,branch=_source_owner(official_data,official_row,official=True)
+                for item in extra_items:
+                    if source:=_url(item.get("source_url")):
+                        records.setdefault(source,({"provider":"official","branch_url":branch},False))
                     if item not in native: native.append(item)
         except (OSError,ValueError,RuntimeError):
             warnings.append("official menu check unavailable")
