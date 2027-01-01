@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "Japanese regional lexical candidates",
+  "note": "Short factual names; no claims or new reviewed content. Evidence ledger: editorial/regional-candidates/jp.json.",
+  "entities": {
+    "dish_variant:ishiru_nabe": {
+      "labels": {
+        "ja": "いしる鍋",
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:somin_tashiya": {
+      "labels": {
+        "ja": "ソーミンタシヤー",
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:somin_putturu": {
+      "labels": {
+        "ja": "ソーミンプットゥルー",
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:iragimun": {
+      "labels": {
+        "ja": "イラギムン",
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:inamuduchi": {
+      "labels": {
+        "ja": "イナムドゥチ",
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [
+          "イナムルチ"
+        ],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:tonjiru": {
+      "labels": {
+        "ja": "豚汁",
+        "en": "Tonjiru",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [
+          "とん汁"
+        ],
+        "en": [
+          "Butajiru"
+        ],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "extra_names": {
+    "dish_variant:chan_chan_yaki": {
+      "ja": [
+        "鮭のチャンチャン焼き"
+      ]
+    }
+  },
+  "claims": []
+}

@@ -3,7 +3,7 @@ from tabetai.domain import food_policy, food_situations, food_trends, market_tre
 from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
-from tabetai.storage.food_catalog import entity_labels, exact_label, lexical_matches
+from tabetai.storage.food_catalog import entity_labels, exact_label, lexical_fallback, lexical_matches
 
 
 def release(fetch=None):
@@ -53,9 +53,13 @@ def resolve(book, market, terms, language, *, profile_view=None, disclose_label_
         candidates = []
         for ident in legacy[term]:
             label = entity_labels(ident).get(language)
-            candidates.append({"id": ident, "kind": ident.split(":", 1)[0],
-                               "name": label, "language": language if label else None,
-                               "evidence": "names_only"})
+            candidate = {"id": ident, "kind": ident.split(":", 1)[0],
+                         "name": label, "language": language if label else None,
+                         "evidence": "names_only"}
+            if not label:
+                name, actual = lexical_fallback(ident, term)
+                candidate.update(fallback_name=name, fallback_language=actual)
+            candidates.append(candidate)
         results.append({"term": term, "entity": match, "legacy_ids": legacy[term],
                         "lexical_candidates": candidates})
     return {"matches": results}

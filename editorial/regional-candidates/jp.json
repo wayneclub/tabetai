@@ -1,0 +1,2000 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "JP",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:ishiru-nabe",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "いしる鍋 石川県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/ishirunabe_ishikawa.html",
+      "language": "ja",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe credit: Etsuko Aoki's regional cookbook. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:ishiru-nabe"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:somin-tashiya",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "ソーミンタシヤー 沖縄県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/47_5_okinawa.html",
+      "language": "ja",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Junko Ashitomi; images cannot be downloaded. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:somin-tashiya"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:iragimun",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "イラギムン 沖縄県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/47_28_okinawa.html",
+      "language": "ja",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Kae Izena, Okinawa wellness project. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:iragimun"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:inamuduchi",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "イナムドゥチ 沖縄県",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/47_3_okinawa.html",
+      "language": "ja",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Junko Ashitomi. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:inamuduchi"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:chanchan-yaki",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "鮭のチャンチャン焼き 北海道",
+      "url": "https://www.maff.go.jp/j/keikaku/syokubunka/k_ryouri/search_menu/menu/sakenochanchanyaki_hokkaido.html",
+      "language": "ja",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Hokkaido Bunkyo University, Mutsuko Yamagiwa. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:chanchan-yaki"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:jingisukan",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Jingisukan",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/5971/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Taste of Hokkaido, Akiko Nanbu. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:jingisukan"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:ishikari-nabe",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Ishikarinabe",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/565/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Taste of Hokkaido, Akiko Nambu. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:ishikari-nabe"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:goya-chanpuru",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Goya Chanpuru",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/3951/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Junko Ashitomi. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:goya-chanpuru"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:okinawa-soba",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Okinawa Soba",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/5566/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Junko Ashitomi; wheat noodles distinct from buckwheat soba. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:okinawa-soba"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:rafute",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Rafute",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2812/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Recipe contributor Junko Ashitomi; images cannot be downloaded. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:rafute"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:jibuni",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Jibuni",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/490/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Etsuko Aoki cookbook credited. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:jibuni"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:oroshi-soba",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Oroshi Soba",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/5753/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Narrative and image provider Shun-no-Sato Fukui; prefectural cookbook. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:oroshi-soba"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:imoni",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Imoni",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/553/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Yamagata Prefecture; images cannot be downloaded. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:imoni"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:kiritanpo",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Kiritanpo nabe",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2602/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:21:50Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:21:50Z",
+        "attribution": "MAFF, consulted 2027-01-01. PDL1.0 applies only where eligible; third-party material excluded. Akita Prefecture Rural Life Research Group Council cookbook. Candidate facts are original paraphrases; no recipe text, photos, quantities or translated descriptions reused."
+      },
+      "evidence_group": "source:regional:jp:kiritanpo"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:tonjiru",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Butajiru (Butajiru/Tonjiru)",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/4022/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "MAFF, consulted 2027-01-01. Conditional PDL1.0, recipe contributor scope separate. Dish naming/variant evidence only; no recipe content copied."
+      },
+      "evidence_group": "source:regional:jp:tonjiru"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:jp-noto",
+      "kind": "place",
+      "labels": {
+        "ja": "能登地方"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:ishiru-nabe"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp-yaeyama",
+      "kind": "place",
+      "labels": {
+        "ja": "八重山諸島"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:iragimun"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp-ishikawa",
+      "kind": "place",
+      "labels": {
+        "ja": "石川県"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:jibuni"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp-fukui",
+      "kind": "place",
+      "labels": {
+        "ja": "福井県"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:oroshi-soba"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp-yamagata",
+      "kind": "place",
+      "labels": {
+        "ja": "山形県"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:imoni"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp-akita",
+      "kind": "place",
+      "labels": {
+        "ja": "秋田県"
+      },
+      "aliases": {
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:kiritanpo"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:ishiru_nabe",
+      "locale": "ja",
+      "name": "いしる鍋",
+      "action": "new",
+      "source_id": "source:regional:jp:ishiru-nabe",
+      "locator": "dish heading"
+    },
+    {
+      "entity_id": "dish_variant:somin_tashiya",
+      "locale": "ja",
+      "name": "ソーミンタシヤー",
+      "action": "new",
+      "source_id": "source:regional:jp:somin-tashiya",
+      "locator": "dish heading"
+    },
+    {
+      "entity_id": "dish_variant:somin_putturu",
+      "locale": "ja",
+      "name": "ソーミンプットゥルー",
+      "action": "new",
+      "source_id": "source:regional:jp:somin-tashiya",
+      "locator": "歴史・由来・関連行事, separate soft-noodle preparation"
+    },
+    {
+      "entity_id": "dish_variant:iragimun",
+      "locale": "ja",
+      "name": "イラギムン",
+      "action": "new",
+      "source_id": "source:regional:jp:iragimun",
+      "locator": "dish heading"
+    },
+    {
+      "entity_id": "dish_variant:inamuduchi",
+      "locale": "ja",
+      "name": "イナムドゥチ",
+      "action": "new",
+      "source_id": "source:regional:jp:inamuduchi",
+      "locator": "dish heading"
+    },
+    {
+      "entity_id": "dish_variant:inamuduchi",
+      "locale": "ja",
+      "name": "イナムルチ",
+      "action": "alias",
+      "source_id": "source:regional:jp:inamuduchi",
+      "locator": "歴史・由来・関連行事, alternative name"
+    },
+    {
+      "entity_id": "dish_variant:chan_chan_yaki",
+      "locale": "ja",
+      "name": "鮭のチャンチャン焼き",
+      "action": "alias",
+      "source_id": "source:regional:jp:chanchan-yaki",
+      "locator": "dish heading"
+    },
+    {
+      "entity_id": "dish_family:jingisukan",
+      "locale": "ja",
+      "name": "ジンギスカン",
+      "action": "existing",
+      "source_id": "source:regional:jp:jingisukan",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_variant:ishikari_nabe",
+      "locale": "ja",
+      "name": "石狩鍋",
+      "action": "existing",
+      "source_id": "source:regional:jp:ishikari-nabe",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_family:goya_champuru",
+      "locale": "ja",
+      "name": "ゴーヤーチャンプルー",
+      "action": "existing",
+      "source_id": "source:regional:jp:goya-chanpuru",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_family:okinawa_soba",
+      "locale": "ja",
+      "name": "沖縄そば",
+      "action": "existing",
+      "source_id": "source:regional:jp:okinawa-soba",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_family:rafute",
+      "locale": "ja",
+      "name": "ラフテー",
+      "action": "existing",
+      "source_id": "source:regional:jp:rafute",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_variant:jibuni",
+      "locale": "ja",
+      "name": "治部煮",
+      "action": "existing",
+      "source_id": "source:regional:jp:jibuni",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_variant:oroshi_soba",
+      "locale": "ja",
+      "name": "おろしそば",
+      "action": "existing",
+      "source_id": "source:regional:jp:oroshi-soba",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_variant:imoni",
+      "locale": "ja",
+      "name": "芋煮",
+      "action": "existing",
+      "source_id": "source:regional:jp:imoni",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_family:kiritanpo",
+      "locale": "ja",
+      "name": "きりたんぽ鍋",
+      "action": "existing",
+      "source_id": "source:regional:jp:kiritanpo",
+      "locator": "regional dish identity; existing supplied native label, not a new translation"
+    },
+    {
+      "entity_id": "dish_variant:tonjiru",
+      "locale": "ja",
+      "name": "豚汁",
+      "action": "new",
+      "source_id": "source:regional:jp:tonjiru",
+      "locator": "dish heading and regional description; distinction from generic miso soup"
+    },
+    {
+      "entity_id": "dish_variant:tonjiru",
+      "locale": "en",
+      "name": "Tonjiru",
+      "action": "new",
+      "source_id": "source:regional:jp:tonjiru",
+      "locator": "dish heading and regional description; distinction from generic miso soup"
+    },
+    {
+      "entity_id": "dish_variant:tonjiru",
+      "locale": "ja",
+      "name": "とん汁",
+      "action": "alias",
+      "source_id": "source:regional:jp:tonjiru",
+      "locator": "dish heading and regional description; distinction from generic miso soup"
+    },
+    {
+      "entity_id": "dish_variant:tonjiru",
+      "locale": "en",
+      "name": "Butajiru",
+      "action": "alias",
+      "source_id": "source:regional:jp:tonjiru",
+      "locator": "dish heading and regional description; distinction from generic miso soup"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:ishiru_nabe:associated_with_place:place-jp-noto",
+      "subject": "dish_variant:ishiru_nabe",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-noto"
+      },
+      "source_ids": [
+        "source:regional:jp:ishiru-nabe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:ishiru-nabe",
+          "locator": "主な伝承地域; 歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-noto"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:ishiru-nabe",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:ishiru_nabe:variant_of:dish_family-nabe",
+      "subject": "dish_variant:ishiru_nabe",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_family:nabe"
+      },
+      "source_ids": [
+        "source:regional:jp:ishiru-nabe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:ishiru-nabe",
+          "locator": "歴史・由来・関連行事; 飲食方法"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-noto"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local hot pot uses regional fish sauce; other ingredients vary. Not equivalent to every nabe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:ishiru-nabe",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:somin_tashiya:associated_with_place:place-okinawa",
+      "subject": "dish_variant:somin_tashiya",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:somin-tashiya"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:somin-tashiya",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:somin-tashiya",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:somin_putturu:associated_with_place:place-okinawa",
+      "subject": "dish_variant:somin_putturu",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:somin-tashiya"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:somin-tashiya",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:somin-tashiya",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:somin_putturu:contrasts_with:dish_variant-somin_tashiya",
+      "subject": "dish_variant:somin_putturu",
+      "predicate": "contrasts_with",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_variant:somin_tashiya"
+      },
+      "source_ids": [
+        "source:regional:jp:somin-tashiya"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:somin-tashiya",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source distinguishes a softer, starch-thickened noodle preparation from stir-fried somen; do not treat the two names as synonyms."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:somin-tashiya",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:iragimun:associated_with_place:place-jp-yaeyama",
+      "subject": "dish_variant:iragimun",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-yaeyama"
+      },
+      "source_ids": [
+        "source:regional:jp:iragimun"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:iragimun",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-yaeyama"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:iragimun",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:iragimun:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:iragimun",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:jp:iragimun"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:iragimun",
+          "locator": "飲食方法"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-yaeyama"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:iragimun",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:iragimun:may_use_ingredient:ingredient-tofu",
+      "subject": "dish_variant:iragimun",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:tofu"
+      },
+      "source_ids": [
+        "source:regional:jp:iragimun"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:iragimun",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-yaeyama"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:iragimun",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:inamuduchi:associated_with_place:place-okinawa",
+      "subject": "dish_variant:inamuduchi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:inamuduchi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:inamuduchi",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:inamuduchi",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:inamuduchi:may_use_ingredient:ingredient-pork_belly",
+      "subject": "dish_variant:inamuduchi",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork_belly"
+      },
+      "source_ids": [
+        "source:regional:jp:inamuduchi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:inamuduchi",
+          "locator": "飲食方法"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:inamuduchi",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:inamuduchi:may_use_ingredient:ingredient-miso",
+      "subject": "dish_variant:inamuduchi",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:miso"
+      },
+      "source_ids": [
+        "source:regional:jp:inamuduchi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:inamuduchi",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:inamuduchi",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:chan_chan_yaki:associated_with_place:place-hokkaido",
+      "subject": "dish_variant:chan_chan_yaki",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hokkaido"
+      },
+      "source_ids": [
+        "source:regional:jp:chanchan-yaki"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:chanchan-yaki",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:chanchan-yaki",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:chan_chan_yaki:may_use_ingredient:ingredient-salmon",
+      "subject": "dish_variant:chan_chan_yaki",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:salmon"
+      },
+      "source_ids": [
+        "source:regional:jp:chanchan-yaki"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:chanchan-yaki",
+          "locator": "歴史・由来・関連行事"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:chanchan-yaki",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:jingisukan:associated_with_place:place-hokkaido",
+      "subject": "dish_family:jingisukan",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hokkaido"
+      },
+      "source_ids": [
+        "source:regional:jp:jingisukan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:jingisukan",
+          "locator": "How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:jingisukan",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:jingisukan:may_use_ingredient:ingredient-lamb",
+      "subject": "dish_family:jingisukan",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:lamb"
+      },
+      "source_ids": [
+        "source:regional:jp:jingisukan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:jingisukan",
+          "locator": "How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:jingisukan",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:ishikari_nabe:associated_with_place:place-hokkaido",
+      "subject": "dish_variant:ishikari_nabe",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hokkaido"
+      },
+      "source_ids": [
+        "source:regional:jp:ishikari-nabe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:ishikari-nabe",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:ishikari-nabe",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:ishikari_nabe:may_use_ingredient:ingredient-salmon",
+      "subject": "dish_variant:ishikari_nabe",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:salmon"
+      },
+      "source_ids": [
+        "source:regional:jp:ishikari-nabe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:ishikari-nabe",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hokkaido"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:ishikari-nabe",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:goya_champuru:associated_with_place:place-okinawa",
+      "subject": "dish_family:goya_champuru",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:goya-chanpuru"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:goya-chanpuru",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:goya-chanpuru",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:goya_champuru:may_use_ingredient:ingredient-goya",
+      "subject": "dish_family:goya_champuru",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:goya"
+      },
+      "source_ids": [
+        "source:regional:jp:goya-chanpuru"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:goya-chanpuru",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:goya-chanpuru",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:okinawa_soba:associated_with_place:place-okinawa",
+      "subject": "dish_family:okinawa_soba",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:okinawa-soba"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:okinawa-soba",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:okinawa-soba",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:okinawa_soba:may_use_ingredient:ingredient-wheat",
+      "subject": "dish_family:okinawa_soba",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:jp:okinawa-soba"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:okinawa-soba",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Wheat-noodle example. The name soba does not establish buckwheat content or absence."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:okinawa-soba",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:rafute:associated_with_place:place-okinawa",
+      "subject": "dish_family:rafute",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:okinawa"
+      },
+      "source_ids": [
+        "source:regional:jp:rafute"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:rafute",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:rafute",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:rafute:may_use_ingredient:ingredient-pork_belly",
+      "subject": "dish_family:rafute",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork_belly"
+      },
+      "source_ids": [
+        "source:regional:jp:rafute"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:rafute",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:okinawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:rafute",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:jibuni:associated_with_place:place-jp-ishikawa",
+      "subject": "dish_variant:jibuni",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-ishikawa"
+      },
+      "source_ids": [
+        "source:regional:jp:jibuni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:jibuni",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-ishikawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:jibuni",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:jibuni:may_use_ingredient:ingredient-duck",
+      "subject": "dish_variant:jibuni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:duck"
+      },
+      "source_ids": [
+        "source:regional:jp:jibuni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:jibuni",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-ishikawa"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:jibuni",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:oroshi_soba:associated_with_place:place-jp-fukui",
+      "subject": "dish_variant:oroshi_soba",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-fukui"
+      },
+      "source_ids": [
+        "source:regional:jp:oroshi-soba"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:oroshi-soba",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-fukui"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:oroshi-soba",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:oroshi_soba:may_use_ingredient:ingredient-daikon",
+      "subject": "dish_variant:oroshi_soba",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:daikon"
+      },
+      "source_ids": [
+        "source:regional:jp:oroshi-soba"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:oroshi-soba",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-fukui"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented example only; ingredients and cross-contact vary by recipe and restaurant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:oroshi-soba",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:imoni:associated_with_place:place-jp-yamagata",
+      "subject": "dish_variant:imoni",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-yamagata"
+      },
+      "source_ids": [
+        "source:regional:jp:imoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:imoni",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-yamagata"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:imoni",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:imoni:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:imoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:jp:imoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:imoni",
+          "locator": "History/origin/related events"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-yamagata"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Shonai pork/miso example only; inland styles may use beef. No universal member ingredient."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:imoni",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:kiritanpo:associated_with_place:place-jp-akita",
+      "subject": "dish_family:kiritanpo",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:jp-akita"
+      },
+      "source_ids": [
+        "source:regional:jp:kiritanpo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:kiritanpo",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-akita"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:kiritanpo",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:kiritanpo:may_use_ingredient:ingredient-chicken",
+      "subject": "dish_family:kiritanpo",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicken"
+      },
+      "source_ids": [
+        "source:regional:jp:kiritanpo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:kiritanpo",
+          "locator": "History/origin/related events; How to eat"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp-akita"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Broth example for kiritanpo nabe; not the plain grilled rice stick or every recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:kiritanpo",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:tonjiru:variant_of:dish_family-miso_soup",
+      "subject": "dish_variant:tonjiru",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_family:miso_soup"
+      },
+      "source_ids": [
+        "source:regional:jp:tonjiru"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:tonjiru",
+          "locator": "History/origin/related events; regional miso-soup description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kyushu"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Butajiru/Tonjiru is a pork-containing miso soup variant; this is not an assertion that all miso soup contains pork."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:tonjiru",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

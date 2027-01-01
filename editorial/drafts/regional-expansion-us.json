@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "US regional lexical candidates",
+  "note": "Short factual names only; full evidence in editorial/regional-candidates/us.json. No reviewed facts.",
+  "entities": {
+    "dish_variant:poi": {
+      "labels": {
+        "en": "poi",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:taro": {
+      "labels": {
+        "en": "taro",
+        "und": "kalo",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient_variant:green_chile": {
+      "labels": {
+        "en": "green chile",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient_variant:red_chile": {
+      "labels": {
+        "en": "red chile",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "sauce:red_chile_sauce": {
+      "labels": {
+        "en": "red chile sauce",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:green_chile_stew": {
+      "labels": {
+        "en": "Green Chile Stew",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient_variant:yellowfin_tuna": {
+      "labels": {
+        "en": "Pacific Yellowfin Tuna",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient_variant:dungeness_crab": {
+      "labels": {
+        "en": "Dungeness crab",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "extra_names": {
+    "ingredient:dolphinfish": {
+      "en": [
+        "Mahi mahi",
+        "Pacific Mahimahi"
+      ]
+    }
+  },
+  "claims": []
+}

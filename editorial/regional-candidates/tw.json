@@ -1,0 +1,1172 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "TW",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:hakka-food",
+      "kind": "official",
+      "publisher": "Taiwan Hakka Affairs Council",
+      "title": "客庄好食",
+      "url": "https://romantichakka.hakka.gov.tw/zh-TW/explore/articles?a=67",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Hakka Affairs Council, consulted 2027-01-01. Official Hakka site, no redistribution grant verified; source descriptions reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:hakka-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:paiwan",
+      "kind": "official",
+      "publisher": "Taiwan Council of Indigenous Peoples",
+      "title": "排灣族",
+      "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/67E3CC5AE2F10A8BD0636733C6861689/info.html?cumid=D0636733C6861689",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Council of Indigenous Peoples, consulted 2027-01-01. Government cultural description, reference only; no page-level reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:paiwan"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:rukai",
+      "kind": "official",
+      "publisher": "Taiwan Council of Indigenous Peoples",
+      "title": "魯凱族",
+      "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/409F703B4E592A82D0636733C6861689/info.html?cumid=D0636733C6861689",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Council of Indigenous Peoples, consulted 2027-01-01. Government cultural description, reference only; recipes and ethnolinguistic scope differ. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:rukai"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:amis",
+      "kind": "official",
+      "publisher": "Taiwan Council of Indigenous Peoples",
+      "title": "阿美族",
+      "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/DBADF0287998968BD0636733C6861689/info.html?cumid=D0636733C6861689",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Council of Indigenous Peoples, consulted 2027-01-01. Government cultural description, reference only; no page-level reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:amis"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:matsu-food",
+      "kind": "official",
+      "publisher": "Taiwan Tourism Administration",
+      "title": "馬祖觀光圈",
+      "url": "https://www.tad.gov.tw/m1.aspx?sNo=0042654",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://eng.taiwan.net.tw/m1.aspx?sNo=0042571",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "Taiwan Tourism Administration, consulted 2027-01-01. Tourism Administration holds or represents rights in webpage content; candidate names and factual paraphrases are not reuse of source prose. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:matsu-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:penghu-food",
+      "kind": "official",
+      "publisher": "Penghu National Scenic Area Administration",
+      "title": "吃什麼？",
+      "url": "https://www.penghu-nsa.gov.tw/ChiHoOneLer/Food05/Eat.htm",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Penghu National Scenic Area Administration, consulted 2027-01-01. Official tourism reference only; no page-level reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:penghu-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:makao",
+      "kind": "official",
+      "publisher": "Taiwan Ministry of Agriculture",
+      "title": "原住民族農產業主題館 / 山胡椒",
+      "url": "https://kmweb.moa.gov.tw/subject/subject.php?id=39505&print=Y",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Ministry of Agriculture, consulted 2027-01-01. Official agricultural source, reference only; no reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:makao"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:pigeon-pea",
+      "kind": "official",
+      "publisher": "Taiwan Ministry of Agriculture",
+      "title": "食農教育資訊整合平臺 / 樹豆",
+      "url": "https://fae.moa.gov.tw/map/food_item.php?id=423&type=AS01",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Ministry of Agriculture, consulted 2027-01-01. Official agricultural reference only; no page-level reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:pigeon-pea"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:dolphinfish",
+      "kind": "official",
+      "publisher": "Taiwan Ministry of Agriculture / Fisheries Agency",
+      "title": "鬼頭刀魚種資料",
+      "url": "https://kmweb.moa.gov.tw/theme_data.php?id=404&theme=fisheasy",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taiwan Ministry of Agriculture / Fisheries Agency, consulted 2027-01-01. Text and images credited as authorized to MOA; no downstream republication grant assumed. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:tw:dolphinfish"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:tfda-open-ingredients",
+      "kind": "official",
+      "publisher": "Taiwan Food and Drug Administration",
+      "title": "食品原料整合查詢平臺資料集",
+      "url": "https://data.gov.tw/dataset/8452",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T01:26:40Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "redistribution_approved",
+        "terms_url": "https://data.gov.tw/license",
+        "checked_at": "2027-01-01T01:26:40Z",
+        "attribution": "TFDA dataset 8452 catalogue, consulted 2027-01-01. Government Open Data License 1.0 at dataset listing; exact raw data unavailable in this pass. No source rows or dietary claims acquired."
+      },
+      "evidence_group": "source:regional:tw:tfda-open-ingredients"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:tw",
+      "kind": "place",
+      "labels": {
+        "zh-TW": "臺灣"
+      },
+      "aliases": {
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "tradition:tw-rukai-food",
+      "kind": "tradition",
+      "labels": {
+        "zh-TW": "魯凱族飲食"
+      },
+      "aliases": {
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:rukai"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw-matsu",
+      "kind": "place",
+      "labels": {
+        "zh-TW": "馬祖"
+      },
+      "aliases": {
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:matsu-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw-penghu",
+      "kind": "place",
+      "labels": {
+        "zh-TW": "澎湖"
+      },
+      "aliases": {
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:penghu-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:hakka_stirfry",
+      "locale": "zh-TW",
+      "name": "客家小炒",
+      "action": "existing",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "經典好客菜 / 客家小炒"
+    },
+    {
+      "entity_id": "dish_variant:ginger_pork_intestine",
+      "locale": "zh-TW",
+      "name": "薑絲炒大腸",
+      "action": "new",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "經典好客菜 / 薑絲炒大腸"
+    },
+    {
+      "entity_id": "dish_variant:hakka_ban_tiao",
+      "locale": "zh-TW",
+      "name": "粄條",
+      "action": "new",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "客家米食 / 粄條"
+    },
+    {
+      "entity_id": "dish_variant:hakka_cai_bao",
+      "locale": "zh-TW",
+      "name": "客家菜包",
+      "action": "new",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "客家米食 / 客家菜包"
+    },
+    {
+      "entity_id": "dish_variant:niu_wen_shui",
+      "locale": "zh-TW",
+      "name": "牛汶水",
+      "action": "new",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "客家米食 / 牛汶水"
+    },
+    {
+      "entity_id": "dish_variant:hakka_ban_tiao",
+      "locale": "zh-TW",
+      "name": "面帕粄",
+      "action": "alias",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "客家米食 / 粄條, paired name"
+    },
+    {
+      "entity_id": "dish_variant:hakka_cai_bao",
+      "locale": "zh-TW",
+      "name": "豬籠粄",
+      "action": "alias",
+      "source_id": "source:regional:tw:hakka-food",
+      "locator": "客家米食 / 客家菜包, paired name"
+    },
+    {
+      "entity_id": "dish_variant:cinavu",
+      "locale": "zh-TW",
+      "name": "祈那福",
+      "action": "new",
+      "source_id": "source:regional:tw:paiwan",
+      "locator": "飲食"
+    },
+    {
+      "entity_id": "dish_variant:cinavu",
+      "locale": "und",
+      "name": "cinavu",
+      "action": "new",
+      "source_id": "source:regional:tw:paiwan",
+      "locator": "飲食, Roman-spelling name"
+    },
+    {
+      "entity_id": "dish_variant:toron",
+      "locale": "und",
+      "name": "toron",
+      "action": "new",
+      "source_id": "source:regional:tw:amis",
+      "locator": "飲食, Roman-spelling name"
+    },
+    {
+      "entity_id": "dish_variant:laojiu_mianxian",
+      "locale": "zh-TW",
+      "name": "老酒麵線",
+      "action": "new",
+      "source_id": "source:regional:tw:matsu-food",
+      "locator": "老酒麵線"
+    },
+    {
+      "entity_id": "dish_variant:jiguang_bing",
+      "locale": "zh-TW",
+      "name": "繼光餅",
+      "action": "new",
+      "source_id": "source:regional:tw:matsu-food",
+      "locator": "繼光餅"
+    },
+    {
+      "entity_id": "dish_variant:jingua_mifen",
+      "locale": "zh-TW",
+      "name": "金瓜米粉",
+      "action": "new",
+      "source_id": "source:regional:tw:penghu-food",
+      "locator": "金瓜米粉 subsection"
+    },
+    {
+      "entity_id": "ingredient:makao",
+      "locale": "zh-TW",
+      "name": "山胡椒",
+      "action": "new",
+      "source_id": "source:regional:tw:makao",
+      "locator": "山胡椒 subsection"
+    },
+    {
+      "entity_id": "ingredient:makao",
+      "locale": "zh-TW",
+      "name": "馬告",
+      "action": "alias",
+      "source_id": "source:regional:tw:makao",
+      "locator": "山胡椒 subsection, alternative name"
+    },
+    {
+      "entity_id": "ingredient:pigeon_pea",
+      "locale": "zh-TW",
+      "name": "樹豆",
+      "action": "new",
+      "source_id": "source:regional:tw:pigeon-pea",
+      "locator": "認識樹豆"
+    },
+    {
+      "entity_id": "ingredient:dolphinfish",
+      "locale": "zh-TW",
+      "name": "鬼頭刀",
+      "action": "new",
+      "source_id": "source:regional:tw:dolphinfish",
+      "locator": "品名 / 俗名"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:hakka_stirfry:associated_with_place:place-tw",
+      "subject": "dish_variant:hakka_stirfry",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "經典好客菜 / 客家小炒"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Distinct Hakka stir-fry tradition, not interchangeable with all Taiwanese hot stir-fry."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:ginger_pork_intestine:associated_with_place:place-tw",
+      "subject": "dish_variant:ginger_pork_intestine",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "經典好客菜 / 薑絲炒大腸"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hakka dish using ginger and pork intestine; do not substitute generic stir-fry."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:hakka_ban_tiao:associated_with_place:place-tw",
+      "subject": "dish_variant:hakka_ban_tiao",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "客家米食 / 粄條"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hakka rice-noodle preparation, served dry or in broth; not a generic wheat noodle."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:hakka_cai_bao:associated_with_place:place-tw",
+      "subject": "dish_variant:hakka_cai_bao",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "客家米食 / 客家菜包"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hakka filled rice pastry; not equivalent to every vegetable bun."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:niu_wen_shui:associated_with_place:place-tw",
+      "subject": "dish_variant:niu_wen_shui",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "客家米食 / 牛汶水"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hakka sweet rice snack; not every mochi or tangyuan preparation."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:hakka_stirfry:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:hakka_stirfry",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "經典好客菜 / 客家小炒"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:hakka_stirfry:may_use_ingredient:ingredient-tofu",
+      "subject": "dish_variant:hakka_stirfry",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:tofu"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "經典好客菜 / 客家小炒"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:ginger_pork_intestine:may_use_ingredient:ingredient-ginger",
+      "subject": "dish_variant:ginger_pork_intestine",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:ginger"
+      },
+      "source_ids": [
+        "source:regional:tw:hakka-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:hakka-food",
+          "locator": "經典好客菜 / 薑絲炒大腸"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:hakka-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:cinavu:associated_with_place:place-tw",
+      "subject": "dish_variant:cinavu",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:paiwan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:paiwan",
+          "locator": "飲食"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Paiwan leaf-wrapped grain or flour-based food with fillings; do not generalize to all tribal preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:paiwan",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:cinavu:contextual_affinity:tradition-tw-rukai-food",
+      "subject": "dish_variant:cinavu",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "tradition:tw-rukai-food"
+      },
+      "source_ids": [
+        "source:regional:tw:rukai"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:rukai",
+          "locator": "飲食"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Rukai source attests a separately scoped preparation; do not treat all variants or ethnolinguistic terms as interchangeable."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:rukai",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:toron:associated_with_place:place-tw",
+      "subject": "dish_variant:toron",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:amis"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:amis",
+          "locator": "飲食"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Amis rice-cake tradition involving pounded cooked glutinous rice; not a generic rice-cake synonym."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:amis",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:laojiu_mianxian:associated_with_place:place-tw-matsu",
+      "subject": "dish_variant:laojiu_mianxian",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-matsu"
+      },
+      "source_ids": [
+        "source:regional:tw:matsu-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:matsu-food",
+          "locator": "老酒麵線"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-matsu"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local rice-wine noodle tradition; alcohol or dietary status not established for any venue."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:matsu-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:jiguang_bing:associated_with_place:place-tw-matsu",
+      "subject": "dish_variant:jiguang_bing",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-matsu"
+      },
+      "source_ids": [
+        "source:regional:tw:matsu-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:matsu-food",
+          "locator": "繼光餅"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-matsu"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local baked flatbread; not every filled Matsu bread variant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:matsu-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:jingua_mifen:associated_with_place:place-tw-penghu",
+      "subject": "dish_variant:jingua_mifen",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-penghu"
+      },
+      "source_ids": [
+        "source:regional:tw:penghu-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:penghu-food",
+          "locator": "金瓜米粉 subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-penghu"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Representative pumpkin and rice-vermicelli dish; recipes vary."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:penghu-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:makao:associated_with_place:place-tw",
+      "subject": "ingredient:makao",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:makao"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:makao",
+          "locator": "山胡椒 subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Indigenous aromatic seasoning; not equivalent to ordinary black pepper."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:makao",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:pigeon_pea:associated_with_place:place-tw",
+      "subject": "ingredient:pigeon_pea",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:pigeon-pea"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:pigeon-pea",
+          "locator": "認識樹豆"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local Indigenous crop and food; no nutrient, therapeutic or dietary guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:pigeon-pea",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:dolphinfish:associated_with_place:place-tw",
+      "subject": "ingredient:dolphinfish",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw"
+      },
+      "source_ids": [
+        "source:regional:tw:dolphinfish"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:dolphinfish",
+          "locator": "fish identity / local name"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Fish species Coryphaena hippurus; not equivalent to flying fish or another fish with a similar name."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:dolphinfish",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

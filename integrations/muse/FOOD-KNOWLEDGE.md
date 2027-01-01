@@ -240,6 +240,9 @@ General descriptions, not venue facts. Use them to offer a direction, then confi
 
 Use ordinary `recommend` by default. For a food question, resolve a term with
 `food resolve --allow-draft --term 焙茶`. It gives names and IDs, never facts.
+For a `names_only` lexical candidate with no requested-language name, show
+`fallback_name` with its actual `fallback_language`; do not present it as a
+translation.
 
 The rest needs a food corpus (`--corpus`), which an installed skill does not
 carry. If it is missing, continue with the ordinary workflow. Convert the

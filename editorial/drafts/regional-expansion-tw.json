@@ -1,0 +1,210 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "TW regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/tw.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:ginger_pork_intestine": {
+      "labels": {
+        "zh-TW": "薑絲炒大腸",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:hakka_ban_tiao": {
+      "labels": {
+        "zh-TW": "粄條",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-TW": [
+          "面帕粄"
+        ],
+        "ja": [],
+        "en": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:hakka_cai_bao": {
+      "labels": {
+        "zh-TW": "客家菜包",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-TW": [
+          "豬籠粄"
+        ],
+        "ja": [],
+        "en": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:niu_wen_shui": {
+      "labels": {
+        "zh-TW": "牛汶水",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:cinavu": {
+      "labels": {
+        "zh-TW": "祈那福",
+        "und": "cinavu",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:toron": {
+      "labels": {
+        "und": "toron",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:laojiu_mianxian": {
+      "labels": {
+        "zh-TW": "老酒麵線",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:jiguang_bing": {
+      "labels": {
+        "zh-TW": "繼光餅",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:jingua_mifen": {
+      "labels": {
+        "zh-TW": "金瓜米粉",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:makao": {
+      "labels": {
+        "zh-TW": "山胡椒",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-TW": [
+          "馬告"
+        ],
+        "ja": [],
+        "en": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:pigeon_pea": {
+      "labels": {
+        "zh-TW": "樹豆",
+        "ja": null,
+        "en": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:dolphinfish": {
+      "labels": {
+        "zh-TW": "鬼頭刀",
+        "en": "Dolphinfish",
+        "ja": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "extra_names": {},
+  "claims": []
+}

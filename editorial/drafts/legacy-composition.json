@@ -17,7 +17,7 @@
   "dish_variant:morioka_reimen": {"zh-TW": ["冷麵"], "en": ["Naengmyeon"], "ko": ["냉면"]},
   "dish_family:horumon": {"zh-TW": ["內臟類"]},
   "dish_family:kaisendon": {"zh-TW": ["海鮮蓋飯"]},
-  "dish_family:karaage": {"zh-TW": ["日式炸雞塊"], "en": ["Fried chicken"], "ja": ["鶏の唐揚げ"]},
+  "dish_family:karaage": {"zh-TW": ["日式炸雞塊"], "en": [], "ja": ["鶏の唐揚げ"]},
   "venue_format:kanmidokoro": {"zh-TW": ["日式甜點店"]},
   "dish_family:wagashi": {"zh-TW": ["日式點心"]},
   "dish_family:soba_cold": {"zh-TW": ["蕎麥麵"], "ja": ["そば", "ざるそば", "もりそば"], "en": ["Soba noodles"], "zh-CN": ["荞麦面"]},

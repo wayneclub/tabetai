@@ -1,0 +1,238 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "KR regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/kr.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:gogiguksu": {
+      "labels": {
+        "ko": "고기국수",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:momguk": {
+      "labels": {
+        "ko": "몸국",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:bingtteok": {
+      "labels": {
+        "ko": "빙떡",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:omegi_tteok": {
+      "labels": {
+        "ko": "오메기떡",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:gamja_ongsimi": {
+      "labels": {
+        "ko": "감자옹심이",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:makguksu": {
+      "labels": {
+        "ko": "막국수",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:gondre_bap": {
+      "labels": {
+        "ko": "곤드레밥",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:gondre": {
+      "labels": {
+        "ko": "곤드레",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ko": [
+          "고려엉겅퀴"
+        ],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": []
+      }
+    },
+    "dish_variant:hongeo_samhap": {
+      "labels": {
+        "ko": "홍어삼합",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:kongnamul_gukbap": {
+      "labels": {
+        "ko": "콩나물국밥",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:eojuk": {
+      "labels": {
+        "ko": "어죽",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:doribaengbaengi": {
+      "labels": {
+        "ko": "도리뱅뱅이",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ko": [
+          "도리뱅뱅"
+        ],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": []
+      }
+    },
+    "dish_variant:andong_jjimdak": {
+      "labels": {
+        "ko": "안동찜닭",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:heotjesabap": {
+      "labels": {
+        "ko": "헛제사밥",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null
+      },
+      "aliases": {
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "extra_names": {},
+  "claims": []
+}

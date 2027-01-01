@@ -19,7 +19,7 @@
   "dish_family:nikujaga": {"labels": {"ja": "肉じゃが", "en": "Nikujaga meat and potatoes", "zh-TW": "馬鈴薯燉肉", "zh-CN": "土豆炖肉", "ko": "니쿠자가"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:shogayaki": {"labels": {"ja": "生姜焼き", "en": "Ginger pork", "zh-TW": "薑汁燒肉", "zh-CN": "姜汁猪肉", "ko": "돼지고기 생강구이"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:buta_kakuni": {"labels": {"ja": "豚の角煮", "en": "Braised pork belly", "zh-TW": "日式滷五花", "zh-CN": "日式红烧肉", "ko": "돼지고기 조림"}, "aliases": {"ja": [], "en": [], "zh-TW": ["角煮"], "zh-CN": [], "ko": []}},
-  "dish_family:miso_soup": {"labels": {"ja": "味噌汁", "en": "Miso soup", "zh-TW": "味噌湯", "zh-CN": "味噌汤", "ko": "미소시루"}, "aliases": {"ja": ["豚汁"], "en": [], "zh-TW": ["豬肉味噌湯"], "zh-CN": ["猪肉味噌汤"], "ko": []}},
+  "dish_family:miso_soup": {"labels": {"ja": "味噌汁", "en": "Miso soup", "zh-TW": "味噌湯", "zh-CN": "味噌汤", "ko": "미소시루"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:tsukemono": {"labels": {"ja": "漬物", "en": "Japanese pickles", "zh-TW": "日式醃菜", "zh-CN": "日式腌菜", "ko": "일본 채소절임"}, "aliases": {"ja": ["お漬物"], "en": [], "zh-TW": ["漬物"], "zh-CN": [], "ko": []}},
   "dish_family:nabe": {"labels": {"ja": "鍋料理", "en": "Japanese hot pot", "zh-TW": "日式火鍋", "zh-CN": "日式火锅", "ko": "나베"}, "aliases": {"ja": ["鍋物"], "en": [], "zh-TW": ["鍋物"], "zh-CN": ["锅物"], "ko": ["전골"]}},
   "dish_variant:mizutaki": {"labels": {"ja": "水炊き", "en": "Mizutaki chicken hot pot", "zh-TW": "博多雞肉鍋", "zh-CN": "博多鸡肉锅", "ko": "미즈타키"}, "aliases": {"ja": [], "en": [], "zh-TW": ["水炊鍋"], "zh-CN": ["水炊锅"], "ko": []}},

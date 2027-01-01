@@ -101,6 +101,37 @@ paths and reason codes. No HTTP calls, LLM calls, browser use or booking
 actions occur. The runtime `food` commands accept an unpublished directory
 only with `--allow-draft`, and label every claim from it `unverified`.
 
+## Regional candidates
+
+The four priority regional evidence ledgers under
+`editorial/regional-candidates/` retain source records, exact name locators,
+scoped draft claims and any additional editorial place identities. The matching
+`editorial/drafts/regional-expansion-*.json` files project only short observed
+food names (including shared identities and explicit aliases). Run the existing
+`tools/sync_food_names.py` compiler to regenerate the names-only lookup; do
+not hand-edit its output. Missing language labels remain absent rather than
+becoming invented translations. On resolve, an available fallback label is
+reported separately with its actual locale.
+
+Build a fresh merged authoring workspace:
+
+```sh
+python3 tools/build_regional_candidate_corpus.py \
+  --out /tmp/food-region-candidate-review --as-of 2027-01-01T03:00:00Z
+python3 tools/validate_food_knowledge.py \
+  --corpus /tmp/food-region-candidate-review --as-of 2027-01-01T03:00:00Z
+```
+
+This merges validated source and claim records with the existing imported
+quarantine corpus and checks that every admitted label exists on the exact
+entity ID. Page-level reference-only evidence is summarized as original,
+scoped statements. Open-data catalogue license metadata without acquired
+record content cannot support a claim or a lexical record. No source body,
+image, recipe, private data, review attestation or fabricated content hash
+is shipped. The output remains quarantine: running validation with
+`--publish` must reject it. This adds no reviewed corpus, restaurant
+ingredient evidence or new v2 search identity.
+
 ## Migrating earlier records
 
 Keep the original release. Validate its manifest, checksums and references

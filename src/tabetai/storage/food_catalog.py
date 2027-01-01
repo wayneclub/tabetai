@@ -98,6 +98,17 @@ def entity_labels(key):
     return _entities()[key]["labels"]
 
 
+def lexical_fallback(key, term):
+    """Return a stored label and actual locale, never a generated translation."""
+    item = _entities()[key]
+    labels = item["labels"]
+    query = normalize(term)
+    for lang, label in sorted(labels.items()):
+        if label and query in {normalize(name) for name in (label, *item["aliases"].get(lang, ())) if name}:
+            return label, lang
+    return next(((label, lang) for lang, label in sorted(labels.items()) if label), (None, None))
+
+
 def exact_label(term, kind, language):
     """Use a unique canonical label for lexical search expansion, not a claim.
 

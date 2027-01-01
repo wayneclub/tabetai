@@ -1,0 +1,787 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "US",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:hawaii-tradition",
+      "kind": "official",
+      "publisher": "U.S. National Park Service",
+      "title": "The First Hawaiians",
+      "url": "https://www.nps.gov/havo/learn/historyculture/native-hawaiians.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nps.gov/disclaimer.htm/index.htm",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "U.S. National Park Service, consulted 2027-01-01. NPS-authored text falls under its Ownership public-domain notice unless otherwise indicated. Page includes credited third-party art/photos; excluded. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:hawaii-tradition"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:new-mexico-chile",
+      "kind": "official",
+      "publisher": "U.S. National Park Service",
+      "title": "Chile Ristras",
+      "url": "https://www.nps.gov/petr/learn/historyculture/chile.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nps.gov/disclaimer.htm/index.htm",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "U.S. National Park Service, consulted 2027-01-01. Unmarked NPS-authored explanatory text under Ownership public-domain notice. No third-party content or recipe procedure used. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:new-mexico-chile"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:green-chile-stew",
+      "kind": "official",
+      "publisher": "New Mexico Tourism Department",
+      "title": "Green Chile Stew",
+      "url": "https://www.newmexico.org/things-to-do/cuisine/recipes/green-chile-stew/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "New Mexico Tourism Department, consulted 2027-01-01. Tourism recipe index credits a third-party cookbook; reference-only dish-name identification, no recipe material. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:green-chile-stew"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:pacific-mahimahi",
+      "kind": "official",
+      "publisher": "NOAA Fisheries",
+      "title": "Pacific Mahimahi",
+      "url": "https://www.fisheries.noaa.gov/species/pacific-mahimahi",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "NOAA Fisheries, consulted 2027-01-01. NOAA-only identification text generally public domain with attribution. No photos, fisheries ratings or population/sustainability claims reused. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:pacific-mahimahi"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:yellowfin-tuna",
+      "kind": "official",
+      "publisher": "NOAA Fisheries",
+      "title": "Pacific Yellowfin Tuna",
+      "url": "https://www.fisheries.noaa.gov/species/pacific-yellowfin-tuna",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "NOAA Fisheries, consulted 2027-01-01. NOAA-only species-title identification, no fisheries claims or images. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:yellowfin-tuna"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:dungeness-crab",
+      "kind": "official",
+      "publisher": "NOAA Fisheries",
+      "title": "Processors Guide to Crab Identification in Alaska Fisheries",
+      "url": "https://www.fisheries.noaa.gov/s3/2023-09/2023-Crab-Guide.pdf#page=16",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "NOAA Fisheries, consulted 2027-01-01. Federal guide identity entry; mixed publication rights not assumed. Reference-only factual species name. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:dungeness-crab"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:spam-musubi",
+      "kind": "official",
+      "publisher": "Smithsonian Folklife Festival",
+      "title": "Spam Musubi",
+      "url": "https://festival.si.edu/event/spam-musubi",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Smithsonian Folklife Festival, consulted 2027-01-01. Festival event reference only; contributor material excluded. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:spam-musubi"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:fdc",
+      "kind": "official",
+      "publisher": "USDA Agricultural Research Service",
+      "title": "FoodData Central",
+      "url": "https://fdc.nal.usda.gov/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:25:30Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "redistribution_approved",
+        "terms_url": "https://fdc.nal.usda.gov/#licensing",
+        "checked_at": "2027-01-01T01:25:30Z",
+        "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Dataset is CC0 and source attribution requested. Only licensing and dataset scope checked, no specific food record acquired. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
+      },
+      "evidence_group": "source:regional:us:fdc"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:us-hawaii",
+      "kind": "place",
+      "labels": {
+        "en": "Hawaiʻi"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:hawaii-tradition"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-new-mexico",
+      "kind": "place",
+      "labels": {
+        "en": "New Mexico"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:new-mexico-chile"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-pacific-islands",
+      "kind": "place",
+      "labels": {
+        "en": "Pacific Islands"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:pacific-mahimahi"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-alaska",
+      "kind": "place",
+      "labels": {
+        "en": "Alaska"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:dungeness-crab"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:poi",
+      "locale": "en",
+      "name": "poi",
+      "action": "new",
+      "source_id": "source:regional:us:hawaii-tradition",
+      "locator": "People of the Islands, description of pounding taro"
+    },
+    {
+      "entity_id": "ingredient:taro",
+      "locale": "en",
+      "name": "taro",
+      "action": "new",
+      "source_id": "source:regional:us:hawaii-tradition",
+      "locator": "People of the Islands, crop names"
+    },
+    {
+      "entity_id": "ingredient:taro",
+      "locale": "und",
+      "name": "kalo",
+      "action": "new",
+      "source_id": "source:regional:us:hawaii-tradition",
+      "locator": "People of the Islands, native crop name"
+    },
+    {
+      "entity_id": "ingredient_variant:green_chile",
+      "locale": "en",
+      "name": "green chile",
+      "action": "new",
+      "source_id": "source:regional:us:new-mexico-chile",
+      "locator": "What is the difference between red and green chile fruit? / red chile sauce subsection"
+    },
+    {
+      "entity_id": "ingredient_variant:red_chile",
+      "locale": "en",
+      "name": "red chile",
+      "action": "new",
+      "source_id": "source:regional:us:new-mexico-chile",
+      "locator": "What is the difference between red and green chile fruit? / red chile sauce subsection"
+    },
+    {
+      "entity_id": "sauce:red_chile_sauce",
+      "locale": "en",
+      "name": "red chile sauce",
+      "action": "new",
+      "source_id": "source:regional:us:new-mexico-chile",
+      "locator": "What is the difference between red and green chile fruit? / red chile sauce subsection"
+    },
+    {
+      "entity_id": "dish_variant:green_chile_stew",
+      "locale": "en",
+      "name": "Green Chile Stew",
+      "action": "new",
+      "source_id": "source:regional:us:green-chile-stew",
+      "locator": "recipe heading (short name only)"
+    },
+    {
+      "entity_id": "ingredient:dolphinfish",
+      "locale": "en",
+      "name": "Dolphinfish",
+      "action": "label",
+      "source_id": "source:regional:us:pacific-mahimahi",
+      "locator": "Pacific Mahimahi / Coryphaena hippurus / Also Known As"
+    },
+    {
+      "entity_id": "ingredient:dolphinfish",
+      "locale": "en",
+      "name": "Mahi mahi",
+      "action": "alias",
+      "source_id": "source:regional:us:pacific-mahimahi",
+      "locator": "Also Known As"
+    },
+    {
+      "entity_id": "ingredient:dolphinfish",
+      "locale": "en",
+      "name": "Pacific Mahimahi",
+      "action": "alias",
+      "source_id": "source:regional:us:pacific-mahimahi",
+      "locator": "species heading"
+    },
+    {
+      "entity_id": "ingredient_variant:yellowfin_tuna",
+      "locale": "en",
+      "name": "Pacific Yellowfin Tuna",
+      "action": "new",
+      "source_id": "source:regional:us:yellowfin-tuna",
+      "locator": "species heading"
+    },
+    {
+      "entity_id": "ingredient_variant:dungeness_crab",
+      "locale": "en",
+      "name": "Dungeness crab",
+      "action": "new",
+      "source_id": "source:regional:us:dungeness-crab",
+      "locator": "p. 16, Dungeness crab entry"
+    },
+    {
+      "entity_id": "dish_variant:spam_musubi",
+      "locale": "en",
+      "name": "Spam musubi",
+      "action": "existing",
+      "source_id": "source:regional:us:spam-musubi",
+      "locator": "event title"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:poi:associated_with_place:place-us-hawaii",
+      "subject": "dish_variant:poi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-hawaii"
+      },
+      "source_ids": [
+        "source:regional:us:hawaii-tradition"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:hawaii-tradition",
+          "locator": "People of the Islands"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-hawaii"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Historic Hawaiian food tradition; not evidence of any current venue or a universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:hawaii-tradition",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:poi:may_use_ingredient:ingredient-taro",
+      "subject": "dish_variant:poi",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:taro"
+      },
+      "source_ids": [
+        "source:regional:us:hawaii-tradition"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:hawaii-tradition",
+          "locator": "People of the Islands"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-hawaii"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented traditional preparation of pounded taro; no venue recipe or dietary guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:hawaii-tradition",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:green_chile:associated_with_place:place-us-new-mexico",
+      "subject": "ingredient_variant:green_chile",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-new-mexico"
+      },
+      "source_ids": [
+        "source:regional:us:new-mexico-chile"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:new-mexico-chile",
+          "locator": "New Mexican chile / red and green chile fruit"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-new-mexico"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Green and red are stages of ripeness in the context described; not exclusively a single cultivar or heat level."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:new-mexico-chile",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:red_chile:associated_with_place:place-us-new-mexico",
+      "subject": "ingredient_variant:red_chile",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-new-mexico"
+      },
+      "source_ids": [
+        "source:regional:us:new-mexico-chile"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:new-mexico-chile",
+          "locator": "New Mexican chile / red and green chile fruit"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-new-mexico"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Red is the ripened stage in the source's context; not an exclusive cultivar or universal regional origin."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:new-mexico-chile",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:red_chile_sauce:associated_with_place:place-us-new-mexico",
+      "subject": "sauce:red_chile_sauce",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-new-mexico"
+      },
+      "source_ids": [
+        "source:regional:us:new-mexico-chile"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:new-mexico-chile",
+          "locator": "New Mexican chile / red and green chile fruit"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-new-mexico"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local red-chile preparation; no universal formula or dietary guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:new-mexico-chile",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:green_chile_stew:associated_with_place:place-us-new-mexico",
+      "subject": "dish_variant:green_chile_stew",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-new-mexico"
+      },
+      "source_ids": [
+        "source:regional:us:green-chile-stew"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:green-chile-stew",
+          "locator": "regional recipe heading"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-new-mexico"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "A documented named New Mexican dish; no claim about fixed ingredients, origin exclusivity or any seller."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:green-chile-stew",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:dolphinfish:associated_with_place:place-us-pacific-islands",
+      "subject": "ingredient:dolphinfish",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-pacific-islands"
+      },
+      "source_ids": [
+        "source:regional:us:pacific-mahimahi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:pacific-mahimahi",
+          "locator": "Quick Facts / Region"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-pacific-islands"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "NOAA identifies Coryphaena hippurus and its Pacific regional profile; Taiwan 鬼頭刀 is the same species. Not a claim of local fish availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:pacific-mahimahi",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:yellowfin_tuna:variant_of:ingredient-tuna",
+      "subject": "ingredient_variant:yellowfin_tuna",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:tuna"
+      },
+      "source_ids": [
+        "source:regional:us:yellowfin-tuna"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:yellowfin-tuna",
+          "locator": "species heading"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-pacific-islands"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Specific tuna species; not an exact alias for all tuna."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:yellowfin-tuna",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:dungeness_crab:associated_with_place:place-us-alaska",
+      "subject": "ingredient_variant:dungeness_crab",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-alaska"
+      },
+      "source_ids": [
+        "source:regional:us:dungeness-crab"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:dungeness-crab",
+          "locator": "p. 16, species and distribution"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-alaska"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Guide identifies Dungeness crab in Alaska; no current fishery season or availability claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:dungeness-crab",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:spam_musubi:associated_with_place:place-us-hawaii",
+      "subject": "dish_variant:spam_musubi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-hawaii"
+      },
+      "source_ids": [
+        "source:regional:us:spam-musubi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:spam-musubi",
+          "locator": "event description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-hawaii"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hawaiian snack tradition; do not treat all rice balls or every luncheon-meat rice dish as this preparation."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:spam-musubi",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

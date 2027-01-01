@@ -1,0 +1,1403 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "KR",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:jeju-food",
+      "kind": "official",
+      "publisher": "Jeju Tourism Organization",
+      "title": "Jeju traditional foods",
+      "url": "https://www.visitjeju.net/en/detail/view?contentsid=CNTS_200000000012741",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Jeju Tourism Organization, consulted 2027-01-01. Page notice prohibits unauthorized reuse; native dish names are factual identifiers only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:jeju-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:gamja-ongsimi",
+      "kind": "official",
+      "publisher": "Rural Development Administration, National Institute of Crop Science",
+      "title": "감자옹심이",
+      "url": "https://www.nics.go.kr/food/kfi/tfSrch08/view?menuId=PS03520&tfcode=91804",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nics.go.kr/food/kfi/eng/fct/fctTranditionalSrch/tranditionalOverview",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "Rural Development Administration, National Institute of Crop Science, consulted 2027-01-01. KOGL Type 4 overview is noncommercial/no alterations; reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:gamja-ongsimi"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:makguksu",
+      "kind": "official",
+      "publisher": "Chuncheon City Tourism",
+      "title": "Chuncheon Makguksu Museum",
+      "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=196",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Chuncheon City Tourism, consulted 2027-01-01. Official local tourism information; no applicable redistribution grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:makguksu"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:gondre",
+      "kind": "official",
+      "publisher": "Jeongseon County",
+      "title": "Regional food story: 곤드레밥",
+      "url": "https://www.jeongseon.go.kr/tour/travelinformation/food_story?mode=read&tasteSeq=69",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://jeongseon.go.kr/portal/addservice/copyright",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "Jeongseon County, consulted 2027-01-01. Unmarked pages require separate consultation; no grant assumed. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:gondre"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:hongeo",
+      "kind": "official",
+      "publisher": "Mokpo City Tourism",
+      "title": "Mokpo local dishes: fermented skate",
+      "url": "https://tourjp.mokpo.go.kr/tour/amusement/ninefood/skate",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Mokpo City Tourism, consulted 2027-01-01. Local tourism page, reference only; no commercial reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:hongeo"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:jeonju-gukbap",
+      "kind": "official",
+      "publisher": "Jeonju City",
+      "title": "Jeonju food culture: soybean sprout gukbap",
+      "url": "https://daum.jeonju.go.kr/main/menu?do=view&gc=WEBZINE10&page=1&webzine_code=qy8r6ctce72k3d67&wgroup_code=yksb0vz400zij6od",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Jeonju City, consulted 2027-01-01. Official magazine, reference only; no reuse grant verified. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:jeonju-gukbap"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:eojuk",
+      "kind": "official",
+      "publisher": "Yeongdong County Tourism",
+      "title": "Local food: 어죽",
+      "url": "https://tour.yd21.go.kr/tour/html/sub04/040102.html",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Yeongdong County Tourism, consulted 2027-01-01. Official local reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:eojuk"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:doribaengbaengi",
+      "kind": "official",
+      "publisher": "National Folk Museum of Korea",
+      "title": "Encyclopedia of Korean Folk Culture: 도리뱅뱅이",
+      "url": "https://folkency.nfm.go.kr/topic/detail/7501",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://folkency.nfm.go.kr/",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "National Folk Museum of Korea, consulted 2027-01-01. KOGL Type 2 source is noncommercial, reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:doribaengbaengi"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:doribaeng-chungbuk",
+      "kind": "official",
+      "publisher": "Chungcheongbuk-do Tourism",
+      "title": "Regional food",
+      "url": "https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=60&searchMainSe=ATTR&tourNo=2660",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Chungcheongbuk-do Tourism, consulted 2027-01-01. Local government reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:doribaeng-chungbuk"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:andong-jjimdak",
+      "kind": "official",
+      "publisher": "Andong City",
+      "title": "Andong food culture: 안동찜닭",
+      "url": "https://www.andong.go.kr/agritec/contents.do?mId=0302060000",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.andong.go.kr/portal/contents.do?mId=0510010000",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "Andong City, consulted 2027-01-01. Unmarked page requires consent; reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:andong-jjimdak"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:heotjesabap",
+      "kind": "official",
+      "publisher": "Andong City",
+      "title": "Andong food culture: 헛제사밥",
+      "url": "https://www.andong.go.kr/agritec/contents.do?mId=0302040000",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T01:23:21Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.andong.go.kr/portal/contents.do?mId=0510010000",
+        "checked_at": "2027-01-01T01:23:21Z",
+        "attribution": "Andong City, consulted 2027-01-01. Unmarked page requires consent; reference only. No source prose, recipe, images or translated descriptions reproduced."
+      },
+      "evidence_group": "source:regional:kr:heotjesabap"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:kr-jeju",
+      "kind": "place",
+      "labels": {
+        "ko": "제주"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-gangwon",
+      "kind": "place",
+      "labels": {
+        "ko": "강원도"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:gamja-ongsimi"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-chuncheon",
+      "kind": "place",
+      "labels": {
+        "ko": "춘천"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:makguksu"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-jeongseon",
+      "kind": "place",
+      "labels": {
+        "ko": "정선"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:gondre"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-mokpo",
+      "kind": "place",
+      "labels": {
+        "ko": "목포"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:hongeo"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-jeonju",
+      "kind": "place",
+      "labels": {
+        "ko": "전주"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:jeonju-gukbap"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-yeongdong",
+      "kind": "place",
+      "labels": {
+        "ko": "영동"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:eojuk"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-chungbuk",
+      "kind": "place",
+      "labels": {
+        "ko": "충청북도"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:doribaeng-chungbuk"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-andong",
+      "kind": "place",
+      "labels": {
+        "ko": "안동"
+      },
+      "aliases": {
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:andong-jjimdak"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:gogiguksu",
+      "locale": "ko",
+      "name": "고기국수",
+      "action": "new",
+      "source_id": "source:regional:kr:jeju-food",
+      "locator": "food entry: 고기국수"
+    },
+    {
+      "entity_id": "dish_variant:momguk",
+      "locale": "ko",
+      "name": "몸국",
+      "action": "new",
+      "source_id": "source:regional:kr:jeju-food",
+      "locator": "food entry: 몸국"
+    },
+    {
+      "entity_id": "dish_variant:bingtteok",
+      "locale": "ko",
+      "name": "빙떡",
+      "action": "new",
+      "source_id": "source:regional:kr:jeju-food",
+      "locator": "food entry: 빙떡"
+    },
+    {
+      "entity_id": "dish_variant:omegi_tteok",
+      "locale": "ko",
+      "name": "오메기떡",
+      "action": "new",
+      "source_id": "source:regional:kr:jeju-food",
+      "locator": "food entry: 오메기떡"
+    },
+    {
+      "entity_id": "dish_variant:gamja_ongsimi",
+      "locale": "ko",
+      "name": "감자옹심이",
+      "action": "new",
+      "source_id": "source:regional:kr:gamja-ongsimi",
+      "locator": "dish record tfcode 91804"
+    },
+    {
+      "entity_id": "dish_variant:makguksu",
+      "locale": "ko",
+      "name": "막국수",
+      "action": "new",
+      "source_id": "source:regional:kr:makguksu",
+      "locator": "상세정보"
+    },
+    {
+      "entity_id": "dish_variant:gondre_bap",
+      "locale": "ko",
+      "name": "곤드레밥",
+      "action": "new",
+      "source_id": "source:regional:kr:gondre",
+      "locator": "food story heading and description"
+    },
+    {
+      "entity_id": "ingredient:gondre",
+      "locale": "ko",
+      "name": "곤드레",
+      "action": "new",
+      "source_id": "source:regional:kr:gondre",
+      "locator": "food story description"
+    },
+    {
+      "entity_id": "ingredient:gondre",
+      "locale": "ko",
+      "name": "고려엉겅퀴",
+      "action": "alias",
+      "source_id": "source:regional:kr:gondre",
+      "locator": "food story description, botanical identifier"
+    },
+    {
+      "entity_id": "dish_variant:hongeo_samhap",
+      "locale": "ko",
+      "name": "홍어삼합",
+      "action": "new",
+      "source_id": "source:regional:kr:hongeo",
+      "locator": "headline food and pairing description"
+    },
+    {
+      "entity_id": "dish_variant:kongnamul_gukbap",
+      "locale": "ko",
+      "name": "콩나물국밥",
+      "action": "new",
+      "source_id": "source:regional:kr:jeonju-gukbap",
+      "locator": "Jeonju soybean sprout soup discussion"
+    },
+    {
+      "entity_id": "dish_variant:eojuk",
+      "locale": "ko",
+      "name": "어죽",
+      "action": "new",
+      "source_id": "source:regional:kr:eojuk",
+      "locator": "local food entry"
+    },
+    {
+      "entity_id": "dish_variant:doribaengbaengi",
+      "locale": "ko",
+      "name": "도리뱅뱅이",
+      "action": "new",
+      "source_id": "source:regional:kr:doribaengbaengi",
+      "locator": "dish identity and regional history"
+    },
+    {
+      "entity_id": "dish_variant:doribaengbaengi",
+      "locale": "ko",
+      "name": "도리뱅뱅",
+      "action": "alias",
+      "source_id": "source:regional:kr:doribaengbaengi",
+      "locator": "alternative name"
+    },
+    {
+      "entity_id": "dish_variant:andong_jjimdak",
+      "locale": "ko",
+      "name": "안동찜닭",
+      "action": "new",
+      "source_id": "source:regional:kr:andong-jjimdak",
+      "locator": "local dish description"
+    },
+    {
+      "entity_id": "dish_variant:heotjesabap",
+      "locale": "ko",
+      "name": "헛제사밥",
+      "action": "new",
+      "source_id": "source:regional:kr:heotjesabap",
+      "locator": "local dish heading"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gogiguksu:associated_with_place:place-kr-jeju",
+      "subject": "dish_variant:gogiguksu",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeju"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 고기국수"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Jeju tradition; pork noodle soup. Not a universal preparation or venue assertion."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:momguk:associated_with_place:place-kr-jeju",
+      "subject": "dish_variant:momguk",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeju"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 몸국"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Jeju tradition; gulfweed soup. Not a universal preparation or venue assertion."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:bingtteok:associated_with_place:place-kr-jeju",
+      "subject": "dish_variant:bingtteok",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeju"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 빙떡"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Jeju tradition; buckwheat wrapper with radish. Not a universal preparation or venue assertion."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:omegi_tteok:associated_with_place:place-kr-jeju",
+      "subject": "dish_variant:omegi_tteok",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeju"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 오메기떡"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Jeju tradition; millet-based local rice-cake tradition; coatings vary. Not a universal preparation or venue assertion."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gogiguksu:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:gogiguksu",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 고기국수"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:momguk:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:momguk",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 몸국"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:bingtteok:may_use_ingredient:ingredient-buckwheat",
+      "subject": "dish_variant:bingtteok",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:buckwheat"
+      },
+      "source_ids": [
+        "source:regional:kr:jeju-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeju-food",
+          "locator": "food entry: 빙떡"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeju-food",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gamja_ongsimi:associated_with_place:place-kr-gangwon",
+      "subject": "dish_variant:gamja_ongsimi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-gangwon"
+      },
+      "source_ids": [
+        "source:regional:kr:gamja-ongsimi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:gamja-ongsimi",
+          "locator": "dish record tfcode 91804"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-gangwon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:gamja-ongsimi",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gamja_ongsimi:may_use_ingredient:ingredient-potato",
+      "subject": "dish_variant:gamja_ongsimi",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:potato"
+      },
+      "source_ids": [
+        "source:regional:kr:gamja-ongsimi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:gamja-ongsimi",
+          "locator": "dish record tfcode 91804"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-gangwon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:gamja-ongsimi",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:makguksu:associated_with_place:place-kr-chuncheon",
+      "subject": "dish_variant:makguksu",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-chuncheon"
+      },
+      "source_ids": [
+        "source:regional:kr:makguksu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:makguksu",
+          "locator": "상세정보"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-chuncheon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local buckwheat noodle tradition; not equivalent to naengmyeon or milmyeon."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:makguksu",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gondre_bap:associated_with_place:place-kr-jeongseon",
+      "subject": "dish_variant:gondre_bap",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeongseon"
+      },
+      "source_ids": [
+        "source:regional:kr:gondre"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:gondre",
+          "locator": "food story description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeongseon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:gondre",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:gondre_bap:may_use_ingredient:ingredient-gondre",
+      "subject": "dish_variant:gondre_bap",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:gondre"
+      },
+      "source_ids": [
+        "source:regional:kr:gondre"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:gondre",
+          "locator": "food story description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeongseon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional greens-and-rice preparation; the particular Cirsium setidens plant is not all thistles."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:gondre",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:hongeo_samhap:associated_with_place:place-kr-mokpo",
+      "subject": "dish_variant:hongeo_samhap",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-mokpo"
+      },
+      "source_ids": [
+        "source:regional:kr:hongeo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:hongeo",
+          "locator": "local food description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-mokpo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local combination of fermented skate, pork and mature kimchi; no preparation or food safety guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:hongeo",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:hongeo_samhap:may_use_ingredient:ingredient-pork",
+      "subject": "dish_variant:hongeo_samhap",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:kr:hongeo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:hongeo",
+          "locator": "local food description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-mokpo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:hongeo",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:kongnamul_gukbap:associated_with_place:place-kr-jeonju",
+      "subject": "dish_variant:kongnamul_gukbap",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-jeonju"
+      },
+      "source_ids": [
+        "source:regional:kr:jeonju-gukbap"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:jeonju-gukbap",
+          "locator": "Jeonju food discussion"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-jeonju"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Jeonju examples only; not every soybean sprout gukbap, and not equivalent to generic gukbap."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:jeonju-gukbap",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:eojuk:associated_with_place:place-kr-yeongdong",
+      "subject": "dish_variant:eojuk",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-yeongdong"
+      },
+      "source_ids": [
+        "source:regional:kr:eojuk"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:eojuk",
+          "locator": "local food entry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-yeongdong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Freshwater-fish and grain preparation, not interchangeable with all juk."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:eojuk",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:doribaengbaengi:associated_with_place:place-kr-chungbuk",
+      "subject": "dish_variant:doribaengbaengi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-chungbuk"
+      },
+      "source_ids": [
+        "source:regional:kr:doribaeng-chungbuk"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:doribaeng-chungbuk",
+          "locator": "regional food entry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-chungbuk"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Small freshwater fish arranged in a ring and fried or seasoned; not evidence of a restaurant's item."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:doribaeng-chungbuk",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:andong_jjimdak:associated_with_place:place-kr-andong",
+      "subject": "dish_variant:andong_jjimdak",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-andong"
+      },
+      "source_ids": [
+        "source:regional:kr:andong-jjimdak"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:andong-jjimdak",
+          "locator": "local dish description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-andong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association, not an exclusive origin or proof of venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:andong-jjimdak",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:andong_jjimdak:may_use_ingredient:ingredient-chicken",
+      "subject": "dish_variant:andong_jjimdak",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicken"
+      },
+      "source_ids": [
+        "source:regional:kr:andong-jjimdak"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:andong-jjimdak",
+          "locator": "local dish description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-andong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented preparation example only; no venue ingredient or allergy guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "possible",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:andong-jjimdak",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:heotjesabap:associated_with_place:place-kr-andong",
+      "subject": "dish_variant:heotjesabap",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-andong"
+      },
+      "source_ids": [
+        "source:regional:kr:heotjesabap"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:heotjesabap",
+          "locator": "local dish description"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-andong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local ritual-food-style rice meal; distinct from generic bibimbap."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:heotjesabap",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

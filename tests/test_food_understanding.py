@@ -420,9 +420,13 @@ class DraftTopicsTest(unittest.TestCase):
     def test_every_name_in_every_language_resolves_to_one_entity(self):
         for topic in self.topics.values():
             for key, row in topic["entities"].items():
-                for lang in fx.LANGS:
-                    for name in (row["labels"][lang], *row["aliases"][lang]):
-                        self.assertEqual([r["id"] for r in self.index.resolve(name)], [key], name)
+                for lang in set(fx.LANGS) | set(row["labels"]) | set(row["aliases"]):
+                    primary = row["labels"].get(lang)
+                    if primary is None:
+                        self.assertIsNone(self.index.entities[key]["labels"].get(lang), (key, lang))
+                    for name in (primary, *row["aliases"].get(lang, ())):
+                        if name is not None:
+                            self.assertEqual([r["id"] for r in self.index.resolve(name)], [key], name)
             for key, names in topic.get("extra_names", {}).items():
                 for name in sum(names.values(), []):
                     self.assertEqual([r["id"] for r in self.index.resolve(name)], [key], name)
