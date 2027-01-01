@@ -1101,3 +1101,59 @@ separate fixture tests. Neither comparison used real provider latency, paid
 Muse requests, measured tokens or a production cache population. Broader
 shared storage, cloud changes, rights evaluation and actual live coverage
 remain outside this candidate.
+
+## P2 local market-pack canary: capacity and disconnected reads (2026-12-31)
+
+The compatibility and input-validation gate passed before these measurements.
+Two independent builds from the same explicit time and sequence produced
+identical canonical bytes and hashes. The local staged CLI matched 40 legacy
+(no-flag) JSON responses across JP/US/KR/TW and five display locales; the 40
+opt-in responses retained the observed content after adding explicit source,
+release and label/profile provenance. A separate test matrix covers all 14
+legacy markets and five locales. The optional topic guide, unavailable
+market, invalid manifest and absent source were exercised with external
+DNS/socket connections blocked. Existing v2 topic trend policy remains
+unchanged without the opt-in flag. No new culinary claims were approved.
+
+| Artifact | Exact raw bytes | Selected cold bytes (core + market + manifest) |
+| --- | ---: | ---: |
+| Manifest | 2,019 | — |
+| Global core | 65,085 | — |
+| JP | 2,802 | 69,906 |
+| US | 8,518 | 75,622 |
+| KR | 11,548 | 78,652 |
+| TW | 8,834 | 75,938 |
+
+All files total 98,806 raw bytes. The local Node fixture's individually
+compressed gzip bodies total 29,490 bytes (Python gzip level 6 independently
+yielded 29,689); compression is a sizing exercise, not an enabled network
+transport. The installed-layout bundle remains the compatibility baseline
+plus two runtime modules: 385 → 387 regular files; 6,430,558 → 6,471,334 raw
+bytes (+40,776); deterministic normalized tar+gzip 1,851,550 → 1,861,928 bytes
+(+10,378). Knowledge directory bytes are unchanged (22 files, 1,610,128 bytes).
+No generated canary artifact is installed or committed.
+
+Fifteen isolated local-reader repetitions per market, with fresh private
+cache on cold reads, measured exact fixture response bytes and local wall
+time. Cold selects one core and one overlay (three reads with manifest).
+Warm same-market selects one conditional manifest (304, zero body bytes and
+zero artifact reads). After loading JP, switching to US/KR/TW reused the
+core and read only the chosen overlay (two reads with manifest; 8,518 / 11,548 /
+8,834 body bytes). This is local fixture work, not actual HTTP transfer.
+
+| Market | Cold p50 / p95 (ms) | Warm p50 / p95 (ms) |
+| --- | ---: | ---: |
+| JP | 17.699 / 20.086 | 13.922 / 14.577 |
+| US | 18.034 / 19.117 | 14.357 / 14.794 |
+| KR | 18.560 / 19.827 | 14.316 / 17.251 |
+| TW | 18.190 / 20.576 | 14.318 / 15.629 |
+
+All four markets occupied 99,366 bytes across nine regular managed cache
+files in the fixture (4 MiB cap). One separately traced cold/warm read per
+market allocated approximately 0.77–1.07 MB of incremental Python memory;
+this is not full process RSS. The no-cache case read the already-recorded
+trust ledger without writing, fetched three local bodies, and left prior
+cache bytes unchanged. Physical cache GC, a reviewed publication/record
+withdrawal service, actual network timing and actual model token usage
+remain unmeasured or unimplemented; no new cloud service is required or
+active for this canary.

@@ -26,19 +26,30 @@ def release(fetch=None):
     return BUNDLED, "fallback"
 
 
-def describe(book, key, market, language):
+def _label_fallback(actual, requested, disclose):
+    if disclose and actual != requested:
+        return {"name_language": actual, "name_fallback": True}
+    return {}
+
+
+def describe(book, key, market, language, *, profile_view=None, disclose_label_fallback=False):
     row = book.entities[key]
-    return {**profile(key), "id": key, "name": book.label(key, language), "parents": row["parents"],
-            "search": book.word(key, market), "tags": sorted(book.features(key) - book.lineage[key])}
+    labels = row["labels"]
+    base = language.split("-")[0]
+    actual = language if labels.get(language) else base if labels.get(base) else "en"
+    return {**profile(key, view=profile_view), "id": key, "name": book.label(key, language), "parents": row["parents"],
+            "search": book.word(key, market), "tags": sorted(book.features(key) - book.lineage[key]),
+            **_label_fallback(actual, language, disclose_label_fallback)}
 
 
-def resolve(book, market, terms, language):
+def resolve(book, market, terms, language, *, profile_view=None, disclose_label_fallback=False):
     """Expose imported lexical matches separately. A name match never promotes a draft claim."""
     legacy = lexical_matches(terms)
     results = []
     for term in terms:
         key = book.identify(term, market)
-        match = describe(book, key, market, language) if key in book.entities else None
+        match = (describe(book, key, market, language, profile_view=profile_view,
+                          disclose_label_fallback=disclose_label_fallback) if key in book.entities else None)
         candidates = []
         for ident in legacy[term]:
             label = entity_labels(ident).get(language)
@@ -53,10 +64,11 @@ def resolve(book, market, terms, language):
 def _label(labels, language):
     base = language.split("-")[0]
     near = "zh-CN" if language in ("zh", "zh-SG", "zh-Hans") else "zh-TW" if base == "zh" else base
-    return labels.get(language) or labels.get(near)
+    actual = language if labels.get(language) else near
+    return (labels[actual], actual) if labels.get(actual) else None
 
 
-def with_names(directions, market, language):
+def with_names(directions, market, language, *, disclose_label_fallback=False):
     """Add the reader's word to each rising dish: the search word stays in the language of the country."""
     rising = [row["keyword"] for row in directions if row["scope"] == "trend"]
     known = lexical_matches(rising) if rising else {}
@@ -64,15 +76,16 @@ def with_names(directions, market, language):
     for row in directions:
         if row["scope"] == "trend":
             own = market_trends.watched().get(market, {}).get(row["keyword"], {}).get("labels", {})
-            name = _label(own, language) or next(
+            label = _label(own, language) or next(
                 (found for key in known[row["keyword"]] if (found := _label(entity_labels(key), language))), None)
-            if name and name != row["keyword"]:
-                row = {**row, "name": name}
+            if label and label[0] != row["keyword"]:
+                row = {**row, "name": label[0], **_label_fallback(label[1], language, disclose_label_fallback)}
         named.append(row)
     return named
 
 
-def suggestions(book, destination, language, *, events=(), rules=(), taste=None, topic=None, trends=()):
+def suggestions(book, destination, language, *, events=(), rules=(), taste=None, topic=None, trends=(),
+                profile_view=None, disclose_label_fallback=False):
     market = destination["market"]
     pack = book.markets.get(market)
     if not pack:
@@ -97,7 +110,8 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     if food_trends.asked(topic):
         return {"status": "ok" if trends else "no_match", "requires_menu_check": True, "dietary_status": "unverified",
                 "situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
-                "directions": with_names([market_trends.direction(row, market) for row in trends[:5]], market, language)}
+                "directions": with_names([market_trends.direction(row, market) for row in trends[:5]], market, language,
+                                         disclose_label_fallback=disclose_label_fallback)}
     situation, fitting = food_situations.dishes(topic, market)
     wish = food_situations.identify(topic or "")
     if topic and not recipe_query and not situation:
@@ -128,13 +142,13 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)
-        if strict and not profile(key):
+        if strict and not profile(key, view=profile_view):
             continue  # Nobody has written down what is in it.
-        if any(names(key, food) for food in unknown):
+        if any(names(key, food, view=profile_view) for food in unknown):
             continue
-        if recipe_query and not recipe_topic(key, recipe_query):
+        if recipe_query and not recipe_topic(key, recipe_query, view=profile_view):
             continue
-        if (topic and not recipe_query and not situation and topic not in features) or (features | concerns(key)) & blocked:
+        if (topic and not recipe_query and not situation and topic not in features) or (features | concerns(key, view=profile_view)) & blocked:
             continue
         if "alcohol" in features and topic not in (key, "alcohol", "cocktail"):
             continue
@@ -152,13 +166,15 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
             if matched:
                 score += (1 if wants else -1) * food_policy.STRENGTH[event["strength"]]
         if not rejected:
-            item = describe(book, key, market, language)
+            item = describe(book, key, market, language, profile_view=profile_view,
+                            disclose_label_fallback=disclose_label_fallback)
             item["scope"] = "city" if key in local else "market"
             ranked.append((score, item))
     ranked.sort(key=lambda pair: -pair[0])
     directions = [item for _, item in ranked[:4]]
     if wish:
-        directions = with_names(market_trends.join(wish, directions, trends, market), market, language)
+        directions = with_names(market_trends.join(wish, directions, trends, market), market, language,
+                                disclose_label_fallback=disclose_label_fallback)
     return {"status": "ok" if directions else "no_match", "requires_menu_check": pending,
             "dietary_status": "unverified", **({"situation": situation} if situation else {}),
             **({"not_filtered": unknown} if unknown else {}),

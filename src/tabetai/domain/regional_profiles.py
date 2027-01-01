@@ -1,5 +1,6 @@
 """Typical recipe examples. Never use these to attest to a restaurant's ingredients."""
 from copy import deepcopy
+from dataclasses import dataclass, field
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -12,17 +13,41 @@ def _profiles():
     return json.loads(_PATH.read_text(encoding="utf-8"))
 
 
-def profile(key):
-    row = _profiles().get(key)
+@dataclass(frozen=True)
+class MarketProfileView:
+    """Pin one origin's example recipes and the explicitly legacy other origins."""
+
+    market: str
+    profiles: dict
+    legacy: dict | None = field(default=None, repr=False)
+
+    def entry(self, key):
+        if key in self.profiles:
+            return self.profiles[key], "market_pack"
+        other = (self.legacy if self.legacy is not None else _profiles()).get(key)
+        if other and isinstance(other.get("market"), str) and other["market"] != self.market:
+            return other, "bundled_cross_market"
+        # An absent profile for the selected origin remains absent.
+        return None, None
+
+
+def _entry(key, view):
+    return view.entry(key) if view is not None else (_profiles().get(key), None)
+
+
+def profile(key, *, view=None):
+    row, provenance = _entry(key, view)
     if not row:
         return {}
     return {"recipe": {**deepcopy(row), "language": "zh-TW", "scope": "typical_example",
-                       "dietary_status": "unverified", "confirm_with_venue": True}}
+                       "dietary_status": "unverified", "confirm_with_venue": True,
+                       **({"profile_source": provenance} if provenance else {})}}
 
 
-def concerns(key):
+def concerns(key, *, view=None):
     """Expand possible ingredients for exclusion only, never for positive preference matches."""
-    checks = set(_profiles().get(key, {}).get("check", ()))
+    row, _ = _entry(key, view)
+    checks = set((row or {}).get("check", ()))
     # "Seafood" says nothing about the kind, so every kind is possible.
     if "seafood" in checks:
         checks |= {"fish", "shellfish", "crustacean"}
@@ -64,16 +89,18 @@ def kind_of(food):
     return word if word in _CHECKS else _KINDS.get(word)
 
 
-def names(key, food):
+def names(key, food, *, view=None):
     """Whether the recipe itself names the food. Its absence says nothing."""
-    return any(str(food) in part for part in _profiles().get(key, {}).get("ingredients", ()))
+    row, _ = _entry(key, view)
+    return any(str(food) in part for part in (row or {}).get("ingredients", ()))
 
 
-def recipe_topic(key, topic):
+def recipe_topic(key, topic, *, view=None):
     """Match explicit culinary fields only. Do not use precaution labels as ingredients."""
     field, _, term = topic.partition(":")
     field = {"食材": "ingredients", "製法": "method", "風味": "flavor"}.get(field, field)
     if field not in ("ingredients", "method", "flavor") or not term.strip():
         return False
-    value = _profiles().get(key, {}).get(field, "")
+    row, _ = _entry(key, view)
+    value = (row or {}).get(field, "")
     return any(term.strip() in part for part in (value if isinstance(value, list) else [value]))

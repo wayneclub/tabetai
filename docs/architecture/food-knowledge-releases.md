@@ -1,9 +1,12 @@
 # Global food knowledge and market releases
 
-**Status:** P2 design specification, not implemented or deployed. Baseline:
-`b5dfdcb4` (2026-12-31). This specifies the next food knowledge contract,
-not the menu snapshot or shared translation store. Phase 1 does not split
-files, publish a reviewed corpus, create D1 tables or bind R2.
+**Status:** P2 local-canary implementation, not a deployed or reviewed
+knowledge release. The design started at `b5dfdcb4` (2026-12-31); the
+canary is built on the validated Round 2 quality snapshot. It changes no
+public feed, default search, D1 schema, shared translation store or R2
+binding. The existing bundled inputs remain authoritative for the canary.
+Section 8 describes the implemented local subset; the earlier sections
+retain the target design and gates for any later reviewed publication.
 
 ## 1. Starting point and boundaries
 
@@ -57,8 +60,9 @@ different purposes:
   `dish_family:hot_pot_chinese`. Do not rename either namespace or rewrite
   saved preferences in place. Keep the approved
   `docs/development/food-id-map.json` as the crosswalk for the initial
-  migration; the baseline tests cover all 226 public IDs and it is not
-  currently used by the runtime.
+  migration; the baseline tests cover all 226 public IDs. Round 2 uses the approved
+  same-identity mapping in the local knowledge graph tooling; the P2
+  compiler projects the approved crosswalk without duplicating an editable list.
 - Only an approved `same` relation can identify one concept in both
   namespaces; the other relation values (`broader`, `narrower`,
   `related`, `none`) never imply interchangeable names or facts.
@@ -348,3 +352,81 @@ reviewed corpus evidence, measured size/coverage and an explicit
 rollout/rollback rehearsal before enabling a shared artifact feed.
 A failing pilot never changes global ranking, branch identity, source
 menu evidence or the user-facing booking workflow.
+
+## 8. Implemented local canary
+
+Build an immutable directory from the existing vocabulary, approved
+crosswalk, names-only validation input and typical recipe examples. The
+compiler is intentionally pinned to bundled identities, labels, graph,
+market vocabulary and examples. It cannot approve new culinary assertions,
+labels or source rights. Pick order/revision can vary in controlled pilot
+fixtures; a new authored corpus requires a different reviewed publisher.
+The manifest contains `channel: local_canary`, `built_at`, a source digest,
+sequence, exact artifact descriptors and hash-level withdrawals. It is not a
+publication receipt or reviewer attestation.
+
+```sh
+python3 tools/build_food_market_release.py --out /tmp/tabetai-market-canary --sequence 1 --as-of 2026-12-31T00:00:00Z
+python3 tools/tabetai_cli.py food resolve --market JP --language zh-TW --term ramen --market-pack-dir /tmp/tabetai-market-canary --market-pack-cache /tmp/tabetai-market-cache
+python3 tools/tabetai_cli.py food guide --market TW --language en --no-memory --topic 'ingredients:beef' --market-pack-dir /tmp/tabetai-market-canary --market-pack-cache /tmp/tabetai-market-cache
+node infra/learn/check_food_market_artifacts.mjs /tmp/tabetai-market-canary
+```
+
+Choose new output and private cache directories; the builder refuses to
+overwrite an existing destination. The output is a manifest and five
+immutable digest-named objects: one core and four JP/US/KR/TW overlays.
+Only the selected pair is composed. These generated artifacts are not
+checked into the source tree or installed Muse bundle. The bundle still
+carries the established v2, names-only, regional profiles and Japanese
+guide assets for compatibility. Names-only matches stay lexical and
+recipes stay `typical_example` / `dietary_status: unverified`; no new
+reviewed claims are produced.
+
+`--market-pack-dir` is an explicit local-only opt-in to `food guide` and
+`food resolve`; `--refresh` cannot be combined with it. The destination
+market determines the pair independently of display language. The local
+canary uses bundled trends rather than calling public feeds. Without the
+flag the existing commands, v2 source semantics, trend policy and result
+shape remain unchanged. The opt-in result adds `market_pack` status,
+market, mode, reason and validated sequence/hash provenance where present.
+A missing, invalid, unsupported or withdrawn pair yields an explicit
+bundled or permitted last-known-good fallback, never an invented claim.
+Recipe `profile_source` distinguishes `market_pack` from
+`bundled_cross_market` typical examples. When a requested label is absent,
+`name_language` reports the actual display language and `name_fallback`
+marks the opt-in fallback; language and evidence scope stay separate.
+The existing editorial `food plan` / `food evaluate` contract is unchanged;
+reviewed artifact plan pinning and record-level withdrawal are still later
+publication work.
+
+Caching is also opt-in. `--market-pack-cache` selects an owner-private
+local directory with an exclusive process lock; a conditional manifest
+read is only useful with previously validated bytes. The reader verifies
+canonical schema, exact hashes, bounds and compatible references before
+activation, persists the highest accepted sequence and artifact-deny
+union before replacement data, and atomically records a validated active
+pair. A lower sequence or conflicting same sequence cannot overwrite this
+state. A higher sequence may select a previously validated pair only if its
+hashes remain allowed. Limits are 64 KiB for the manifest, 256 KiB per
+artifact and 4 MiB for managed cached files with reserved trust-state space.
+Current and previous permitted pairs may be used for fallback; there is no
+automatic physical cache GC or remote activation. Corrupt trust state,
+unsafe paths, unavailable lock or cap fail closed rather than ignoring
+withdrawals. Omitting the cache makes the invocation ephemeral. With
+`TABETAI_NO_CACHE=1`, an explicitly named trust ledger can be read to honor
+recorded denies but no new state or artifacts are saved; newly observed
+withdrawals cannot persist in that mode. Removing all local state also
+removes its historical knowledge, and the artifact hash deny list is not
+a global record-level revocation system.
+
+The standalone Worker artifact handler uses only fixture-supplied bytes;
+it is not routed from the deployed Learning Worker. It checks exact
+canonical JSON, descriptor/hash/size and local canary shape before serving
+GET fixture responses or matching ETag 304s. Revoked or unreferenced
+objects are unavailable. A valid withdrawal manifest can still be read
+if its replacement artifact fails. Exact semantic equality with the
+bundled vocabulary and approved crosswalk is enforced by the compiler
+and Python reader; the fixture handler is not a reviewed publisher.
+No web service, production D1 migration, credentials, AWS or R2 resource
+is needed. Keep the separate Learning and Index checks and the actual
+staged CLI in the final local gate before considering a reviewed pilot.

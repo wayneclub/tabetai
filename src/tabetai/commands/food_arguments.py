@@ -1,6 +1,7 @@
 """Command syntax for optional food and visit workflows."""
 
 from argparse import SUPPRESS
+from pathlib import Path
 
 
 def add_parsers(sub, name="food"):
@@ -48,7 +49,12 @@ def add_parsers(sub, name="food"):
     def vocabulary(p):
         p.add_argument("--market", type=str.upper, help="destination country, e.g. TW, KR or US. Selects V2")
         p.add_argument("--language", help="display language tag, e.g. zh-TW, th or fr")
-        p.add_argument("--refresh", action="store_true", help="check the public V2 vocabulary for this run")
+        source = p.add_mutually_exclusive_group()
+        source.add_argument("--refresh", action="store_true", help="check the public V2 vocabulary for this run")
+        source.add_argument("--market-pack-dir", type=Path,
+                            help="read an experimental destination pack from a local release directory")
+        p.add_argument("--market-pack-cache", type=Path,
+                       help="optional local market-pack cache and trust ledger; requires --market-pack-dir")
 
     p = actions.add_parser("guide", help="local food suggestions, with seasonal notes for Japan")
     vocabulary(p)
