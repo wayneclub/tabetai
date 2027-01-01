@@ -2,7 +2,7 @@
 
 Wayne (2026-12-22) chose the orange liquid-glass design: glass card,
 circular days, time-slot popover, people stepper, summary line —
-with full five-language support. No in-picker CTA (bridge has no
+with full six-language support. No in-picker CTA (bridge has no
 trigger API, widget fetch blocked; chat options button triggers).
 Typed answers stay equally acceptable.
 """
@@ -20,7 +20,7 @@ from tabetai.localization.i18n import I18N
 from tabetai.presentation.muse.picker import render_picker, write_picker
 
 TODAY = date(2026, 12, 23)
-LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko")
+LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko", "es")
 PICKER_KEYS = ("picker_title", "picker_date", "picker_time",
                "picker_people", "picker_lunch", "picker_dinner",
                "picker_nine_note", "picker_prev_month",

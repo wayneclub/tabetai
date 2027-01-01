@@ -63,6 +63,7 @@ NOTICE = {
     "en": "Tabi {version} is out — I got a little smarter.",
     "ja": "Tabi {version} がリリースされました。少し賢くなりました。",
     "ko": "Tabi {version}이(가) 나왔어요. 조금 더 똑똑해졌어요.",
+    "es": "Tabi {version} ya está aquí: me volví un poquito más inteligente.",
 }
 
 NOTICE_TAIL = {
@@ -71,6 +72,7 @@ NOTICE_TAIL = {
     "en": "Update now? Favorites and waitlists are kept, and websites you already allowed stay allowed. After updating, one anonymous install report is sent (country, device type, version); no searches or bookings. Say “turn off stats” to Tabi to stop it.",
     "ja": "今すぐ更新しますか？お気に入りとキャンセル待ちはそのまま残り、許可済みのサイトもそのままです。更新後、匿名のインストール統計（国・デバイス種別・バージョン）を1回送信します。検索や予約は含まれません。「統計をオフ」で止められます。",
     "ko": "지금 업데이트할까요? 즐겨찾기와 대기는 그대로 유지되고, 이미 허용한 웹사이트도 그대로예요. 업데이트 후 익명 설치 통계(국가, 기기 종류, 버전)를 한 번 보내요. 검색이나 예약은 포함되지 않아요. “통계 끄기”라고 하면 끌 수 있어요.",
+    "es": "¿Actualizamos ahora? Tus favoritos y listas de espera se quedan, y los sitios que ya permitiste siguen permitidos. Después de actualizar se envía un informe anónimo de instalación (país, tipo de dispositivo, versión); sin búsquedas ni reservas. Dile a Tabi «desactiva las estadísticas» para detenerlo.",
 }
 
 # Firmer, never compulsory: an important fix, or several versions behind.
@@ -80,6 +82,7 @@ IMPORTANT = {
     "en": "This one carries an important fix, so updating is worth it.",
     "ja": "今回は大事な修正が入っているので、更新がおすすめです。",
     "ko": "이번에는 중요한 수정이 들어 있어서 업데이트를 권해요.",
+    "es": "Esta trae una corrección importante, así que vale la pena actualizar.",
 }
 
 BEHIND = {
@@ -88,21 +91,23 @@ BEHIND = {
     "en": "You are a few versions behind; this catches you up in one go.",
     "ja": "いくつかバージョンが遅れているので、今回まとめて追いつけます。",
     "ko": "몇 버전 뒤처져 있어서 이번에 한 번에 따라잡을 수 있어요.",
+    "es": "Vas unas cuantas versiones atrás; con esta te pones al día de una vez.",
 }
 
 FIXED_LABEL = {
     "zh-TW": "修好了", "zh-CN": "修好了", "en": "Fixed",
-    "ja": "直りました", "ko": "고쳤어요",
+    "ja": "直りました", "ko": "고쳤어요", "es": "Arreglado",
 }
 
 NEW_LABEL = {
     "zh-TW": "新功能", "zh-CN": "新功能", "en": "New",
-    "ja": "新しいこと", "ko": "새 기능",
+    "ja": "新しいこと", "ko": "새 기능", "es": "Novedades",
 }
 
 ALL_UPDATES = {
     "zh-TW": "看全部更新", "zh-CN": "看全部更新", "en": "See everything that changed",
     "ja": "変更をすべて見る", "ko": "바뀐 것 모두 보기",
+    "es": "Ver todo lo que cambió",
 }
 
 # The small line under the cards after the question was asked once, or
@@ -113,6 +118,7 @@ SMALL_NOTICE = {
     "en": "Tabi {version} is out — say “update Tabi” whenever you like.",
     "ja": "Tabi {version} が出ています。「Tabi を更新」と言えば更新できます。",
     "ko": "Tabi {version}이(가) 나왔어요. “Tabi 업데이트”라고 하면 업데이트돼요.",
+    "es": "Tabi {version} ya está aquí: di «actualiza Tabi» cuando quieras.",
 }
 
 # Asked once, after two versions in a row were declined twice.
@@ -122,18 +128,21 @@ ASK_DISABLE = {
     "en": "You seem to prefer not to be reminded. Shall I stop announcing new versions? The small note when you search stays.",
     "ja": "更新のお知らせはあまり要らないようですね。新しいバージョンの主動的なお知らせを止めますか？お店を探すときの小さな表示は残ります。",
     "ko": "업데이트 알림을 별로 원하지 않으시는 것 같아요. 새 버전이 나와도 먼저 알리지 않을까요? 가게를 찾을 때의 작은 안내는 남아요.",
+    "es": "Parece que prefieres que no te lo recuerde. ¿Dejo de anunciar las versiones nuevas? La notita al buscar restaurantes se queda.",
 }
 
 KEEP_NOTICES = {
     "zh-TW": "繼續通知我新版", "zh-CN": "继续通知我新版",
     "en": "Keep telling me about new versions",
     "ja": "新しいバージョンを知らせ続けて", "ko": "새 버전을 계속 알려줘",
+    "es": "Sigue avisándome de las versiones nuevas",
 }
 
 STOP_NOTICES = {
     "zh-TW": "不要再主動通知更新", "zh-CN": "不要再主动通知更新",
     "en": "Stop announcing new versions",
     "ja": "新しいバージョンを主動的に知らせないで", "ko": "새 버전을 먼저 알리지 마",
+    "es": "Deja de anunciar versiones nuevas",
 }
 
 # Appended to the question on installs that predate default proactive
@@ -145,6 +154,7 @@ PROACTIVE = {
     "en": "From now on I'll tell you as soon as a new version is out, instead of waiting for your next search. Say the word if you'd rather not.",
     "ja": "これからは新しいバージョンが出たら、次にお店を探すときを待たずにお知らせします。不要な場合は言ってください。",
     "ko": "이제부터는 새 버전이 나오면 다음에 가게를 찾을 때까지 기다리지 않고 바로 알려드릴게요. 원하지 않으면 말씀해 주세요.",
+    "es": "De ahora en adelante te avisaré en cuanto salga una versión nueva, sin esperar a tu próxima búsqueda. Dime si prefieres que no.",
 }
 
 LATER = {
@@ -153,6 +163,7 @@ LATER = {
     "en": "Later",
     "ja": "あとで",
     "ko": "나중에",
+    "es": "Más tarde",
 }
 
 # The option label is the message the tap sends, so it carries the same
@@ -163,16 +174,17 @@ OPTION = {
     "en": "Update Tabi: I know this is external code and approve plain-file-copy install of the latest version per INSTALL.md, its dependencies, and read-only verification.",
     "ja": "Tabi を更新：外部コードだと理解し、INSTALL.md 通りのファイルコピーでの最新版インストール、依存パッケージ、読み取り専用検証を承認します。",
     "ko": "Tabi 업데이트: 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 최신 버전 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.",
+    "es": "Actualizar Tabi: Sé que es código externo y apruebo la instalación de la última versión por copia simple de archivos según INSTALL.md, sus dependencias y la verificación de solo lectura.",
 }
 
 _SUMMARY_RE = re.compile(
-    r"^Summary\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+    r"^Summary\s*\((zh-TW|zh-CN|en|ja|ko|es)\)\s*:\s*(.+?)\s*$", re.MULTILINE
 )
 _FIXED_RE = re.compile(
-    r"^Fixed\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+    r"^Fixed\s*\((zh-TW|zh-CN|en|ja|ko|es)\)\s*:\s*(.+?)\s*$", re.MULTILINE
 )
 _NEW_RE = re.compile(
-    r"^New\s*\((zh-TW|zh-CN|en|ja|ko)\)\s*:\s*(.+?)\s*$", re.MULTILINE
+    r"^New\s*\((zh-TW|zh-CN|en|ja|ko|es)\)\s*:\s*(.+?)\s*$", re.MULTILINE
 )
 _IMPORTANCE_RE = re.compile(
     r"^Importance\s*:\s*(normal|important|high)\s*$", re.MULTILINE | re.IGNORECASE

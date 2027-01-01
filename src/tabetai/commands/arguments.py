@@ -448,7 +448,7 @@ def _preferences_options_for_recommend(rc):
     rc.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="card UI language; set from the user's chat language (restaurant/course names stay original)",
     )
     rc.add_argument("--device", choices=["ios", "android", "desktop", "unknown"], default="unknown",
@@ -469,7 +469,7 @@ def _render_summaries_options(sub, command_name):
     rs.add_argument(
         "--lang",
         default=None,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="compare-card UI language; defaults to the language recorded in the summary",
     )
     rs.add_argument(
@@ -484,7 +484,7 @@ def _render_translations_options(sub, command_name):
     )
     rt.add_argument("--summary", required=True, help="path to recommend-summary.json")
     rt.add_argument("--translations", required=True, help="translations JSON: {source or id: translation}")
-    rt.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko"])
+    rt.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"])
 
 
 def _export_translations_options(sub, command_name):
@@ -516,7 +516,7 @@ def _compare_options(sub, command_name):
     cp.add_argument(
         "--lang",
         default=None,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="card UI language; defaults to the language recorded in the summary",
     )
 
@@ -531,17 +531,17 @@ def _itinerary_options(sub, command_name):
     for command in (ip, isub.add_parser("show", help="write the cards of the saved plan again. Sends no request")):
         command.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
         command.add_argument("--out-dir", default="itinerary-out", help="output directory for the day cards")
-        command.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        command.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
                              help="card UI language; set from the user's chat language")
     ie = isub.add_parser("export", help="write the saved plan as Markdown or KML. Sends no request")
     ie.add_argument("--format", required=True, choices=["md", "kml"])
     ie.add_argument("--out", required=True, help="file to write")
     ie.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
-    ie.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+    ie.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
                     help="export language; set from the user's chat language")
     ish = isub.add_parser("share", help="plain text of the saved plan, without private fields. Sends no request")
     ish.add_argument("--file", help="plan file path (default ~/workspace/tabetai-itinerary.json)")
-    ish.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+    ish.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
                      help="share language; set from the user's chat language")
 
 
@@ -582,7 +582,7 @@ def _favorite_options(sub, command_name):
         command.add_argument(
             "--lang",
             default=DEFAULT_LANG,
-            choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+            choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
             help="card UI language; set from the user's chat language",
         )
 
@@ -627,7 +627,7 @@ def _success_card_options(sub, command_name):
     sc.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="card UI language; set from the user's chat language",
     )
 
@@ -650,7 +650,7 @@ def _picker_options(sub, command_name):
     pk.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="picker UI language; set from the user's chat language",
     )
 
@@ -746,7 +746,7 @@ def _onboarding_options(sub, command_name):
     obc.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="guide language; set from the user's chat language",
     )
     obsub.add_parser("seen")
@@ -762,7 +762,7 @@ def _update_options(sub, command_name):
     upc.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="notice language; set from the user's chat language",
     )
     upn = upsub.add_parser("notices")
@@ -771,7 +771,7 @@ def _update_options(sub, command_name):
     upl.add_argument(
         "--lang",
         default=DEFAULT_LANG,
-        choices=["zh-TW", "zh-CN", "en", "ja", "ko"],
+        choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"],
         help="notice language; set from the user's chat language",
     )
 
@@ -914,7 +914,7 @@ def _booking_check_options(sub, command_name):
     bc.add_argument(
         "--card", type=Path, help="with --also all: write a card of the platforms here when two or more can take the visit"
     )
-    bc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko"], help="card language")
+    bc.add_argument("--lang", default=DEFAULT_LANG, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"], help="card language")
     bc.add_argument("--date", required=True, help="YYYY-MM-DD")
     bc.add_argument("--time", help="HH:MM")
     bc.add_argument("--people", type=int, default=2)
@@ -1123,7 +1123,7 @@ def _menu_prepare_options(sub, command_name):
     parser=sub.add_parser(command_name,help="prepare one selected menu for Muse's own reading")
     parser.add_argument("--summary",type=Path)
     parser.add_argument("--index",type=int)
-    parser.add_argument("--lang",default="zh-TW",choices=("zh-TW","zh-CN","en","ja","ko"))
+    parser.add_argument("--lang",default="zh-TW",choices=("zh-TW","zh-CN","en","ja","ko","es"))
     parser.add_argument("--run",type=Path)
     parser.add_argument("--continue",dest="continuation")
 

@@ -1,0 +1,299 @@
+{
+  "t": {
+    "headSub": "Reservas de restaurantes en Japón",
+    "reset": "Empezar de nuevo",
+    "send": "Enviar",
+    "placeholder": "Prueba: yakiniku en Shinjuku, 2 personas, mañana por la noche",
+    "foot": "Demostración: los restaurantes, direcciones, teléfonos y fotos son ficticios; no se hacen reservas reales.",
+    "introTitle": "¿Tienes hambre? Solo dilo.",
+    "introLede": "Cuéntale tu antojo por chat, Tabi ordena los restaurantes para ti y reserva cuando lo confirmes.",
+    "cities": [
+      "Japón",
+      "Corea",
+      "Taiwán",
+      "EE. UU."
+    ],
+    "extraCities": [
+      "Hong Kong",
+      "Singapur",
+      "Tailandia",
+      "Más lugares del mundo"
+    ],
+    "cityMore": "+ Más",
+    "cityLess": "Menos",
+    "aboutNav": "Acerca de",
+    "cityHref": "/about/es/",
+    "feats": [
+      "Compara mesas y precios entre plataformas",
+      "Vigilancia de lista de espera cuando está lleno",
+      "Una frase, de la búsqueda a la reserva",
+      "Recuerda tus gustos"
+    ],
+    "steps": [
+      [
+        "Dilo en una línea",
+        "Lugar, cocina, personas y hora: una sola frase."
+      ],
+      [
+        "Mira las opciones ordenadas",
+        "Tabi busca enseguida y las ordena para ti."
+      ],
+      [
+        "Confirma y reserva",
+        "Solo se reserva después de que lo confirmes."
+      ]
+    ],
+    "welcome": "Hola, soy <b>Tabi</b>. ¿Qué se te antoja en Japón? Dilo en una línea, así:",
+    "scenarios": {
+      "yakiniku": "Yakiniku en Shinjuku, 2 personas, mañana por la noche",
+      "sukiyaki": "Sukiyaki en Osaka, 2 personas, mañana por la noche",
+      "ramen": "Ramen en Ginza, 2 personas, mañana por la noche"
+    },
+    "place": {
+      "yakiniku": "Yakiniku en Shinjuku",
+      "sukiyaki": "Sukiyaki en Osaka",
+      "ramen": "Ramen en Ginza"
+    },
+    "tomorrowEve": "mañana por la noche",
+    "tonight": "esta noche",
+    "today": "hoy",
+    "dayAfter": "pasado mañana",
+    "askPeople": "Claro, ¿para cuántas personas?",
+    "peopleOpts": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "searching": "Buscando y ordenando restaurantes para ti…",
+    "reviews": "reseñas",
+    "perPerson": "/ persona",
+    "planLabel": "Recomendado",
+    "seatOnly": "Solo mesa, pide en el restaurante",
+    "bookThis": "Reservar este",
+    "tabelog": "Ver en Tabelog",
+    "noOnline": "Sin reserva en línea",
+    "ayce": "Todo lo que puedas comer",
+    "strong": "Popular",
+    "top": "Mejor valorado",
+    "compareTitle": "Comparación (los 5 primeros)",
+    "bestRating": "Mejor valoración",
+    "bestPrice": "Precio más bajo",
+    "bestReviews": "Más reseñas",
+    "chooseQ": "Elige uno, o deja que yo elija:",
+    "helpPick": "Elige por mí",
+    "more": "Ver del 6 al 10",
+    "redo": "Ninguno de estos, buscar de nuevo",
+    "pickWhy": "es el mejor clasificado, se puede reservar en línea y tu horario está confirmado como disponible",
+    "moreIntro": "Aquí están del 6 al 10:",
+    "noOnlineMsg": "Este no se puede reservar en línea. Puedo vigilarlo por ti y avisarte si se libera una mesa. ¿Quieres?",
+    "waitJoin": "Vigilar una mesa",
+    "waitTimeQ": "Claro, ¿qué horario vigilo?",
+    "waitAny": "Cualquier hora",
+    "waitTitle": "Vigilando una mesa (demostración)",
+    "waitStatus": "Estado",
+    "waitWatching": "Te avisaremos si se libera una mesa",
+    "waitDone": "Ya estás en la lista de espera (demostración: no se envía ningún aviso real). ¿Algo más?",
+    "waitCancel": "Dejar de vigilar",
+    "waitCancelled": "Lista de espera cancelada. ¿Buscamos otro?",
+    "waitHope": "Hora preferida",
+    "nonSmoking": "No fumadores",
+    "smoking": "Fumadores",
+    "toSmoking": "Cambiar a fumadores",
+    "toNonSmoking": "Cambiar a no fumadores",
+    "plan": "Menú",
+    "planQ": "¿Qué menú reservo?",
+    "back": "Volver a los restaurantes",
+    "confirmTitle": "Revisa tu reserva",
+    "cShop": "Restaurante",
+    "cWhen": "Fecha y hora",
+    "cPeople": "Personas",
+    "cSeat": "Mesa",
+    "cPlan": "Menú",
+    "cTotal": "Total estimado",
+    "cPurpose": "Ocasión",
+    "cNotes": "Notas",
+    "cCancel": "Cancelación",
+    "cancelRule": "El mismo día, 100 %; el día anterior, 50 % (según la política del restaurante)",
+    "confirmQ": "¿Todo correcto? Solo lo envío después de que lo confirmes.",
+    "confirmYes": "Confirmar reserva",
+    "booking": "Enviando la reserva…",
+    "successTitle": "Reservado (demostración)",
+    "demoBadge": "Código de demostración: no se hizo ninguna reserva real",
+    "code": "Código de reserva",
+    "address": "Cómo llegar",
+    "phoneL": "Teléfono del restaurante",
+    "successMsg": "Demostración terminada: no se envió nada. Los restaurantes de la demostración son ficticios y no tienen ninguna afiliación.",
+    "goTabelog": "Ver en Tabelog",
+    "addCal": "Añadir al calendario (.ics)",
+    "googleCal": "Google Calendar",
+    "cancelBtn": "Cancelar reserva",
+    "changeBtn": "Cambiar la hora",
+    "again": "Buscar otro",
+    "cancelQ": "¿Cancelar esta reserva de demostración?",
+    "cancelYes": "Sí, cancelar",
+    "cancelNo": "Mantener la reserva",
+    "cancelled": "Cancelada (demostración). ¿Buscamos otro?",
+    "changeQ": "Elige una hora nueva; la reserva anterior se mantiene hasta que se confirme.",
+    "unknown": "Esta demostración tiene tres ejemplos listos: toca uno, o dilo así:",
+    "info": "Acerca de",
+    "close": "Cerrar",
+    "peopleUnit": "personas",
+    "seatOnlyTotal": "Pide y paga en el restaurante",
+    "free": "Cancelación gratuita (demostración)",
+    "arrive": "Llega 10 minutos antes; el tiempo de permanencia depende de la política del restaurante.",
+    "iwSub": "Toca enviar abajo para probar la demostración, o copia el comando directamente para tu Muse.",
+    "iwCopy": "Copiar el comando de instalación",
+    "iwCopied": "Copiado",
+    "copyToast": "Copiado: pégalo a tu Muse para instalarlo",
+    "gotIt": "Entendido: {d}. Dame un momento para buscar.",
+    "peopleOpt": {
+      "one": "{n} personas",
+      "many": "5 o más"
+    },
+    "found": "Encontré <b>{n} restaurantes</b>, ordenados para ti:",
+    "availAt": "Disponible a las {t}",
+    "picked": "Elegí <b>{name}</b>: {why}.",
+    "changed": "Cambiado a <b>{t}</b>. Tarjeta actualizada abajo (demostración).",
+    "installBox": {
+      "title": "Comando de instalación",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "footer": {
+        "about": "Acerca de",
+        "faq": "Preguntas frecuentes",
+        "changelog": "Novedades",
+        "privacy": "Privacidad",
+        "support": "Apoyar"
+      }
+    }
+  },
+  "extra": {
+    "booked": "Reserva confirmada (demostración)",
+    "mapOpen": "Abrir en Google Maps",
+    "notes": "Notas",
+    "phrases": [
+      "¡Soy Tabi!",
+      "¿Tienes hambre?",
+      "¡Tabetai!",
+      "¡Ya desperté!",
+      "¿Yakiniku hoy?",
+      "zz… ¡ah, ya desperté!"
+    ],
+    "caption": "¿Tienes hambre? Solo dilo.",
+    "skip": "Omitir",
+    "vEarn": "Puntos V que ganarás",
+    "vNote": "Los puntos V llegan unos 9 días después de tu visita (restaurantes elegibles, con reserva hecha con la sesión iniciada)",
+    "vFmt": {
+      "lunch": "almuerzo",
+      "dinner": "cena",
+      "template": "{total} puntos V ({meal} {per} × {people})"
+    },
+    "vMsg": "Ganarás <b>{total} puntos V</b> después de esta visita."
+  },
+  "mode": {
+    "idle": "En espera",
+    "search": "Buscar",
+    "wait": "Esperar",
+    "happy": "Feliz",
+    "success": "Reservado",
+    "idleS": "Tabi está en espera",
+    "searchS": "Tabi está buscando",
+    "waitS": "Tabi está esperando",
+    "happyS": "Tabi está feliz",
+    "successS": "Reserva confirmada"
+  },
+  "metaTitle": "tabetai × Muse: asistente con IA para buscar y reservar restaurantes",
+  "metaKw": "tabetai, Muse, buscar restaurantes, recomendaciones de restaurantes, reservar restaurante, reserva de mesa, gastronomía, asistente con IA, restaurantes en todo el mundo, viaje a Japón, viaje a Corea, viaje a Taiwán, Tabelog, OpenTable, CatchTable, Resy, Yelp, lista de espera, disponibilidad de mesas",
+  "metaDesc": "Asistente de código abierto para Muse para buscar restaurantes y reservar mesa. Compara valoraciones, mesas libres y precios en Tabelog, OpenTable, TheFork, Catchtable, Google Maps y más, en 27 países y regiones, con vigilancia de lista de espera y reserva donde esté disponible.",
+  "privacy": {
+    "title": "Política de privacidad",
+    "updated": "Última actualización: 30 de diciembre de 2026. Cambios importantes: se nombran las plataformas de restaurantes usadas en cada región y los tres servicios que operamos, y se indica que los informes de problemas son públicos.",
+    "close": "Cerrar",
+    "sections": [
+      [
+        "1. Alcance",
+        "<p>Esta política cubre el sitio web de tabetai y su demostración interactiva, así como la función de tabetai que instalas en tu propio Muse (tu espacio personal de asistente con IA). tabetai te ayuda a encontrar restaurantes en todo el mundo, comparar valoraciones y mesas libres, y reservar en las plataformas compatibles u obtener un enlace de reserva. tabetai es un proyecto de código abierto no oficial y no está afiliado a ninguna plataforma de restaurantes mencionada aquí.</p>"
+      ],
+      [
+        "2. Sin cuenta de tabetai y sin datos de reserva enviados a nosotros",
+        "<p>tabetai funciona dentro de tu propio espacio de Muse. No hay ninguna cuenta de tabetai y tus registros de reserva nunca se suben a tabetai. Los nombres de restaurantes, fechas, número de personas, importes y números de reserva se quedan en tu Muse, y en la plataforma y el restaurante donde reserves.</p><p>Solo operamos tres servicios pequeños, alojados por Cloudflare. No se usan para recopilar tu nombre, número de teléfono, fechas de reserva ni registros de reserva:</p><ul><li><b>Directorio y búsqueda de restaurantes</b>: las búsquedas en algunas ciudades envían el país, la ciudad, el tipo de comida y el idioma. Buscar un restaurante por nombre en Japón envía un código calculado a partir de la zona y el nombre. El código no muestra el nombre, pero podría adivinarse</li><li><b>Estadísticas anónimas de instalación</b>: se describen en la sección 8 y puedes desactivarlas en cualquier momento</li><li><b>Informes de problemas</b>: solo se envían después de que hayas visto el texto y lo hayas aceptado. El informe se publica en GitHub</li></ul><p>Cloudflare ve la dirección IP que se conecta a estos servicios (normalmente la de tu Muse, no la de tu teléfono). Solo la usamos para evitar abusos.</p>"
+      ],
+      [
+        "3. Lo que compartes en el chat",
+        "<p>Para buscar y reservar, es posible que compartas en la conversación:</p><ul><li>Zona, tipo de cocina, fecha, hora, número de personas y presupuesto</li><li>Preferencias de mesa, ocasión, notas, alergias y alimentos que evitas</li><li>El nombre y el número de teléfono para la reserva, solo cuando no estén ya guardados en tu cuenta de la plataforma de reservas y sean realmente necesarios</li></ul>"
+      ],
+      [
+        "4. Lo que se guarda en tu espacio de trabajo",
+        "<p>Tus restaurantes favoritos, la vigilancia de listas de espera, las preferencias de mesa, los datos de reserva y la información guardada de restaurantes se almacenan en tu propio espacio de Muse, para que puedas consultar, cambiar o cancelar reservas más adelante. Estos datos no se envían a tabetai. Puedes pedirle a tu Muse que los muestre o los elimine en cualquier momento. Desinstalar tabetai puede dejar los archivos de datos; pide a tu Muse que también los elimine si quieres que desaparezcan.</p>"
+      ],
+      [
+        "5. Lo que se envía a las plataformas de restaurantes y al restaurante",
+        "<p><b>Cuando buscas o consultas mesas libres</b>, la zona, el tipo de cocina o el nombre del restaurante que buscas se envía a las plataformas locales de restaurantes. Una consulta de mesas libres añade la fecha, la hora y el número de personas. Para completar valoraciones, direcciones y fotos, los datos del restaurante también se buscan en Google Maps y plataformas similares. Tu nombre, número de teléfono y alergias no se envían en esta etapa.</p><p>Una vez que eliges un restaurante, tabetai también puede leer su sitio web y la página de reservas que utiliza, que ven el restaurante, la fecha y el número de personas.</p><p><b>Cuando reservas</b>, los datos que la reserva necesita (nombre, teléfono, fecha y hora, número de personas, menú, notas, información sobre alergias, canje de puntos y similares) se envían al restaurante a través de la plataforma que elegiste, solo después de tu confirmación final, o cuando se libera una mesa en una lista de espera que aprobaste para reserva automática. Si una plataforma solo ofrece un enlace de reserva, completas los datos tú mismo en su página.</p><p>Cada plataforma y restaurante trata esos datos según su propia política de privacidad.</p>"
+      ],
+      [
+        "6. Inicio de sesión, pago y puntos V",
+        "<p>El inicio de sesión ocurre solo en las páginas oficiales de la plataforma de reservas o mediante su inicio de sesión vinculado oficial (como Apple, Google o LINE). tabetai nunca te pide tu contraseña en el chat y nunca la recibe ni la guarda. Los datos de tu tarjeta los introduces tú solo en la página oficial; tabetai nunca ve ni guarda tu número de tarjeta. Tu saldo de puntos V de Tabelog solo se lee mientras tienes la sesión iniciada, para preguntarte si quieres canjear puntos, y no se envía a tabetai.</p>"
+      ],
+      [
+        "7. Servicios de terceros",
+        "<p>Usar tabetai puede implicar a estos terceros, cada uno de los cuales trata los datos según su propia política de privacidad. Solo se usan las plataformas del país en el que buscas:</p><ul><li><b>Plataformas de restaurantes</b>: Japón (Tabelog, TableCheck, Ikyu, Hot Pepper, OMAKASE, OpenTable, Tripadvisor); Corea (Naver, Kakao Map, Catchtable, Tripadvisor); Taiwán (inline, iFoodie, OpenTable, Tripadvisor); EE. UU. y Canadá (OpenTable, Resy, Yelp, Tripadvisor); Hong Kong (OpenRice, inline, Eatigo, OpenTable, Tripadvisor); Sudeste Asiático (Wongnai, Hungry Hub, Chope, Eatigo, Grab Dine Out, inline, OpenTable, Tripadvisor); Europa (TheFork, Yelp, OpenTable, Tripadvisor); Australia (Yelp, OpenTable, Tripadvisor); Emiratos Árabes Unidos (Zomato, Eat App, OpenTable, Tripadvisor); Turquía (Reztoran, OpenTable, Tripadvisor)</li><li><b>El sitio web de un restaurante y su sistema de reservas</b>: como SevenRooms, para consultar mesas libres en un lugar que elegiste</li><li><b>Google Maps y la Búsqueda de Google</b>: valoraciones, direcciones y reseñas de restaurantes. Cuando tocas un enlace de mapa o de calendario, la dirección o los datos de la reserva forman parte del enlace. Cuando pides guardar favoritos en Google Maps, se envían los nombres, direcciones y números de teléfono de esos restaurantes</li><li><b>OpenStreetMap</b>: fuera de Japón, el nombre y la ciudad de un restaurante, para comprobar a qué lugar te refieres cuando Google Maps no conoce el nombre</li><li><b>RedNote y Yahoo! JAPAN Search</b>: notas públicas sobre comida, buscadas por nombre de restaurante y zona cuando unas notas extra resultan útiles</li><li><b>Cloudflare</b>: aloja los tres servicios enumerados en la sección 2</li><li><b>GitHub</b>: descargas de instalación, alojamiento de este sitio web e informes de problemas; GitHub puede registrar direcciones IP e información del navegador</li><li><b>Google Analytics</b>: estadísticas de visitas al sitio web y estadísticas anónimas de instalación</li><li><b>La plataforma Muse</b>: tus conversaciones son tratadas por Muse según sus políticas</li></ul>"
+      ],
+      [
+        "8. Este sitio web y la demostración",
+        "<p>Los restaurantes, direcciones, números de teléfono y fotos de la demostración son ficticios y no se hace ninguna reserva real. Lo que escribes en la demostración se queda en la página y no se envía a tabetai. Esta página usa Google Analytics para entender las visitas y establece cookies de análisis. Después de instalar tabetai, tu primera búsqueda envía un informe anónimo de instalación (país, tipo de dispositivo, versión, idioma, dónde encontraste el comando de instalación y un número aleatorio que evita el doble conteo; el país lo deduce tu Muse de la zona horaria y el idioma, y el informe no contiene ninguna dirección IP), y actualizar envía uno más. No se incluyen búsquedas ni reservas, y puedes decirle a Tabi «desactiva las estadísticas» en cualquier momento. El idioma sigue la configuración de tu navegador, y un idioma que elijas en la página se guarda solo en la memoria de la página y se restablece al recargar. Tabi también te avisa cuando sale una versión más nueva (una comprobación al día, mirando solo el número de la última versión y sin enviar ninguno de tus datos), y en tu próxima búsqueda te pregunta si quieres actualizar ahora; actualizar siempre espera tu toque y nunca se instala solo. Si prefieres no recibir avisos, díselo a Tabi una vez y quedará desactivado.</p>"
+      ],
+      [
+        "9. Compartir datos",
+        "<p>tabetai no vende ni alquila tus datos personales. Tus datos solo se comparten como se describe arriba, según sea necesario para buscar y reservar, o cuando lo exija la ley.</p>"
+      ],
+      [
+        "10. Tus opciones y derechos",
+        "<p>Puedes pedirle a tu Muse en cualquier momento que vea, corrija o elimine los datos guardados en tu espacio de trabajo, y puedes cambiar o cancelar una reserva a través de tabetai. Los datos dentro de tu cuenta en una plataforma de reservas se gestionan a través de esa plataforma. Las preguntas sobre esta política son bienvenidas en <a href=\"https://github.com/wayneclub/tabetai/issues\" target=\"_blank\" rel=\"noopener\">GitHub Issues</a>, donde también puedes informar de un problema.</p>"
+      ],
+      [
+        "11. Seguridad y cambios",
+        "<p>Mantén seguras tus cuentas de Muse y de las plataformas de reservas, y nunca envíes contraseñas ni números completos de tarjeta en el chat. Si esta política cambia, esta página y la fecha de arriba se actualizarán, y los cambios importantes se señalarán claramente aquí.</p>"
+      ]
+    ]
+  },
+  "theme": [
+    "Cambiar al modo oscuro",
+    "Cambiar al modo claro"
+  ],
+  "install": {
+    "guide": "Toca enviar para instalar Tabetai",
+    "installing": "Instalando Tabetai…",
+    "done": "Instalado"
+  },
+  "demo": {
+    "favorite": "Favorito",
+    "weekdays": [
+      "dom.",
+      "lun.",
+      "mar.",
+      "mié.",
+      "jue.",
+      "vie.",
+      "sáb."
+    ],
+    "date": "{date} ({day})",
+    "reviews": "reseñas",
+    "guests": "personas",
+    "minutes": "~{n} min",
+    "walk": "{n} min a pie",
+    "until": "Hasta el día {n}",
+    "stationWalk": "{station}, {n} min a pie (dirección de demostración)",
+    "address": "Ciudad de demostración {block}, {area} (dirección ficticia)",
+    "stations": {
+      "新宿站": "Estación de Shinjuku",
+      "心齋橋站": "Estación de Shinsaibashi",
+      "銀座站": "Estación de Ginza"
+    },
+    "areas": {
+      "東京都新宿区": "Shinjuku, Tokio",
+      "東京都中央区": "Chuo, Tokio",
+      "大阪府大阪市": "Ciudad de Osaka, Osaka"
+    }
+  }
+}

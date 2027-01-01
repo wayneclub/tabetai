@@ -14,7 +14,7 @@ This file covers looks only, not when a card is shown or which options follow it
 3. **Say it once.** A fact appears in one place on a card. Explanations belong in chat.
 4. **Honest.** Unknown stays unknown, muted. Red is for a known cost, rule or limit.
 5. **No empty parts.** A block without real information is left out.
-6. **Every language, every phone.** Five languages, light and dark, at 390px and 358px.
+6. **Every language, every phone.** Six languages, light and dark, at 390px and 358px.
 
 ## Cards
 
@@ -68,7 +68,7 @@ This file covers looks only, not when a card is shown or which options follow it
   and share and copy (`share_button()`, `copy_button()`, `COPY_SCRIPT`). A tick shows only after a real copy. The rest is `<details>`.
 - **Selectable text**: `user-select:text` on the card. Only controls opt out, so
   people can copy names, addresses and booking numbers.
-- **Words**: fixed text comes from `strings.json` in all five languages. Show the venue name in the reader's language above the original sign when they differ. Keep the branch.
+- **Words**: fixed text comes from `strings.json` in all six languages. Show the venue name in the reader's language above the original sign when they differ. Keep the branch.
   Show the source address verbatim as a map link with a copy button on recommendations and receipts.
   Put a validated translation below the local line. Copy only the source.
   On itinerary meals it expands under the address label and is selectable without a script.
@@ -187,7 +187,7 @@ Picker liquid-glass tokens, in `templates/picker.html`:
 
 ## Multi-language layout QA
 
-After changing a card, render it in zh-TW, zh-CN, en, ja and ko at 390px and 358px, light and
+After changing a card, render it in zh-TW, zh-CN, en, ja, ko and es at 390px and 358px, light and
 dark. Look for sideways overflow, squeezed columns and cut text.
 
 - Pills wrap inside themselves: `white-space:normal`, `max-width:100%`.

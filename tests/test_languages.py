@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.localization import translate as tr
 from tabetai.localization.i18n import GLOSSARY, I18N, WEEKDAYS, to_simplified
 
-LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko")
+LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko", "es")
 
 class LanguageTest(unittest.TestCase):
     def test_strings_complete_all_languages(self):

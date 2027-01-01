@@ -1,4 +1,4 @@
-"""The website lists each published version in five languages, and nothing that is not published."""
+"""The website lists each published version in six languages, and nothing that is not published."""
 from pathlib import Path
 import re
 import shutil

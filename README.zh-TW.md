@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <strong>繁體中文</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="README.md">English</a> · <strong>繁體中文</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a></p>
 
 > 匿名安裝統計：安裝後第一次搜尋會匿名回報一次（國家、裝置類型、版本、語言；國家由你的 Muse 依時區與語言判斷，不傳送 IP），更新時再回報一次。不含搜尋與訂位內容，可隨時跟 Tabi 說「關閉統計」。
 

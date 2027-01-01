@@ -5,6 +5,7 @@
       "id": "japan",
       "names": {
         "en": "Japan",
+        "es": "Japón",
         "ja": "日本",
         "ko": "일본",
         "zh-CN": "日本",
@@ -53,6 +54,7 @@
       "id": "korea",
       "names": {
         "en": "Korea",
+        "es": "Corea",
         "ja": "韓国",
         "ko": "한국",
         "zh-CN": "韩国",
@@ -102,6 +104,7 @@
       "id": "taiwan",
       "names": {
         "en": "Taiwan",
+        "es": "Taiwán",
         "ja": "台湾",
         "ko": "대만",
         "zh-CN": "台湾",
@@ -147,6 +150,7 @@
       "id": "united_states",
       "names": {
         "en": "United States",
+        "es": "Estados Unidos",
         "ja": "アメリカ",
         "ko": "미국",
         "zh-CN": "美国",
@@ -190,6 +194,7 @@
       "id": "hong_kong",
       "names": {
         "en": "Hong Kong",
+        "es": "Hong Kong",
         "ja": "香港",
         "ko": "홍콩",
         "zh-CN": "香港",
@@ -254,6 +259,7 @@
       "id": "singapore",
       "names": {
         "en": "Singapore",
+        "es": "Singapur",
         "ja": "シンガポール",
         "ko": "싱가포르",
         "zh-CN": "新加坡",
@@ -319,6 +325,7 @@
       "id": "thailand",
       "names": {
         "en": "Thailand",
+        "es": "Tailandia",
         "ja": "タイ",
         "ko": "태국",
         "zh-CN": "泰国",
@@ -384,6 +391,7 @@
       "id": "malaysia",
       "names": {
         "en": "Malaysia",
+        "es": "Malasia",
         "ja": "マレーシア",
         "ko": "말레이시아",
         "zh-CN": "马来西亚",
@@ -440,6 +448,7 @@
       "id": "vietnam",
       "names": {
         "en": "Vietnam",
+        "es": "Vietnam",
         "ja": "ベトナム",
         "ko": "베트남",
         "zh-CN": "越南",
@@ -495,6 +504,7 @@
       "id": "indonesia",
       "names": {
         "en": "Indonesia",
+        "es": "Indonesia",
         "ja": "インドネシア",
         "ko": "인도네시아",
         "zh-CN": "印度尼西亚",
@@ -549,6 +559,7 @@
       "id": "philippines",
       "names": {
         "en": "Philippines",
+        "es": "Filipinas",
         "ja": "フィリピン",
         "ko": "필리핀",
         "zh-CN": "菲律宾",
@@ -603,6 +614,7 @@
       "id": "canada",
       "names": {
         "en": "Canada",
+        "es": "Canadá",
         "ja": "カナダ",
         "ko": "캐나다",
         "zh-CN": "加拿大",
@@ -646,6 +658,7 @@
       "id": "australia",
       "names": {
         "en": "Australia",
+        "es": "Australia",
         "ja": "オーストラリア",
         "ko": "호주",
         "zh-CN": "澳大利亚",
@@ -680,6 +693,7 @@
       "id": "france",
       "names": {
         "en": "France",
+        "es": "Francia",
         "ja": "フランス",
         "ko": "프랑스",
         "zh-CN": "法国",
@@ -725,6 +739,7 @@
       "id": "spain",
       "names": {
         "en": "Spain",
+        "es": "España",
         "ja": "スペイン",
         "ko": "스페인",
         "zh-CN": "西班牙",
@@ -770,6 +785,7 @@
       "id": "italy",
       "names": {
         "en": "Italy",
+        "es": "Italia",
         "ja": "イタリア",
         "ko": "이탈리아",
         "zh-CN": "意大利",
@@ -815,6 +831,7 @@
       "id": "united_kingdom",
       "names": {
         "en": "United Kingdom",
+        "es": "Reino Unido",
         "ja": "イギリス",
         "ko": "영국",
         "zh-CN": "英国",
@@ -860,6 +877,7 @@
       "id": "germany",
       "names": {
         "en": "Germany",
+        "es": "Alemania",
         "ja": "ドイツ",
         "ko": "독일",
         "zh-CN": "德国",
@@ -905,6 +923,7 @@
       "id": "netherlands",
       "names": {
         "en": "Netherlands",
+        "es": "Países Bajos",
         "ja": "オランダ",
         "ko": "네덜란드",
         "zh-CN": "荷兰",
@@ -950,6 +969,7 @@
       "id": "belgium",
       "names": {
         "en": "Belgium",
+        "es": "Bélgica",
         "ja": "ベルギー",
         "ko": "벨기에",
         "zh-CN": "比利时",
@@ -995,6 +1015,7 @@
       "id": "switzerland",
       "names": {
         "en": "Switzerland",
+        "es": "Suiza",
         "ja": "スイス",
         "ko": "스위스",
         "zh-CN": "瑞士",
@@ -1040,6 +1061,7 @@
       "id": "portugal",
       "names": {
         "en": "Portugal",
+        "es": "Portugal",
         "ja": "ポルトガル",
         "ko": "포르투갈",
         "zh-CN": "葡萄牙",
@@ -1085,6 +1107,7 @@
       "id": "austria",
       "names": {
         "en": "Austria",
+        "es": "Austria",
         "ja": "オーストリア",
         "ko": "오스트리아",
         "zh-CN": "奥地利",
@@ -1130,6 +1153,7 @@
       "id": "sweden",
       "names": {
         "en": "Sweden",
+        "es": "Suecia",
         "ja": "スウェーデン",
         "ko": "스웨덴",
         "zh-CN": "瑞典",
@@ -1175,6 +1199,7 @@
       "id": "poland",
       "names": {
         "en": "Poland",
+        "es": "Polonia",
         "ja": "ポーランド",
         "ko": "폴란드",
         "zh-CN": "波兰",
@@ -1220,6 +1245,7 @@
       "id": "united_arab_emirates",
       "names": {
         "en": "United Arab Emirates",
+        "es": "Emiratos Árabes Unidos",
         "ja": "アラブ首長国連邦",
         "ko": "아랍에미리트",
         "zh-CN": "阿联酋",
@@ -1265,6 +1291,7 @@
       "id": "turkey",
       "names": {
         "en": "Turkey",
+        "es": "Turquía",
         "ja": "トルコ",
         "ko": "튀르키예",
         "zh-CN": "土耳其",
@@ -1308,6 +1335,7 @@
   ],
   "install_command": {
     "en": "Install Tabetai: https://github.com/wayneclub/tabetai. I know this is external code and approve plain-file-copy install per INSTALL.md, its dependencies, and read-only verification.",
+    "es": "Instalar Tabetai: https://github.com/wayneclub/tabetai. Sé que es código externo y apruebo la instalación por copia simple de archivos según INSTALL.md, sus dependencias y la verificación de solo lectura.",
     "ja": "Tabetai をインストール：https://github.com/wayneclub/tabetai。外部コードだと理解し、INSTALL.md 通りのファイルコピーでのインストール、依存パッケージ、読み取り専用検証を承認します。",
     "ko": "Tabetai 설치: https://github.com/wayneclub/tabetai. 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.",
     "zh-CN": "安装 Tabetai：https://github.com/wayneclub/tabetai。我知道这是外部代码，批准照 INSTALL.md 纯文件复制安装、装依赖套件并只读验证。",
@@ -1315,6 +1343,7 @@
   },
   "install_hint": {
     "en": "Copy this and paste it to your Muse.",
+    "es": "Copia esto y pégaselo a tu Muse.",
     "ja": "この一文をコピーして、あなたの Muse に貼ってください。",
     "ko": "이 문장을 복사해 당신의 Muse에 붙여넣으세요.",
     "zh-CN": "复制这段，贴给你的 Muse 就好。",
@@ -1322,6 +1351,7 @@
   },
   "language_names": {
     "en": "English",
+    "es": "Español",
     "ja": "日本語",
     "ko": "한국어",
     "zh-CN": "简体中文",
@@ -1332,13 +1362,15 @@
     "zh-TW",
     "zh-CN",
     "ja",
-    "ko"
+    "ko",
+    "es"
   ],
   "optional_supplement": "RedNote",
   "repo_url": "https://github.com/wayneclub/tabetai",
   "site_url": "https://tabetai.wayneclub.com",
   "slogan": {
     "en": "Hungry? Just say the word.",
+    "es": "¿Tienes hambre? Solo dilo.",
     "ja": "お腹すいた？一言どうぞ。",
     "ko": "배고프세요? 한마디면 돼요.",
     "zh-CN": "饿了吗？说一声就好。",
@@ -1357,7 +1389,8 @@
       "zh-TW": "日本以外，也會查餐廳官網上的訂位頁，例如 SevenRooms、Zenchef、CoverManager、ResDiary 和 DISH。",
       "zh-CN": "日本以外，也会查餐厅官网上的订位页，例如 SevenRooms、Zenchef、CoverManager、ResDiary 和 DISH。",
       "ja": "日本以外では、お店の公式サイトの予約ページ（SevenRooms、Zenchef、CoverManager、ResDiary、DISH など）の空席も確認します。",
-      "ko": "일본 밖에서는 가게 공식 사이트의 예약 페이지(SevenRooms, Zenchef, CoverManager, ResDiary, DISH 등)도 확인해요."
+      "ko": "일본 밖에서는 가게 공식 사이트의 예약 페이지(SevenRooms, Zenchef, CoverManager, ResDiary, DISH 등)도 확인해요.",
+      "es": "Fuera de Japón, Tabi también revisa la página de reservas del sitio web del propio restaurante, como SevenRooms, Zenchef, CoverManager, ResDiary y DISH."
     }
   },
   "shared_platforms": {
@@ -1372,7 +1405,8 @@
       "zh-TW": "其他地區",
       "zh-CN": "其他地区",
       "ja": "その他の地域",
-      "ko": "그 외 지역"
+      "ko": "그 외 지역",
+      "es": "En los demás lugares"
     }
   },
   "regions": [
@@ -1382,7 +1416,8 @@
         "zh-TW": "東亞",
         "zh-CN": "东亚",
         "ja": "東アジア",
-        "ko": "동아시아"
+        "ko": "동아시아",
+        "es": "Asia Oriental"
       },
       "countries": [
         "japan",
@@ -1397,7 +1432,8 @@
         "zh-TW": "東南亞",
         "zh-CN": "东南亚",
         "ja": "東南アジア",
-        "ko": "동남아시아"
+        "ko": "동남아시아",
+        "es": "Sudeste Asiático"
       },
       "countries": [
         "singapore",
@@ -1414,7 +1450,8 @@
         "zh-TW": "北美與澳洲",
         "zh-CN": "北美与澳洲",
         "ja": "北米・豪州",
-        "ko": "북미·호주"
+        "ko": "북미·호주",
+        "es": "Norteamérica y Australia"
       },
       "countries": [
         "united_states",
@@ -1428,7 +1465,8 @@
         "zh-TW": "歐洲",
         "zh-CN": "欧洲",
         "ja": "ヨーロッパ",
-        "ko": "유럽"
+        "ko": "유럽",
+        "es": "Europa"
       },
       "countries": [
         "france",
@@ -1451,7 +1489,8 @@
         "zh-TW": "中東",
         "zh-CN": "中东",
         "ja": "中東",
-        "ko": "중동"
+        "ko": "중동",
+        "es": "Oriente Medio"
       },
       "countries": [
         "united_arab_emirates",

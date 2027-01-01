@@ -20,7 +20,7 @@ from tools.release import section  # noqa: E402
 
 URL = "https://tabetai.wayneclub.com"
 RELEASES = "https://github.com/wayneclub/tabetai/releases"
-FOLDERS = {"zh-TW": "", "zh-CN": "zh-cn/", "en": "en/", "ja": "ja/", "ko": "ko/"}
+FOLDERS = {"zh-TW": "", "zh-CN": "zh-cn/", "en": "en/", "ja": "ja/", "ko": "ko/", "es": "es/"}
 TEXT = load("i18n/site/changelog.json")
 for _lang in FOLDERS:
     require_same_keys(f"changelog {_lang}", TEXT["en"], TEXT[_lang])

@@ -63,5 +63,18 @@
       "Removed": "제거",
       "Security": "보안"
     }
+  },
+  "es": {
+    "title": "Novedades",
+    "intro": "Qué añade y corrige cada versión de tabetai × Muse.",
+    "empty": "Aún no se ha publicado ninguna versión.",
+    "more": "Notas completas (en inglés)",
+    "groups": {
+      "Added": "Añadido",
+      "Changed": "Mejorado",
+      "Fixed": "Corregido",
+      "Removed": "Eliminado",
+      "Security": "Seguridad"
+    }
   }
 }

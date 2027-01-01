@@ -16,6 +16,7 @@ class KindsTest(TestCase):
         self.assertEqual([known_kinds(name, "zh-TW") for name in ("Meyhane", "Uzak Doğu Mutfağı", "North Indian", "Beverages")],
                          ["土耳其小酒館", "東亞料理", "北印度料理", "飲料"])
         self.assertEqual([known_kinds(name, "en") for name in ("Et", "Kahve", "Meyhane", "BBQ")], ["Meat", "Coffee", "Meyhane", "BBQ"])
+        self.assertEqual([known_kinds(name, "es") for name in ("Et", "Kahve", "Meyhane", "BBQ")], ["Carne", "Café", "Meyhane", "Barbacoa"])
 
     def test_a_listing_in_chinese_reads_in_each_language(self):
         self.assertIn("お好み焼き、鉄板焼き、居酒屋", self.line("ja"))
@@ -29,8 +30,8 @@ class KindsTest(TestCase):
         self.assertEqual(kinds_text("Italian", "en"), "Italian")
 
     def test_english_listings_read_in_each_language(self):
-        self.assertEqual([known_kinds("Tapas / Small Plates", lang) for lang in ("zh-TW", "ja", "ko", "en")],
-                         ["西班牙小菜", "タパス", "타파스", "Tapas"])
+        self.assertEqual([known_kinds("Tapas / Small Plates", lang) for lang in ("zh-TW", "ja", "ko", "en", "es")],
+                         ["西班牙小菜", "タパス", "타파스", "Tapas", "Tapas"])
         self.assertEqual(known_kinds("Venues & Event Spaces, Seafood, Steakhouses", "ko"), "해산물, 스테이크")
         self.assertEqual(known_kinds("中餐馆, 餐馆", "zh-TW"), "中華料理")
         self.assertEqual(known_kinds("BURGER JOINT", "ja"), "ハンバーガー")
@@ -52,14 +53,16 @@ class KindsTest(TestCase):
         self.assertEqual(kind_name("酒類專賣店", "en"), "酒類專賣店")
 
     def test_korean_listings_name_their_kinds_in_each_language(self):
-        self.assertEqual([known_kinds("料理酒店", lang) for lang in ("zh-TW", "zh-CN", "en", "ja", "ko")],
-                         ["韓式酒館", "韩式酒馆", "Korean pub", "韓国居酒屋", "요리주점"])
+        self.assertEqual([known_kinds("料理酒店", lang) for lang in ("zh-TW", "zh-CN", "en", "ja", "ko", "es")],
+                         ["韓式酒館", "韩式酒馆", "Korean pub", "韓国居酒屋", "요리주점", "Bar coreano"])
         self.assertEqual(known_kinds("육류,고기", "en"), "Meat")
         self.assertEqual(known_kinds("肉类,肉料理", "zh-TW"), "肉類料理, 肉料理")
         self.assertEqual(known_kinds("치킨", "ko"), "치킨")
 
     def test_thai_listings_and_dim_sum_read_in_each_language(self):
-        self.assertEqual([known_kinds("ภัตตาคารอาหารไทย", lang) for lang in ("zh-TW", "en", "ja")], ["泰國料理", "Thai", "タイ料理"])
+        self.assertEqual([known_kinds("ภัตตาคารอาหารไทย", lang) for lang in ("zh-TW", "en", "ja", "es")],
+                         ["泰國料理", "Thai", "タイ料理", "Tailandesa"])
+        self.assertEqual(known_kinds("泰式", "es"), "Tailandesa")
         self.assertEqual(kinds_text("ร้านขนม", "en"), "")
         self.assertEqual(known_kinds("點心", "ja"), "点心")
 
@@ -75,8 +78,8 @@ class KindsTest(TestCase):
     def test_hong_kong_listings_read_in_japanese_and_stay_for_chinese_readers(self):
         self.assertEqual([known_kinds(kind, "ja") for kind in ("港式", "點心輕食", "自助餐", "餅店")], ["香港料理", "点心", "ビュッフェ", "パン"])
         self.assertEqual(known_kinds("自助餐, 日本菜", "zh-TW"), "自助餐, 日本菜")
-        self.assertEqual([known_kinds("越南河粉餐馆, 火锅店", lang) for lang in ("zh-TW", "ja", "en")],
-                         ["越南河粉, 火鍋", "フォー、鍋", "Pho, Hotpot"])
+        self.assertEqual([known_kinds("越南河粉餐馆, 火锅店", lang) for lang in ("zh-TW", "ja", "en", "es")],
+                         ["越南河粉, 火鍋", "フォー、鍋", "Pho, Hotpot", "Pho, Olla caliente"])
         pending, _ = collect_pending([("酒類專賣店", "venue_cuisine")], "ja")
         self.assertEqual(len(pending), 1)
 
@@ -84,8 +87,8 @@ class KindsTest(TestCase):
         with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang: text):
             self.assertEqual(self.line("en", "曼谷 / ภัตตาคารอาหารไทย, ร้านอาหาร"), "Thai")
 
-    def test_every_row_has_four_columns(self):
-        self.assertEqual([row for row in _KINDS.values() if len(row) != 4 or not all(row)], [])
+    def test_every_row_has_five_columns(self):
+        self.assertEqual([row for row in _KINDS.values() if len(row) != 5 or not all(row)], [])
 
 
 class VerdictTest(TestCase):

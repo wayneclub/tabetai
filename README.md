@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><strong>English</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a></p>
 
 > Anonymous install statistics: after installing, your first search sends one anonymous report (country, device type, version, language; country is derived by your Muse from timezone/language, no IP address is sent), and updating sends one more. No searches or bookings are included. Say "turn off stats" to Tabi anytime to stop it.
 

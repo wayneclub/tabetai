@@ -10,7 +10,7 @@ test local changes before pushing; do not force-push. Do not deploy a provider
 or publish a host plugin merely because the source is merged.
 
 When users will notice a change, add one line for it to `[Unreleased]` in
-[CHANGELOG.md](CHANGELOG.md) in the same commit. Keep the five summary lines there up to date.
+[CHANGELOG.md](CHANGELOG.md) in the same commit. Keep the six summary lines there up to date.
 What is on `main` is released automatically: see [Releasing](docs/development/releasing.md).
 
 Multiple AIs and humans contribute in parallel, so **always pull before

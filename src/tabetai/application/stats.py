@@ -23,7 +23,7 @@ ORIGIN = "https://tabetai-pool.throbbing-morning-8c2b.workers.dev"
 ENDPOINT = ORIGIN + "/stats"
 DEVICES = ("ios", "android", "desktop", "unknown")
 SOURCES = ("website", "readme", "space", "unknown")
-LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko")
+LANGS = ("zh-TW", "zh-CN", "en", "ja", "ko", "es")
 
 
 def default_state_file():

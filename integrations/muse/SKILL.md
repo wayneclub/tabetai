@@ -57,7 +57,7 @@ weather lookup; skip if slow, never invent. Load `widget` via `tool_search.load_
 python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --detach --photos 5 --muse-assist auto --also all --area 上野 --genre ramen --lang zh-TW
 ```
 
-`--lang` is the chat language: zh-TW, zh-CN, en, ja or ko.
+`--lang` is the chat language: zh-TW, zh-CN, en, ja, ko or es.
 For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
 Saved dietary memory applies. For this chat add
 `--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or

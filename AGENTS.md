@@ -58,7 +58,7 @@ it is part of actual runtime logic or a contract test.
 What is on `main` reaches users without anyone's approval: `fix` and `perf` the same day, `feat` on Tuesday. Push only work that is ready for users.
 
 - The commit type decides the version, so choose it by what users notice.
-- In the same commit as a change that users notice, add its line to `[Unreleased]` in `CHANGELOG.md` and update all five `Summary (<lang>):` lines there. The tests fail while one is missing.
+- In the same commit as a change that users notice, add its line to `[Unreleased]` in `CHANGELOG.md` and update all six `Summary (<lang>):` lines there. The tests fail while one is missing.
 - Details: [Releasing](docs/development/releasing.md).
 
 ## Multi-AI collaboration: pull before every push

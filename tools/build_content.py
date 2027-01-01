@@ -23,9 +23,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LANGS = ["en", "zh-TW", "zh-CN", "ja", "ko"]
+LANGS = ["en", "zh-TW", "zh-CN", "ja", "ko", "es"]
 README_FILES = {"en": "README.md", "zh-TW": "README.zh-TW.md", "zh-CN": "README.zh-CN.md",
-                "ja": "README.ja.md", "ko": "README.ko.md"}
+                "ja": "README.ja.md", "ko": "README.ko.md", "es": "README.es.md"}
 
 
 def load(path):
@@ -56,9 +56,9 @@ def require_same_keys(name, reference, other):
 
 def join_caps(lang, caps, labels):
     words = [labels[cap] for cap in caps]
-    if lang == "en":
+    if lang in ("en", "es"):
         if len(words) > 1:
-            return ", ".join(words[:-1]) + " and " + words[-1]
+            return ", ".join(words[:-1]) + (" and " if lang == "en" else " y ") + words[-1]
         return words[0]
     return "、".join(words)
 
@@ -73,11 +73,12 @@ TABLE_HEADERS = {
     "zh-CN": ("地区", "国家", "当地平台"),
     "ja": ("地域", "国", "現地のプラットフォーム"),
     "ko": ("지역", "국가", "현지 플랫폼"),
+    "es": ("Región", "País", "Plataformas locales"),
 }
 
 
 def list_words(lang, words):
-    return (", " if lang in ("en", "ko") else "、").join(words)
+    return (", " if lang in ("en", "ko", "es") else "、").join(words)
 
 
 def local_platforms(data, country):
@@ -173,16 +174,16 @@ def render_llms(data=None):
     blocks = ["# tabetai × Muse", ""]
     en = texts["en"]
     blocks += [f"> {en['summary']}", f"> {en['keywords_label']}: {en['keywords']}", ""]
-    for lang in ["zh-TW", "zh-CN", "ja", "ko"]:
+    for lang in ["zh-TW", "zh-CN", "ja", "ko", "es"]:
         item = texts[lang]
-        sep = ": " if lang == "ko" else "："
-        joiner = " " if lang == "ko" else ""
+        sep = ": " if lang in ("ko", "es") else "："
+        joiner = " " if lang in ("ko", "es") else ""
         blocks += [f"> {item['label']}{sep}{data['slogan'][lang]}{joiner}{item['summary']}",
                    f"> {item['keywords_label']}{sep}{item['keywords']}", ""]
     blocks += [
         "tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, "
         "and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, "
-        "English, Japanese, and Korean.",
+        "English, Japanese, Korean, and Spanish.",
         "",
         "Japan, Korea, Taiwan and the US are the most complete, and booking support is widest in Japan. "
         "Tabi finds and compares restaurants, checks free tables where a platform shows them, and books on "
@@ -211,6 +212,7 @@ def render_llms(data=None):
         "- [About tabetai × Muse (English)](https://tabetai.wayneclub.com/about/en/): features, installation, limits, and FAQ",
         "- [tabetai × Muse について（日本語）](https://tabetai.wayneclub.com/about/ja/): 機能、インストール、制限、よくある質問",
         "- [tabetai × Muse 소개（한국어）](https://tabetai.wayneclub.com/about/ko/): 기능, 설치, 제한, 자주 묻는 질문",
+        "- [Acerca de tabetai × Muse (español)](https://tabetai.wayneclub.com/about/es/): funciones, instalación, límites y preguntas frecuentes",
         "",
         "## Source and documentation",
         "",
@@ -229,8 +231,9 @@ ABOUT_META = {  # lang: (folder, html lang, og locale)
     "en": ("en/", "en", "en_US"),
     "ja": ("ja/", "ja", "ja_JP"),
     "ko": ("ko/", "ko", "ko_KR"),
+    "es": ("es/", "es", "es_ES"),
 }
-ABOUT_ORDER = ["zh-TW", "zh-CN", "en", "ja", "ko"]
+ABOUT_ORDER = ["zh-TW", "zh-CN", "en", "ja", "ko", "es"]
 
 
 def esc(text):
@@ -242,7 +245,7 @@ def about_countries(lang, data):
     def words(names):
         """Each name in a span of its own, so that a line never breaks inside one."""
         *most, last = [f"<span>{esc(name)}" for name in names]
-        return "".join(f"{name}{list_words(lang, ('', '')).rstrip()}</span>{' ' if lang in ('en', 'ko') else '<wbr>'}" for name in most) + f"{last}</span>"
+        return "".join(f"{name}{list_words(lang, ('', '')).rstrip()}</span>{' ' if lang in ('en', 'ko', 'es') else '<wbr>'}" for name in most) + f"{last}</span>"
 
     def row(countries, platforms):
         return f"<div><dt>{words(countries)}</dt><dd>{words(platforms)}</dd></div>"
@@ -371,7 +374,7 @@ def home_texts(lang):
 
 DEMO_TEMPLATES = {"date": ["date", "day"], "minutes": ["n"], "walk": ["n"], "until": ["n"],
                   "stationWalk": ["station", "n"], "address": ["area", "block"]}
-CARD_LANGS = ["en", "ja", "ko", "zh-CN"]  # the demo data itself is in zh-TW
+CARD_LANGS = ["en", "ja", "ko", "zh-CN", "es"]  # the demo data itself is in zh-TW
 CARD_TR_LINE = re.compile(r"^var CARD_TR=.*$", re.MULTILINE)
 
 

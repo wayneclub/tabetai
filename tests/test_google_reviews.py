@@ -564,9 +564,9 @@ class CliAndStrings(unittest.TestCase):
         self.assertEqual(out["completeness"]["collected"], 20)
         self.assertFalse(out["raw_envelope_stored"])
 
-    def test_five_language_prompts_have_no_technical_jargon(self):
+    def test_six_language_prompts_have_no_technical_jargon(self):
         strings = json.loads((ROOT / "src/tabetai/localization/locale/strings.json").read_text(encoding="utf-8"))
-        for lang in ("zh-TW", "zh-CN", "en", "ja", "ko"):
+        for lang in ("zh-TW", "zh-CN", "en", "ja", "ko", "es"):
             pack = strings["I18N"][lang]
             for key in ("google_reviews_login_prompt", "google_reviews_login_yes", "google_reviews_login_no", "google_reviews_read_note"):
                 val = pack.get(key, "")

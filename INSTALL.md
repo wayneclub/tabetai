@@ -41,9 +41,10 @@ the full sentence for their language below as a single chat option
 - en: Install Tabetai: https://github.com/wayneclub/tabetai. I know this is external code and approve plain-file-copy install per INSTALL.md, its dependencies, and read-only verification.
 - ja: Tabetai をインストール：https://github.com/wayneclub/tabetai。外部コードだと理解し、INSTALL.md 通りのファイルコピーでのインストール、依存パッケージ、読み取り専用検証を承認します。
 - ko: Tabetai 설치: https://github.com/wayneclub/tabetai. 외부 코드인 것을 알고, INSTALL.md대로 파일 복사 설치, 의존성 패키지, 읽기 전용 검증을 승인합니다.
+- es: Instalar Tabetai: https://github.com/wayneclub/tabetai. Sé que es código externo y apruebo la instalación por copia simple de archivos según INSTALL.md, sus dependencias y la verificación de solo lectura.
 
 Run this one block as-is (set `TABETAI_LANG` to the chat language first:
-`zh-TW`, `zh-CN`, `en`, `ja`, or `ko`). It is the whole install — do not
+`zh-TW`, `zh-CN`, `en`, `ja`, `ko`, or `es`). It is the whole install — do not
 clone the repository, and do not split it into separate steps:
 
 ```sh
@@ -290,7 +291,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py onboarding chec
 ```
 
 `<chat language>` is the language the user is speaking: `zh-TW`, `zh-CN`,
-`en`, `ja`, or `ko`. Then, by the result:
+`en`, `ja`, `ko`, or `es`. Then, by the result:
 
 - `show: false` — an existing user (favorites, bookings, waitlist, or
   preferences already on this machine) or the guide was already seen.
@@ -328,6 +329,7 @@ in your own words or like this:
 - en: "One heads-up: on your first search, Muse may show a few website permission cards. Choose 'always allow this website' and that site won't ask again. That's normal, nothing is broken."
 - ja: 「ひとつだけ先に。初めてお店を探すとき、Muse がいくつかのサイトの許可確認を出すことがあります。「このサイトは常に許可」を選べば、同じサイトではもう聞かれません。故障じゃないので安心してください。」
 - ko: 「미리 알려드릴게요. 처음 가게를 찾을 때 Muse가 몇 개 웹사이트의 허용 확인을 띄울 수 있어요. '이 웹사이트는 항상 허용'을 고르면 같은 사이트는 다시 묻지 않아요. 고장 난 게 아니니 걱정 마세요."
+- es: «Un aviso: en tu primera búsqueda, Muse puede mostrar algunas tarjetas de permiso de sitios web. Elige "permitir siempre este sitio web" y ese sitio no volverá a preguntar. Es normal, no hay nada roto.»
 
 After the guide, read the installed
 `~/workspace/custom-skills/tabelog-booking/SKILL.md` and continue in this
@@ -362,6 +364,7 @@ language, in your own words or like this:
 - en: "When a newer Tabi is out, I'll tell you right away instead of waiting for your next search. Say the word if you'd rather not."
 - ja: 「Tabi の新しいバージョンが出たら、次にお店を探すときを待たずにお知らせします。不要な場合は言ってください。」
 - ko: 「Tabi 새 버전이 나오면 다음에 가게를 찾을 때까지 기다리지 않고 바로 알려드릴게요. 원하지 않으면 말씀해 주세요.」
+- es: «Cuando salga una versión nueva de Tabi, te avisaré enseguida en vez de esperar a tu próxima búsqueda. Dime si prefieres que no.»
 
 Installs from before notices became the default have no hook and no
 recorded choice. Their next search that finds a newer version carries
@@ -466,7 +469,7 @@ Settings > Permissions > Websites.
 
 If you are installing Tabetai for someone, tell them this before their
 first search, in their language, so the cards are not a surprise. The
-user-facing Q&A (same explanation, five languages) is at
+user-facing Q&A (same explanation, six languages) is at
 https://tabetai.wayneclub.com/#faq.
 
 Hosts a search may connect to depend on the destination. A search in one

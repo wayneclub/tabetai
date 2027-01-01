@@ -1,4 +1,4 @@
-"""The homepage demo reads a request typed in any of its five languages."""
+"""The homepage demo reads a request typed in any of its six languages."""
 import json
 from pathlib import Path
 import shutil
@@ -41,34 +41,43 @@ class DemoInputTest(unittest.TestCase):
             "新宿で焼肉、二人、水曜日の夜8時半、予算6000円",
             "신주쿠 야키니쿠, 두 명, 수요일 저녁 8시 반, 예산 6000엔",
             "Shinjuku yakiniku for two, Wednesday 8:30 pm, budget 6000",
+            "Shinjuku barbacoa japonesa para dos, miércoles a las 8 y media de la noche, presupuesto 6000 yenes",
         )})
 
     def test_the_examples_in_the_input_box(self):
         examples = [json.loads((ROOT / f"i18n/site/home-{lang}.json").read_text(encoding="utf-8"))["t"]["placeholder"]
-                    for lang in ("en", "zh-TW", "zh-CN", "ja", "ko")]
+                    for lang in ("en", "zh-TW", "zh-CN", "ja", "ko", "es")]
         self.check({example: ["yakiniku", 2, "+1", None, 0] for example in examples})
 
     def test_people(self):
         self.check({f"ramen {words}": ["ramen", count, None, None, 0] for words, count in {
             "4人": 4, "三位": 3, "两位": 2, "一个人": 1, "ふたり": 2, "三名": 3, "세 명": 3, "네명": 4, "혼자": 1,
-            "three people": 3, "party of 5": 5, "table for 4": 4, "2 guests": 2, "": None}.items()})
+            "three people": 3, "party of 5": 5, "table for 4": 4, "2 guests": 2,
+            "2 personas": 2, "dos personas": 2, "mesa para 4": 4, "para dos": 2, "somos tres": 3,
+            "": None}.items()})
 
     def test_days(self):
         self.check({f"ramen {words}": ["ramen", None, day, None, 0] for words, day in {
             "星期五": "+1", "礼拜天": "+3", "周四": "+7", "金曜": "+1", "日曜日": "+3", "일요일": "+3", "friday": "+1",
             "Tues": "+5", "明晚": "+1", "あした": "+1", "明後日": "+2", "あさって": "+2", "今晩": "+0", "오늘 저녁": "+0",
-            "tomorrow": "+1"}.items()})
+            "tomorrow": "+1", "domingo": "+3", "lunes": "+4", "miércoles": "+6", "miercoles": "+6",
+            "sábado": "+2", "sabado": "+2", "mañana": "+1", "pasado mañana": "+2", "esta noche": "+0",
+            "hoy": "+0"}.items()})
 
     def test_times(self):
         self.check({f"ramen {words}": ["ramen", None, None, clock, 0] for words, clock in {
             "19:00": "19:00", "8:30": "08:30", "晚上8:30": "20:30", "8點": "20:00", "上午11點": "11:00", "12点": "12:00",
             "19時": "19:00", "午後7時15分": "19:15", "오후 7시 30분": "19:30", "7pm": "19:00", "7:15 p.m.": "19:15",
-            "11am": "11:00", "12:30 pm": "12:30", "2時間": None, "2시간": None}.items()})
+            "11am": "11:00", "12:30 pm": "12:30", "2時間": None, "2시간": None,
+            "a las 8 y media": "20:30", "8 y media de la noche": "20:30", "a las 7 de la tarde": "19:00",
+            "a las 11 de la mañana": "11:00", "a las 8 de la mañana": "08:00"}.items()})
 
     def test_budgets(self):
         self.check({f"ramen {words}": ["ramen", None, None, None, yen] for words, yen in {
             "每人5,000": 5000, "人均5000": 5000, "8000日元": 8000, "予算は1万円": 10000, "1.5万円": 15000,
-            "예산 1만엔": 10000, "¥6000": 6000, "budget 6k": 6000, "7000 yen": 7000}.items()})
+            "예산 1만엔": 10000, "¥6000": 6000, "budget 6k": 6000, "7000 yen": 7000,
+            "presupuesto 6000": 6000, "6000 yenes": 6000, "presupuesto 6 mil": 6000, "6 mil yenes": 6000,
+            "5000 por persona": 5000, "por persona 5000": 5000}.items()})
 
     def test_a_weekday_is_not_a_head_count(self):
         self.check({"拉麵 週三人均5000": ["ramen", None, "+6", None, 5000]})

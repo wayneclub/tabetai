@@ -31,7 +31,7 @@ system that returns evidence it can reason over and speak from.
 | Area | Host (Karina) | Engine builder (GPT) |
 | --- | --- | --- |
 | Knowledge content | Authors and reviews: dish variants, ingredients, techniques, regional culture, seasonal/festival facts, sensory attributes | Defines the schema the content must fit |
-| Conversation | Tabi persona, question phrasing, rejection handling, human framing, five languages, cards | Nothing; engine never writes user-facing prose |
+| Conversation | Tabi persona, question phrasing, rejection handling, human framing, six languages, cards | Nothing; engine never writes user-facing prose |
 | Evaluation | Writes cases, blind review, live-store checks | Scoring harness |
 | Engine code | Supplies expected behavior and examples | Schema + validator, retrieval, scoring, preference state, pipeline refactor, tests |
 | Freshness operations | Seasonal update checklist, source verification | TTL / expiry / downgrade logic in code |
@@ -72,7 +72,7 @@ in parallel with search, never serially blocking first paint.
 CLI, JSON in / JSON out, deterministic, offline for knowledge queries:
 
 - `food retrieve` — input: structured intent. Output: ranked knowledge
-  items, each with: id, type, label (five languages where available),
+  items, each with: id, type, label (six languages where available),
   sensory attributes, why-it-fits reasons tied to the intent fields,
   evidence (source, verified date, scope, exceptions, confidence),
   hard-constraint flags, and suggested alternatives if pruned.
@@ -119,7 +119,7 @@ Output rules the host depends on:
   that hour, walk-in only) so the host can acknowledge and redirect.
 - Unknown is a first-class value. Never fabricate temperature, hours,
   prices, dates, or availability to fill a field.
-- Stable IDs and five-language aliases for every entity
+- Stable IDs and six-language aliases for every entity
   (oden = おでん = 關東煮), so retrieval works in the user's language.
 
 ## Knowledge the host needs (content requirements)
@@ -355,7 +355,7 @@ honestly, never a degraded punishment.
 
 | Part | Karina (host) | GPT (engine) |
 |---|---|---|
-| When/how to ask post-visit; casual phrasing, caps, opt-out | ✅ conversation rules in SKILL.md, five languages | — |
+| When/how to ask post-visit; casual phrasing, caps, opt-out | ✅ conversation rules in SKILL.md, six languages | — |
 | Consent ask, decline/revoke handling, profile summary wording | ✅ | — |
 | Feedback signal extraction from chat into typed fields | ✅ host interpretation | schema + storage (`food feedback`) |
 | History fetch (plain HTTP, session-once, parser, pagination) | verify live logged-in page shape, privacy review | ✅ `history` command, rate limits, tests |

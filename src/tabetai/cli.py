@@ -137,7 +137,7 @@ class _Commands:
             provider=registry.resolve(row["provider"],row["url"])
             if not provider.supports("detail"):
                 return {}
-            locale={"zh-TW":"tw","zh-CN":"cn","ja":"ja","ko":"kr"}.get(options.lang,"en")
+            locale={"zh-TW":"tw","zh-CN":"cn","ja":"ja","ko":"kr","es":"es"}.get(options.lang,"en")
             return _selected_menu_detail(row,provider,locale)
         def official(row):
             place=row.get("place") or {}

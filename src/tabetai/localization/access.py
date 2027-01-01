@@ -185,7 +185,7 @@ def render_access(text, lang):
         if lang == "ja":
             route = route.replace("地鐵", "地下鉄").replace("線", "線")
         exit_part = ""
-        if seg["exit"] and lang in ("en", "ko"):
+        if seg["exit"] and lang in ("en", "ko", "es"):
             seg["exit"] = re.sub("(?<=[0-9A-Za-z])[號番]出口$", "出口", seg["exit"])
         if seg["exit"]:
             if seg["exit"].endswith("出口"):

@@ -1,0 +1,104 @@
+{
+  "title": "tabetai × Muse | Asistente con IA para buscar y reservar restaurantes",
+  "keywords": "tabetai, Muse, buscar restaurantes, recomendaciones de restaurantes, reservar restaurante, reserva de mesa, gastronomía, asistente con IA",
+  "description": "Asistente de código abierto para Muse para buscar restaurantes y reservar mesa. Compara valoraciones, mesas libres y precios en Tabelog, OpenTable, TheFork, Catchtable, Google Maps y más, en 27 países y regiones, con vigilancia de lista de espera y reserva donde esté disponible. Funciones, instalación y preguntas frecuentes.",
+  "og_description": "Asistente de código abierto para Muse para buscar restaurantes y reservar mesa. Compara valoraciones, mesas libres y precios en Tabelog, OpenTable, TheFork, Catchtable, Google Maps y más, en 27 países y regiones, con vigilancia de lista de espera y reserva donde esté disponible. Funciones, instalación y preguntas frecuentes.",
+  "nav_about": "Acerca de",
+  "lang_switch": "Idioma",
+  "languages_label": "Idiomas",
+  "theme_label": "Cambiar el tema oscuro",
+  "close_label": "Cerrar",
+  "h1": "Una frase, del antojo a la reserva",
+  "intro": "tabetai (タベタイ) es un asistente de restaurantes para Muse. Di qué quieres y dónde: no necesitas fecha, número de personas ni presupuesto.",
+  "example": "P. ej.: «Recomiéndame un buen asador en Los Ángeles».",
+  "features_h": "Funciones",
+  "features": [
+    {
+      "head": "Resúmenes de reseñas con IA",
+      "body": " Sin recorrer reseña tras reseña: lo bueno, lo malo y los platos imprescindibles, resumidos para ti."
+    },
+    {
+      "head": "Compara mesas y precios entre plataformas",
+      "body": " Disponibilidad, precios, puntos y condiciones de cancelación del mismo restaurante, lado a lado, para que reserves la mejor opción."
+    },
+    {
+      "head": "Vigilancia de lista de espera",
+      "body": " ¿No hay mesa en el lugar que quieres? Tabi vigila si se libera alguna y te avisa enseguida, o reserva por ti si lo autorizas antes."
+    },
+    {
+      "head": "Una frase, de la búsqueda a la reserva",
+      "body": " Solo di qué se te antoja y dónde. Las tarjetas ordenadas muestran fotos, menús, precios y reseñas; la reserva solo se hace después de que la confirmes, con las condiciones de cancelación explicadas antes."
+    },
+    {
+      "head": "Recuerda tus preferencias",
+      "body": " Recuerda tus cocinas favoritas, alergias y alimentos que no te gustan. El orden tiene en cuenta la valoración, el número de reseñas, la relación calidad-precio y la distancia, además de tu gusto."
+    },
+    {
+      "head": "Atento a la temporada, la hora y el clima",
+      "body": " Comida reconfortante en días fríos, lugares que siguen abiertos hasta tarde, ajustado al momento. Los lugares cerrados no se presentan como abiertos."
+    },
+    {
+      "head": "Favoritos, recordatorios y exportación",
+      "body": " Recibe recordatorios de tus lugares guardados y expórtalos como una lista en el mapa para abrirla mientras viajas."
+    },
+    {
+      "head": "Planificación de comidas del viaje",
+      "body": " Planifica todas las comidas de un viaje de una vez, una tarjeta por día, lista para exportar y compartir."
+    },
+    {
+      "head": "Gestión de reservas y recordatorios",
+      "body": " Cambia o cancela en el chat, con recordatorios el día anterior a cada visita y antes de que venzan los puntos V de Tabelog."
+    }
+  ],
+  "countries_h": "Países y plataformas",
+  "countries_intro": "27 países y regiones, cada uno con las plataformas que usa la gente de allí. Tabi encuentra lugares y consulta mesas libres, y luego reserva por ti en las plataformas compatibles una vez que lo confirmes. Solo intervienes para iniciar sesión, pagar o verificar. La reserva es más completa en Japón. La mayoría de los lugares también usa Google Maps, Tripadvisor y OpenTable.",
+  "install_h": "Instalar",
+  "install_intro": "Pega esto a tu Muse:",
+  "install_after": "Luego simplemente pide restaurantes en tu idioma, en la misma conversación.",
+  "faq_h": "Preguntas",
+  "faq": [
+    {
+      "q": "¿Qué es «permitir compartir información con este sitio web»?",
+      "a": "Es la comprobación de seguridad de Muse. Elige «permitir siempre este sitio web» para que cada plataforma solo pregunte una vez. Actualizar Tabi no restablecerá los sitios web que ya permitiste: no hace falta aprobarlos todos de nuevo; solo una plataforma recién añadida pregunta una vez, y «permitir siempre» evita que vuelva a preguntar; denegarlo simplemente omite esa plataforma. Puedes revocarlo en cualquier momento en Ajustes > Permisos > Sitios web."
+    },
+    {
+      "q": "¿Por qué es tan largo el comando de instalación?",
+      "a": "Incluye tu aprobación para que Muse pueda instalarlo enseguida sin volver a preguntar. Solo cópialo, pégalo y envíalo tal cual."
+    },
+    {
+      "q": "¿Puedo usarlo sin hablar japonés?",
+      "a": "Sí. Tabetai admite chino tradicional, chino simplificado, inglés, japonés, coreano y español."
+    },
+    {
+      "q": "¿Necesito una cuenta en la plataforma de reservas?",
+      "a": "Sí, para reservar. Usas tu propia cuenta e inicias sesión tú mismo en la página oficial de esa plataforma."
+    },
+    {
+      "q": "¿Me pedirá mi contraseña o número de tarjeta?",
+      "a": "No. Si un restaurante pide una tarjeta, la introduces en la página de pago oficial de esa plataforma. Nunca envíes contraseñas, códigos de verificación ni datos de tarjeta en el chat."
+    },
+    {
+      "q": "¿Las horas y los precios de las tarjetas son definitivos?",
+      "a": "No, son una primera mirada. Una reserva solo es real una vez confirmada en la página oficial de esa plataforma, y el precio y las reglas de cancelación de allí son los que cuentan."
+    },
+    {
+      "q": "¿Dónde se guardan mis registros de reserva?",
+      "a": "Tus favoritos, tu lista de espera y tu lista local de reservas se quedan en tu propio Muse. Nunca se suben a GitHub ni a ningún lugar público."
+    },
+    {
+      "q": "¿Es Tabetai un servicio oficial de estas plataformas?",
+      "a": "No. Tabetai es un proyecto de código abierto no oficial, sin afiliación ni asociación con ninguna de estas plataformas. Todas las marcas pertenecen a sus respectivos propietarios."
+    },
+    {
+      "q": "¿Qué envía la estadística de instalación y cómo la desactivo?",
+      "a": "Tu primera búsqueda después de instalar envía un informe anónimo (país, tipo de dispositivo, versión, idioma), y actualizar envía uno más. Sin búsquedas ni reservas, y sin dirección IP. Dile a Tabi «desactiva las estadísticas» y no volverá a enviar nada."
+    }
+  ],
+  "footer": {
+    "about": "Acerca de",
+    "faq": "Preguntas frecuentes",
+    "changelog": "Novedades",
+    "privacy": "Privacidad",
+    "support": "Apoyar"
+  }
+}

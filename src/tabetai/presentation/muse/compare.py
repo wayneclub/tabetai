@@ -38,7 +38,7 @@ def _cmp_reason(args, r):
         first = re.split(r"[。；;]", txt)[0].strip()
         if r.get("online_booking") is False:
             for phrase in {_t(args, "no_online_booking"), "不可網路訂位", "不可網絡訂位",
-                           "オンライン予約不可", "No online booking", "온라인 예약 불가"}:
+                           "オンライン予約不可", "No online booking", "온라인 예약 불가", "Sin reserva en línea"}:
                 first = first.replace(phrase, "")
             first = re.sub(r"[，、,・]\s*$", "", re.sub(r"\s*[，、,・]\s*(?=[，、,・]|$)", "", first)).strip(" ，、,・")
         return first
@@ -168,8 +168,8 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
         if matched:
             try_item = matched[0]
     lang = _lang(args)
-    def L(zh, cn, en, ja, ko):
-        return {"zh-TW": zh, "zh-CN": cn, "en": en, "ja": ja, "ko": ko}.get(lang, en)
+    def L(zh, cn, en, ja, ko, es):
+        return {"zh-TW": zh, "zh-CN": cn, "en": en, "ja": ja, "ko": ko, "es": es}.get(lang, en)
     strengths = []
     avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
     known = {k: v for k, v in avgs.items() if v}
@@ -178,11 +178,13 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     if (known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2
             and _median and avgs[pick["rank"]] <= 0.9 * _median):
         strengths.append(L("比較不傷荷包", "花费最省", "the easiest on the wallet",
-                           "お財布に優しい", "지갑 부담이 가장 적음"))
+                           "お財布に優しい", "지갑 부담이 가장 적음",
+                           "el más amable con el bolsillo"))
     walks = {r["rank"]: r["distance_m"] for r in rests if r.get("distance_m")}
     if walks and walks.get(pick["rank"]) == min(walks.values()):
         strengths.append(L("離車站近", "离车站近", "close to the station",
-                           "駅から近い", "역에서 가까움"))
+                           "駅から近い", "역에서 가까움",
+                           "cerca de la estación"))
     honours = sorted(pick.get("honours") or [], key=_honour_rank)
     if honours:
         h = honours[0]
@@ -192,39 +194,48 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
                 h.get("label") or "")
         if name:
             strengths.append(L(f"有{name}坐鎮", f"有{name}坐镇", f"with {name} behind it",
-                               f"{name}の実績あり", f"{name} 수상 경력"))
+                               f"{name}の実績あり", f"{name} 수상 경력",
+                               f"con {name} de respaldo"))
     if (pick.get("view") or {}).get("has_view"):
         strengths.append(L("景觀好", "景观好", "a lovely view",
-                           "眺めが良い", "좋은 전망"))
+                           "眺めが良い", "좋은 전망",
+                           "buena vista"))
     if "Local favourite" in (pick.get("pills") or []):
         strengths.append(L("比較多在地人去", "比较多本地人去", "more of a local crowd",
-                           "地元客が多い", "현지인이 많이 찾음"))
+                           "地元客が多い", "현지인이 많이 찾음",
+                           "más clientela local"))
     if pick.get("online_booking"):
         strengths.append(L("訂位不麻煩", "订位方便", "easy to book",
-                           "予約が楽", "간편한 예약"))
+                           "予約が楽", "간편한 예약",
+                           "fácil de reservar"))
     sep = "、" if lang.startswith(("zh", "ja")) else ", "
     s = sep.join(strengths[:3])
     opening = (L(f"你想找{wish}，我先想到這間。", f"你想找{wish}的话，我会选这家。",
                  f"For {wish}, I'd pick this one. ", f"{wish}なら、私はここを選びます。",
-                 f"{wish}이라면 저는 여기를 고를래요. ") if wish else
+                 f"{wish}이라면 저는 여기를 고를래요. ",
+                 f"Para {wish}, yo elegiría este lugar. ") if wish else
                L("這間我先想到。", "我会选这家。", "I'd pick this one. ",
-                 "私はここを選びます。", "저는 여기를 고를래요. "))
+                 "私はここを選びます。", "저는 여기를 고를래요. ",
+                 "Yo elegiría este lugar. "))
     try_line = (L(f"點一份{try_item}慢慢享用，應該很對胃。", f"去了可以先试{try_item}。",
                   f"Try the {try_item} first.", f"まずは{try_item}をどうぞ。",
-                  f"가면 {try_item}부터 드셔보세요.") if try_item else "")
-    why = L(f"{s}。", f"{s}。", f"Why: {s}.", f"理由：{s}。", f"이유: {s}.") if s else ""
+                  f"가면 {try_item}부터 드셔보세요.",
+                  f"Empieza probando {try_item}.") if try_item else "")
+    why = L(f"{s}。", f"{s}。", f"Why: {s}.", f"理由：{s}。", f"이유: {s}.", f"Motivo: {s}.") if s else ""
     first = rests[0]
     passed, name = "", first.get("name")
     if first["rank"] != pick["rank"] and _shut_then(first):
         passed = L(f"{name}排名更前面，但這個時間沒有營業。", f"{name}排名更靠前，但这个时间没有营业。",
                    f"{name} ranks higher but is not open at this time.",
                    f"{name}のほうが上位ですが、この時間は営業時間外です。",
-                   f"{name} 순위가 더 높지만 이 시간에는 영업하지 않아요.")
+                   f"{name} 순위가 더 높지만 이 시간에는 영업하지 않아요.",
+                   f"{name} está mejor valorado, pero no abre a esta hora.")
     elif first["rank"] != pick["rank"] and first.get("online_booking") is False:
         passed = L(f"{name}排名更前面，但不能網路訂位。", f"{name}排名更靠前，但不能网上订位。",
                    f"{name} ranks higher but takes no online booking.",
                    f"{name}のほうが上位ですが、ネット予約ができません。",
-                   f"{name} 순위가 더 높지만 온라인 예약이 안 돼요.")
+                   f"{name} 순위가 더 높지만 온라인 예약이 안 돼요.",
+                   f"{name} está mejor valorado, pero no acepta reservas en línea.")
     gap = "" if lang.startswith(("zh", "ja")) else " "
     return gap.join(part.strip() for part in (opening, why, passed, try_line) if part)
 
@@ -308,7 +319,7 @@ def _comparison_features(best, r, cp, pill, args):
                    "cp_medium" if cp_score >= 40 else
                    "cp_low" if cp_score >= 20 else "cp_very_low")
         cp_is_caution = cp_score < 40
-        cp_pill = pill(f'{_t(args, "cp")}{" " if _lang(args) in ("en", "ko") else ""}{_t(args, cp_tier)}', "caution" if cp_is_caution else "best" if cp_score >= 60 else "tag", "coin")
+        cp_pill = pill(f'{_t(args, "cp")}{" " if _lang(args) in ("en", "ko", "es") else ""}{_t(args, cp_tier)}', "caution" if cp_is_caution else "best" if cp_score >= 60 else "tag", "coin")
     warn = pill(_no_booking_text(args, r), "warn", "calendar_x") if r.get("online_booking") is False else ""
     cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
     feature = [pill(t, v, ic) for t, w, v, ic in cmp_tags if not w][:1]

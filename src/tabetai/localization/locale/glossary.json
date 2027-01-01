@@ -7,6 +7,7 @@
       "why": "假名詞，小菜費",
       "zh-TW": "小菜費",
       "en": "otoshi appetizer charge",
+      "es": "cargo por aperitivo otoshi",
       "ko": "오토시 요금"
     },
     {
@@ -15,6 +16,7 @@
       "why": "假名詞",
       "zh-TW": "吧台座位",
       "en": "counter seats",
+      "es": "asientos en la barra",
       "ko": "카운터석"
     },
     {
@@ -23,6 +25,7 @@
       "why": "假名詞",
       "zh-TW": "可刷卡",
       "en": "cards accepted",
+      "es": "se aceptan tarjetas",
       "ko": "카드 가능"
     },
     {
@@ -31,6 +34,7 @@
       "why": "假名詞",
       "zh-TW": "取消費",
       "en": "cancellation fee",
+      "es": "gastos de cancelación",
       "ko": "취소 수수료"
     },
     {
@@ -39,6 +43,7 @@
       "why": "假名詞",
       "zh-TW": "服務費",
       "en": "service charge",
+      "es": "cargo por servicio",
       "ko": "서비스 요금"
     },
     {
@@ -47,6 +52,7 @@
       "why": "假名詞",
       "zh-TW": "桌位",
       "en": "table seats",
+      "es": "asientos en mesa",
       "ko": "테이블석"
     },
     {
@@ -55,6 +61,7 @@
       "why": "假名詞，店家規範",
       "zh-TW": "不可帶寵物",
       "en": "no pets",
+      "es": "no se admiten mascotas",
       "ko": "반려동물 불가"
     },
     {
@@ -63,6 +70,7 @@
       "why": "日文漢字両非中文，換錢",
       "zh-TW": "換錢",
       "en": "money exchange",
+      "es": "cambio de dinero",
       "ko": "환전"
     },
     {
@@ -71,6 +79,7 @@
       "why": "日文漢字，不接受訂位",
       "zh-TW": "不可訂位",
       "en": "no reservations",
+      "es": "sin reservas",
       "ko": "예약 불가"
     },
     {
@@ -79,6 +88,7 @@
       "why": "日文漢字",
       "zh-TW": "可訂位",
       "en": "reservations accepted",
+      "es": "se aceptan reservas",
       "ko": "예약 가능"
     },
     {
@@ -87,6 +97,7 @@
       "why": "假名詞，備料中",
       "zh-TW": "備料中",
       "en": "preparing",
+      "es": "preparando",
       "ko": "준비 중"
     },
     {
@@ -95,6 +106,7 @@
       "why": "日文漢字，包廂之意",
       "zh-TW": "包廂",
       "en": "private room",
+      "es": "sala privada",
       "ko": "개인실"
     },
     {
@@ -103,6 +115,7 @@
       "why": "日文漢字",
       "zh-TW": "全店禁菸",
       "en": "fully non-smoking",
+      "es": "todo no fumadores",
       "ko": "전석 금연"
     },
     {
@@ -111,6 +124,7 @@
       "why": "日文漢字",
       "zh-TW": "吸菸",
       "en": "smoking",
+      "es": "fumar",
       "ko": "흡연"
     },
     {
@@ -119,6 +133,7 @@
       "why": "日文漢字営非中文",
       "zh-TW": "營業時間",
       "en": "opening hours",
+      "es": "horario de apertura",
       "ko": "영업시간"
     },
     {
@@ -127,6 +142,7 @@
       "why": "假名詞，攜兒童",
       "zh-TW": "攜兒童同行",
       "en": "with children",
+      "es": "con niños",
       "ko": "어린이 동반"
     },
     {
@@ -135,6 +151,7 @@
       "why": "日文漢字，公休日",
       "zh-TW": "公休日",
       "en": "regular closing day",
+      "es": "día de cierre habitual",
       "ko": "정기 휴무일"
     },
     {
@@ -143,6 +160,7 @@
       "why": "日文漢字，座位費",
       "zh-TW": "席料（座位費）",
       "en": "cover charge",
+      "es": "cargo por asiento",
       "ko": "자리 요금"
     },
     {
@@ -151,6 +169,7 @@
       "why": "假名混寫，等待時間",
       "zh-TW": "等待時間",
       "en": "waiting time",
+      "es": "tiempo de espera",
       "ko": "대기 시간"
     },
     {
@@ -159,6 +178,7 @@
       "why": "日文漢字，號碼牌",
       "zh-TW": "號碼牌",
       "en": "numbered ticket",
+      "es": "ticket numerado",
       "ko": "번호표"
     },
     {
@@ -167,6 +187,7 @@
       "why": "日文漢字満非中文，客滿",
       "zh-TW": "客滿",
       "en": "fully seated",
+      "es": "lleno",
       "ko": "만석"
     },
     {
@@ -175,6 +196,7 @@
       "why": "日文漢字準非中文，準備中",
       "zh-TW": "準備中",
       "en": "preparing / closed for prep",
+      "es": "preparando / cerrado por preparación",
       "ko": "준비 중"
     },
     {
@@ -183,6 +205,7 @@
       "why": "日文漢字，免費之意",
       "zh-TW": "免費",
       "en": "free",
+      "es": "gratis",
       "ko": "무료"
     },
     {
@@ -191,6 +214,7 @@
       "why": "假名詞",
       "zh-TW": "現金付款",
       "en": "cash payment",
+      "es": "pago en efectivo",
       "ko": "현금 결제"
     },
     {
@@ -199,6 +223,7 @@
       "why": "日文漢字煙非中文",
       "zh-TW": "禁菸",
       "en": "non-smoking",
+      "es": "no fumadores",
       "ko": "금연"
     },
     {
@@ -207,6 +232,7 @@
       "why": "日文漢字，有空位",
       "zh-TW": "有空位",
       "en": "seats available",
+      "es": "mesas disponibles",
       "ko": "빈자리"
     },
     {
@@ -215,6 +241,7 @@
       "why": "日文漢字，包場之意",
       "zh-TW": "包場",
       "en": "private hire",
+      "es": "alquiler del local en exclusiva",
       "ko": "대관"
     },
     {
@@ -223,6 +250,7 @@
       "why": "假名混寫，找零",
       "zh-TW": "找零",
       "en": "change (money)",
+      "es": "cambio (dinero)",
       "ko": "거스름돈"
     },
     {
@@ -231,6 +259,7 @@
       "why": "日文漢字，餐券機",
       "zh-TW": "餐券機",
       "en": "meal ticket machine",
+      "es": "máquina de tickets de comida",
       "ko": "식권 자판기"
     },
     {
@@ -239,6 +268,7 @@
       "why": "店家規範",
       "zh-TW": "請勿噴香水",
       "en": "no perfume",
+      "es": "sin perfume",
       "ko": "향수 금지"
     },
     {
@@ -247,6 +277,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蕎麥麵",
       "en": "soba",
+      "es": "soba",
       "ko": "소바"
     },
     {
@@ -255,6 +286,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蕎麥麵",
       "en": "Soba noodles",
+      "es": "Fideos soba",
       "ko": "소바"
     },
     {
@@ -263,6 +295,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "收尾",
       "en": "Finishing dish",
+      "es": "Plato de cierre",
       "ko": "마무리"
     },
     {
@@ -271,6 +304,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "飛魚",
       "en": "Flying fish",
+      "es": "Pez volador",
       "ko": "날치"
     },
     {
@@ -279,6 +313,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "清爽",
       "en": "Light",
+      "es": "Ligero",
       "ko": "담백한"
     },
     {
@@ -287,6 +322,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "烏龍麵",
       "en": "Udon noodles",
+      "es": "Fideos udon",
       "ko": "우동"
     },
     {
@@ -295,6 +331,7 @@
       "why": "假名料理詞",
       "zh-TW": "鰻魚",
       "en": "eel",
+      "es": "anguila",
       "ko": "장어"
     },
     {
@@ -303,6 +340,7 @@
       "why": "假名料理詞",
       "zh-TW": "大阪燒",
       "en": "okonomiyaki",
+      "es": "okonomiyaki",
       "ko": "오코노미야키"
     },
     {
@@ -311,6 +349,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞肉",
       "en": "chicken",
+      "es": "pollo",
       "ko": "닭고기"
     },
     {
@@ -319,6 +358,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞肉天婦羅丼",
       "en": "Chicken tempura bowl",
+      "es": "Bol de tempura de pollo",
       "ko": "닭고기 튀김 덮밥"
     },
     {
@@ -327,6 +367,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "豬排",
       "en": "Cutlet",
+      "es": "Filete empanado",
       "ko": "카츠"
     },
     {
@@ -335,6 +376,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "濃厚油潤",
       "en": "Rich and oily",
+      "es": "Rico y aceitoso",
       "ko": "진하고 기름진"
     },
     {
@@ -343,6 +385,7 @@
       "why": "假名料理詞",
       "zh-TW": "涮涮鍋",
       "en": "shabu-shabu",
+      "es": "shabu-shabu",
       "ko": "샤부샤부"
     },
     {
@@ -351,6 +394,7 @@
       "why": "假名料理詞",
       "zh-TW": "壽喜燒",
       "en": "sukiyaki",
+      "es": "sukiyaki",
       "ko": "스키야키"
     },
     {
@@ -359,6 +403,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蕎麥麵",
       "en": "soba",
+      "es": "soba",
       "ko": "소바"
     },
     {
@@ -367,6 +412,7 @@
       "why": "假名料理詞",
       "zh-TW": "章魚燒",
       "en": "takoyaki",
+      "es": "takoyaki",
       "ko": "타코야키"
     },
     {
@@ -375,6 +421,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "高湯",
       "en": "Dashi stock",
+      "es": "Caldo dashi",
       "ko": "다시 육수"
     },
     {
@@ -383,6 +430,7 @@
       "why": "假名混寫，沾麵湯汁",
       "zh-TW": "沾麵湯汁",
       "en": "dipping broth",
+      "es": "caldo para mojar",
       "ko": "찍어 먹는 국물"
     },
     {
@@ -391,6 +439,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "沾麵",
       "en": "tsukemen",
+      "es": "tsukemen",
       "ko": "츠케멘"
     },
     {
@@ -399,6 +448,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸豬排",
       "en": "Tonkatsu",
+      "es": "Tonkatsu",
       "ko": "돈카츠"
     },
     {
@@ -407,6 +457,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "大蒜",
       "en": "Garlic",
+      "es": "Ajo",
       "ko": "마늘"
     },
     {
@@ -415,6 +466,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蔥",
       "en": "green onion",
+      "es": "cebolleta",
       "ko": "파"
     },
     {
@@ -423,6 +475,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "拌蕎麥麵",
       "en": "mazesoba",
+      "es": "mazesoba",
       "ko": "마제소바"
     },
     {
@@ -431,6 +484,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "拉麵",
       "en": "ramen",
+      "es": "ramen",
       "ko": "라멘"
     },
     {
@@ -439,6 +493,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "拉麵",
       "en": "ramen",
+      "es": "ramen",
       "ko": "라멘"
     },
     {
@@ -447,6 +502,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸蝦",
       "en": "Fried shrimp",
+      "es": "Camarones fritos",
       "ko": "새우튀김"
     },
     {
@@ -455,6 +511,7 @@
       "why": "假名料理詞",
       "zh-TW": "炸豬排丼飯",
       "en": "katsudon pork cutlet rice bowl",
+      "es": "bol de arroz katsudon con chuleta de cerdo",
       "ko": "가츠동"
     },
     {
@@ -463,6 +520,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "咖哩",
       "en": "Curry",
+      "es": "Curry",
       "ko": "카레"
     },
     {
@@ -471,6 +529,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "性價比",
       "en": "value",
+      "es": "relación calidad-precio",
       "ko": "가성비"
     },
     {
@@ -479,6 +538,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "套餐",
       "en": "Course",
+      "es": "Menú",
       "ko": "코스"
     },
     {
@@ -487,6 +547,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "沙拉",
       "en": "Salad",
+      "es": "Ensalada",
       "ko": "샐러드"
     },
     {
@@ -495,6 +556,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "牛排",
       "en": "Steak",
+      "es": "Bistec",
       "ko": "스테이크"
     },
     {
@@ -503,6 +565,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "湯",
       "en": "Soup",
+      "es": "Sopa",
       "ko": "수프"
     },
     {
@@ -511,6 +574,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "套餐",
       "en": "Set meal",
+      "es": "Menú",
       "ko": "세트"
     },
     {
@@ -519,6 +583,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "叉燒",
       "en": "chashu",
+      "es": "chashu",
       "ko": "차슈"
     },
     {
@@ -527,6 +592,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "晚餐",
       "en": "Dinner",
+      "es": "Cena",
       "ko": "저녁"
     },
     {
@@ -535,6 +601,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "甜點",
       "en": "Dessert",
+      "es": "Postre",
       "ko": "디저트"
     },
     {
@@ -543,6 +610,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "飲料",
       "en": "Drink",
+      "es": "Bebida",
       "ko": "음료"
     },
     {
@@ -551,6 +619,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "大蒜",
       "en": "Garlic",
+      "es": "Ajo",
       "ko": "마늘"
     },
     {
@@ -559,6 +628,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蔥",
       "en": "Green onion",
+      "es": "Cebolleta",
       "ko": "파"
     },
     {
@@ -567,6 +637,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "漢堡排",
       "en": "Hamburger steak",
+      "es": "Filete de hamburguesa",
       "ko": "함박스테이크"
     },
     {
@@ -575,6 +646,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸腰內肉豬排",
       "en": "Pork fillet cutlet",
+      "es": "Chuleta de solomillo de cerdo",
       "ko": "안심 돈카츠"
     },
     {
@@ -583,6 +655,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "啤酒",
       "en": "Beer",
+      "es": "Cerveza",
       "ko": "맥주"
     },
     {
@@ -591,6 +664,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "份量十足",
       "en": "Hearty portions",
+      "es": "Raciones abundantes",
       "ko": "푸짐한 양"
     },
     {
@@ -599,6 +673,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "份量十足的",
       "en": "Hearty ",
+      "es": "Abundante ",
       "ko": "푸짐한 "
     },
     {
@@ -607,6 +682,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸肉餅",
       "en": "Minced meat cutlet",
+      "es": "Chuleta de carne picada",
       "ko": "멘치카츠"
     },
     {
@@ -615,6 +691,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "筍乾",
       "en": "menma bamboo",
+      "es": "menma de bambú",
       "ko": "멘마"
     },
     {
@@ -623,6 +700,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "午餐",
       "en": "Lunch",
+      "es": "Almuerzo",
       "ko": "점심"
     },
     {
@@ -631,6 +709,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "拉麵",
       "en": "Ramen",
+      "es": "Ramen",
       "ko": "라멘"
     },
     {
@@ -639,6 +718,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸里脊豬排",
       "en": "Pork loin cutlet",
+      "es": "Chuleta de lomo de cerdo",
       "ko": "등심 돈카츠"
     },
     {
@@ -647,6 +727,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "葡萄酒",
       "en": "Wine",
+      "es": "Vino",
       "ko": "와인"
     },
     {
@@ -655,6 +736,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "餛飩",
       "en": "wonton",
+      "es": "wonton",
       "ko": "완탕"
     },
     {
@@ -663,6 +745,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "排隊",
       "en": "Queue",
+      "es": "Hacer fila",
       "ko": "줄서기"
     },
     {
@@ -671,6 +754,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "普通份",
       "en": "regular portion",
+      "es": "ración normal",
       "ko": "보통"
     },
     {
@@ -679,6 +763,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中份",
       "en": "Medium portion",
+      "es": "Ración mediana",
       "ko": "중간 사이즈"
     },
     {
@@ -687,6 +772,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中份",
       "en": "medium",
+      "es": "mediana",
       "ko": "중간"
     },
     {
@@ -695,6 +781,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中華拉麵",
       "en": "Chuka soba ramen",
+      "es": "Ramen chuka soba",
       "ko": "중화 소바 라멘"
     },
     {
@@ -703,6 +790,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中華拉麵",
       "en": "Chuka soba ramen",
+      "es": "Ramen chuka soba",
       "ko": "중화 소바 라멘"
     },
     {
@@ -711,6 +799,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中華拉麵",
       "en": "Chinese-style ramen",
+      "es": "Ramen al estilo chino",
       "ko": "중화 라멘"
     },
     {
@@ -719,6 +808,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "中華拉麵",
       "en": "Chuka soba ramen",
+      "es": "Ramen chuka soba",
       "ko": "중화 소바 라멘"
     },
     {
@@ -727,6 +817,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "丼飯",
       "en": "rice bowl",
+      "es": "bol de arroz",
       "ko": "덮밥"
     },
     {
@@ -735,6 +826,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "丼飯",
       "en": "Rice bowl",
+      "es": "Bol de arroz",
       "ko": "덮밥"
     },
     {
@@ -743,6 +835,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "丼飯",
       "en": "Rice bowl",
+      "es": "Bol de arroz",
       "ko": "덮밥"
     },
     {
@@ -751,6 +844,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "預約",
       "en": "Reservation",
+      "es": "Reserva",
       "ko": "예약"
     },
     {
@@ -759,6 +853,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "全部配料",
       "en": "All toppings",
+      "es": "Todos los extras",
       "ko": "전부 토핑"
     },
     {
@@ -767,6 +862,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "全部配料",
       "en": "All toppings",
+      "es": "Todos los extras",
       "ko": "전부 토핑"
     },
     {
@@ -775,6 +871,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "配料",
       "en": "Toppings",
+      "es": "Extras",
       "ko": "토핑"
     },
     {
@@ -783,6 +880,7 @@
       "why": "假名料理詞，中華指中華拉麵風",
       "zh-TW": "中華涼麵",
       "en": "cold Chinese-style noodles",
+      "es": "fideos fríos al estilo chino",
       "ko": "냉중화면"
     },
     {
@@ -791,6 +889,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "高湯",
       "en": "dashi broth",
+      "es": "caldo dashi",
       "ko": "육수"
     },
     {
@@ -799,6 +898,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "生魚片",
       "en": "Sashimi",
+      "es": "Sashimi",
       "ko": "사시미"
     },
     {
@@ -807,6 +907,7 @@
       "why": "日文漢字卵應作蛋",
       "zh-TW": "半熟蛋",
       "en": "soft-boiled egg",
+      "es": "huevo pasado por agua",
       "ko": "반숙 달걀"
     },
     {
@@ -815,6 +916,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "單品",
       "en": "A la carte",
+      "es": "A la carta",
       "ko": "단품"
     },
     {
@@ -823,6 +925,7 @@
       "why": "假名混寫，生蛋拌飯",
       "zh-TW": "生蛋拌飯",
       "en": "raw egg over rice",
+      "es": "huevo crudo sobre arroz",
       "ko": "달걀밥"
     },
     {
@@ -831,6 +934,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "厚切",
       "en": "Thick-cut",
+      "es": "Corte grueso",
       "ko": "두툼한"
     },
     {
@@ -839,6 +943,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "叉燒",
       "en": "Chashu pork",
+      "es": "Cerdo chashu",
       "ko": "차슈"
     },
     {
@@ -847,6 +952,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "叉燒丼飯",
       "en": "Chashu rice bowl",
+      "es": "Bol de arroz con chashu",
       "ko": "차슈 덮밥"
     },
     {
@@ -855,6 +961,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "溏心蛋",
       "en": "Seasoned egg",
+      "es": "Huevo sazonado",
       "ko": "맛계란"
     },
     {
@@ -863,6 +970,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "味噌湯",
       "en": "miso soup",
+      "es": "sopa de miso",
       "ko": "된장국"
     },
     {
@@ -871,6 +979,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "溏心蛋",
       "en": "seasoned egg",
+      "es": "huevo sazonado",
       "ko": "맛계란"
     },
     {
@@ -879,6 +988,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "拌麵加麵",
       "en": "seasoned noodle refill",
+      "es": "recarga de fideos sazonados",
       "ko": "양념 면 추가"
     },
     {
@@ -887,6 +997,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "唐揚炸雞",
       "en": "karaage fried chicken",
+      "es": "pollo frito karaage",
       "ko": "가라아게"
     },
     {
@@ -895,6 +1006,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "地雞",
       "en": "Free-range chicken",
+      "es": "Pollo de corral",
       "ko": "토종닭"
     },
     {
@@ -903,6 +1015,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "鹽味",
       "en": "salt",
+      "es": "sal",
       "ko": "소금"
     },
     {
@@ -911,6 +1024,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "鹽味拉麵",
       "en": "Salt ramen",
+      "es": "Ramen de sal",
       "ko": "소금 라멘"
     },
     {
@@ -919,6 +1033,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "鹽味",
       "en": "Salt flavor",
+      "es": "Sabor a sal",
       "ko": "소금맛"
     },
     {
@@ -927,6 +1042,7 @@
       "why": "假名詞，售完之意",
       "zh-TW": "售完",
       "en": "sold out",
+      "es": "agotado",
       "ko": "품절"
     },
     {
@@ -935,6 +1051,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "大份",
       "en": "Large portion",
+      "es": "Ración grande",
       "ko": "곱빼기"
     },
     {
@@ -943,6 +1060,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "大份",
       "en": "large",
+      "es": "grande",
       "ko": "곱빼기"
     },
     {
@@ -951,6 +1069,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "天婦羅",
       "en": "Tempura",
+      "es": "Tempura",
       "ko": "튀김"
     },
     {
@@ -959,6 +1078,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "天婦羅丼",
       "en": "Tempura bowl",
+      "es": "Bol de tempura",
       "ko": "텐동"
     },
     {
@@ -967,6 +1087,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "定食",
       "en": "Set meal",
+      "es": "Menú",
       "ko": "정식"
     },
     {
@@ -975,6 +1096,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "壽司",
       "en": "Sushi",
+      "es": "Sushi",
       "ko": "스시"
     },
     {
@@ -983,6 +1105,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小份",
       "en": "Small portion",
+      "es": "Ración pequeña",
       "ko": "작은 사이즈"
     },
     {
@@ -991,6 +1114,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小份",
       "en": "small",
+      "es": "pequeña",
       "ko": "작은"
     },
     {
@@ -999,6 +1123,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "店內",
       "en": "Inside the restaurant",
+      "es": "Dentro del restaurante",
       "ko": "매장 내"
     },
     {
@@ -1007,6 +1132,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "擔擔麵",
       "en": "tantanmen",
+      "es": "tantanmen",
       "ko": "탄탄멘"
     },
     {
@@ -1015,6 +1141,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "服務",
       "en": "Service",
+      "es": "Servicio",
       "ko": "접객"
     },
     {
@@ -1023,6 +1150,7 @@
       "why": "假名料理詞",
       "zh-TW": "握壽司",
       "en": "nigiri sushi",
+      "es": "sushi nigiri",
       "ko": "니기리 스시"
     },
     {
@@ -1031,6 +1159,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "擔擔麵",
       "en": "Dan dan noodles",
+      "es": "Fideos dan dan",
       "ko": "탄탄면"
     },
     {
@@ -1039,6 +1168,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "鮮味",
       "en": "umami",
+      "es": "umami",
       "ko": "감칠맛"
     },
     {
@@ -1047,6 +1177,7 @@
       "why": "日文漢字，當季之意",
       "zh-TW": "當季",
       "en": "seasonal",
+      "es": "de temporada",
       "ko": "제철"
     },
     {
@@ -1055,6 +1186,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "加麵",
       "en": "extra noodles",
+      "es": "fideos extra",
       "ko": "면 추가"
     },
     {
@@ -1063,6 +1195,7 @@
       "why": "假名詞",
       "zh-TW": "免費加麵",
       "en": "free extra noodles",
+      "es": "fideos extra gratis",
       "ko": "면 추가 무료"
     },
     {
@@ -1071,6 +1204,7 @@
       "why": "替え玉的漢字簡寫，加麵之意",
       "zh-TW": "加麵",
       "en": "extra noodles",
+      "es": "fideos extra",
       "ko": "면 추가"
     },
     {
@@ -1079,6 +1213,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞",
       "en": "Hinai chicken",
+      "es": "Pollo Hinai",
       "ko": "히나이 토종닭"
     },
     {
@@ -1087,6 +1222,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞",
       "en": "Hinai chicken",
+      "es": "Pollo Hinai",
       "ko": "히나이 닭"
     },
     {
@@ -1095,6 +1231,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞蕎麥麵（中份）",
       "en": "Hinai chicken soba (medium)",
+      "es": "Pollo Hinai con soba (mediano)",
       "ko": "히나이 닭 소바 (중)"
     },
     {
@@ -1103,6 +1240,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞",
       "en": "Hinai chicken",
+      "es": "Pollo Hinai",
       "ko": "히나이 닭"
     },
     {
@@ -1111,6 +1249,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞蕎麥麵",
       "en": "Hinai chicken soba",
+      "es": "Pollo Hinai con soba",
       "ko": "히나이 닭 소바"
     },
     {
@@ -1119,6 +1258,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "比內地雞",
       "en": "Hinai chicken",
+      "es": "Pollo Hinai",
       "ko": "히나이 토종닭"
     },
     {
@@ -1127,6 +1267,7 @@
       "why": "單字汁在日文多指湯/湯汁，勿直接留中文汁當湯",
       "zh-TW": "湯汁",
       "en": "broth / sauce",
+      "es": "caldo / salsa",
       "ko": "국물"
     },
     {
@@ -1135,6 +1276,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "油拌麵",
       "en": "abura soba",
+      "es": "abura soba",
       "ko": "아부라소바"
     },
     {
@@ -1143,6 +1285,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蝦",
       "en": "Shrimp",
+      "es": "Camarón",
       "ko": "새우"
     },
     {
@@ -1151,6 +1294,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "炸蝦",
       "en": "Fried shrimp",
+      "es": "Camarones fritos",
       "ko": "새우튀김"
     },
     {
@@ -1159,6 +1303,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "海苔",
       "en": "Seaweed",
+      "es": "Algas",
       "ko": "김"
     },
     {
@@ -1167,6 +1312,7 @@
       "why": "日文漢字卵應作蛋",
       "zh-TW": "溫泉蛋",
       "en": "onsen egg",
+      "es": "huevo onsen",
       "ko": "온천 달걀"
     },
     {
@@ -1175,6 +1321,7 @@
       "why": "假名詞，濃度",
       "zh-TW": "濃度",
       "en": "richness",
+      "es": "intensidad",
       "ko": "진하기"
     },
     {
@@ -1183,6 +1330,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "濃郁",
       "en": "rich",
+      "es": "rico",
       "ko": "진한"
     },
     {
@@ -1191,6 +1339,7 @@
       "why": "假名料理詞",
       "zh-TW": "炙燒",
       "en": "seared",
+      "es": "sellado",
       "ko": "아부리"
     },
     {
@@ -1199,6 +1348,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "燒",
       "en": "Grilled",
+      "es": "A la parrilla",
       "ko": "구이"
     },
     {
@@ -1207,6 +1357,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "燒",
       "en": "Grilled",
+      "es": "A la parrilla",
       "ko": "구이"
     },
     {
@@ -1215,6 +1366,7 @@
       "why": "日文漢字焼非中文",
       "zh-TW": "烤雞肉串",
       "en": "yakitori",
+      "es": "yakitori",
       "ko": "야키토리"
     },
     {
@@ -1223,6 +1375,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "燒肉",
       "en": "Yakiniku",
+      "es": "Yakiniku",
       "ko": "야키니쿠"
     },
     {
@@ -1231,6 +1384,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "串燒雞肉",
       "en": "Grilled chicken skewers",
+      "es": "Brochetas de pollo a la parrilla",
       "ko": "닭꼬치구이"
     },
     {
@@ -1239,6 +1393,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾",
       "en": "dried sardine",
+      "es": "sardina seca",
       "ko": "멸치"
     },
     {
@@ -1247,6 +1402,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾蕎麥麵",
       "en": "Dried sardine soba",
+      "es": "Soba de sardina seca",
       "ko": "멸치 소바"
     },
     {
@@ -1255,6 +1411,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾",
       "en": "dried sardine",
+      "es": "sardina seca",
       "ko": "멸치"
     },
     {
@@ -1263,6 +1420,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾蕎麥麵",
       "en": "Dried sardine soba",
+      "es": "Soba de sardina seca",
       "ko": "멸치 소바"
     },
     {
@@ -1271,6 +1429,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾蕎麥麵",
       "en": "Dried sardine soba",
+      "es": "Soba de sardina seca",
       "ko": "멸치 소바"
     },
     {
@@ -1279,6 +1438,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾蕎麥麵",
       "en": "Dried sardine soba",
+      "es": "Soba de sardina seca",
       "ko": "멸치 소바"
     },
     {
@@ -1287,6 +1447,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾湯底",
       "en": "Dried sardine broth",
+      "es": "Caldo de sardina seca",
       "ko": "멸치 육수"
     },
     {
@@ -1295,6 +1456,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "小魚乾湯頭",
       "en": "Dried sardine broth",
+      "es": "Caldo de sardina seca",
       "ko": "멸치 육수"
     },
     {
@@ -1303,6 +1465,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "牛舌",
       "en": "Beef tongue",
+      "es": "Lengua de ternera",
       "ko": "우설"
     },
     {
@@ -1311,6 +1474,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "牛肉",
       "en": "beef",
+      "es": "ternera",
       "ja": "牛肉",
       "ko": "소고기",
       "key": "beef"
@@ -1321,6 +1485,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "特製",
       "en": "Special",
+      "es": "Especial",
       "ko": "특제"
     },
     {
@@ -1329,6 +1494,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "特選",
       "en": "Premium",
+      "es": "Premium",
       "ko": "특선"
     },
     {
@@ -1337,6 +1503,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "只收現金",
       "en": "cash only",
+      "es": "solo efectivo",
       "ko": "현금만"
     },
     {
@@ -1345,6 +1512,7 @@
       "why": "日文漢字卵應作蛋",
       "zh-TW": "生蛋",
       "en": "raw egg",
+      "es": "huevo crudo",
       "ko": "생달걀"
     },
     {
@@ -1353,6 +1521,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "薑",
       "en": "Ginger",
+      "es": "Jengibre",
       "ko": "생강"
     },
     {
@@ -1361,6 +1530,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "薑燒",
       "en": "Ginger pork",
+      "es": "Cerdo al jengibre",
       "ko": "생강 돼지고기볶음"
     },
     {
@@ -1369,6 +1539,7 @@
       "why": "假名詞，份量之意",
       "zh-TW": "份量",
       "en": "portion size",
+      "es": "tamaño de la ración",
       "ko": "양"
     },
     {
@@ -1377,6 +1548,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "擺盤",
       "en": "Plating",
+      "es": "Emplatado",
       "ko": "플레이팅"
     },
     {
@@ -1385,6 +1557,7 @@
       "why": "依 context 為肉汁或肉湯",
       "zh-TW": "肉汁",
       "en": "meat juices",
+      "es": "jugos de la carne",
       "ko": "육즙"
     },
     {
@@ -1393,6 +1566,7 @@
       "why": "日文漢字非中文",
       "zh-TW": "背脂（豬背油）",
       "en": "pork back fat",
+      "es": "grasa de lomo de cerdo",
       "ko": "돼지 등지방"
     },
     {
@@ -1401,6 +1575,7 @@
       "why": "假名混寫，油脂量",
       "zh-TW": "油脂量",
       "en": "fat amount",
+      "es": "cantidad de grasa",
       "ko": "지방량"
     },
     {
@@ -1409,6 +1584,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "自製",
       "en": "house-made",
+      "es": "casero",
       "ko": "수제"
     },
     {
@@ -1417,6 +1593,7 @@
       "why": "日文漢字製非中文用法",
       "zh-TW": "自製麵條",
       "en": "house-made noodles",
+      "es": "fideos caseros",
       "ko": "자가제면"
     },
     {
@@ -1425,6 +1602,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "茶泡飯",
       "en": "Tea rice",
+      "es": "Arroz con té",
       "ko": "오차즈케"
     },
     {
@@ -1433,6 +1611,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "丼飯",
       "en": "Rice bowl",
+      "es": "Bol de arroz",
       "ko": "덮밥"
     },
     {
@@ -1441,6 +1620,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蕎麥麵",
       "en": "soba",
+      "es": "soba",
       "ko": "소바"
     },
     {
@@ -1449,6 +1629,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蕎麥麵（中份）",
       "en": "soba (medium)",
+      "es": "soba (mediano)",
       "ko": "소바 (중)"
     },
     {
@@ -1457,6 +1638,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "排隊",
       "en": "queue",
+      "es": "fila",
       "ko": "줄"
     },
     {
@@ -1465,6 +1647,7 @@
       "why": "丼為日文漢字",
       "zh-TW": "親子丼飯",
       "en": "oyakodon chicken-egg rice bowl",
+      "es": "bol de arroz oyakodon de pollo y huevo",
       "ko": "오야코동"
     },
     {
@@ -1473,6 +1656,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "豬排",
       "en": "Pork cutlet",
+      "es": "Chuleta de cerdo",
       "ko": "돈카츠"
     },
     {
@@ -1481,6 +1665,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "豬肉味噌湯",
       "en": "pork miso soup",
+      "es": "sopa de miso con cerdo",
       "ko": "돼지고기 된장국"
     },
     {
@@ -1489,6 +1674,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "豬肉",
       "en": "pork",
+      "es": "cerdo",
       "ja": "豚肉",
       "ko": "돼지고기",
       "key": "pork"
@@ -1499,6 +1685,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "豬骨",
       "en": "tonkotsu",
+      "es": "tonkotsu",
       "ko": "돈코츠"
     },
     {
@@ -1507,6 +1694,7 @@
       "why": "日文漢字豚非中文",
       "zh-TW": "豬骨拉麵",
       "en": "tonkotsu ramen",
+      "es": "ramen tonkotsu",
       "ko": "돈코츠 라멘"
     },
     {
@@ -1515,6 +1703,7 @@
       "why": "壽司種類，勿直譯軍事",
       "zh-TW": "軍艦壽司",
       "en": "gunkan sushi",
+      "es": "sushi gunkan",
       "ko": "군함 스시"
     },
     {
@@ -1523,6 +1712,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "辣",
       "en": "Spicy",
+      "es": "Picante",
       "ko": "매운"
     },
     {
@@ -1531,6 +1721,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "辣",
       "en": "Spicy",
+      "es": "Picante",
       "ko": "매운"
     },
     {
@@ -1539,6 +1730,7 @@
       "why": "假名詞，辣度",
       "zh-TW": "辣度",
       "en": "spiciness",
+      "es": "nivel de picante",
       "ko": "맵기"
     },
     {
@@ -1547,6 +1739,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "辣味噌",
       "en": "Spicy miso",
+      "es": "Miso picante",
       "ko": "매운 미소"
     },
     {
@@ -1555,6 +1748,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "醬油",
       "en": "soy sauce",
+      "es": "salsa de soja",
       "ko": "간장"
     },
     {
@@ -1563,6 +1757,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "蔬菜",
       "en": "Vegetables",
+      "es": "Verduras",
       "ko": "야채"
     },
     {
@@ -1571,6 +1766,7 @@
       "why": "日文漢字，期間/數量限定",
       "zh-TW": "限定",
       "en": "limited",
+      "es": "limitado",
       "ko": "한정"
     },
     {
@@ -1579,6 +1775,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "氛圍",
       "en": "atmosphere",
+      "es": "ambiente",
       "ko": "분위기"
     },
     {
@@ -1587,6 +1784,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "餛飩",
       "en": "Wontons",
+      "es": "Wontons",
       "ko": "완탕"
     },
     {
@@ -1595,6 +1793,7 @@
       "why": "食物吃到飽；與飲み放題（喝到飽）、食べ飲み放題（吃喝到飽）區分，裸「放題」不可直接譯吃到飽",
       "zh-TW": "吃到飽",
       "en": "All-you-can-eat",
+      "es": "Todo lo que puedas comer",
       "ko": "무한리필"
     },
     {
@@ -1603,6 +1802,7 @@
       "why": "日文漢字，餐券機購票",
       "zh-TW": "餐券",
       "en": "meal ticket",
+      "es": "ticket de comida",
       "ko": "식권"
     },
     {
@@ -1611,6 +1811,7 @@
       "why": "飲料喝到飽，不是食物吃到飽；與食べ放題區分，不可混譯",
       "zh-TW": "喝到飽",
       "en": "All-you-can-drink",
+      "es": "Barra libre",
       "ko": "무제한 음료"
     },
     {
@@ -1619,6 +1820,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "餃子",
       "en": "gyoza",
+      "es": "gyoza",
       "ko": "교자"
     },
     {
@@ -1627,6 +1829,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "魚介海鮮",
       "en": "Seafood",
+      "es": "Marisco",
       "ko": "해산물"
     },
     {
@@ -1635,6 +1838,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "鰹魚",
       "en": "Bonito",
+      "es": "Bonito",
       "ko": "가다랑어"
     },
     {
@@ -1643,6 +1847,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞",
       "en": "chicken",
+      "es": "pollo",
       "ko": "닭"
     },
     {
@@ -1651,6 +1856,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞湯蕎麥麵",
       "en": "Chicken soba",
+      "es": "Soba de pollo",
       "ko": "닭 소바"
     },
     {
@@ -1659,6 +1865,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞白湯",
       "en": "chicken paitan",
+      "es": "paitan de pollo",
       "ko": "닭 백탕"
     },
     {
@@ -1667,6 +1874,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "雞肉",
       "en": "chicken",
+      "es": "pollo",
       "ja": "鶏肉",
       "ko": "닭고기",
       "key": "chicken"
@@ -1677,6 +1885,7 @@
       "why": "日文漢字/假名料理詞非中文，機器翻譯常半譯或留原文",
       "zh-TW": "麵",
       "en": "noodles",
+      "es": "fideos",
       "ko": "면"
     },
     {
@@ -1685,6 +1894,7 @@
       "why": "假名混寫，麵條硬度",
       "zh-TW": "麵條硬度",
       "en": "noodle firmness",
+      "es": "firmeza de los fideos",
       "ko": "면의 단단함"
     },
     {
@@ -1693,6 +1903,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "牛肉",
       "en": "beef",
+      "es": "ternera",
       "ja": "牛肉",
       "ko": "소고기",
       "key": "beef"
@@ -1703,6 +1914,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "豬肉",
       "en": "pork",
+      "es": "cerdo",
       "ja": "豚肉",
       "ko": "돼지고기",
       "key": "pork"
@@ -1713,6 +1925,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "雞肉",
       "en": "chicken",
+      "es": "pollo",
       "ja": "鶏肉",
       "ko": "닭고기",
       "key": "chicken"
@@ -1723,6 +1936,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "蕎麥",
       "en": "buckwheat",
+      "es": "trigo sarraceno",
       "ja": "そば",
       "ko": "메밀",
       "key": "buckwheat"
@@ -1733,6 +1947,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "海鮮",
       "en": "seafood",
+      "es": "marisco",
       "ja": "魚介類",
       "ko": "해산물",
       "key": "seafood"
@@ -1743,6 +1958,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "甲殼類",
       "en": "crustaceans",
+      "es": "crustáceos",
       "ja": "甲殻類",
       "ko": "갑각류",
       "key": "crustacean"
@@ -1753,6 +1969,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "蝦",
       "en": "shrimp",
+      "es": "camarón",
       "ja": "えび",
       "ko": "새우",
       "key": "shrimp"
@@ -1763,6 +1980,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "蟹",
       "en": "crab",
+      "es": "cangrejo",
       "ja": "かに",
       "ko": "게",
       "key": "crab"
@@ -1773,6 +1991,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "芝麻",
       "en": "sesame",
+      "es": "sésamo",
       "ja": "ごま",
       "ko": "참깨",
       "key": "sesame"
@@ -1783,6 +2002,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "堅果",
       "en": "nuts",
+      "es": "frutos secos",
       "ja": "ナッツ",
       "ko": "견과류",
       "key": "nuts"
@@ -1793,6 +2013,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "牛奶",
       "en": "milk",
+      "es": "leche",
       "ja": "乳",
       "ko": "우유",
       "key": "milk"
@@ -1803,6 +2024,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "蛋",
       "en": "egg",
+      "es": "huevo",
       "ja": "卵",
       "ko": "계란",
       "key": "egg"
@@ -1813,6 +2035,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "大豆",
       "en": "soy",
+      "es": "soja",
       "ja": "大豆",
       "ko": "대두",
       "key": "soy"
@@ -1823,6 +2046,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "小麥",
       "en": "wheat",
+      "es": "trigo",
       "ja": "小麦",
       "ko": "밀",
       "key": "wheat"
@@ -1833,6 +2057,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "羊肉",
       "en": "lamb",
+      "es": "cordero",
       "ja": "羊肉",
       "ko": "양고기",
       "key": "lamb"
@@ -1843,6 +2068,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "花生",
       "en": "peanut",
+      "es": "cacahuete",
       "ja": "落花生",
       "ko": "땅콩",
       "key": "peanut"
@@ -1853,6 +2079,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "貝類",
       "en": "shellfish",
+      "es": "moluscos",
       "ja": "貝類",
       "ko": "조개류",
       "key": "shellfish"
@@ -1863,6 +2090,7 @@
       "why": "過敏/忌口食材標籤，四語固定譯法",
       "zh-TW": "魚",
       "en": "fish",
+      "es": "pescado",
       "ja": "魚",
       "ko": "생선",
       "key": "fish"
@@ -1873,6 +2101,7 @@
       "why": "摘要 pill：食物吃到飽（食べ放題），不可只寫放題",
       "zh-TW": "吃到飽",
       "en": "All-you-can-eat",
+      "es": "Todo lo que puedas comer",
       "ja": "食べ放題",
       "ko": "무한리필",
       "key": "All-you-can-eat"
@@ -1883,6 +2112,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "店內明亮",
       "en": "Bright interior",
+      "es": "Interior luminoso",
       "ja": "店内が明るい",
       "ko": "밝은 실내",
       "key": "Bright interior"
@@ -1893,6 +2123,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "環境乾淨",
       "en": "Clean",
+      "es": "Limpio",
       "ja": "清潔",
       "ko": "깨끗함",
       "key": "Clean"
@@ -1903,6 +2134,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "吧台",
       "en": "Counter",
+      "es": "Barra",
       "ja": "カウンター",
       "ko": "카운터",
       "key": "Counter"
@@ -1913,6 +2145,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "尖峰擁擠",
       "en": "Crowded at peak",
+      "es": "Lleno en hora punta",
       "ja": "ピーク時は混雑",
       "ko": "피크 시간 혼잡",
       "key": "Crowded at peak"
@@ -1923,6 +2156,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "美味",
       "en": "Delicious",
+      "es": "Delicioso",
       "ja": "美味しい",
       "ko": "맛있음",
       "key": "Delicious"
@@ -1933,6 +2167,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "服務快速",
       "en": "Fast service",
+      "es": "Servicio rápido",
       "ja": "提供が早い",
       "ko": "빠른 서비스",
       "key": "Fast service"
@@ -1943,6 +2178,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "食材新鮮",
       "en": "Fresh ingredients",
+      "es": "Ingredientes frescos",
       "ja": "食材が新鮮",
       "ko": "신선한 재료",
       "key": "Fresh ingredients"
@@ -1953,6 +2189,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "服務親切",
       "en": "Friendly service",
+      "es": "Servicio amable",
       "ja": "接客が丁寧",
       "ko": "친절한 서비스",
       "key": "Friendly service"
@@ -1963,6 +2200,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "份量足",
       "en": "Generous portions",
+      "es": "Raciones generosas",
       "ja": "ボリューム満点",
       "ko": "양 많음",
       "key": "Generous portions"
@@ -1973,6 +2211,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "適合慶祝",
       "en": "Good for celebrations",
+      "es": "Bueno para celebraciones",
       "ja": "記念日向き",
       "ko": "기념일 추천",
       "key": "Good for celebrations"
@@ -1983,6 +2222,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "適合約會",
       "en": "Good for dates",
+      "es": "Bueno para citas",
       "ja": "デート向き",
       "ko": "데이트 추천",
       "key": "Good for dates"
@@ -1993,6 +2233,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "適合聚餐",
       "en": "Good for groups",
+      "es": "Bueno para grupos",
       "ja": "会食向き",
       "ko": "모임 추천",
       "key": "Good for groups"
@@ -2003,6 +2244,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "性價比高",
       "en": "Good value",
+      "es": "Buena relación calidad-precio",
       "ja": "コスパ良し",
       "ko": "가성비 좋음",
       "key": "Good value"
@@ -2013,6 +2255,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "氛圍好",
       "en": "Great vibe",
+      "es": "Buen ambiente",
       "ja": "雰囲気が良い",
       "ko": "분위기 좋음",
       "key": "Great vibe"
@@ -2023,6 +2266,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "親子",
       "en": "Kid-friendly",
+      "es": "Apto para niños",
       "ja": "子連れ可",
       "ko": "아이 동반",
       "key": "Kid-friendly"
@@ -2033,6 +2277,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "氣氛熱鬧",
       "en": "Lively vibe",
+      "es": "Ambiente animado",
       "ja": "にぎやか",
       "ko": "활기찬 분위기",
       "key": "Lively vibe"
@@ -2043,6 +2288,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "觀光客多",
       "en": "Many tourists",
+      "es": "Muchos turistas",
       "ja": "観光客多め",
       "ko": "관광객 많음",
       "key": "Many tourists"
@@ -2053,6 +2299,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "禁菸",
       "en": "Non-smoking",
+      "es": "No fumadores",
       "ja": "禁煙",
       "ko": "금연",
       "key": "Non-smoking"
@@ -2063,6 +2310,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "價格偏高",
       "en": "Pricey",
+      "es": "Caro",
       "ja": "価格高め",
       "ko": "가격 높음",
       "key": "Pricey"
@@ -2073,6 +2321,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "包廂",
       "en": "Private room",
+      "es": "Sala privada",
       "ja": "個室",
       "ko": "룸",
       "key": "Private room"
@@ -2083,6 +2332,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "食材講究",
       "en": "Quality ingredients",
+      "es": "Ingredientes de calidad",
       "ja": "食材にこだわり",
       "ko": "엄선 재료",
       "key": "Quality ingredients"
@@ -2093,6 +2343,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "安靜",
       "en": "Quiet",
+      "es": "Tranquilo",
       "ja": "静か",
       "ko": "조용함",
       "key": "Quiet"
@@ -2103,6 +2354,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "寧靜",
       "en": "Quiet vibe",
+      "es": "Ambiente tranquilo",
       "ja": "静かな雰囲気",
       "ko": "조용한 분위기",
       "key": "Quiet vibe"
@@ -2113,6 +2365,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "回訪推薦",
       "en": "Repeat visitors",
+      "es": "Clientes que repiten",
       "ja": "リピーター多し",
       "ko": "재방문 추천",
       "key": "Repeat visitors"
@@ -2123,6 +2376,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "服務待加強",
       "en": "Service could improve",
+      "es": "El servicio podría mejorar",
       "ja": "接客に課題",
       "ko": "서비스 아쉬움",
       "key": "Service could improve"
@@ -2133,6 +2387,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "包廂寬敞",
       "en": "Spacious private rooms",
+      "es": "Salas privadas amplias",
       "ja": "個室が広い",
       "ko": "넓은 룸",
       "key": "Spacious private rooms"
@@ -2143,6 +2398,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "素食",
       "en": "Vegetarian",
+      "es": "Vegetariano",
       "ja": "ベジタリアン",
       "ko": "채식",
       "key": "Vegetarian"
@@ -2153,6 +2409,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "清真",
       "en": "Halal",
+      "es": "Halal",
       "ja": "ハラール",
       "ko": "할랄",
       "key": "Halal"
@@ -2163,6 +2420,7 @@
       "why": "評論關鍵詞 pill 固定譯法",
       "zh-TW": "景觀",
       "en": "View",
+      "es": "Vistas",
       "ja": "眺め",
       "ko": "전망",
       "key": "View"
@@ -2173,6 +2431,7 @@
       "why": "日文原文丸の内，假名の不譯作之",
       "zh-TW": "丸之內",
       "en": "Marunouchi",
+      "es": "Marunouchi",
       "ko": "마루노우치"
     },
     {
@@ -2181,6 +2440,7 @@
       "why": "路線名漢字原文，簡體外洩作京滨东北线",
       "zh-TW": "京濱東北線",
       "en": "Keihin-Tohoku Line",
+      "es": "Línea Keihin-Tohoku",
       "ko": "게이힌토호쿠선"
     },
     {
@@ -2189,6 +2449,7 @@
       "why": "路線名漢字原文，勿譯作山手线",
       "zh-TW": "山手線",
       "en": "Yamanote Line",
+      "es": "Línea Yamanote",
       "ko": "야마노테선"
     },
     {
@@ -2197,6 +2458,7 @@
       "why": "地名漢字原文，機器翻譯誤作禦堂筋",
       "zh-TW": "御堂筋",
       "en": "Midosuji",
+      "es": "Midosuji",
       "ko": "미도스지"
     },
     {
@@ -2205,6 +2467,7 @@
       "why": "地名漢字原文，機器翻譯誤作禦徒町",
       "zh-TW": "御徒町",
       "en": "Okachimachi",
+      "es": "Okachimachi",
       "ko": "오카치마치"
     },
     {
@@ -2213,6 +2476,7 @@
       "why": "地名漢字原文，簡體外洩作心斋桥",
       "zh-TW": "心齋橋",
       "en": "Shinsaibashi",
+      "es": "Shinsaibashi",
       "ko": "신사이바시"
     },
     {
@@ -2221,6 +2485,7 @@
       "why": "日文原文恵比寿，中文慣用惠比壽",
       "zh-TW": "惠比壽",
       "en": "Ebisu",
+      "es": "Ebisu",
       "ko": "에비스"
     },
     {
@@ -2229,6 +2494,7 @@
       "why": "地名漢字原文，機器翻譯誤作日比穀",
       "zh-TW": "日比谷",
       "en": "Hibiya",
+      "es": "Hibiya",
       "ko": "히비야"
     },
     {
@@ -2237,6 +2503,7 @@
       "why": "地名漢字原文，簡體外洩作有乐町",
       "zh-TW": "有樂町",
       "en": "Yurakucho",
+      "es": "Yurakucho",
       "ko": "유라쿠초"
     },
     {
@@ -2245,6 +2512,7 @@
       "why": "地名漢字原文，機器翻譯誤作薰留",
       "zh-TW": "汐留",
       "en": "Shiodome",
+      "es": "Shiodome",
       "ko": "시오도메"
     },
     {
@@ -2253,6 +2521,7 @@
       "why": "日文原文浅草，中文慣用淺草",
       "zh-TW": "淺草",
       "en": "Asakusa",
+      "es": "Asakusa",
       "ko": "아사쿠사"
     },
     {
@@ -2261,6 +2530,7 @@
       "why": "日文原文渋谷，簡體/形近誤作涩谷/涉谷",
       "zh-TW": "澀谷",
       "en": "Shibuya",
+      "es": "Shibuya",
       "ko": "시부야"
     },
     {
@@ -2269,6 +2539,7 @@
       "why": "日文原文自由が丘，假名が不譯作之",
       "zh-TW": "自由之丘",
       "en": "Jiyugaoka",
+      "es": "Jiyugaoka",
       "ko": "지유가오카"
     },
     {
@@ -2277,6 +2548,7 @@
       "why": "路線名，営為日文漢字",
       "zh-TW": "都營淺草線",
       "en": "Toei Asakusa Line",
+      "es": "Línea Toei Asakusa",
       "ko": "도에이 아사쿠사선"
     },
     {
@@ -2285,6 +2557,7 @@
       "why": "地名漢字原文，簡體外洩作难波",
       "zh-TW": "難波",
       "en": "Namba",
+      "es": "Namba",
       "ko": "난바"
     },
     {
@@ -2623,6 +2896,7 @@
       "why": "吃喝都到飽；與食べ放題（吃到飽）、飲み放題（喝到飽）區分",
       "zh-TW": "吃喝到飽",
       "en": "All-you-can-eat & drink",
+      "es": "Todo lo que puedas comer y beber",
       "ko": "무한리필·무제한 음료"
     },
     {
@@ -2631,6 +2905,7 @@
       "why": "摘要 pill：飲料喝到飽（飲み放題），不是食物吃到飽",
       "zh-TW": "喝到飽",
       "en": "All-you-can-drink",
+      "es": "Barra libre",
       "ja": "飲み放題",
       "ko": "무제한 음료",
       "key": "All-you-can-drink"
@@ -2641,6 +2916,7 @@
       "why": "摘要 pill：吃喝到飽（食べ飲み放題）",
       "zh-TW": "吃喝到飽",
       "en": "All-you-can-eat & drink",
+      "es": "Todo lo que puedas comer y beber",
       "ja": "食べ飲み放題",
       "ko": "무한리필·무제한 음료",
       "key": "All-you-can-eat & drink"
@@ -2651,6 +2927,7 @@
       "why": "日文漢字，客滿/擁擠時；混雜不是中文說法",
       "zh-TW": "客滿時",
       "en": "when full",
+      "es": "cuando está lleno",
       "ko": "만석 시"
     },
     {
@@ -2659,6 +2936,7 @@
       "why": "機器翻譯半譯形，客滿時",
       "zh-TW": "客滿時",
       "en": "when full",
+      "es": "cuando está lleno",
       "ko": "만석 시"
     },
     {
@@ -2667,6 +2945,7 @@
       "why": "日文漢字，限時2小時；不要寫2小時制",
       "zh-TW": "限 2 小時",
       "en": "2-hour limit",
+      "es": "límite de 2 horas",
       "ko": "2시간 제한"
     },
     {
@@ -2675,6 +2954,7 @@
       "why": "日文漢字，用餐限時",
       "zh-TW": "限時",
       "en": "time limit",
+      "es": "límite de tiempo",
       "ko": "시간 제한"
     },
     {
@@ -2683,6 +2963,7 @@
       "why": "食べ頃的假名寫法：正是最好吃/最佳品嚐時機，不是份量剛好；店名うしごろ諧音雙關，取意思不取字面",
       "zh-TW": "最佳品嚐",
       "en": "at its best",
+      "es": "en su mejor momento",
       "ko": "가장 맛있는 때"
     },
     {
@@ -2691,6 +2972,7 @@
       "why": "正是最好吃/最佳品嚐的時機，不是吃得剛好(份量)；雙關方案名取意思不取字面",
       "zh-TW": "最佳品嚐",
       "en": "at its best",
+      "es": "en su mejor momento",
       "ko": "가장 맛있는 때"
     },
     {
@@ -2699,6 +2981,7 @@
       "why": "日文敬稱量詞，N名様=N位；不要殘留名様",
       "zh-TW": "位",
       "en": "guests",
+      "es": "comensales",
       "ko": "분"
     },
     {
@@ -2708,6 +2991,7 @@
       "zh-TW": "在地人愛去",
       "zh-CN": "本地人爱去",
       "en": "Local favourite",
+      "es": "Favorito local",
       "ja": "地元客に人気",
       "ko": "현지인 단골",
       "key": "Local favourite"
@@ -2718,6 +3002,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "拼盤",
       "en": "assorted platter",
+      "es": "bandeja surtida",
       "ko": "모둠"
     },
     {
@@ -2726,6 +3011,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "握壽司",
       "en": "nigiri sushi",
+      "es": "sushi nigiri",
       "ko": "니기리 초밥"
     },
     {
@@ -2734,6 +3020,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "昆布漬",
       "en": "kombu-cured",
+      "es": "curado en kombu",
       "ko": "다시마 숙성"
     },
     {
@@ -2742,6 +3029,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "醋漬",
       "en": "vinegar-cured",
+      "es": "curado en vinagre",
       "ko": "초절임"
     },
     {
@@ -2750,6 +3038,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "鹽漬海鮮",
       "en": "salted fermented seafood",
+      "es": "marisco fermentado salado",
       "ko": "젓갈"
     },
     {
@@ -2758,6 +3047,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "赤味噌湯",
       "en": "red miso soup",
+      "es": "sopa de miso rojo",
       "ko": "붉은 된장국"
     },
     {
@@ -2766,6 +3056,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "早午餐",
       "en": "Brunch",
+      "es": "Brunch",
       "ko": "브런치"
     },
     {
@@ -2774,6 +3065,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "無酒精飲料",
       "en": "soft drinks",
+      "es": "refrescos",
       "ko": "무알코올 음료"
     },
     {
@@ -2782,6 +3074,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "韭蔥",
       "en": "leek",
+      "es": "puerro",
       "ko": "리크"
     },
     {
@@ -2790,6 +3083,7 @@
       "why": "較短的詞條會把這個詞拆壞",
       "zh-TW": "蔥鮪鍋",
       "en": "tuna and leek hot pot",
+      "es": "olla caliente de atún y puerro",
       "ko": "파 참치 전골"
     }
   ]

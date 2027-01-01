@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.ko.md">한국어</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>日本語</strong> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a></p>
 
 > 匿名インストール統計：インストール後、最初の検索時に匿名で1回送信します（国・デバイス種別・バージョン・言語。国は Muse がタイムゾーンと言語から判定し、IP は送信しません）。更新時にもう1回送信します。検索や予約は含まれません。「統計をオフ」でいつでも止められます。
 

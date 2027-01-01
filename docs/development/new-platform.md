@@ -116,7 +116,7 @@ Finish a step before the next one. Most repairs came from starting with the card
 
 | Rule | What went wrong without it | Owner |
 | --- | --- | --- |
-| Put all cuisine labels of the platform in the table, in five languages. Collect them from its filter list, not from samples. | Labels stayed in English, Turkish or Simplified Chinese. | `localization/kinds.py` |
+| Put all cuisine labels of the platform in the table, in six languages. Collect them from its filter list, not from samples. | Labels stayed in English, Turkish or Simplified Chinese. | `localization/kinds.py` |
 | Readable is decided by the characters of the reader's language, not by "it is Chinese writing". | Japanese readers got Simplified Chinese names untranslated. | `localization/` |
 | An everyday word is not a dish. | Korean 주시 was counted as Okinawan rice. | `_LOOSE` in `storage/dish_mentions.py` |
 
@@ -148,7 +148,7 @@ table at the end counts gaps by platform: a field marked `!` is never filled, so
 `--read DIR ...` checks saved cards again after a change to the audit.
 
 Choose `--area` and `--food` so that these situations are covered. The audit itself adds lunch, a
-late evening, a party of eight and the five card languages:
+late evening, a party of eight and the six card languages:
 
 | Situation | It finds |
 | --- | --- |

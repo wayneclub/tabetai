@@ -22,6 +22,7 @@ NOTE_MARKERS = {  # currently supporting Japan, Korea, Taiwan and the US
     "en": ("Japan", "Korea", "Taiwan", "US"),
     "ja": ("日本", "韓国", "台湾", "アメリカ"),
     "ko": ("일본", "한국", "대만", "미국"),
+    "es": ("Japón", "Corea", "Taiwán", "EE. UU."),
 }
 
 
@@ -53,8 +54,8 @@ class OnboardingTest(unittest.TestCase):
             Path(d, "tabetai-onboarding.json").write_text("not json", encoding="utf-8")
             self.assertFalse(run(d, "check")["show"])
 
-    def test_five_languages_same_shape(self):
-        self.assertEqual(sorted(COPY), ["en", "ja", "ko", "zh-CN", "zh-TW"])
+    def test_six_languages_same_shape(self):
+        self.assertEqual(sorted(COPY), ["en", "es", "ja", "ko", "zh-CN", "zh-TW"])
         for lang, copy in COPY.items():
             self.assertEqual([i for i, _ in copy["options"]], INTENTS, lang)
             self.assertTrue(all(label.strip() for _, label in copy["options"]), lang)

@@ -72,10 +72,11 @@ class CheckSiteTest(unittest.TestCase):
 
     def test_sitemap_lists_changelog_pages(self):
         # Changelog pages are deploy-generated and absent here, but listed
-        # in sitemap.xml (2026-12-30) so crawlers find all five languages.
+        # in sitemap.xml (2026-12-30) so crawlers find all six languages.
         sitemap = (self.site / "sitemap.xml").read_text(encoding="utf-8")
         for path in ("changelog/", "changelog/zh-cn/", "changelog/en/",
-                     "changelog/ja/", "changelog/ko/"):
+                     "changelog/ja/", "changelog/ko/",
+                     "changelog/es/"):
             self.assertIn(f"<loc>https://tabetai.wayneclub.com/{path}</loc>",
                           sitemap)
         self.assertEqual(check_site.check(self.site), [])

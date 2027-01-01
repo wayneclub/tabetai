@@ -827,7 +827,7 @@ def _week_text(args, rows):
     """One line per group of days with the same hours, in the guest's language."""
     lines = []
     for days, spans in rows:
-        names = _t(args, "every_day") if len(days) == 7 else (", " if _lang(args) in ("en", "ko") else "、").join(
+        names = _t(args, "every_day") if len(days) == 7 else (", " if _lang(args) in ("en", "ko", "es") else "、").join(
             "–".join(weekday_name(args, day) for day in dict.fromkeys(run)) for run in runs(days))
         lines.append(f'{names} {", ".join("–".join(x[:2]) + (f" ({x[2]})" if x[2:] else "") for x in spans) or _t(args, "day_off")}')
     if sum(len(days) for days, _ in rows) < 7:
@@ -894,7 +894,7 @@ def _closing_note(args, days, off=()):
             spans[-1][1] = day
         else:
             spans.append([day, day])
-    text = (", " if _lang(args) in ("en", "ko") else "、").join(
+    text = (", " if _lang(args) in ("en", "ko", "es") else "、").join(
         "–".join(dict.fromkeys(f"{day.month}/{day.day}" for day in span)) for span in spans
         if any((span[0] + timedelta(days=n)).weekday() not in off for n in range((span[1] - span[0]).days + 1)))
     return _esc(f'{_t(args, "also_closed")} {text}') if text else None

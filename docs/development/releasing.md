@@ -59,6 +59,7 @@ Summary (zh-CN): 一句话讲这版新增或修了什么。
 Summary (en): One line on what this release adds or fixes.
 Summary (ja): この版で増えた・直ったことを一文で。
 Summary (ko): 이번 버전에 추가되거나 고쳐진 것을 한 문장으로.
+Summary (es): Una línea sobre lo que esta versión agrega o arregla.
 ```
 
 ## What stops an automatic release

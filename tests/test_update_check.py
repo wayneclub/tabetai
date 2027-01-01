@@ -215,7 +215,7 @@ class UpdateCheckTest(unittest.TestCase):
         self.assertFalse(result["remind"])
 
     def test_all_languages_have_notice_and_option(self):
-        for lang in ("zh-TW", "zh-CN", "en", "ja", "ko"):
+        for lang in ("zh-TW", "zh-CN", "en", "ja", "ko", "es"):
             self.assertIn("{version}", NOTICE[lang])
             self.assertIn("{version}", SMALL_NOTICE[lang])
             self.assertTrue(NOTICE_TAIL[lang])

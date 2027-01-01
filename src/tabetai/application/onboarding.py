@@ -1,6 +1,6 @@
 """First-run onboarding: one greeting plus five tappable examples, shown once.
 
-The copy lives here so every install says the same thing in all five
+The copy lives here so every install says the same thing in all six
 languages. Platform wording stays generic: booking platforms differ by
 country (Tabelog and friends are Japan), so the greeting never names
 one country's platforms as if they were global. The whole greeting is rendered by code into one HTML widget file
@@ -80,6 +80,17 @@ COPY = {
             ("bookable_waitlist", "내일 밤 신주쿠 두 명, 지금 예약 가능한 곳만요. 가고 싶은 곳이 꽉 차면 자리 나는지 지켜봐줘요"),
             ("favorites", "이 긴자 야키니쿠 가게 즐겨찾기에 저장하고, 다음에 긴자 가면 근처에 있다고 알려줘요"),
             ("faq", "처음 검색할 때 허용 카드가 떠요? 먼저 Q&A를 봐요"),
+        ],
+    },
+    "es": {
+        "greeting": "¡Hola, hola! Soy Tabi 🍣\n¿Tú también tienes hambre? Justo estaba pensando qué comer después.\nDime qué se te antoja y listo. «¿Hay algo rico cerca?» también vale, no hace falta tenerlo todo pensado. El resto déjamelo a mí.\n- Estés en el país que estés, comparo automáticamente las plataformas de reserva de ese país, para que no tengas que abrir varios sitios tú mismo\n- Cada lugar viene en una tarjeta ordenada con lo esencial: valoración, los platos y bebidas que la gente pide de verdad, precio y ubicación, todo de un vistazo\n- No necesitas iniciar sesión para buscar y revisar mesas primero; eso lo vemos recién cuando reserves\nElige una situación de abajo para probar, o dime directamente qué te apetece comer.",
+        "note": "※ Funciono mejor en Japón, Corea, Taiwán y EE. UU. También puedo buscar lugares en el Sudeste Asiático, Europa, Oriente Medio, Canadá, Australia y más",
+        "options": [
+            ("preference", "No como picante ni pescado crudo y me gustan los lugares tranquilos y sin humo: recuérdalo y evítalo en las recomendaciones"),
+            ("seasonal", "Invierno en Kanazawa: ¿cuál es la mejor comida de temporada? Búscame también un lugar"),
+            ("bookable_waitlist", "Mañana por la noche en Shinjuku, dos personas: solo lugares que pueda reservar ahora, y si el que quiero está lleno, vigila si se libera una mesa"),
+            ("favorites", "Guarda este lugar de yakiniku en Ginza en mis favoritos y recuérdame cuando esté cerca de Ginza la próxima vez"),
+            ("faq", "¿La primera búsqueda pide permitir sitios web? Primero mira las preguntas frecuentes Q&A"),
         ],
     },
 }

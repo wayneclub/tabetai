@@ -1,7 +1,7 @@
 # Content and translations: one source, generated pages
 
-Public copy exists in five languages (English, Traditional Chinese,
-Simplified Chinese, Japanese, Korean). It is never edited in five places.
+Public copy exists in six languages (English, Traditional Chinese,
+Simplified Chinese, Japanese, Korean, Spanish). It is never edited in six places.
 Each surface is generated from one structure plus translation data, and
 `tests/test_build_content.py` fails when a generated file was hand-edited
 or a translation lost a key.
@@ -11,7 +11,7 @@ or a translation lost a key.
 | Surface | Edit | Generated (do not hand-edit) |
 |---|---|---|
 | Shared facts: countries, platforms, install commands, slogans, install hint | `content/facts.json` | — |
-| README structure | `content/readme/template.md` | `README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`, `README.ko.md` |
+| README structure | `content/readme/template.md` | `README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`, `README.ko.md`, `README.es.md` |
 | README English text | `content/readme/en.json` | (same) |
 | README translations | `i18n/readme/<lang>.json` | (same) |
 | About pages | `content/site/about-template.html`, `i18n/site/about-<lang>.json` | `site/about/**/index.html` |

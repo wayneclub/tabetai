@@ -216,7 +216,7 @@ a card at two sources or treat Google Maps as guaranteed.
 - `application/host/card_assist.py` owns `visible_items`, task prompts and reply
   mapping. `localization/translate.py` filters cached and readable text. Refer to
   IDs from the current batch only. Omitted translations keep the source. Fixed
-  interface words belong in `strings.json` for all five languages.
+  interface words belong in `strings.json` for all six languages.
 - Check both the listing-only and full-detail path. Test a missing field, an
   unselected candidate, an alternate branch, a clipped review and a locale
   different from the destination. Include local midnight and daylight-saving

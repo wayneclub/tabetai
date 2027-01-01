@@ -15,7 +15,10 @@
 > 한국어: 배고프세요? 한마디면 돼요. tabetai × Muse는 오픈소스 맛집 추천·예약 도우미예요. 27개 국가와 지역에서 Tabelog·OpenTable·TheFork·Catchtable·Google Maps 등의 평점·빈자리·가격을 비교하고, 빈자리 알림과 지원 플랫폼 예약까지 도와드려요.
 > 키워드: tabetai, Muse, 맛집 찾기, 맛집 추천, 레스토랑 예약, 식당 추천, AI 어시스턴트
 
-tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, and Korean.
+> Español: ¿Tienes hambre? Solo dilo. tabetai × Muse es un asistente de código abierto para buscar restaurantes y reservar mesa. Compara valoraciones, mesas libres y precios en Tabelog, OpenTable, TheFork, Catchtable, Google Maps y más, en 27 países y regiones, con vigilancia de lista de espera y reserva donde esté disponible.
+> Palabras clave: tabetai, Muse, buscar restaurantes, recomendaciones de restaurantes, reservar restaurante, reserva de mesa, gastronomía, asistente con IA
+
+tabetai ranks restaurants by rating, review count, value, distance, and stated preferences, and books only after the user confirms. It supports Traditional Chinese, Simplified Chinese, English, Japanese, Korean, and Spanish.
 
 Japan, Korea, Taiwan and the US are the most complete, and booking support is widest in Japan. Tabi finds and compares restaurants, checks free tables where a platform shows them, and books on supported platforms after the user confirms. The user does any login, payment or verification. Some platforms, such as Resy, only give a booking link. A booking is never guaranteed. Features include AI review summaries (pros, cons, and must-order dishes), seasonal, time-of-day and weather aware recommendations, open-now filtering, waitlist watching, cross-platform seat, points and cancellation comparison, trip meal planning, and favorites export.
 
@@ -51,6 +54,7 @@ Outside Japan, Tabi also checks the booking page on a restaurant's own website, 
 - [About tabetai × Muse (English)](https://tabetai.wayneclub.com/about/en/): features, installation, limits, and FAQ
 - [tabetai × Muse について（日本語）](https://tabetai.wayneclub.com/about/ja/): 機能、インストール、制限、よくある質問
 - [tabetai × Muse 소개（한국어）](https://tabetai.wayneclub.com/about/ko/): 기능, 설치, 제한, 자주 묻는 질문
+- [Acerca de tabetai × Muse (español)](https://tabetai.wayneclub.com/about/es/): funciones, instalación, límites y preguntas frecuentes
 
 ## Source and documentation
 

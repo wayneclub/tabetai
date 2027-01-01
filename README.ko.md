@@ -6,7 +6,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <strong>한국어</strong></p>
+<p align="center"><a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <strong>한국어</strong> · <a href="README.es.md">Español</a></p>
 
 > 익명 설치 통계: 설치 후 첫 검색 때 익명으로 한 번 보내요(국가, 기기 종류, 버전, 언어. 국가는 Muse가 시간대와 언어로 판단하며 IP는 전송하지 않습니다). 업데이트 때 한 번 더 보내요. 검색이나 예약은 포함되지 않으며 “통계 끄기”라고 하면 언제든 끌 수 있어요.
 
