@@ -72,8 +72,9 @@ class KindsTest(TestCase):
     def test_a_kind_the_table_names_is_not_sent_and_not_undone_by_the_assistant(self):
         pending, _ = collect_pending([("烏龍麵, 天婦羅", "venue_cuisine"), ("酒類專賣店", "venue_cuisine")], "en")
         self.assertEqual([item["source"] for item in pending], ["酒類專賣店"])
-        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang: text):
+        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang, context: text if context=="venue_cuisine" else None) as translated:
             self.assertIn("Udon, Tempura", self.line("en", "藤森車站 / 烏龍麵, 天婦羅"))
+            translated.assert_called_once_with("烏龍麵, 天婦羅","en","venue_cuisine")
 
     def test_hong_kong_listings_read_in_japanese_and_stay_for_chinese_readers(self):
         self.assertEqual([known_kinds(kind, "ja") for kind in ("港式", "點心輕食", "自助餐", "餅店")], ["香港料理", "点心", "ビュッフェ", "パン"])
@@ -84,8 +85,9 @@ class KindsTest(TestCase):
         self.assertEqual(len(pending), 1)
 
     def test_an_untranslated_reply_does_not_hide_the_kinds_the_table_knows(self):
-        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang: text):
+        with mock.patch("tabetai.presentation.muse.recommendation.lookup", side_effect=lambda text, lang, context: text if context=="venue_cuisine" else None) as translated:
             self.assertEqual(self.line("en", "曼谷 / ภัตตาคารอาหารไทย, ร้านอาหาร"), "Thai")
+            translated.assert_called_once_with("ภัตตาคารอาหารไทย, ร้านอาหาร","en","venue_cuisine")
 
     def test_every_row_has_five_columns(self):
         self.assertEqual([row for row in _KINDS.values() if len(row) != 5 or not all(row)], [])

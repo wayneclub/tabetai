@@ -296,9 +296,9 @@ class _Commands:
     def _update_cards(self, options):
         from tabetai.application.host.updates import update_cards
         from tabetai.presentation.muse.compare import _write_compare
-        from tabetai.presentation.muse.updates import edit_card
+        from tabetai.presentation.muse.updates import edit_card, edit_translation_ids
         from tabetai.providers.transport.images import fetch_image
-        return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, write_compare=partial(_write_compare, provider_names=registry.card_labels()))
+        return update_cards(options, fetch_image=fetch_image, edit_card=edit_card, edit_translation_ids=edit_translation_ids, write_compare=partial(_write_compare, provider_names=registry.card_labels()))
 
     def _compare(self, options):
         from tabetai.application.host.updates import compare

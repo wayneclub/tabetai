@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from tabetai.application.host.media import card_path, card_rows, inline_files
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.localization.card_text import CONTEXTS, branch_scope, from_entry
-from tabetai.presentation.muse.updates import edit_translation_ids
 from tabetai.localization.translate import _clean_text, _echo, lint_text, save_translations
 from tabetai.storage.food_knowledge import decode
 from tabetai.storage.private_file import MAX_BYTES
@@ -74,7 +73,7 @@ def _translation_batch(path, root, summary, lang):
     return sources,answers
 
 
-def update_cards(args, *, fetch_image, edit_card, write_compare):
+def update_cards(args, *, fetch_image, edit_card, edit_translation_ids, write_compare):
     """Read and write each restaurant once, then refresh only the comparison."""
     manifest = Path(args.summary).resolve()
     root = manifest.parent

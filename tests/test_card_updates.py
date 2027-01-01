@@ -12,7 +12,7 @@ from tabetai.localization.card_text import ref
 from tabetai.application.host.media import embed_images
 from tabetai.application.host.updates import compare, update_cards
 from tabetai.presentation.muse.compare import _write_compare
-from tabetai.presentation.muse.updates import edit_card
+from tabetai.presentation.muse.updates import edit_card, edit_translation_ids
 
 
 class CardUpdates(TestCase):
@@ -42,7 +42,7 @@ class CardUpdates(TestCase):
     def update(self):
         with patch("tabetai.application.host.updates.save_translations", return_value=1):
             return update_cards(self.args, fetch_image=self.offline,
-                                edit_card=edit_card, write_compare=_write_compare)
+                                edit_card=edit_card, edit_translation_ids=edit_translation_ids, write_compare=_write_compare)
 
     def test_combined_batch_and_repeated_comparison_keep_images_offline(self):
         from io import BytesIO
@@ -84,7 +84,7 @@ class CardUpdates(TestCase):
             self.args.translations.write_text(raw)
             with patch("tabetai.application.host.updates.save_translations") as save:
                 with self.assertRaises(ValueError):
-                    update_cards(self.args, fetch_image=self.offline, edit_card=edit_card, write_compare=_write_compare)
+                    update_cards(self.args, fetch_image=self.offline, edit_card=edit_card, edit_translation_ids=edit_translation_ids, write_compare=_write_compare)
                 save.assert_not_called()
             self.assertEqual((self.manifest.read_bytes(),self.card.read_bytes()),before)
         self.args.translations.write_text(json.dumps({self.id:"Lunch"}))
@@ -98,7 +98,7 @@ class CardUpdates(TestCase):
         self.args.summaries=None
         self.args.translations.write_text(json.dumps({self.id:"meal"}))
         with patch("tabetai.application.host.updates.save_translations",return_value=0) as save:
-            result=update_cards(self.args,fetch_image=self.offline,edit_card=edit_card,write_compare=_write_compare)
+            result=update_cards(self.args,fetch_image=self.offline,edit_card=edit_card,edit_translation_ids=edit_translation_ids,write_compare=_write_compare)
             save.assert_called_once_with({},"en")
         self.assertEqual(result["remaining_pending"],["meal"])
         self.assertEqual(result["translated"],0)
