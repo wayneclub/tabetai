@@ -73,7 +73,7 @@ New (es): Una base de datos local indexada de conocimiento gastronómico y una v
 ### Fixed
 
 - Verify deferred selected-menu branch identity before merging, keep verified menu rows on mismatches, and read branch-verified first-party supplements for partial native or visual menus without treating independent sources as one complete inventory.
-- Translate exact pending text IDs, reject prefilled visual translations, and preserve native field provenance and uncertainties; private unrevised translations are never exported as public contributions. Reuse per-row translation context without repeated provenance construction.
+- Translate exact pending text IDs, reject prefilled visual translations, and preserve native field provenance and uncertainties; private unreviewed translations are never exported as public contributions. Reuse per-row translation context without repeated provenance construction.
 - The daily learning runner now requires an exact aggregate-only lease before provider reads, validates its bounded counters and never sends raw branch IDs or menu text. The public shared title feed is withheld; live discovery and selected-menu reading remain available.
 - Spanish phone layout: the homepage footer links wrap instead of overflowing off both edges, and long Spanish card labels (service charge, value) are shorter so they do not squeeze.
 

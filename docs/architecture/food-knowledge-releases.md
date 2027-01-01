@@ -106,7 +106,8 @@ not an inferred safe menu. Ordinary typical examples stay visibly unverified.
 
 No new D1, R2, AWS, model, crawler or vector index is required. Existing
 Learning/Index source code uses the thin generated core/market projection
-for aggregate counts and separate menu/branch/trend evidence. The previous
+for aggregate counts, public directory links and trend feeds. Shared menu
+title evidence is withheld while source rights remain unverified. The previous
 large culinary JSON endpoints are not a runtime dependency. `--refresh`
 reports `public_release_inactive` and uses bundled SQLite with no HTTP.
 `node infra/learn/check_food_db_artifact.mjs` validates exact immutable
@@ -117,8 +118,10 @@ identity, monotonic sequence and withdrawal/rollback controls. No source
 preview or unsourced culinary claim becomes public because its hash matches.
 
 Menu translation uses the installed trusted exact label gate only; policy
-`menu-text-v4` invalidates earlier ambiguous text decisions. Native provider
-translations remain first, exact Food label reuse requires an unambiguous
+`menu-text-v5` invalidates previous translation decisions; a source-specific
+field attestation is required for an official native translation. Visual
+recognition translations are ignored until the separate pending-text step.
+Exact Food label reuse requires an unambiguous
 explicit source locale and approved core label, ambiguous names stay original
 or pending, and no cross-source entity/price/availability merge is inferred.
 P1b shared translation eligibility and P3 menu snapshot experiments remain
