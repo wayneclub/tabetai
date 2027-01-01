@@ -21,7 +21,7 @@ SHOP = {"name": "Shop", "url": "https://shop.example/", "provider": "tabelog"}
 
 class SeatDaysTest(TestCase):
     def week(self, states, read=({"date": "2027-02-01", "times": ["19:00"]},)):
-        return _render_card(1, {**SHOP, "day_states": states}, {}, None, ARGS, "", None, list(read))
+        return _render_card(1, {**SHOP, "day_states": states}, {}, None, ARGS, "", None, list(read), show_booking=True)
 
     def test_the_calendar_fills_the_days_that_were_not_read(self):
         card = self.week({"2027-02-02": "full", "2027-02-03": "few", "2027-03-01": "open"})
@@ -32,6 +32,14 @@ class SeatDaysTest(TestCase):
     def test_a_read_day_without_times_is_not_called_open(self):
         read = ({"date": "2027-02-01", "times": ["19:00"]}, {"date": "2027-02-02", "times": []})
         self.assertRegex(self.week({"2027-02-02": "open"}, read), r'data-day="2027-02-02" hidden><span class="avnone"><svg.*?</svg><span>Confirm')
+
+    def test_a_recommendation_card_shows_no_booking(self):
+        # Wayne, 2026-12-31: the seat calendar, time chips and booking rows belong to the booking
+        # flow after a pick, not to the recommendation card.
+        card = _render_card(1, {**SHOP, "day_states": {"2027-02-02": "open"}}, {}, None, ARGS, "", None,
+                            [{"date": "2027-02-01", "times": ["19:00", "19:15"]}])
+        for gone in ('class="availwrap"', 'class="cal-day', 'class="avchip', ">Booking<", ">Service charge<"):
+            self.assertNotIn(gone, card)
 
     def test_tabelog_marks_become_states(self):
         self.assertEqual(tabelog.day_states({"20270201": 0, "20270202": 2, "20270203": 3, "20270204": 9}),
@@ -106,7 +114,7 @@ class CalendarTest(TestCase):
         states = {"2027-01-31": "open", "2027-02-02": "full", "2027-04-20": "open"}
         page = _render_card(1, {**SHOP, "provider": "thefork", "day_states": states, "seat_offers": {
             "provider": "thefork", "days": {"2027-04-20": 30, "2027-02-02": 50}}}, {}, None, ARGS, "", None,
-            [{"date": "2027-02-01", "times": ["19:00"]}], provider_names={"thefork": "TheFork"})
+            [{"date": "2027-02-01", "times": ["19:00"]}], provider_names={"thefork": "TheFork"}, show_booking=True)
         found = self.data(page)
         self.assertEqual(found["states"], {"2027-02-01": "open", "2027-02-02": "full", "2027-04-20": "open"})  # no day before the week
         self.assertEqual((found["offers"], found["press"], found["first"]), ({"2027-04-20": 30}, True, "2027-02-01"))
@@ -249,7 +257,7 @@ class LimitsTest(TestCase):
         self.week = {"2027-02-02": "closed"}
         self.assertEqual(locked(self.page({}, {})), ["2027-02-02", "2027-02-04"])
         card = _render_card(1, {**SHOP, "day_states": {}, "booking_limits": {"last_day": "2027-02-03"}}, {}, None, ARGS, "", None,
-                            [{"date": "2027-02-01", "times": ["19:00"]}, {"date": "2027-02-02", "times": ["19:00"]}, {"date": "2027-02-05", "times": []}])
+                            [{"date": "2027-02-01", "times": ["19:00"]}, {"date": "2027-02-02", "times": ["19:00"]}, {"date": "2027-02-05", "times": []}], show_booking=True)
         self.assertEqual(re.findall(r'data-day="([\d-]+)" disabled', _shown(card)), ["2027-02-05"])
         self.assertIn("Bookable to 2/3", _shown(card))
 
@@ -269,7 +277,7 @@ class OfferTest(TestCase):
             "provider": "thefork", "days": {"2027-02-01": 30, "2027-02-03": 50},
             "times": {"2027-02-01": {"19:00": 20} if percents is None else percents}}}
         return _render_card(1, row, {}, None, ARGS, "", None, [{"date": "2027-02-01", "times": ["12:00", "19:00"], **provider}],
-                            provider_names={"thefork": "TheFork"})
+                            provider_names={"thefork": "TheFork"}, show_booking=True)
 
     def test_the_recommendation_card(self):
         page = self.page({})

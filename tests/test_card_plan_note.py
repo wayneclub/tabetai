@@ -57,7 +57,7 @@ class PlanNoteTest(unittest.TestCase):
         def shown(days):
             info = {"courses": [], "hero_photo_urls": ["https://img.example/a.jpg", "https://img.example/b.jpg"]}
             return _render_card(1, {"id": "1", "name": "Sample Grill", "url": "https://p.example/1", "area_genre": ""},
-                                info, None, ARGS, "", availability_7d=days)
+                                info, None, ARGS, "", availability_7d=days, show_booking=True)
 
         closed, seated = (shown([{"date": "2099-01-05", "times": times}]) for times in ([], ["19:00"]))
         self.assertLess(closed.index("background-image:url('https://img.example/a.jpg"), closed.index("background-image:url('https://img.example/b.jpg"))

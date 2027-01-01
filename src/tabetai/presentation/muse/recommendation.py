@@ -917,7 +917,7 @@ def _booking_terms(info, args, row=None):
     return text
 
 
-def _information(info, r, args, _online_booking_val, terms, course):
+def _information(info, r, args, _online_booking_val, terms, course, *, show_booking=False):
     _svc_charge, _pay, _rules, _allergy_warns, _avoid_warns = terms
     alias = info.get("venue_alias")
     _addr = venue_address(r, info)
@@ -930,8 +930,10 @@ def _information(info, r, args, _online_booking_val, terms, course):
         offer = _t(args, "discount_limit", n=discount)
     info_rows = [(mark, _t(args, key), v) for mark, key, v in [
         ("info", "platform_offer", _esc(str(offer)) if offer else None),
-        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args, r)),
-        ("info", "service_charge", (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge)))),
+        # No booking rows on a recommendation card, except the one warning that changes the
+        # decision: this place cannot be booked online at all.
+        ("check", "booking", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_no_booking_text(args, info))}</span>' if _online_booking_val is False else _booking_terms(info, args, r) if show_booking else None),
+        ("info", "service_charge", (f'<span style="color:var(--c-bad);font-weight:700">{_esc(_service_charge_text(args, _svc_charge))}</span>' if _svc_charge["has_service_charge"] else _esc(_t(args, "confirm_in_person")) if _online_booking_val is False and _svc_charge["has_service_charge"] is None else _esc(_service_charge_text(args, _svc_charge))) if show_booking else None),
         ("card", "payment", f'<span style="color:var(--c-bad);font-weight:700">{_esc(_t(args, _pay["cash_warning"]))}</span>' if _pay["cash_warning"]
          else _esc(_t(args, "pay_card")) if _pay["card_accepted"] else None),
         ("shield", "rules", _house_rules_html(args, _rules)),
@@ -1040,7 +1042,9 @@ def _hero_section(photos, rank, rated, r, args):
     )
 
 
-def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None):
+def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None, show_booking=False):
+    # A recommendation card shows the place, not the booking: no seat calendar, time chips or booking rows.
+    # Those belong to the booking flow after a pick (the sellers card).
     provider_names = provider_names or {}
     # A card embeds five photos in page order: leave one for the recommended course.
     photos = card_photos(info, r.get("photo_url"))[:4 if course and course.get("photo_url") else 5]
@@ -1052,7 +1056,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     time_note, terms = _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, availability_7d)
     revsum_html = _review_section(info, course, args, r, review_summary, _online_booking_val,
                                   _has_ledger(rated, home(r, provider_names)) and any(x.platform == GOOGLE for x in rated))
-    avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info, provider_names)
+    avail_html = _availability_section(_online_booking_val, availability_7d, args, r, info, provider_names) if show_booking else ""
     must_order_html = _must_order_section(review_summary, info, r, provider_names, args)
     plan_menu_block = _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_names)
     _unrated = no_rating_yet(r, info)
@@ -1065,7 +1069,7 @@ def _render_card(rank, r, info, course, args, reason, review_summary=None, avail
     price = _price_range(r, info, args, course)
     facts_line, details = _meta_and_honours(r, info, args, _walk_min, price)
     meta_block = _stat_strip(r, info, args, rated, google, _unrated, provider_names) + details
-    info_block, fav_html = _information(info, r, args, _online_booking_val, terms, course)
+    info_block, fav_html = _information(info, r, args, _online_booking_val, terms, course, show_booking=show_booking)
     hero_block = _hero_section(photos, rank, rated, r, args)
     score = r.get("score")
     shared = " · ".join(filter(None, (r["name"], _station_walk(args, r) if _walk_min else None, price,

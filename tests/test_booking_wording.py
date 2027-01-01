@@ -28,7 +28,7 @@ def _args(lang):
                               no_raw=False, prefer_view=False)
 
 
-def _card(lang="zh-TW", policy=""):
+def _card(lang="zh-TW", policy="", show_booking=False):
     r = {"name": "熟成和牛燒肉Aging Beef TOKYO 新宿三丁目店", "rating": 3.45,
          "reviews": 1349, "url": "https://tabelog.com/tw/x/",
          "budget_lunch_low": 6000, "available_times": ["19:00"],
@@ -41,7 +41,7 @@ def _card(lang="zh-TW", policy=""):
             "reservation_policy": policy}
     html = _render_card(1, r, info, {"name": "套餐", "price_jpy": 6000},
                         _args(lang), "reason", review_summary=None,
-                        availability_7d=[])
+                        availability_7d=[], show_booking=show_booking)
     return re.sub(r"<style.*?</style>", "", html, flags=re.S)
 
 
@@ -49,7 +49,7 @@ class BookingWordingTest(unittest.TestCase):
     def test_unknown_wording_four_languages(self):
         for lang, text in EXPECTED.items():
             self.assertEqual(I18N[lang]["booking_unknown"], text)
-            html = _card(lang)
+            html = _card(lang, show_booking=True)  # booking rows live in the booking flow now
             self.assertIn(text.replace("&", "&amp;"), html)
             # never the old ambiguous phrasing, never red around it
             self.assertNotIn("綁卡・取消規定", html)

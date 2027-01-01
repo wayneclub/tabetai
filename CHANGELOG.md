@@ -13,20 +13,21 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+
 ## [2.0.1] - 2027-01-01
 
-Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。
-Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。
-Summary (en): Fix the food-asset transaction tests failing under a group-writable umask.
-Summary (ja): グループ書き込み可能な umask 環境で料理アセット取引テストが失敗する問題を修正しました。
-Summary (ko): 그룹 쓰기가 가능한 umask 환경에서 음식 자산 거래 테스트가 실패하던 문제를 고쳤어요.
-Summary (es): Se corrigieron las pruebas de transacciones de activos gastronómicos que fallaban con una umask de escritura de grupo.
-Fixed (zh-TW): 測試 fixture 父目錄改為私有權限，不再受 umask 影響
-Fixed (zh-CN): 测试 fixture 父目录改为私有权限，不再受 umask 影响
-Fixed (en): Test fixture parents are now private regardless of umask
-Fixed (ja): テスト用フィクスチャの親ディレクトリを umask によらず非公開にしました
-Fixed (ko): 테스트 픽스처 상위 폴더가 umask와 관계없이 비공개가 됐어요
-Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin importar la umask
+Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。 推薦卡不再顯示座位日曆、時間格與訂位列，訂位資訊留到選店後再看。
+Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。 推荐卡不再显示座位日历、时间格与订位行，订位信息留到选店后再看。
+Summary (en): Fix the food-asset transaction tests failing under a group-writable umask. Recommendation cards no longer show the seat calendar, time chips or booking rows; booking details wait until after you pick.
+Summary (ja): グループ書き込み可能な umask 環境で料理アセット取引テストが失敗する問題を修正しました。 おすすめカードに座席カレンダー、時間チップ、予約行を表示しなくなりました。予約情報はお店を選んだ後に確認できます。
+Summary (ko): 그룹 쓰기가 가능한 umask 환경에서 음식 자산 거래 테스트가 실패하던 문제를 고쳤어요. 추천 카드에 좌석 달력, 시간 칩, 예약 행이 더 이상 표시되지 않아요. 예약 정보는 가게를 고른 뒤에 확인할 수 있어요.
+Summary (es): Se corrigieron las pruebas de transacciones de activos gastronómicos que fallaban con una umask de escritura de grupo. Las tarjetas de recomendación ya no muestran el calendario de asientos, los horarios ni las filas de reserva; los detalles de reserva aparecen después de elegir.
+Fixed (zh-TW): 測試 fixture 父目錄改為私有權限，不再受 umask 影響；推薦卡移除座位日曆、時間格、訂位與服務費列
+Fixed (zh-CN): 测试 fixture 父目录改为私有权限，不再受 umask 影响；推荐卡移除座位日历、时间格、订位与服务费行
+Fixed (en): Test fixture parents are now private regardless of umask; Recommendation cards drop the seat calendar, time chips, and booking and service-charge rows
+Fixed (ja): テスト用フィクスチャの親ディレクトリを umask によらず非公開にしました; おすすめカードから座席カレンダー、時間チップ、予約とサービス料の行を削除しました
+Fixed (ko): 테스트 픽스처 상위 폴더가 umask와 관계없이 비공개가 됐어요; 추천 카드에서 좌석 달력, 시간 칩, 예약 및 서비스 요금 행을 제거했어요
+Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin importar la umask; Las tarjetas de recomendación ya no incluyen el calendario de asientos, los horarios ni las filas de reserva y cargo por servicio
 
 ### Fixed
 
@@ -34,6 +35,10 @@ Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin import
   permissions, so they pass under a group-writable umask (e.g. 0007) instead
   of tripping the writer's unsafe-parent check. The writer's safety check is
   unchanged and is now covered by an explicit refusal test.
+- Recommendation cards no longer render the seat calendar, time chips, or the
+  booking and service-charge information rows. Those belong to the booking
+  flow after a pick, where the platform card still shows them. The one warning
+  that stays is that a place cannot be booked online at all.
 
 ## [2.0.0] - 2027-01-01
 

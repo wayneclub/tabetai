@@ -287,7 +287,7 @@ class EatigoAdapterTest(TestCase):
         visible = " ".join(re.sub(r"<[^>]+>", " ", re.sub(r"<style>.*?</style>|<svg.*?</svg>|<script>.*?</script>", "", html, flags=re.S)).split())
         self.assertIn("Eatigo", visible)
         self.assertIn("最高折抵 30%", visible)
-        self.assertIn("查看訂位頁", visible)
+        self.assertNotIn("查看訂位頁", visible)  # booking rows wait until after a pick
         self.assertIn('href="https://example.org/demo.pdf"', html)
         stale = _render_card(1, dict(row, link_status="stale"), info, None, args, "", provider_names=registry.card_labels())
         self.assertNotIn("查看訂位頁", stale)
