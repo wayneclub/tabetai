@@ -87,6 +87,20 @@ def prepare(root, kind, today):
     return version, notes
 
 
+def prepared_release(root, version):
+    """Recover the exact previously committed release, not later main bytes."""
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], check=True,
+                              capture_output=True, text=True).stdout
+
+    target = git("log", "-1", "--format=%H", "--", "VERSION").strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", target) or git("show", f"{target}:VERSION").strip() != version:
+        raise ValueError("The prepared release does not match VERSION")
+    notes = section(git("show", f"{target}:CHANGELOG.md"), version)
+    check(notes)
+    return target, notes
+
+
 def automatic(root, today, scheduled):
     """The kind to release now, or None, and why. A scheduled run keeps new features for FEATURE_DAY."""
     def git(*args):
@@ -129,6 +143,7 @@ def main():
     parser.add_argument("kind", choices=["auto", *PARTS, "current"])
     parser.add_argument("--scheduled", action="store_true", help="with auto: keep new features for the weekly release")
     parser.add_argument("--notes", required=True, type=Path, help="where to write the text of the GitHub Release")
+    parser.add_argument("--recovery-target", type=Path, help="write the exact prepared commit for a recovered release, otherwise empty")
     args = parser.parse_args()
     try:
         kind = args.kind
@@ -137,10 +152,17 @@ def main():
             print(reason, file=sys.stderr)
             if not kind:
                 return
-        version, notes = prepare(ROOT, kind, date.today().isoformat())
-    except ValueError as error:
+        target = ""
+        if kind == "current":
+            version = next_version((ROOT / "VERSION").read_text(encoding="utf-8").strip(), kind)
+            target, notes = prepared_release(ROOT, version)
+        else:
+            version, notes = prepare(ROOT, kind, date.today().isoformat())
+    except (ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Not released. {error}.")
     args.notes.write_text(notes + "\n", encoding="utf-8")
+    if args.recovery_target:
+        args.recovery_target.write_text(target + "\n", encoding="utf-8")
     print(version)
 
 

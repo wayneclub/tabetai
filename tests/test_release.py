@@ -3,7 +3,9 @@ from contextlib import redirect_stderr
 from datetime import date
 from io import StringIO
 from pathlib import Path
-import re
+import os
+import shutil
+import textwrap
 import subprocess
 import sys
 import tempfile
@@ -153,14 +155,66 @@ class ReleaseTest(unittest.TestCase):
         self.assertNotIn("Summary", doubts())
 
     def test_a_release_that_was_not_published_is_published_as_it_was_prepared(self):
+        # Include the real CLI in this disposable synthetic Git checkout.
+        (self.root / "tools").mkdir()
+        shutil.copy2(ROOT / "tools/release.py", self.root / "tools/release.py")
         git, commit, due = self.history()
-        (self.root / "VERSION").write_text("1.2.4\n")
+        self.write(f"{SUMMARIES}\n\n### Fixed\n\n- Prepared notes.")
+        commit("fix: prepared fixture")
+        version, prepared_notes = release.prepare(self.root, "fix", "2027-01-02")
+        self.assertEqual(version, "1.2.4")
         prepared = commit("Release v1.2.4")
-        commit("feat: more")
+        prepared_bytes = (self.root / "src/a.py").read_bytes()
+        # A later commit may even edit the historical notes; its code and text
+        # must not silently ride along in the recovered release bundle.
+        later = commit("feat: later unreleased source")
+        text = (self.root / "CHANGELOG.md").read_text().replace("Prepared notes.", "Later edited notes.")
+        (self.root / "CHANGELOG.md").write_text(text)
+        later = commit("docs: later edit")
         self.assertEqual(due(MONDAY), "current")
-        # The workflow tags this commit, so the later feature still counts for the next release.
-        find = re.search(r'--target "\$\((git log [^)]*)\)"', (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))[1]
-        self.assertEqual(git(*find.split()[1:]), prepared)
+        self.assertEqual(release.prepared_release(self.root, version), (prepared, prepared_notes))
+
+        # Exercise the actual GitHub workflow's two shell steps. The remote is
+        # a local bare test fixture; fake gh only reports an unpublished tag.
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        def step(name, following):
+            block = workflow.split(f"      - name: {name}\n", 1)[1].split(f"      - name: {following}\n", 1)[0]
+            return textwrap.dedent(block.split("        run: |\n", 1)[1])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            remote = run / "remote.git"
+            subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+            git("remote", "add", "origin", str(remote))
+            git("push", "-q", "origin", "main")
+            fake = run / "gh"
+            fake.write_text("#!/bin/sh\nexit 1\n")
+            fake.chmod(0o700)
+            output = run / "github-output"
+            env = {**os.environ, "PATH": str(run)+os.pathsep+os.environ["PATH"],
+                   "PYTHONPATH": str(ROOT / "src")+os.pathsep+os.environ.get("PYTHONPATH", ""),
+                   "KIND":"auto", "SCHEDULED":"", "RUNNER_TEMP":str(run),
+                   "GITHUB_OUTPUT":str(output), "GITHUB_STEP_SUMMARY":str(run / "summary")}
+            result = subprocess.run(["sh", "-ec", step("Write the version and its notes", "Install the dependencies")],
+                                    cwd=self.root, env=env, text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(git("rev-parse", "HEAD"), prepared)
+            self.assertEqual((self.root / "src/a.py").read_bytes(), prepared_bytes)
+            self.assertEqual((run / "notes.md").read_text().strip(), prepared_notes)
+            self.assertIn("recovery="+prepared, output.read_text())
+            result = subprocess.run(["sh", "-ec", step("Commit the version", "Publish")], cwd=self.root,
+                                    env={**env,"VERSION":version,"RECOVERY":prepared}, text=True,capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("target="+prepared, output.read_text())
+            self.assertIn("pushed=true", output.read_text())
+            self.assertEqual(git("ls-remote", "origin", "refs/heads/main").split()[0], later)
+            self.assertIn('--target "$TARGET"', workflow)
+            self.assertIn('TARGET: ${{ steps.commit.outputs.target }}', workflow)
+
+    def test_recovery_rejects_a_mismatched_version_commit(self):
+        self.history()
+        with self.assertRaisesRegex(ValueError, "does not match VERSION"):
+            release.prepared_release(self.root, "9.9.9")
 
     def test_the_install_takes_the_newest_release_and_not_main(self):
         install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")

@@ -36,3 +36,14 @@ class ComparePlatformsTest(TestCase):
     def test_a_new_platform_must_work(self):
         stopped, asked = self.worse({"zomato": "changed"}, again={"zomato": "changed"})
         self.assertEqual((stopped, len(asked)), ({"zomato"}, 2))
+
+
+    def test_repeated_timeout_only_in_new_code_stops_release(self):
+        stopped, asked = self.worse({"yelp":"timeout"}, {"yelp":"ok"}, {"yelp":"timeout"})
+        self.assertEqual(stopped,{"yelp"})
+        self.assertEqual(asked,[(compare.ROOT,[]),(LAST,["yelp"]),(compare.ROOT,["yelp"])])
+
+    def test_same_timeout_or_refusal_does_not_claim_a_regression(self):
+        for state in ("timeout","blocked","changed"):
+            self.assertEqual(self.worse({"yelp":"timeout"},{"yelp":state})[0],set())
+        self.assertEqual(self.worse({"yelp":"timeout"},{"yelp":"ok"},{"yelp":"ok"})[0],set())

@@ -58,11 +58,19 @@ jobs:
         id: prepare
         run: |
           code=0
-          version="$(python3 tools/release.py "$KIND" $SCHEDULED --notes "$RUNNER_TEMP/notes.md" 2> "$RUNNER_TEMP/reason.md")" || code=$?
+          version="$(python3 tools/release.py "$KIND" $SCHEDULED --notes "$RUNNER_TEMP/notes.md" --recovery-target "$RUNNER_TEMP/recovery-target" 2> "$RUNNER_TEMP/reason.md")" || code=$?
           cat "$RUNNER_TEMP/reason.md" | tee -a "$GITHUB_STEP_SUMMARY" >&2
           [ "$code" = 0 ] || exit "$code"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           [ -n "$version" ] || exit 0  # nothing to release today
+          recovery="$(cat "$RUNNER_TEMP/recovery-target")"
+          echo "recovery=$recovery" >> "$GITHUB_OUTPUT"
+          if [ -n "$recovery" ]; then
+            # For an unpublished version, test and package its exact commit,
+            # not later changes that arrived on main after preparation.
+            git checkout --detach "$recovery"
+            [ "$(cat VERSION)" = "$version" ] || exit 1
+          fi
           { echo "## v$version"; cat "$RUNNER_TEMP/notes.md"; } >> "$GITHUB_STEP_SUMMARY"
           if gh release view "v$version" > /dev/null 2>&1; then
             echo "v$version is already released." | tee "$RUNNER_TEMP/reason.md" >&2
@@ -103,6 +111,11 @@ jobs:
         run: |
           echo "The food authoring or generated projection preflight failed." > "$RUNNER_TEMP/reason.md"
           python3 tools/food_knowledge.py check
+          # Only the intended VERSION/CHANGELOG edits may differ from the
+          # tested commit; never package an accidental source edit or file.
+          git diff --exit-code -- src integrations requirements.txt INSTALL.md
+          git diff --cached --exit-code -- src integrations requirements.txt INSTALL.md
+          [ -z "$(git ls-files --others --exclude-standard -- src integrations requirements.txt INSTALL.md)" ] || exit 1
           echo "The install bundle could not be built." > "$RUNNER_TEMP/reason.md"
           python3 tools/build_skill_bundle.py --host muse "$RUNNER_TEMP/tabetai-muse"
           tar -czf "$RUNNER_TEMP/tabetai-muse-v$VERSION.tar.gz" \
@@ -112,12 +125,26 @@ jobs:
         if: steps.prepare.outputs.version && env.DRY_RUN != 'true'
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
+          RECOVERY: ${{ steps.prepare.outputs.recovery }}
         run: |
+          if [ -n "$RECOVERY" ]; then
+            # The previously prepared commit is already published on main.
+            # Never attempt to push its older HEAD over later commits.
+            git fetch origin main
+            [ "$(git rev-parse HEAD)" = "$RECOVERY" ] || exit 1
+            git merge-base --is-ancestor "$RECOVERY" origin/main || exit 1
+            [ "$(cat VERSION)" = "$VERSION" ] || exit 1
+            git diff --quiet && git diff --cached --quiet || exit 1
+            echo "target=$RECOVERY" >> "$GITHUB_OUTPUT"
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add VERSION CHANGELOG.md
           git diff --cached --quiet || git commit -m "Release v$VERSION"
           if git push origin HEAD:main; then
+            echo "target=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             echo "pushed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -130,10 +157,13 @@ jobs:
         if: steps.commit.outputs.pushed
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
+          TARGET: ${{ steps.commit.outputs.target }}
         run: |
           echo "v$VERSION is committed but not published. The next automatic run publishes it." > "$RUNNER_TEMP/reason.md"
-          # `current` may run after other commits: they belong to the next release.
-          gh release create "v$VERSION" --target "$(git log -1 --format=%H -- VERSION)" \
+          # The tested and packaged commit is the only valid tag target.
+          [ -n "$TARGET" ] && [ "$(git rev-parse HEAD)" = "$TARGET" ] || exit 1
+          [ "$(git show "$TARGET:VERSION")" = "$VERSION" ] || exit 1
+          gh release create "v$VERSION" --target "$TARGET" \
             --title "Tabetai v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest \
             "$RUNNER_TEMP/tabetai-muse-v$VERSION.tar.gz"
       # A push or release made with the workflow's own token starts no other workflow.

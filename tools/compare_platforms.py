@@ -3,7 +3,7 @@
 
 Usage: python3 tools/compare_platforms.py LAST_RELEASE_CHECKOUT
 
-It asks every platform with this code. Those that fail are asked again with the code of the last
+It asks every platform with this code. Those that fail with changed data or repeated timeouts are asked again with the code of the last
 release. When that fails too, the platform itself changed or is down, and the release may go on.
 When only this code fails, twice, the exit code is 1. A platform that refuses this machine is not compared.
 """
@@ -39,7 +39,7 @@ def names(source: Path) -> set[str]:
 
 
 def changed(results: dict[str, list[str]]) -> list[str]:
-    return [name for name, (state, _) in results.items() if state == "changed"]
+    return [name for name, (state, _) in results.items() if state in {"changed", "timeout"}]
 
 
 def worse(last: Path, *, ask=ask, names=names) -> dict[str, str]:

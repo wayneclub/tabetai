@@ -83,7 +83,10 @@ To pause automatic releases, disable the workflow: `gh workflow disable release.
 
 On GitHub open **Actions → Release → Run workflow** and choose the kind of change: `fix`, `feature` or
 `breaking`. `auto` picks it from the commits and does not wait for Tuesday. `current` releases the number
-already in `VERSION`: use it for the first release, or when the last step failed. A kind other than `auto`
+already in `VERSION`: use it for the first release, or when the last step failed.
+It reads the notes, tests and bundles the exact commit that wrote `VERSION`,
+checks that this commit remains in remote main history, and tags that commit
+without pushing its older HEAD. Later main changes belong to a later release. A kind other than `auto`
 skips the platform comparison. `dry_run` checks everything and publishes nothing.
 
 ```sh
