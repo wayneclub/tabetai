@@ -5,14 +5,15 @@ import hashlib
 import json
 import math
 import time
-import shutil
+import os
+import stat
 from pathlib import Path
 import re
-from tempfile import mkdtemp
 from urllib.parse import urlsplit
 
 from tabetai.application.menu_muse_assets import prepare_menu_muse_assets, continue_menu_muse_assets
 from tabetai.application.menu_muse_refresh import MenuImageRefresh
+from tabetai.application.menu_muse_retention import create_owned_run, owned_run
 from tabetai.application.menu_muse_scope import schedule_groups, source_scope
 from tabetai.application.menu_muse_cache import (
     MenuAsset, MenuMuseRequest, MenuMuseCache, validate_muse_menu,
@@ -340,30 +341,76 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
         if native:
             return _native_response(path.parent,{**row,"menu_status":"complete" if source_complete else "partial"},lang,native,links,warnings,cache,attribution=attribution)
         return {"status":"link_only","restaurant":row["name"],"items":[],"source_links":links,"warnings":warnings,"complete":False,"auto_publish":False}
-    run=Path(mkdtemp(prefix="menu-muse-",dir=path.parent)); raw=run/"source"; raw.mkdir(mode=0o700)
-    refresh=MenuImageRefresh(cache,_identity(row),row["provider"],lang,CONTRACT,attribution,fetch_response)
-    sources=[]; aggregate=0
-    for n,url in enumerate(urls,1):
-        try:
-            data=refresh.read(url,row,f"s{n}",fetch)
-            if data is None and f"s{n}" in refresh.reused: continue
-            if not isinstance(data,bytes) or not 0<len(data)<=MAX_BYTES or aggregate+len(data)>64*1024*1024:
-                raise ValueError("menu asset bounds")
-            aggregate+=len(data)
-            suffix=(".pdf" if data.startswith(b"%PDF-") else ".png" if data.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg" if data.startswith(b"\xff\xd8\xff") else ".webp" if data.startswith(b"RIFF") and data[8:12]==b"WEBP" else ".tiff" if data.startswith((b"II*\x00",b"MM\x00*")) else None)
-            if not suffix: raise ValueError("unsupported menu asset signature")
-            dest=raw/f"source-{n:03d}{suffix}"
-            with dest.open("xb") as f:f.write(data)
-            sources.append({"path":str(dest),"source_url":url,"source_id":f"s{n}"})
-        except (ValueError,OSError,RuntimeError): warnings.append(f"menu source unavailable: {url}")
-    if not sources and not refresh.reused:
-        shutil.rmtree(raw)
-        run.rmdir()
-        return _native_fallback(path.parent,row,lang,native,links,warnings,cache,attribution)
+    run=create_owned_run(path.parent)
+    with owned_run(run,"prepare") as owner:
+        return _prepare_run(run,path.parent,row,lang,native,links,urls,warnings,source_complete,
+                            attribution,fetch,fetch_response,cache,owner)
+
+
+def _remove_raw(raw,fd,files,directory_identity):
+    """Remove only source copies created by this invocation, never original paths."""
     try:
-        batch=prepare_menu_muse_assets(sources,run/"assets",allow_empty=bool(refresh.reused))
+        if fd is None:
+            info=raw.lstat()
+            if (info.st_dev,info.st_ino)!=directory_identity or not stat.S_ISDIR(info.st_mode):
+                raise ValueError("generated menu source directory changed")
+        for name,identity in files.items():
+            try:
+                info=(os.stat(name,dir_fd=fd,follow_symlinks=False) if fd is not None else (raw/name).lstat())
+            except FileNotFoundError: continue
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or
+                    (info.st_dev,info.st_ino)!=identity):
+                raise ValueError("generated menu source changed")
+            if fd is not None:os.unlink(name,dir_fd=fd)
+            else:(raw/name).unlink()
+        info=raw.lstat()
+        if (info.st_dev,info.st_ino)!=directory_identity or not stat.S_ISDIR(info.st_mode):
+            raise ValueError("generated menu source directory changed")
+        try:raw.rmdir()
+        except OSError:
+            # Unknown entries are never recursive deletion targets.
+            pass
     finally:
-        shutil.rmtree(raw)
+        if fd is not None:os.close(fd)
+
+
+def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,attribution,
+                 fetch,fetch_response,cache,owner):
+    raw=run/"source"; raw.mkdir(mode=0o700)
+    info=raw.lstat();directory_identity=(info.st_dev,info.st_ino)
+    fd=None
+    if (hasattr(os,"O_DIRECTORY") and hasattr(os,"O_NOFOLLOW") and os.open in os.supports_dir_fd
+            and os.stat in os.supports_dir_fd and os.unlink in os.supports_dir_fd):
+        fd=os.open(raw,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
+        opened=os.fstat(fd)
+        if (opened.st_dev,opened.st_ino)!=directory_identity:
+            os.close(fd);raise ValueError("generated menu source directory changed")
+    sources=[]; aggregate=0; raw_files={}; batch=None
+    try:
+        refresh=MenuImageRefresh(cache,_identity(row),row["provider"],lang,CONTRACT,attribution,fetch_response)
+        for n,url in enumerate(urls,1):
+            try:
+                data=refresh.read(url,row,f"s{n}",fetch)
+                if data is None and f"s{n}" in refresh.reused: continue
+                if not isinstance(data,bytes) or not 0<len(data)<=MAX_BYTES or aggregate+len(data)>64*1024*1024:
+                    raise ValueError("menu asset bounds")
+                aggregate+=len(data)
+                suffix=(".pdf" if data.startswith(b"%PDF-") else ".png" if data.startswith(b"\x89PNG\r\n\x1a\n") else ".jpg" if data.startswith(b"\xff\xd8\xff") else ".webp" if data.startswith(b"RIFF") and data[8:12]==b"WEBP" else ".tiff" if data.startswith((b"II*\x00",b"MM\x00*")) else None)
+                if not suffix: raise ValueError("unsupported menu asset signature")
+                name=f"source-{n:03d}{suffix}"
+                flags=os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0)
+                handle=(os.open(name,flags,0o600,dir_fd=fd) if fd is not None else os.open(raw/name,flags,0o600))
+                with os.fdopen(handle,"wb") as f:
+                    info=os.fstat(f.fileno());raw_files[name]=(info.st_dev,info.st_ino)
+                    f.write(data)
+                sources.append({"path":str(raw/name),"source_url":url,"source_id":f"s{n}"})
+            except (ValueError,OSError,RuntimeError): warnings.append(f"menu source unavailable: {url}")
+        if sources or refresh.reused:
+            batch=prepare_menu_muse_assets(sources,run/"assets",allow_empty=bool(refresh.reused))
+    finally:
+        _remove_raw(raw,fd,raw_files,directory_identity)
+    if batch is None:
+        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution)
     request_assets=[]; doc_rows=[]
     for group in batch["source_groups"]:
         pages=group.get("page_count")
@@ -392,8 +439,8 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
     accepted_ids={a.asset_id for a in request_assets}
     doc_rows=[item for item in doc_rows if item["asset_id"] in accepted_ids]
     if not request_assets:
-        shutil.rmtree(run)
-        return _native_fallback(path.parent,row,lang,native,links,warnings,cache,attribution)
+        # No completed review exists; preserve the protected generated run.
+        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution)
     request=MenuMuseRequest(_identity(row),row["provider"],lang,CONTRACT,tuple(request_assets))
     state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale"))}
     for asset in request.assets:
@@ -406,25 +453,30 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
             if (prior:=cache.get_page(request,asset.asset_id,page)) is not None:
                 state["known_pages"].append({"asset_id":asset.asset_id,"page":page,"items":prior["items"]})
     save(run/"request.json",state)
+    if owner:owner.capture_assets()
     if not warnings and (prior:=cache.get(request)) is not None and prior.complete:
-        return _localized(run,state,prior.to_dict(),cache,status="cache_hit")
+        if owner:owner.review(source_complete,no_visual=True)
+        return _localized(run,state,prior.to_dict(),cache,status="cache_hit",owner=owner)
     if len(state["known_pages"])==sum(a.page_count for a in request.assets):
+        if owner:owner.delivery(None)
         payload={"schema_version":1,"request":request.to_dict(),"status":"complete","inspected_pages":[],"unresolved":[],"items":[]}
-        return finish(run,payload,cache=cache)
-    return _next_useful_batch(run,state,batch,cache)
+        return _finish_locked(run,payload,cache=cache,owner=owner)
+    return _next_useful_batch(run,state,batch,cache,owner=owner)
 
 
 def continuation(run,token,*,cache=None):
-    root,state=_state(run)
-    batch=continue_menu_muse_assets(root/"assets",parse_menu_json(token))
-    return _next_useful_batch(root,state,batch,cache or MenuMuseCache())
+    with owned_run(run,"continue") as owner:
+        root,state=_state(run)
+        batch=continue_menu_muse_assets(root/"assets",parse_menu_json(token))
+        return _next_useful_batch(root,state,batch,cache or MenuMuseCache(),owner=owner)
 
 
-def _next_useful_batch(run,state,batch,cache):
+def _next_useful_batch(run,state,batch,cache,*,owner=None):
     task=_task(run,state,batch,cache=cache)
     while not task["assets"] and task["continuation"]:
         batch=continue_menu_muse_assets(run/"assets",parse_menu_json(task["continuation"]))
         task=_task(run,state,batch,cache=cache)
+    if owner:owner.delivery(task["continuation"])
     return task
 
 
@@ -653,32 +705,35 @@ def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution):
 def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native"):
     # Native source rows never need image model reading. Their textual fields
     # share the same translation key contract as visually read menu rows.
-    root=Path(mkdtemp(prefix="menu-muse-",dir=parent))
-    request=MenuMuseRequest(_identity(row),row["provider"],locale,CONTRACT,
-        (MenuAsset("native",row["url"],hashlib.sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),1),))
-    rows=_native_rows(items,locale,warnings)
-    state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],
-           "source_locale":canonical_locale(row.get("menu_source_locale")),"links":links,"warnings":warnings,
-           "source_attribution":attribution or {},"final_status":final_status,
-           "complete":row.get("menu_status")=="complete" and not warnings}
-    save(root/"request.json",state)
-    return _native_localized(root,state,rows,cache,typed_source=True)
+    root=create_owned_run(parent)
+    with owned_run(root,"prepare") as owner:
+        request=MenuMuseRequest(_identity(row),row["provider"],locale,CONTRACT,
+            (MenuAsset("native",row["url"],hashlib.sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),1),))
+        rows=_native_rows(items,locale,warnings)
+        state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],
+               "source_locale":canonical_locale(row.get("menu_source_locale")),"links":links,"warnings":warnings,
+               "source_attribution":attribution or {},"final_status":final_status,
+               "complete":row.get("menu_status")=="complete" and not warnings}
+        save(root/"request.json",state)
+        if owner:owner.review(state["complete"],no_visual=True)
+        return _native_localized(root,state,rows,cache,typed_source=True,owner=owner)
 
 
-def _native_localized(root,state,items,cache,*,typed_source=False):
+def _native_localized(root,state,items,cache,*,typed_source=False,owner=None):
     request=_request(state["request"])
     unresolved=state.get("translation_unresolved",[])
     pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source,
                              attribution=state.get("source_attribution"),unresolved=unresolved)
     save(root/"result.json",{"items":items})
     save(root/"translation-pending.json",pending)
+    if owner:owner.localization(pending,complete=state["complete"],unresolved=unresolved)
     return {"status":"translation_required" if pending else state.get("final_status","native"), "run":str(root),"restaurant":state["restaurant"],
             "items":[] if pending else items,"translation_pending":pending,"translation_unresolved":unresolved,
             "localization_complete":not pending and not unresolved,"target_locale":request.locale,
             "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False}
 
 
-def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None):
+def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None):
     request=_request(state["request"])
     if native_items is None:
         before=len(state["warnings"])
@@ -700,6 +755,8 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
     recognized={**result,"items":[recognition_item(item) for item in result["items"]]}
     if status!="cache_hit" and not current_translations:
         cache.put(request,recognized)
+    if owner:owner.localization(pending,complete=bool(valid.complete and state.get("inventory_complete")
+                                     and not state["warnings"]),unresolved=unresolved)
     return {"status":"translation_required" if pending else status,"run":str(run),"result":result if not pending else None,
             "translation_pending":pending,"translation_unresolved":unresolved,"localization_complete":not pending and not unresolved,
             "target_locale":request.locale,"restaurant":state["restaurant"],"native_items":[] if pending else native_items,
@@ -727,6 +784,11 @@ def _review_fragment(request,payload,known_pages):
 
 
 def finish(run,payload,*,cache=None):
+    with owned_run(run,"finish") as owner:
+        return _finish_locked(run,payload,cache=cache,owner=owner)
+
+
+def _finish_locked(run,payload,*,cache=None,owner=None):
     root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
     reviewed=_review_fragment(request,payload,state["known_pages"])
     source_partial=bool(state["warnings"])
@@ -767,7 +829,8 @@ def finish(run,payload,*,cache=None):
                 items=[{**item,"sources":[s for s in item["sources"] if (s["asset_id"],s["page"])==(asset.asset_id,page)]} for item in values["items"] if any((s["asset_id"],s["page"])==(asset.asset_id,page) for s in item["sources"])]
                 if items:
                     cache.put_page(request,asset.asset_id,page,{"schema_version":1,"request":request.to_dict(),"status":"complete","inspected_pages":[{"asset_id":asset.asset_id,"page":page}],"unresolved":[],"items":items})
-    return _localized(root,state,result.to_dict(),cache)
+    if owner:owner.review(bool(result.complete and state.get("inventory_complete") and not state["warnings"]))
+    return _localized(root,state,result.to_dict(),cache,owner=owner)
 
 
 def _translation_answers(payload,pending):
@@ -792,6 +855,11 @@ def _translation_answers(payload,pending):
 
 
 def finish_translations(run,payload,*,cache=None):
+    with owned_run(run,"translate") as owner:
+        return _finish_translations_locked(run,payload,cache=cache,owner=owner)
+
+
+def _finish_translations_locked(run,payload,*,cache=None,owner=None):
     root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
     pending=_read(root/"translation-pending.json")
     result=_read(root/"result.json")
@@ -815,6 +883,6 @@ def finish_translations(run,payload,*,cache=None):
     state["translation_unresolved"]=sorted(unresolved)
     save(root/"request.json",state)
     if state.get("native_mode"):
-        return _native_localized(root,state,result["items"],cache,typed_source=True)
+        return _native_localized(root,state,result["items"],cache,typed_source=True,owner=owner)
     native_items=result.pop("native_items",None)
-    return _localized(root,state,result,cache,current_translations=True,native_items=native_items)
+    return _localized(root,state,result,cache,current_translations=True,native_items=native_items,owner=owner)

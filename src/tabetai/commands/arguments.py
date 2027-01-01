@@ -1135,6 +1135,14 @@ def _menu_save_options(sub, command_name):
     parser.add_argument("--translations",action="store_true",help="save only pending localized text")
 
 
+def _menu_prune_generated_options(sub, command_name):
+    parser=sub.add_parser(command_name,help="inspect expired generated menu visuals; dry-run unless --apply")
+    target=parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--parent",type=Path,help="absolute summary directory containing the owned run namespace")
+    target.add_argument("--run",type=Path,help="one absolute owned menu run")
+    parser.add_argument("--apply",action="store_true",help="reclaim only verified terminal generated PNGs")
+
+
 # Public spelling, argument builder and method on cli._Commands, in help order.
 COMMANDS = {
     "search": (_search_options, "_search"),
@@ -1143,6 +1151,7 @@ COMMANDS = {
     "gallery": (_gallery_options, "lookup"),
     "menu-prepare": (_menu_prepare_options, "_menu_prepare"),
     "menu-save": (_menu_save_options, "_menu_save"),
+    "menu-prune-generated": (_menu_prune_generated_options, "_menu_prune_generated"),
     "recommend": (_recommend_options, "recommend"),
     "render-summaries": (_render_summaries_options, "_update_cards"),
     "render-translations": (_render_translations_options, "_update_cards"),

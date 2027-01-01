@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -263,7 +264,7 @@ def prepare_menu_muse_assets(sources, run_root, *, batch_size=6, allow_empty=Fal
                 if len(assets) >= MAX_VISUAL_ASSETS or written_bytes+len(payload) > MAX_RUN_BYTES:
                     return False
                 filename = f"asset-{len(assets)+1:04d}.png"
-                with (root/filename).open("xb") as f:
+                with os.fdopen(os.open(root/filename,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o600),"wb") as f:
                     f.write(payload)
                 written_bytes += len(payload)
                 asset = {"filename": filename, "content_sha256": tile_sha, "evidence": [evidence]}
@@ -316,7 +317,7 @@ def prepare_menu_muse_assets(sources, run_root, *, batch_size=6, allow_empty=Fal
     payload = _json_bytes(manifest)
     if len(payload)>MAX_MANIFEST_BYTES:
         raise ValueError("menu asset manifest exceeds bound")
-    with (root/"manifest.json").open("xb") as f:
+    with os.fdopen(os.open(root/"manifest.json",os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o600),"wb") as f:
         f.write(payload)
     return _batch(root, manifest, 0)
 

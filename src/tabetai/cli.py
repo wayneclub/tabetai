@@ -158,6 +158,10 @@ class _Commands:
         payload=parse_menu_json(raw)
         return finish_translations(options.run,payload) if options.translations else finish(options.run,payload)
 
+    def _menu_prune_generated(self, options):
+        from tabetai.application.menu_muse_retention import prune_generated
+        return prune_generated(parent=options.parent,run=options.run,apply=options.apply)
+
     def check_availability(self, options):
         from tabetai.application.search.availability import vacancy
         named = not options.url and not options.provider and options.name
