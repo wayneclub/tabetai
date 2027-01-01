@@ -13,6 +13,7 @@ from tabetai.application.food.world import suggestions
 from tabetai.application.recommendation.candidates import _Discovery
 from tabetai.domain import market_trends
 from tabetai.domain.food_situations import dishes
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.domain.market_food import BUNDLED, listing_matcher, menu_evidence
 from tabetai.application.food.world import with_names
 from tests.test_food_guide import guide
@@ -96,7 +97,7 @@ class FileTest(TestCase):
             self.assertEqual(market_trends.current(data, date.fromisoformat(data["learned"])), data["trends"])
 
     def test_the_watched_dishes_answer_known_wishes(self):
-        wishes = set(json.loads((ROOT / "src/tabetai/knowledge/food-situations.json").read_text("utf-8"))["situations"])
+        wishes = set(bundled_catalog().situations()["situations"])
         self.assertEqual(set(market_trends.watched()), set(market_trends.MARKETS))
         for market, listed in market_trends.watched().items():
             for dish, row in listed.items():
@@ -132,7 +133,7 @@ class DirectionTest(TestCase):
 
     def test_the_command_lists_trends_and_works_without_them(self):
         now = datetime.now(timezone(timedelta(hours=9))).date()
-        with patch.object(market_trends, "bundled", side_effect=lambda market: learned(today=now)):
+        with patch.object(market_trends, "bundled", side_effect=lambda market, **_: learned(today=now)):
             self.assertEqual(guide("--area", "台北", "--topic", "流行")["directions"][0]["keyword"], "麻辣燙")
         with patch.object(market_trends, "bundled", return_value={}):
             self.assertEqual(guide("--area", "台北", "--topic", "流行")["directions"], [])
@@ -290,8 +291,16 @@ class ReaderNameTest(TestCase):
     def test_the_search_word_stays_local(self):
         rows = [{"keyword": "훠궈", "search": "훠궈", "scope": "trend"}, {"keyword": "찌개", "scope": "market"}]
         found = with_names(rows, "KR", "zh-HK")
-        self.assertEqual((found[0]["search"], found[0]["name"], found[1]), ("훠궈", "中式火鍋", rows[1]))
-        self.assertEqual(with_names(rows, "KR", "xx"), rows)
+        # The Korean keyword matches both a broad search concept and a
+        # narrower Chinese hot-pot identity. Never pick one translation on
+        # behalf of the user; disclose the original language instead.
+        self.assertEqual((found[0]["search"], found[0]["name"], found[1]), ("훠궈", "훠궈", rows[1]))
+        self.assertEqual(found[0]["name_language"], "ko")
+        self.assertTrue(found[0]["name_fallback"])
+        unknown = with_names(rows, "KR", "xx")
+        self.assertEqual(unknown[0]["name"], "훠궈")
+        self.assertTrue(unknown[0]["name_fallback"])
+        self.assertEqual(unknown[1], rows[1])
 
 
 class LearnTest(TestCase):

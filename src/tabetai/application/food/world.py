@@ -1,99 +1,108 @@
 """Destination food suggestions. Search terms never certify a menu or an allergy."""
 from tabetai.domain import food_policy, food_situations, food_trends, market_trends
 from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic, restriction_eligible
-from tabetai.domain.market_food import BUNDLED, Vocabulary
-from tabetai.storage.food_knowledge import decode, validate_search_pack
-from tabetai.storage.food_catalog import entity_labels, exact_label, lexical_fallback, lexical_matches
+from tabetai.storage.food_catalog import display_label, exact_label, resolve_identity
 
 
-def release(fetch=None):
-    if not fetch:
-        return BUNDLED, "bundled"
-    raw = fetch(BUNDLED.revision)
-    if raw == b"":
-        return BUNDLED, "current"
-    if raw:
-        try:
-            data = decode(raw.decode("utf-8"))
-            validate_search_pack(data)
-            updated = Vocabulary(data)
-            if updated.revision > BUNDLED.revision and BUNDLED.entities.keys() <= updated.entities.keys() and (
-                BUNDLED.markets.keys() <= updated.markets.keys()
-            ):
-                return updated, "shared"
-        except (ValueError, RecursionError, OverflowError):
-            pass
-    return BUNDLED, "fallback"
-
-
-def _label_fallback(actual, requested, disclose):
-    if disclose and actual != requested:
-        return {"name_language": actual, "name_fallback": True}
-    return {}
-
-
-def describe(book, key, market, language, *, profile_view=None, disclose_label_fallback=False):
+def describe(book, key, market, language, *, profile_view=None, disclose_label_fallback=True, catalog=None, label=None):
+    """A search direction, with actual label evidence and a scoped example only."""
+    if catalog is None:
+        catalog = getattr(book, "catalog", None)
+    if profile_view is None and catalog is not None:
+        from tabetai.domain.regional_profiles import CatalogProfileView
+        profile_view = CatalogProfileView(catalog, market, disclose=False)
     row = book.entities[key]
-    labels = row["labels"]
-    base = language.split("-")[0]
-    actual = language if labels.get(language) else base if labels.get(base) else "en"
-    return {**profile(key, view=profile_view), "id": key, "name": book.label(key, language), "parents": row["parents"],
-            "search": book.word(key, market), "tags": sorted(book.features(key) - book.lineage[key]),
-            **_label_fallback(actual, language, disclose_label_fallback)}
+    if label is None:
+        label = display_label(key, language, catalog=catalog)
+    return {**profile(key, view=profile_view), "id": key, **label,
+            "parents": row["parents"], "search": book.word(key, market),
+            "tags": sorted(book.features(key) - book.lineage[key]), "evidence": "search_only"}
 
 
-def resolve(book, market, terms, language, *, profile_view=None, disclose_label_fallback=False):
-    """Expose imported lexical matches separately. A name match never promotes a draft claim."""
-    legacy = lexical_matches(terms)
+def resolve(book, market, terms, language, *, profile_view=None, disclose_label_fallback=True, catalog=None):
+    """Resolve canonical identities, not a market-default search route."""
+    if catalog is None:
+        catalog = getattr(book, "catalog", None)
     results = []
     for term in terms:
-        key = book.identify(term, market)
-        match = (describe(book, key, market, language, profile_view=profile_view,
-                          disclose_label_fallback=disclose_label_fallback) if key in book.entities else None)
-        candidates = []
-        for ident in legacy[term]:
-            label = entity_labels(ident).get(language)
-            candidate = {"id": ident, "kind": ident.split(":", 1)[0],
-                         "name": label, "language": language if label else None,
-                         "evidence": "names_only"}
-            if not label:
-                name, actual = lexical_fallback(ident, term)
-                candidate.update(fallback_name=name, fallback_language=actual)
-            candidates.append(candidate)
-        results.append({"term": term, "entity": match, "legacy_ids": legacy[term],
-                        "lexical_candidates": candidates})
+        candidates = [{**match, **display_label(match["id"], language, term=term, catalog=catalog)}
+                      for match in resolve_identity(term, catalog=catalog)]
+        entity = None
+        if len(candidates) == 1:
+            candidate = candidates[0]
+            key = candidate["id"]
+            if candidate["evidence"] == "search_only" and key in book.entities:
+                entity = describe(book, key, market, language, profile_view=profile_view,
+                                  catalog=catalog, label=candidate)
+            else:
+                # An imported match stays names-only even when an approved
+                # same relationship points to a core concept.
+                entity = dict(candidate)
+        results.append({"term": term, "status": "resolved" if entity else "ambiguous" if candidates else "not_found",
+                        "entity": entity, "candidates": [] if entity else candidates})
     return {"matches": results}
 
 
-def _label(labels, language):
-    base = language.split("-")[0]
-    near = "zh-CN" if language in ("zh", "zh-SG", "zh-Hans") else "zh-TW" if base == "zh" else base
-    actual = language if labels.get(language) else near
-    return (labels[actual], actual) if labels.get(actual) else None
+def _watch_label(labels, language, keyword, *, fallback=False):
+    """A trend's own language-tagged name; do not substitute Chinese locales."""
+    from tabetai.knowledge.language import canonical_locale
+    requested = canonical_locale(language)
+    base = requested.split("-")[0]
+    actual = next((tag for tag in (requested, base if base != "zh" else None)
+                   if tag and labels.get(tag)), None)
+    if actual is None and fallback:
+        actual = next((tag for tag in ("en", *sorted(labels)) if labels.get(tag)), None)
+    if actual is None:
+        return None
+    return {"name": labels[actual], "name_language": actual, "name_fallback": actual != requested or requested == "und",
+            "name_source": {"ref_id": keyword, "evidence": "trend_label"}}
 
 
-def with_names(directions, market, language, *, disclose_label_fallback=False):
-    """Add the reader's word to each rising dish: the search word stays in the language of the country."""
-    rising = [row["keyword"] for row in directions if row["scope"] == "trend"]
-    known = lexical_matches(rising) if rising else {}
+def with_names(directions, market, language, *, disclose_label_fallback=True, catalog=None):
+    """Localize a trend's own label or one unambiguous catalogue identity."""
+    if not any(row["scope"] == "trend" for row in directions):
+        return directions
+    watched = market_trends.watched(market, catalog=catalog)
     named = []
     for row in directions:
         if row["scope"] == "trend":
-            own = market_trends.watched().get(market, {}).get(row["keyword"], {}).get("labels", {})
-            label = _label(own, language) or next(
-                (found for key in known[row["keyword"]] if (found := _label(entity_labels(key), language))), None)
-            if label and label[0] != row["keyword"]:
-                row = {**row, "name": label[0], **_label_fallback(label[1], language, disclose_label_fallback)}
+            keyword = row["keyword"]
+            labels = watched.get(keyword, {}).get("labels", {})
+            label = _watch_label(labels, language, keyword)
+            if label is None:
+                hits = resolve_identity(keyword, catalog=catalog)
+                if len(hits) == 1:
+                    label = display_label(hits[0]["id"], language, term=keyword, catalog=catalog)
+                else:
+                    # The original keyword may itself have one attested
+                    # language even when its culinary identity is ambiguous.
+                    locales = {word["language"] for hit in hits for ref in hit["matched_refs"]
+                               for word in ref["matched_names"] if word["language"] != "und"
+                               and word["role"] in {"label", "alias"} and word["text"] == keyword}
+                    actual = next(iter(locales)) if len(locales) == 1 else "und"
+                    from tabetai.knowledge.language import canonical_locale
+                    label = _watch_label(labels, language, keyword, fallback=True) or {
+                        "name": keyword, "name_language": actual,
+                        "name_fallback": actual != canonical_locale(language) or actual == "und",
+                        "name_source": {"ref_id": keyword, "evidence": "trend_keyword"}}
+            row = {**row, **label}
         named.append(row)
     return named
 
-
 def suggestions(book, destination, language, *, events=(), rules=(), taste=None, topic=None, trends=(),
-                profile_view=None, disclose_label_fallback=False):
+                profile_view=None, disclose_label_fallback=False, catalog=None):
     market = destination["market"]
     pack = book.markets.get(market)
     if not pack:
         return {"status": "unsupported_market", "directions": []}
+    if catalog is None:
+        catalog = getattr(book, "catalog", None)
+    if profile_view is None:
+        from tabetai.domain.regional_profiles import CatalogProfileView
+        if catalog is None:
+            from tabetai.knowledge.catalog import bundled_catalog
+            catalog = bundled_catalog()
+        profile_view = CatalogProfileView(catalog, market, disclose=False)
     area = {str(destination.get(field) or "").casefold() for field in ("area", "city")}
     local = {key for city, ids in pack["cities"].items() if city.casefold() in area for key in ids}
     # Only the destination resolver may identify an explicit qualified
@@ -111,20 +120,23 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         # canonical ingredient label for substring search over that prose.
         # Do not match precaution/check fields or infer recipe ingredients.
         if field in ("ingredients", "食材") and term.strip():
-            label = exact_label(term, "ingredient", "zh-TW")
+            label = exact_label(term, "ingredient", "zh-TW", catalog=catalog)
             if label:
                 recipe_query = field + ":" + label
+    restricted_preview = (catalog is not None and getattr(catalog, "trusted_dietary_policy", False) is not True
+                          and bool(rules or any(event["direction"] == "avoid" and food_policy.is_hard(event) for event in events)))
     if rules or any(event["direction"] == "avoid" for event in events):
         trends = ()  # Nobody has checked what a rising dish contains.
     if food_trends.asked(topic):
         return {"status": "ok" if trends else "no_match", "requires_menu_check": True, "dietary_status": "unverified",
                 "situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
+                **({"restriction_status": "unreviewed_preview"} if restricted_preview else {}),
                 "directions": with_names([market_trends.direction(row, market) for row in trends[:5]], market, language,
-                                         disclose_label_fallback=disclose_label_fallback)}
-    situation, fitting = food_situations.dishes(topic, market)
-    wish = food_situations.identify(topic or "")
+                                         disclose_label_fallback=disclose_label_fallback, catalog=catalog)}
+    situation, fitting = food_situations.dishes(topic, market, catalog=catalog) if topic else (None, ())
+    wish = food_situations.identify(topic, catalog=catalog) if topic else None
     if topic and not recipe_query and not situation:
-        topic = topics.get(topic.strip().casefold()) or book.identify(topic, market)
+        topic = topics.get(topic.strip().casefold()) or book.route_query(topic, market)
         topic = {"清淡": "light", "清爽": "light", "暖胃": "warming", "濃郁": "rich",
                  "辣": "spicy"}.get(topic, topic)
         wish = wish or ("sweet_break" if topic == "dessert" else None)
@@ -148,6 +160,29 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     if "shellfish" in blocked:
         blocked.add("crustacean")  # In English the word means shrimp and crab as well.
     pending = bool(recipe_query or unknown) or any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
+    if restricted_preview:
+        return {"status": "no_match", "requires_menu_check": True, "dietary_status": "unverified",
+                "restriction_status": "unreviewed_preview", "directions": [],
+                **({"situation": situation} if situation else {}), **({"not_filtered": unknown} if unknown else {})}
+    event_ids = []
+    for event in events:
+        target = event["target"].removeprefix("food:")
+        wants = event["direction"] != "avoid"
+        if target in book.entities:
+            candidates = {target}
+        else:
+            identities = resolve_identity(target, catalog=catalog)
+            candidates = {row["id"] for row in identities if row["id"] in book.entities}
+            if wants:
+                # An ambiguous name or a market default is not a positive
+                # preference match. Only a unique identity can add a bonus.
+                candidates = candidates if len(identities) == 1 else set()
+            else:
+                # A routing default can be a reason to exclude, not evidence
+                # that an ambiguous label names one dish. Keep avoidance at
+                # least as conservative as before.
+                candidates.add(book.route_query(target, market))
+        event_ids.append((event, target, wants, candidates))
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)
@@ -165,25 +200,24 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         if taste:
             score += taste.bonus(sorted(book.lineage[key]))[0]
         rejected = False
-        for event in events:
-            target = event["target"].removeprefix("food:")
-            matched = book.identify(target, market) in features or target in features
-            wants = event["direction"] != "avoid"
+        for event, target, wants, candidates in event_ids:
+            matched = bool(candidates & features) or target in features
             if food_policy.is_hard(event) and matched != wants:
                 rejected = True
                 break
             if matched:
                 score += (1 if wants else -1) * food_policy.STRENGTH[event["strength"]]
         if not rejected:
-            item = describe(book, key, market, language, profile_view=profile_view,
-                            disclose_label_fallback=disclose_label_fallback)
-            item["scope"] = "city" if key in local else "market"
-            ranked.append((score, item))
+            ranked.append((score, key))
     ranked.sort(key=lambda pair: -pair[0])
-    directions = [item for _, item in ranked[:4]]
+    # Only localize the four actual directions, not every eligible candidate.
+    directions = [{**describe(book, key, market, language, profile_view=profile_view,
+                              disclose_label_fallback=disclose_label_fallback, catalog=catalog),
+                   "scope": "city" if key in local else "market"}
+                  for _, key in ranked[:4]]
     if wish:
-        directions = with_names(market_trends.join(wish, directions, trends, market), market, language,
-                                disclose_label_fallback=disclose_label_fallback)
+        directions = with_names(market_trends.join(wish, directions, trends, market, catalog=catalog), market, language,
+                                disclose_label_fallback=disclose_label_fallback, catalog=catalog)
     pending = pending or any(row.get("recipe", {}).get("check_scope") == "example_only" for row in directions)
     return {"status": "ok" if directions else "no_match", "requires_menu_check": pending,
             "dietary_status": "unverified", **({"situation": situation} if situation else {}),

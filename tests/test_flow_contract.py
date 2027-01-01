@@ -131,9 +131,9 @@ class FlowContractTest(unittest.TestCase):
         install = read(ROOT / "INSTALL.md")
         self.assertIn("integrations/muse/FLOW.md", install)
         builder = read(ROOT / "tools/build_skill_bundle.py")
-        for filename in ("FLOW.md", "FOOD-KNOWLEDGE.md",
-                         "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json"):
+        for filename in ("FLOW.md", "food.db", "food-manifest.json"):
             self.assertIn(filename, builder)
+        self.assertIn("`references/food-guide.md`", self.muse_skill)
 
     def test_card_presentation_contract(self):
         # Cards were once attached as HTML files because no text said how to

@@ -28,16 +28,14 @@ except ImportError:  # Authoring writes require supported no-follow POSIX I/O.
     fcntl = None
 
 
+# Install the thin Worker projection, then the database, then its verification
+# manifest last. A power loss between files can leave a mismatch; readers
+# verify the manifest hash and refuse an incomplete set. This is not a
+# filesystem-wide crash-atomic transaction.
 ASSET_PATHS = (
-    "docs/development/food-id-map.json",
-    "integrations/muse/FOOD-KNOWLEDGE.md",
-    "integrations/muse/FOOD-TOPOLOGY.json",
-    "integrations/muse/FOOD-TOPOLOGY.md",
-    "src/tabetai/knowledge/categories.json",
-    "src/tabetai/knowledge/category_names.json",
-    "src/tabetai/knowledge/food-v2.json",
-    "src/tabetai/knowledge/food_names.json",
-    "src/tabetai/knowledge/regional-profiles.json",
+    "infra/learn/food_db_projection.mjs",
+    "src/tabetai/knowledge/food.db",
+    "src/tabetai/knowledge/food-manifest.json",
 )
 _PATH_SET = frozenset(ASSET_PATHS)
 _HASH = re.compile(r"[0-9a-f]{64}\Z")

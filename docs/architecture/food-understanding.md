@@ -12,7 +12,7 @@ through `tools/tabetai_cli.py food` and the Muse bundle launcher.
 
 | Command | Current behavior |
 | --- | --- |
-| `food guide --area 福岡 --date 2027-01-05` | Print one region, month and its festivals from `FOOD-KNOWLEDGE.md`, or one section with `--topic`. A wish such as `宵夜` also gives `directions`, with local dishes first. |
+| `food guide --area 福岡 --date 2027-01-05` | Print one region, month and its festivals from the SQLite guide context, or one section with `--topic`. A wish such as `宵夜` also gives `directions`, with local dishes first. |
 | `food resolve --allow-draft --term 抹茶` | Resolve a name offline. An explicit corpus or the environment overrides the bundled sources. |
 | `food retrieve --context context.json` | Return directions and evidence for a validated meal context. |
 | `food plan --context context.json --directions directions.json --area Ginza` | Check host directions and produce a bounded search plan. |
@@ -28,7 +28,7 @@ to assure allergy safety. `--no-memory` isolates a retrieval, plan or evaluation
 from saved preferences. Use the same corpus through planning and evaluation.
 
 The drafts live in `editorial/food-authoring/`, which an installed skill does not carry. In
-the installed copy only `resolve` answers, from the generated shipped names.
+the installed copy only `resolve` answers, from the generated SQLite names.
 The developer authoring entry is `tools/food_knowledge.py`.
 
 `commands/food.py` wires the optional workflow. In `application/food/`,

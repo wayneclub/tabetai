@@ -344,7 +344,7 @@ class KakaoCatalog:
         food = None
         # Kakao tokenizes the spaced drink as two filters. Preserve compound requests.
         if not query.dish and not (query.genre and query.keyword) and not query.vacancy_date:
-            food = BUNDLED.identify(words, "KR") if words else None
+            food = BUNDLED.route_query(words, "KR") if words else None
             words = {"아이스 아메리카노": "아이스아메리카노", "떡볶이": "떡볶이 맛집"}.get(words, words)
         text = client.search_text(area, words or None)
         rows: list[dict[str, Any]] = []

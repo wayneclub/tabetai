@@ -360,7 +360,11 @@ class CommandTest(MemoryCase):
         self.assertEqual(first.resolve("抹茶")[0]["id"], "beverage:matcha")
 
     def test_errors_are_json_and_leave_recommend_available(self):
-        result, _ = self.cli("food", "resolve", "--term", "x", ok=False)
+        # Ordinary name resolution now works offline in SQLite even if there
+        # is no reviewed corpus. An explicit missing factual corpus still errors.
+        found, _ = self.cli("food", "resolve", "--term", "x")
+        self.assertEqual((found["matches"][0]["status"], found["matches"][0]["entity"]), ("not_found", None))
+        result, _ = self.cli("food", "resolve", "--term", "x", "--corpus", self.dir / "missing", ok=False)
         self.assertEqual((result["error"], result["fallback"]), ("corpus_missing", "recommend"))
 
 

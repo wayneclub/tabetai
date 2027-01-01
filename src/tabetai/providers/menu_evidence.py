@@ -201,7 +201,7 @@ def verify_shortlist(query, rows, provider, read=None, *, read_all=None):
         return
     # Coffee shops seldom name individual drinks in the listing.
     from tabetai.domain.market_food import BUNDLED
-    key = BUNDLED.identify(query.keyword or query.genre, query.market)
+    key = BUNDLED.route_query(query.keyword or query.genre, query.market)
     coffee = key in BUNDLED.entities and "coffee" in BUNDLED.features(key)
     from tabetai.domain.menu_release import RULES
     exact_query = key in RULES

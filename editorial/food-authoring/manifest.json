@@ -72,5 +72,23 @@
   },
   "references": [
     "references/kr-menu-800.json"
-  ]
+  ],
+  "release": {
+    "schema_version": 2,
+    "sequence": 1,
+    "channel": "bundled",
+    "built_at": "2027-01-01T00:00:00Z"
+  },
+  "context": {
+    "dish_cuisines": "context/dish_cuisines.json",
+    "situations": "context/food-situations.json",
+    "watch": "context/food-watch.json",
+    "place_evidence": "context/place_evidence.json",
+    "trends": {
+      "JP": "context/food-trends-jp.json",
+      "KR": "context/food-trends-kr.json",
+      "TW": "context/food-trends-tw.json",
+      "US": "context/food-trends-us.json"
+    }
+  }
 }

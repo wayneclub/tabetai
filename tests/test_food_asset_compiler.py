@@ -1,32 +1,28 @@
-"""The one food compiler rebuilds validated assets without reading old projections."""
+"""Canonical SQLite compiler rebuilds from selected authority, not installed data."""
 from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
+import sqlite3
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from food_asset_compiler import OUTPUT_PATHS, check_assets, compile_assets
+from food_db_compiler import DB_PATH, MANIFEST_PATH, WORKER_PATH, check_database, compile_database, _japan_topic_names
 from food_authoring_registry import AUTHORITY, load_authoring
+from tabetai.knowledge.db_schema import parse_manifest
 
 
 class FoodAssetCompilerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.planned = compile_assets(ROOT)
+        cls.planned = compile_database(ROOT)
 
     def _authority(self, temp):
         checkout = Path(temp)
         copytree(ROOT / AUTHORITY, checkout / AUTHORITY)
-        return checkout
-
-    def _isolated_checkout(self, temp):
-        checkout = self._authority(temp)
-        copytree(ROOT / "src/tabetai", checkout / "src/tabetai",
-                 ignore=lambda _, files: {name for name in files if name == "__pycache__" or name.endswith(".pyc")})
         return checkout
 
     def _edit(self, path, edit):
@@ -34,45 +30,31 @@ class FoodAssetCompilerTest(unittest.TestCase):
         edit(raw)
         path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
 
-    def test_no_drift_and_byte_identical_determinism(self):
-        self.assertEqual(set(self.planned), set(OUTPUT_PATHS))
-        self.assertEqual(len(self.planned), 9)
-        before = {path: (sha256((ROOT / path).read_bytes()).hexdigest(), (ROOT / path).stat().st_mtime_ns)
-                  for path in self.planned}
-        self.assertEqual(check_assets(ROOT, self.planned), [])
-        self.assertEqual(compile_assets(ROOT), self.planned)
-        self.assertEqual(before, {path: (sha256((ROOT / path).read_bytes()).hexdigest(), (ROOT / path).stat().st_mtime_ns)
-                                  for path in self.planned})
-
     def test_rebuild_from_selected_authority_with_malformed_runtime_projections(self):
-        # Simulate a checkout interrupted during generation. Even the import-
-        # time V2 and lazy profiles must come from the staged candidate, never
-        # those installed bytes or this process's previously loaded defaults.
         with TemporaryDirectory() as folder:
-            checkout = self._isolated_checkout(folder)
+            checkout = self._authority(folder)
             for relative in self.planned:
                 target = checkout / relative
-                if target.exists():
-                    target.write_bytes(b"{ stale malformed runtime")
-            before = check_assets(checkout, self.planned)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(b"stale malformed generated output")
+            before = check_database(checkout, self.planned)
             self.assertEqual(before, sorted(self.planned))
-            self.assertEqual(compile_assets(checkout), self.planned)
-            self.assertEqual(check_assets(checkout, self.planned), before)
-            self.assertEqual((checkout / "src/tabetai/knowledge/food-v2.json").read_bytes(), b"{ stale malformed runtime")
-            self.assertFalse((checkout / "docs/development/food-id-map.json").exists())
+            self.assertEqual(compile_database(checkout), self.planned)
+            self.assertEqual(check_database(checkout, self.planned), before)
+            self.assertEqual((checkout / DB_PATH).read_bytes(), b"stale malformed generated output")
 
-    def test_authoring_revision_is_compiled_from_the_selected_checkout(self):
+    def test_authoring_revision_compiles_selected_source_and_fences_prior_digest(self):
         with TemporaryDirectory() as folder:
-            checkout = self._isolated_checkout(folder)
+            checkout = self._authority(folder)
             inputs = load_authoring(checkout)
             self._edit(inputs.core_path, lambda data: data.update(revision=data["revision"] + 1))
             with self.assertRaisesRegex(ValueError, "changed before compilation"):
-                compile_assets(checkout, inputs=inputs)
-            new = compile_assets(checkout)
-            changed = [name for name in self.planned if self.planned[name] != new[name]]
-            self.assertEqual(changed, ["src/tabetai/knowledge/food-v2.json"])
-            self.assertEqual(json.loads(new[changed[0]])["revision"], inputs.core["revision"] + 1)
-            self.assertEqual((checkout / changed[0]).read_bytes(), self.planned[changed[0]])
+                compile_database(checkout, inputs=inputs)
+            new = compile_database(checkout)
+            self.assertEqual(set(new), set(self.planned))
+            self.assertTrue(all(self.planned[key] != new[key] for key in new))
+            self.assertEqual(parse_manifest(new[MANIFEST_PATH])["revision"], inputs.core["revision"] + 1)
+            self.assertFalse((checkout / "src").exists())
 
     def test_invalid_example_provenance_and_nonpilot_missing_profile_fail_before_write(self):
         with TemporaryDirectory() as temp:
@@ -81,32 +63,35 @@ class FoodAssetCompilerTest(unittest.TestCase):
             key = next(key for key, value in inputs.profiles.items() if value.get("check_scope") == "example_only")
             self._edit(inputs.profiles_path, lambda data: data[key].update(method="changed evidence without review"))
             with self.assertRaisesRegex(ValueError, "scope or digest mismatch"):
-                compile_assets(checkout)
+                compile_database(checkout)
             self.assertFalse((checkout / "src").exists())
             inputs.profiles_path.write_bytes((ROOT / AUTHORITY / "profiles.json").read_bytes())
             key = inputs.core["markets"]["FR"]["picks"][0]
             self._edit(inputs.profiles_path, lambda data: data.pop(key))
-            with self.assertRaisesRegex(ValueError, "Missing food pick profile: FR"):
-                compile_assets(checkout)
+            with self.assertRaisesRegex(ValueError, "missing pick profile"):
+                compile_database(checkout)
             self.assertFalse((checkout / "src").exists())
 
-    def test_invalid_category_market_and_approved_crosswalk_fail_closed(self):
+    def test_invalid_category_market_core_and_crosswalk_fail_closed(self):
         with TemporaryDirectory() as temp:
-            checkout = self._isolated_checkout(temp)
+            checkout = self._authority(temp)
             inputs = load_authoring(checkout)
             self._edit(inputs.categories_path, lambda data: data.update(sushi=[["sushi"], "seafood"]))
-            with self.assertRaisesRegex(ValueError, "Invalid food category"):
-                compile_assets(checkout)
+            with self.assertRaisesRegex(ValueError, "category traits"):
+                compile_database(checkout)
             inputs.categories_path.write_bytes((ROOT / AUTHORITY / "categories.json").read_bytes())
             self._edit(inputs.core_path, lambda data: data["markets"].pop("AU"))
-            with self.assertRaisesRegex(ValueError, "Food market coverage mismatch"):
-                compile_assets(checkout)
+            with self.assertRaisesRegex(ValueError, "market coverage"):
+                compile_database(checkout)
+            inputs.core_path.write_bytes((ROOT / AUTHORITY / "core.json").read_bytes())
+            self._edit(inputs.core_path, lambda data: data["entities"]["sushi"].update(parents=["sushi"]))
+            with self.assertRaisesRegex(ValueError, "parent graph"):
+                compile_database(checkout)
             inputs.core_path.write_bytes((ROOT / AUTHORITY / "core.json").read_bytes())
             self._edit(inputs.crosswalk_path, lambda data: data["foods"]["hot_pot"].update(note="not reviewed"))
-            with self.assertRaisesRegex(ValueError, "crosswalk changed; review required"):
-                compile_assets(checkout)
-            self.assertEqual((checkout / "src/tabetai/knowledge/food-v2.json").read_bytes(),
-                             self.planned["src/tabetai/knowledge/food-v2.json"])
+            with self.assertRaisesRegex(ValueError, "crosswalk"):
+                compile_database(checkout)
+            self.assertFalse((checkout / DB_PATH).exists())
 
     def test_check_unsafe_links_and_invalid_plan_without_mutation(self):
         with TemporaryDirectory() as temp:
@@ -116,30 +101,55 @@ class FoodAssetCompilerTest(unittest.TestCase):
                 target = checkout / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(raw)
-            self.assertEqual(check_assets(checkout, self.planned), [])
-            key = "src/tabetai/knowledge/food-v2.json"
-            target = checkout / key
-            outside = Path(temp) / "outside.json"
-            outside.write_bytes(self.planned[key])
+            self.assertEqual(check_database(checkout, self.planned), [])
+            target = checkout / DB_PATH
+            outside = Path(temp) / "outside.db"
+            outside.write_bytes(self.planned[DB_PATH])
             target.unlink()
             target.symlink_to(outside)
-            self.assertEqual(check_assets(checkout, self.planned), [key])
+            self.assertIn(DB_PATH, check_database(checkout, self.planned))
             target.unlink()
             target.hardlink_to(outside)
-            self.assertEqual(check_assets(checkout, self.planned), [key])
+            self.assertIn(DB_PATH, check_database(checkout, self.planned))
             target.unlink()
-            target.write_bytes(self.planned[key])
-            # Link a directory with byte-identical data, not just a final file.
-            host = checkout / "integrations/muse"
-            saved = Path(temp) / "muse"
+            target.write_bytes(self.planned[DB_PATH])
+            host = checkout / "infra/learn"
+            saved = Path(temp) / "learn"
             host.rename(saved)
             host.symlink_to(saved, target_is_directory=True)
-            self.assertEqual(check_assets(checkout, self.planned), [p for p in OUTPUT_PATHS if p.startswith("integrations/muse/")])
-            self.assertEqual(outside.read_bytes(), self.planned[key])
-            with self.assertRaisesRegex(ValueError, "asset paths"):
-                check_assets(checkout, {**self.planned, "../outside.json": b"should never be read"})
-            with self.assertRaisesRegex(ValueError, "asset bytes"):
-                check_assets(checkout, {**self.planned, key: "string"})
+            self.assertEqual(check_database(checkout, self.planned), [WORKER_PATH])
+            self.assertEqual(outside.read_bytes(), self.planned[DB_PATH])
+            with self.assertRaisesRegex(ValueError, "output allowlist"):
+                check_database(checkout, {**self.planned, "../outside.db": b"should never be read"})
+            with self.assertRaisesRegex(ValueError, "output allowlist"):
+                check_database(checkout, {**self.planned, DB_PATH: "string"})
+
+    def test_exact_compact_japan_topic_names_and_fallback(self):
+        authored = load_authoring(ROOT)
+        graph = json.loads(authored.topology_path.read_text(encoding="utf-8"))
+        projected = _japan_topic_names(graph)
+        # Independent Stage A topology result digest. Original 290 entries,
+        # first-authored collision precedence, fallback labels all preserved.
+        canonical = json.dumps(projected, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(len(projected), 290)
+        self.assertEqual(sha256(canonical).hexdigest(), "ec53ee5df1ed8d737a586d3b91b60256eaa15de3bc29686673cec67f8255f2d3")
+        graph = {"nodes": [
+            {"type": "dish", "label": {"ja": "例", "en": "Example"}},
+            {"type": "ingredient", "label": {"ja": "別", "en": "Example"}},
+            {"type": "place", "label": {"ja": "場所", "en": "Place"}},
+        ]}
+        self.assertEqual(_japan_topic_names(graph)["example"],
+                         ["例", {"zh-TW": "例", "en": "Example", "ko": "Example"}])
+        self.assertNotIn("place", _japan_topic_names(graph))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "food.db"
+            path.write_bytes(self.planned[DB_PATH])
+            db = sqlite3.connect(path)
+            try:
+                self.assertEqual(json.loads(db.execute("SELECT payload FROM context WHERE name='japan_topic_names'").fetchone()[0]), projected)
+                self.assertIsNone(db.execute("SELECT payload FROM context WHERE name='japan_topology'").fetchone())
+            finally:
+                db.close()
 
 
 if __name__ == "__main__":

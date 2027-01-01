@@ -1,13 +1,10 @@
 """Dishes that more people look for than a year ago. A trend adds an idea: it never states a restaurant fact."""
 from datetime import date, timedelta
 from functools import lru_cache
-import json
-from pathlib import Path
 import re
 
 from tabetai.domain.cuisines import CUISINES
 
-_PATH = Path(__file__).resolve().parents[1] / "knowledge/food-trends-jp.json"
 _ASKED = {"流行", "話題", "趨勢", "趋势", "最近流行", "最近很紅", "trend", "trending", "トレンド", "유행",
           "popular", "熱門", "热门", "爆紅", "爆红", "人気", "인기", "요즘 유행"}
 # What a rising dish answers besides the wishes that already name its cuisine.
@@ -102,11 +99,13 @@ def direction(row):
 
 
 @lru_cache(maxsize=1)
-def bundled():
-    try:
-        return json.loads(_PATH.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+def _bundled():
+    from tabetai.knowledge.catalog import bundled_catalog
+    return bundled_catalog().trend_feed("JP") or {}
+
+
+def bundled(*, catalog=None):
+    return _bundled() if catalog is None else catalog.trend_feed("JP") or {}
 
 
 def asked(topic):

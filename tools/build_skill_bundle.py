@@ -2,7 +2,7 @@
 """Stage a portable Agent Skills bundle in a new directory; do not install it."""
 from argparse import ArgumentParser
 from hashlib import sha256
-from json import dumps
+from json import dumps, loads
 from pathlib import Path
 from shutil import copy2, copytree, ignore_patterns
 
@@ -30,17 +30,40 @@ def write_manifest(out: Path) -> None:
     (out / MANIFEST_NAME).write_text(
         dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n",
         encoding="utf-8")
+def _verify_food_database() -> None:
+    """The packaged database is one immutable runtime asset with an exact hash."""
+    knowledge = ROOT / "src/tabetai/knowledge"
+    db, manifest = knowledge / "food.db", knowledge / "food-manifest.json"
+    if not db.is_file() or db.is_symlink() or not manifest.is_file() or manifest.is_symlink():
+        raise ValueError("Missing verified bundled food database; run food_knowledge.py check/sync")
+    if any((knowledge / ("food.db" + suffix)).exists() for suffix in ("-wal", "-shm", "-journal")):
+        raise ValueError("Food database has an unexpected write journal")
+    data = loads(manifest.read_bytes())
+    ref = data["db"]
+    if (data["schema_version"] != 2 or data["channel"] != "bundled" or ref["key"] != "food.db"
+            or ref["size"] != db.stat().st_size or ref["sha256"] != sha256(db.read_bytes()).hexdigest()
+            or ref["sha256"] in data.get("withdrawals", ())):
+        raise ValueError("Food database and packaged manifest do not match")
+    obsolete = ("food-v2.json", "food_names.json", "regional-profiles.json", "categories.json",
+                "category_names.json", "dish_cuisines.json", "food-situations.json", "food-watch.json",
+                "place_evidence.json", "food-trends-jp.json", "food-trends-kr.json", "food-trends-tw.json",
+                "food-trends-us.json")
+    if any((knowledge / name).exists() for name in obsolete):
+        raise ValueError("Duplicate obsolete culinary runtime assets are not packageable")
+
+
 def build(out: Path, *, host: str) -> None:
     if host not in {"muse"}:
         raise ValueError("Unsupported skill host")
+    # Validate the immutable asset before creating an output directory.
+    _verify_food_database()
     # Refuse to touch existing skill installs or owned data.
     out.mkdir(parents=True, exist_ok=False)
     copy2(ROOT / "LICENSE", out / "LICENSE")
     copy2(ROOT / "requirements.txt", out / "requirements.txt")
-    # FLOW.md is the process after a pick; FOOD files are referenced by
-    # SKILL.md, so the bundle must carry them.
-    filenames = ("SKILL.md", "FLOW.md", "FOOD-KNOWLEDGE.md",
-                 "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json", "DESIGN.md")
+    # Host procedure remains separate; culinary data is only in the
+    # verified database under lib/tabetai/knowledge.
+    filenames = ("SKILL.md", "FLOW.md", "DESIGN.md")
     for filename in filenames:
         copy2(ROOT / "integrations" / host / filename, out / filename)
     copytree(ROOT / "integrations" / host / "references", out / "references")

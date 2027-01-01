@@ -119,13 +119,13 @@ Output rules the host depends on:
   that hour, walk-in only) so the host can acknowledge and redirect.
 - Unknown is a first-class value. Never fabricate temperature, hours,
   prices, dates, or availability to fill a field.
-- Stable IDs and six-language aliases for every entity
-  (oden = おでん = 關東煮), so retrieval works in the user's language.
+- Stable IDs and source-backed aliases in the six supported display languages where available
+  (oden = おでん = 關東煮). An absent label stays absent; retrieval can disclose the actual fallback language instead of inventing a Spanish or other missing translation.
 
 ## Knowledge the host needs (content requirements)
 
-Existing assets to migrate, not discard: `FOOD-KNOWLEDGE.md` and
-`FOOD-TOPOLOGY.md/.json` (202 nodes, 756 edges) in both host folders.
+Original assets to migrate, not discard: `FOOD-KNOWLEDGE.md` and
+`FOOD-TOPOLOGY.md/.json` (202 nodes, 756 edges). Their canonical source copies now live under `editorial/food-authoring/legacy/`; the installed skill reads the SQLite projection rather than duplicate host files.
 They have relations but no source/date/confidence fields; migration must
 add those fields or downgrade the claim.
 

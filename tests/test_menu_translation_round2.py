@@ -69,9 +69,9 @@ class MenuTranslationRoundTwoTest(unittest.TestCase):
         def request_from(result):
             state = json.loads((Path(result["run"]) / "request.json").read_text())
             return _request(state["request"])
-        self.cache.put_translation(request_from(first), {"name_original": entry["text"]}, "und", "en", "menu-text-v2",
-                                   {"name_original": "stale v2"}, context=entry["context"])
-        self.assertEqual(TRANSLATION_POLICY, "menu-text-v3")
+        self.cache.put_translation(request_from(first), {"name_original": entry["text"]}, "und", "en", "menu-text-v3",
+                                   {"name_original": "stale v3"}, context=entry["context"])
+        self.assertEqual(TRANSLATION_POLICY, "menu-text-v4")
         for locale in ("en", "ja", "ko", "zh-TW", "zh-CN"):
             result = self.native(items, locale)
             self.assertEqual(result["status"], "translation_required")

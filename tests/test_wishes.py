@@ -6,7 +6,10 @@ from unittest import TestCase
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.signals.preferences import _PREF_DEFS
 
-PAGE = (Path(__file__).resolve().parents[1] / "integrations/muse/FOOD-TOPOLOGY.md").read_text(encoding="utf-8")
+from tabetai.knowledge.catalog import bundled_catalog
+
+PAGE = bundled_catalog().context("japan_topology_md")
+HOST = (Path(__file__).resolve().parents[1] / "integrations/muse/references/food-guide.md").read_text(encoding="utf-8")
 
 
 def section(title):
@@ -39,8 +42,9 @@ class WishTest(TestCase):
 
     def test_the_page_stays_short(self):
         self.assertLess(len(PAGE.encode()), 7_000)
+        self.assertLess(len(HOST.encode()), 4_000)
 
     def test_the_weather_is_one_quick_lookup(self):
-        weather = " ".join(section("Weather").split())
-        for limit in ("Look it up once", "no cuisine yet", "within a week", "Do not try again", "Skip it when the cuisine is known"):
+        weather = " ".join(HOST.split("## Weather", 1)[1].split("## Theme parks", 1)[0].split()).casefold()
+        for limit in ("look it up once", "cuisine is undecided", "within a week", "do not try again", "skip if cuisine/date/weather is already known"):
             self.assertIn(limit, weather)

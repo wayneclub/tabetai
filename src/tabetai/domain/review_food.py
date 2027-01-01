@@ -20,7 +20,7 @@ _EXCLUDE = re.compile(
 
 def sushi_review_hint(dish, market, info, today):
     """Return counts only. A mention is not proof of availability or an endorsement."""
-    if not dish or not market or BUNDLED.identify(dish, market) != "sushi":
+    if not dish or not market or BUNDLED.route_query(dish, market) != "sushi":
         return {}
     rows = info.get("reviews_recent")
     if not isinstance(rows, list) or info.get("_enrich_failed") or info.get("link_status"):

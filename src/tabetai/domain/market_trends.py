@@ -1,15 +1,12 @@
 """Dishes on the rise in Taiwan, Korea and the US. A trend adds an idea: it never states a restaurant fact."""
 from datetime import date, timedelta
 from functools import lru_cache
-import json
-from pathlib import Path
 import re
 import unicodedata
 from urllib.parse import urlencode
 
 from tabetai.domain.food_trends import KEEP_DAYS, OF_PEAK, of_peak
 
-_FOLDER = Path(__file__).resolve().parents[1] / "knowledge"
 MARKETS = ("TW", "KR", "US")
 GROWN = 1.5        # searches of the last 13 weeks against the same weeks of last year
 QUARTER = 13
@@ -61,11 +58,15 @@ def adopt(market, measured, today, everywhere=(), source="google", everyone=1):
             "trends": sorted(trends, key=lambda row: (-row["searches"], row["dish"]))}
 
 
-@lru_cache(maxsize=1)
-def watched():
-    """{market: {dish: {"fits": wishes, "names": other names, "searched": other spellings,
-    "labels": {language: name}}}}: dishes that may rise and a usual local list lacks."""
-    return json.loads((_FOLDER / "food-watch.json").read_text(encoding="utf-8"))
+@lru_cache(maxsize=4)
+def _watched(market):
+    from tabetai.knowledge.catalog import bundled_catalog
+    return bundled_catalog().trend_watch(market) or {}
+
+
+def watched(market=None, *, catalog=None):
+    """Watched dishes for one market, or the whole mapping when explicitly asked."""
+    return _watched(market) if catalog is None else catalog.trend_watch(market) or {}
 
 
 def _folded(text):
@@ -74,7 +75,7 @@ def _folded(text):
 
 def _entry(keyword, market):
     asked = _folded(keyword or "")
-    return next(((dish, row) for dish, row in watched().get(market, {}).items()
+    return next(((dish, row) for dish, row in watched(market).items()
                  if asked in map(_folded, (dish, *row["names"]))), (None, None))
 
 
@@ -120,31 +121,33 @@ def likely_shop(keyword, market, *places):
                (place.get("name"), place.get("cuisine"), *(place.get("genres") or [])) if isinstance(text, str))
 
 
-def current(data, today):
+def current(data, today, *, catalog=None):
     try:
         learned, expires = date.fromisoformat(data["learned"]), date.fromisoformat(data["expires"])
         if data["schema_version"] != 1 or data["market"] not in MARKETS or not learned <= today <= expires <= (
                 learned + timedelta(days=KEEP_DAYS)):
             return []
-        listed = watched()[data["market"]]  # The file may come from the network: only a listed word reaches the host.
+        listed = watched(data["market"], catalog=catalog)  # The file may come from the network: only a listed word reaches the host.
         return [row for row in data["trends"][:30] if row["dish"] in listed and _holds(row)]
     except (KeyError, TypeError, ValueError, AttributeError):
         return []
 
 
-def latest(market, files, today):
+def latest(market, files, today, *, catalog=None):
     """The rows of the last file learned for this market. A newer file without trends counts too."""
     usable = [data for data in files if isinstance(data, dict) and data.get("market") == market
               and isinstance(data.get("learned"), str) and data["learned"] <= today.isoformat()]
-    return current(max(usable, key=lambda data: data["learned"]), today) if usable else []
+    return current(max(usable, key=lambda data: data["learned"]), today, catalog=catalog) if usable else []
 
 
 @lru_cache(maxsize=4)
-def bundled(market):
-    try:
-        return json.loads((_FOLDER / f"food-trends-{market.lower()}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+def _bundled(market):
+    from tabetai.knowledge.catalog import bundled_catalog
+    return bundled_catalog().trend_feed(market) or {}
+
+
+def bundled(market, *, catalog=None):
+    return _bundled(market) if catalog is None else catalog.trend_feed(market) or {}
 
 
 def direction(row, market):
@@ -159,11 +162,11 @@ def _direction(row, url):
             "why": {"searches": row["searches"], "url": url}}
 
 
-def join(wish, directions, trends, market):
+def join(wish, directions, trends, market, *, catalog=None):
     """Put the strongest rising dish that suits the wish after the city dishes. Nothing usual is dropped."""
     named = {row.get("search") for row in directions}
     row = next((row for row in trends if row["dish"] not in named
-                and wish in watched()[market].get(row["dish"], {}).get("fits", ())), None)
+                and wish in watched(market, catalog=catalog).get(row["dish"], {}).get("fits", ())), None)
     if not row:
         return directions
     city = sum(item["scope"] == "city" for item in directions)

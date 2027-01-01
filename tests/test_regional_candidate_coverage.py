@@ -16,6 +16,7 @@ from food_authoring_registry import load_authoring
 from tabetai.application.food import world
 from tabetai.domain.market_food import BUNDLED
 from tabetai.storage.food_catalog import lexical_matches
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.storage.food_knowledge import load_corpus, validate_corpus
 
 CLOCK = "2027-01-01T03:00:00Z"
@@ -119,45 +120,40 @@ class RegionalCandidateTest(unittest.TestCase):
                 ("US", "poi", "dish_variant:poi", "en", "poi")):
             for language in ("en", "ja", "ko", "zh-TW", "zh-CN"):
                 match, = world.resolve(BUNDLED, market, [term], language)["matches"]
-                self.assertIsNone(match["entity"])
-                self.assertEqual(match["legacy_ids"], [id])
-                candidate, = match["lexical_candidates"]
+                self.assertEqual(match["status"], "resolved")
+                self.assertEqual(match["candidates"], [])
+                candidate = match["entity"]
+                self.assertEqual(candidate["id"], bundled_catalog().by_ref(id)["canonical_id"])
                 self.assertEqual(candidate["evidence"], "names_only")
-                if language == source_locale:
-                    self.assertEqual(candidate["name"], name)
-                    self.assertEqual(candidate["language"], source_locale)
-                    self.assertNotIn("fallback_name", candidate)
-                elif id == "dish_variant:hakka_ban_tiao" and language == "en":
-                    # The parallel tranche acquired this exact Hakka source
-                    # label. Other absent locales remain source fallback.
-                    self.assertEqual(candidate["name"], "Ban Tiao")
-                    self.assertEqual(candidate["language"], "en")
-                    self.assertNotIn("fallback_name", candidate)
+                self.assertNotIn("recipe", match["entity"])
+                labels = bundled_catalog().by_ref(id)["payload"]["labels"]
+                if language in labels:
+                    self.assertEqual(candidate["name"], labels[language])
+                    self.assertEqual(candidate["name_language"], language)
+                    self.assertFalse(candidate["name_fallback"])
                 else:
-                    self.assertIsNone(candidate["name"])
-                    self.assertIsNone(candidate["language"])
-                    self.assertEqual(candidate["fallback_name"], name)
-                    self.assertEqual(candidate["fallback_language"], source_locale)
+                    self.assertEqual(candidate["name"], name)
+                    self.assertEqual(candidate["name_language"], source_locale)
+                    self.assertTrue(candidate["name_fallback"])
+                self.assertEqual(candidate["name_source"]["evidence"], "names_only")
 
     def test_secondary_native_labels_and_locale_fallback(self):
-        names = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+        names = bundled_catalog().lexical_records()
         for market in SECONDARY:
             term = next(row for row in ledger(market)["lexical"] if row["action"] == "new")
             id = term["entity_id"]
             for language in ("en", "ja", "ko", "zh-TW", "zh-CN"):
                 match, = world.resolve(BUNDLED, market, [term["name"]], language)["matches"]
-                self.assertIsNone(match["entity"])
-                self.assertEqual(match["legacy_ids"], [id])
-                candidate, = match["lexical_candidates"]
+                self.assertEqual(match["status"], "resolved")
+                self.assertEqual(match["candidates"], [])
+                candidate = match["entity"]
+                self.assertEqual(candidate["id"], bundled_catalog().by_ref(id)["canonical_id"])
                 self.assertEqual(candidate["evidence"], "names_only")
+                self.assertNotIn("recipe", match["entity"])
                 label = names[id]["labels"].get(language)
-                self.assertEqual(candidate["name"], label)
-                self.assertEqual(candidate["language"], language if label else None)
-                if not label:
-                    self.assertEqual(candidate["fallback_name"], term["name"])
-                    self.assertEqual(candidate["fallback_language"], term["locale"])
-                else:
-                    self.assertNotIn("fallback_language", candidate)
+                self.assertEqual(candidate["name"], label or term["name"])
+                self.assertEqual(candidate["name_language"], language if label else term["locale"])
+                self.assertEqual(candidate["name_fallback"], not bool(label))
 
     def test_secondary_specific_names_do_not_replace_broad_foods_or_certify(self):
         cases = {
@@ -175,12 +171,16 @@ class RegionalCandidateTest(unittest.TestCase):
             self.assertNotIn("beverage:yuenyeung", lexical_matches([term])[term])
         for market in ("HK", "TW", "CN"):
             match, = world.resolve(BUNDLED, market, ["鴛鴦"], "zh-HK")["matches"]
-            self.assertIsNone(match["entity"])
-            self.assertEqual(match["lexical_candidates"][0]["evidence"], "names_only")
+            candidates = match["candidates"] or [match["entity"]]
+            self.assertTrue(any(row and row["evidence"] == "names_only" for row in candidates))
+            if match["entity"] and match["entity"]["evidence"] == "names_only":
+                self.assertNotIn("recipe", match["entity"])
         for term in ("Welsh Laverbread", "Focaccia di Recco col formaggio", "Tarta de Santiago"):
             match, = world.resolve(BUNDLED, "GB", [term], "en")["matches"]
-            self.assertIsNone(match["entity"])
-            self.assertEqual(match["lexical_candidates"][0]["evidence"], "names_only")
+            candidates = match["candidates"] or [match["entity"]]
+            self.assertTrue(any(row and row["evidence"] == "names_only" for row in candidates))
+            if match["entity"] and match["entity"]["evidence"] == "names_only":
+                self.assertNotIn("recipe", match["entity"])
 
     def test_scoped_alias_repairs_do_not_reclassify_broad_concepts(self):
         names = lexical_matches(["fried chicken", "唐揚げ", "豚汁", "Tonjiru", "味噌汁"])

@@ -136,10 +136,15 @@ class CardRatingsTest(TestCase):
         def card(provider):
             return words(_render_card(1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
         self.assertIn("must order", card("tabelog").lower())
+        from tabetai.storage.food_catalog import resolve_identity
+        self.assertEqual({r["id"] for r in resolve_identity("叉燒")}, {"char_siu", "dish_variant:roast_pork"})
         for provider in ("google_maps", "yelp", "kakao", "catchtable"):
             named = re.findall(r'class="mo-top"><span>(.*?)</span>', _render_card(
                 1, {**row, "provider": provider}, page, None, ARGS, "", provider_names=NAMES))
-            self.assertEqual(named, ["Char siu braised pork"], provider)  # the ramen was named by a guest who was disappointed
+            # 叉燒 matches both a core char_siu and a distinct roast-pork
+            # reference. Keep the observed name, never guess English; still
+            # omit ramen mentioned only by the disappointed guest.
+            self.assertEqual(named, ["叉燒"], provider)
 
     def test_nothing_opens_when_tabelog_is_the_only_rating(self):
         for card in self.cards(TABELOG):

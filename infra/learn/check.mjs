@@ -137,8 +137,8 @@ assert.equal((await back.json()).decision,"rollback");
 assert.deepEqual((await (await release("/menus",env.DB,tomorrow)).json()).entries,{});
 console.log("Paired panel, promotion, rejection, withdrawal and restored serving checks passed");
 const getFeed=(path,headers={})=>worker.fetch(new Request("https://example.org/"+path,{headers}),env);
-const vocab=await getFeed("v2/food");
-assert.equal((await getFeed("v2/food",{"If-None-Match":vocab.headers.get("ETag")})).status,304);
+assert.equal((await getFeed("v2/food")).status,401);
+assert.equal((await getFeed("v3/recipes")).status,404);
 import {trendDay} from "./trends.mjs";
 assert.equal(trendDay(Date.parse("2026-12-31T14:59:59Z")),"2026-12-31");
 assert.equal(trendDay(Date.parse("2026-12-31T15:00:00Z")),"2027-01-01");
@@ -150,7 +150,7 @@ const older={...feed,learned:trendDay(now-86400000),expires:trendDay(now+44*8640
 assert.equal((await (await request("trends",older)).json()).updated,false);
 assert.deepEqual(await (await getFeed("trends/tw")).json(),feed);
 assert.equal((await getFeed("trends/us")).status,404);
-console.log("Unified vocabulary and market feeds passed");
+console.log("Retired vocabulary routes and market trend feeds passed");
 
 import {branches} from "./knowledge.mjs";
 const group=(provider,slug)=>({provider,rows:[{listing:'sg-nalan-'+provider+'-'+slug,name:'Nalan',url:'https://example.org/'+provider+'/'+slug}]});
@@ -173,7 +173,16 @@ db.exec("UPDATE index_grants SET revoked_at=unixepoch()");
 assert.equal(await places(),0);
 assert.equal((await request("v3/scan",{},"wrong")).status,401);
 assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{},areas:{"CA/toronto":[1,1]}})).status,200);
-assert.equal((await (await getFeed("v3/knowledge")).json()).schema,3);
+const knowledge=await (await getFeed("v3/knowledge")).json();
+assert.equal(knowledge.schema,3);
+assert.equal(knowledge.foodRelease.schema,2);
+assert.equal(knowledge.markets.length,14);
+assert.equal(knowledge.foods,226);
+assert.equal(knowledge.recipes,202);
+assert.equal(Object.hasOwn(knowledge.feeds,"food"),false);
+assert.equal(Object.hasOwn(knowledge.feeds,"recipes"),false);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/samgyetang":[1]},areas:{"CA/toronto":[1,1]}})).status,200);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/not_a_core_id":[1]},areas:{"CA/toronto":[1,1]}})).status,400);
 const scoped={platforms:{resy:[1,1,3,0,0]},foods:{},areas:{"CA/toronto":[1,1]},
   menuDetails:{resy:{state:"linkOnly",items:0,photos:0,links:1,source_rows:0,priced:0,categorized:0,described:0,noted:0,variant_rows:0}}};
 assert.equal((await request("v3/scan",scoped)).status,200);

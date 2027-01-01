@@ -1,92 +1,191 @@
-"""Local retrieval for recommendation. Draft vocabulary never supplies food facts."""
+"""Indexed local food names and explicit display evidence; never culinary claims."""
 from functools import lru_cache
-import json
-from pathlib import Path
 
-from tabetai.storage.food_index import FoodIndex, fold, normalize
+from tabetai.knowledge.db_schema import fold, normalize
+from tabetai.storage.food_index import FoodIndex
 
-ROOT = Path(__file__).resolve().parents[1] / "knowledge"
-_FOOD = ("dish_variant", "dish_family", "beverage", "ingredient")
-
-
-def _read(name):
-    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+_FOOD = {"dish_variant", "dish_family", "beverage", "ingredient"}
+_LABELS = ("en", "ja", "ko", "zh-CN", "zh-TW")
 
 
-@lru_cache(maxsize=1)
-def _entities():
-    names = _read("food_names.json")
-    if names["status"] != "names_only":
-        raise ValueError("Expected lexical food data")
-    return names["entities"]
+def _catalog(catalog=None):
+    if catalog is None:
+        from tabetai.knowledge.catalog import bundled_catalog
+        return bundled_catalog()
+    return catalog
+
+
+def _kind(ref):
+    # Only imported names have an authored type. A core search concept is
+    # not automatically a dish, ingredient or venue format.
+    return ref["id"].split(":", 1)[0] if ref["tier"] == "names_only" else "search_concept"
+
+
+def _forms(ref):
+    """Yield the source role and actual tag of stored labels/aliases."""
+    row = ref["payload"]
+    for locale, name in row["labels"].items():
+        if name:
+            yield locale, name, "label"
+    aliases = row["aliases"]
+    if isinstance(aliases, list):
+        for name in aliases:
+            if name:
+                yield "und", name, "alias"
+    else:
+        for locale, names in aliases.items():
+            for name in names:
+                if name:
+                    yield locale, name, "alias"
+
+
+def _refs(terms, catalog, *, folded=False):
+    return {term: catalog.lookup(term, folded=folded) for term in dict.fromkeys(terms)}
+
+
+def resolve_identity(term, *, catalog=None, folded=True):
+    """All exact canonical candidates; market defaults are never identity evidence.
+
+    References preserve the original names-only vs search-only evidence. If no
+    normalized name matches, an explicitly requested folded search may expand
+    candidates using the existing CJK comparison. IDs can also be referenced
+    directly when no name matches, without overriding an ambiguous name.
+    """
+    if not isinstance(term, str) or not term.strip() or len(term) > 4096:
+        return []
+    catalog = _catalog(catalog)
+    rows = catalog.lookup(term)
+    match_form = normalize
+    if not rows and folded:
+        rows = catalog.lookup(term, folded=True)
+        match_form = fold
+    direct = False
+    if not rows and (ref := catalog.by_ref(term)):
+        rows, direct = [ref], True
+    requested = match_form(term)
+    grouped = {}
+    for ref in rows:
+        matched = ([{"text": ref["id"], "language": "und", "role": "id"}] if direct else
+                   [{"text": name, "language": locale, "role": role}
+                    for locale, name, role in _forms(ref) if match_form(name) == requested])
+        if not matched:
+            continue
+        match = grouped.setdefault(ref["canonical_id"], {
+            "id": ref["canonical_id"], "kind": _kind(ref), "evidence": ref["tier"], "matched_refs": []})
+        if ref["tier"] == "search_only":
+            match["evidence"] = "search_only"
+        if match["kind"] == "search_concept" and ref["tier"] == "names_only":
+            match["kind"] = _kind(ref)
+        match["matched_refs"].append({"id": ref["id"], "evidence": ref["tier"], "matched_names": matched})
+    return sorted(grouped.values(), key=lambda match: match["id"])
+
+
+def _preferred_refs(refs):
+    return sorted(refs, key=lambda row: (row["tier"] != "search_only", row["ordinal"], row["id"]))
+
+
+def display_label(canonical_id, language, *, term=None, catalog=None):
+    """Stored preferred label, its actual language, fallback and source ref.
+
+    The reader's language is not the input/menu language. A same-language
+    regional fallback is disclosed; Chinese script/region labels are distinct.
+    """
+    from tabetai.knowledge.language import canonical_locale
+    requested = canonical_locale(language)
+    rows = _preferred_refs(_catalog(catalog).by_canonical(canonical_id))
+    base = requested.split("-")[0]
+    wanted = [requested] if requested != "und" else []
+    if base != "zh" and base != requested:
+        wanted.append(base)
+
+    def result(ref, locale, name):
+        return {"name": name, "name_language": locale, "name_fallback": locale != requested or requested == "und",
+                "name_source": {"ref_id": ref["id"], "evidence": ref["tier"]}}
+
+    for locale in wanted:
+        for ref in rows:
+            if name := ref["payload"]["labels"].get(locale):
+                return result(ref, locale, name)
+    # Prefer an actual label corresponding to the query when there is no
+    # requested-language label. The input's language is not guessed.
+    if term:
+        for ref in rows:
+            labels = ref["payload"]["labels"]
+            for locale, name, role in _forms(ref):
+                if normalize(name) == normalize(term) and labels.get(locale):
+                    return result(ref, locale, labels[locale])
+    for ref in rows:
+        if name := ref["payload"]["labels"].get("en"):
+            return result(ref, "en", name)
+    for ref in rows:
+        for locale, name in sorted(ref["payload"]["labels"].items()):
+            if name:
+                return result(ref, locale, name)
+    raise ValueError("Food identity has no stored label")
 
 
 @lru_cache(maxsize=1)
 def food_catalog():
-    """(traits by category, category by normalized name, place evidence). Never loads the dish names."""
-    features = {key: frozenset(tags) for key, (_, tags) in _read("categories.json").items()}
-    return features, _read("category_names.json"), _read("place_evidence.json")
-
-
-def _every_name(item):
-    return [name for language in item["labels"]
-            for name in (item["labels"][language], *item["aliases"].get(language, ())) if name]
+    """(traits by category, category by normalized name, place evidence)."""
+    catalog = _catalog()
+    features = {key: frozenset(tags) for key, (_, tags) in catalog.categories().items()}
+    return features, catalog.category_names(), catalog.place_evidence()
 
 
 def cuisine_endings():
     """Cuisine by what a Japanese dish name ends in."""
-    return {normalize(word): key for key, words in _read("dish_cuisines.json").items() for word in words}
+    return {normalize(word): key for key, words in _catalog().dish_cuisines().items() for word in words}
 
 
-def names_of(term):
-    """Every name of the food, Japanese first, and how many of them are Japanese. Empty when it is not listed."""
-    foods = [(key, item) for key, item in _entities().items() if key.split(":")[0] in _FOOD]
-    hits = next((hits for form in (normalize, fold) if (wanted := form(term)) and
-                 (hits := [food for food in foods if any(form(name) == wanted for name in _every_name(food[1]))])), None)
-    if not hits:
+def names_of(term, *, catalog=None):
+    """Search words for a unique identity, Japanese first, never a first-hit guess."""
+    catalog = _catalog(catalog)
+    hits = resolve_identity(term, catalog=catalog)
+    if len(hits) != 1:
         return [], 0
-    _, item = min(hits, key=lambda hit: _FOOD.index(hit[0].split(":")[0]))
-    japanese = [name for name in (item["labels"].get("ja"), *item["aliases"].get("ja", ())) if name]
-    return list(dict.fromkeys((*japanese, *_every_name(item)))), len(japanese)
+    rows = _preferred_refs(catalog.by_canonical(hits[0]["id"]))
+    lexical = [ref for ref in rows if _kind(ref) in _FOOD]
+    # A core-only search concept has no typed food-kind declaration.
+    if not lexical:
+        return [], 0
+    japanese = list(dict.fromkeys(name for ref in lexical for locale, name, _ in _forms(ref) if locale == "ja"))
+    words = list(dict.fromkeys([*japanese, *(name for ref in lexical for _, name, _ in _forms(ref))]))
+    return words, len(japanese)
 
 
-def _names(*kinds, languages=None):
-    return {name for key, item in _entities().items() if key.split(":")[0] in kinds
-            for language in languages or item["labels"]
-            for name in [item["labels"].get(language), *item["aliases"].get(language, ())] if name}
+def _names(*kinds, languages=None, catalog=None):
+    """Detection vocabulary only; occurrence does not attest identity or absence."""
+    return {name for ref in _catalog(catalog).refs(tier="names_only", kinds=kinds)
+            for locale, name, _ in _forms(ref) if languages is None or locale in languages}
 
 
 def dish_names():
-    """Every packaged dish name and alias, without beverages or ingredients."""
     return _names("dish_family", "dish_variant")
 
 
 def drink_names():
-    """Every packaged beverage name and alias."""
     return _names("beverage")
 
 
-def dish_entities():
-    """(key, labels, every name) of each dish and beverage, dishes first. An ingredient is not an order."""
-    order = ("dish_variant", "dish_family", "beverage")
-    foods = [(key, item) for key, item in _entities().items() if key.split(":")[0] in order]
-    for key, item in sorted(foods, key=lambda food: order.index(food[0].split(":")[0])):
-        yield key, item["labels"], _every_name(item)
-
-
 def ingredient_names(*languages):
-    """Names of the packaged ingredients, in Japanese unless told otherwise."""
     return _names("ingredient", languages=languages or ("ja",))
 
 
-_LABELS = ("en", "ja", "ko", "zh-CN", "zh-TW")  # every draft entity states these, if only as unknown
+def dish_entities(*, catalog=None):
+    """Typed names-only references, not an inferred dish type for core concepts."""
+    kinds = ("dish_variant", "dish_family", "beverage")
+    rows = _catalog(catalog).refs(tier="names_only", kinds=kinds)
+    for ref in sorted(rows, key=lambda row: (kinds.index(_kind(row)), row["ordinal"])):
+        yield ref["id"], ref["payload"]["labels"], [name for _, name, _ in _forms(ref)]
 
 
 def names_index(entities=None):
-    """Names and IDs without any claim, for lookups where the draft sources are not installed."""
+    """Explicit offline draft retrieval; do not bulk-read for ordinary lookup."""
+    if entities is None:
+        entities = _catalog().lexical_records()
     records = []
-    for key, item in (_entities() if entities is None else entities).items():
-        languages = sorted({*_LABELS, *item["labels"], *item["aliases"]})  # the order a stored corpus has
+    for key, item in entities.items():
+        languages = sorted({*_LABELS, *item["labels"], *item["aliases"]})
         records.append({
             "id": key, "kind": key.split(":")[0], "review_status": "draft",
             "labels": {name: item["labels"].get(name) for name in languages if name in _LABELS or name in item["labels"]},
@@ -94,41 +193,28 @@ def names_index(entities=None):
     return FoodIndex({"release": "names-only", "status": "draft"}, {"entity": records})
 
 
-def entity_labels(key):
-    return _entities()[key]["labels"]
+def entity_labels(key, *, catalog=None):
+    """Original referenced labels; use display_label for canonical display."""
+    ref = _catalog(catalog).by_ref(key)
+    if ref is None:
+        raise KeyError(key)
+    return ref["payload"]["labels"]
 
 
-def lexical_fallback(key, term):
-    """Return a stored label and actual locale, never a generated translation."""
-    item = _entities()[key]
-    labels = item["labels"]
-    query = normalize(term)
-    for lang, label in sorted(labels.items()):
-        if label and query in {normalize(name) for name in (label, *item["aliases"].get(lang, ())) if name}:
-            return label, lang
-    return next(((label, lang) for lang, label in sorted(labels.items()) if label), (None, None))
-
-
-def exact_label(term, kind, language):
-    """Use a unique canonical label for lexical search expansion, not a claim.
-
-    Aliases are valid lookup candidates but may include narrower concepts
-    (e.g. milk under dairy). A collision anywhere in the name index is
-    intentionally left unresolved.
-    """
-    matches = lexical_matches((term,))[term]
-    if len(matches) != 1 or not matches[0].startswith(kind + ":"):
+def exact_label(term, kind, language, *, catalog=None):
+    """Unique whole explicit ingredient label for example-prose search only."""
+    catalog = _catalog(catalog)
+    matches = resolve_identity(term, catalog=catalog, folded=False)
+    if len(matches) != 1:
         return None
-    labels = entity_labels(matches[0])
-    if normalize(term) not in {normalize(name) for name in labels.values() if name}:
-        return None
-    return labels.get(language)
+    rows = [ref for ref in catalog.by_canonical(matches[0]["id"]) if _kind(ref) == kind]
+    candidates = {ref["payload"]["labels"].get(language) for ref in rows
+                  if normalize(term) in {normalize(name) for name in ref["payload"]["labels"].values() if name}}
+    candidates.discard(None)
+    return next(iter(candidates)) if len(candidates) == 1 else None
 
 
-def lexical_matches(terms):
-    """Read all existing names into the v2 lookup without rewriting their IDs."""
-    matches = {normalize(term): [] for term in terms}
-    for key, item in _entities().items():
-        for name in {normalize(word) for word in _every_name(item)} & matches.keys():
-            matches[name].append(key)
-    return {term: sorted(matches[normalize(term)]) for term in terms}
+def lexical_matches(terms, *, catalog=None, folded=False):
+    """Original lexical ref IDs as source provenance, not resolved identities."""
+    return {term: sorted({row["id"] for row in rows if row["tier"] == "names_only"})
+            for term, rows in _refs(terms, _catalog(catalog), folded=folded).items()}

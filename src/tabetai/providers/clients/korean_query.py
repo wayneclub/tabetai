@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import local_names
 
 _TOKEN_RE = re.compile(r"\S+")
@@ -12,7 +13,9 @@ _TOKEN_RE = re.compile(r"\S+")
 # Korean map searches are strongest with Korean place and cuisine words.
 _PLACE_ALIASES = local_names("KR")
 
-_CUISINE_ALIASES = BUNDLED.query_aliases("KR")
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return bundled_query_aliases("KR")
 
 
 def _aliases(table: dict[str, str]) -> dict[str, str]:
@@ -63,7 +66,7 @@ def place_query(area: str | None) -> str:
 
 
 def cuisine_query(name: str | None) -> str:
-    return _rewrite(name, _CUISINE_ALIASES)
+    return _rewrite(name, _cuisine_aliases())
 
 
 def search_text(area: str | None, words: str | None = None) -> str:

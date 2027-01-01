@@ -18,7 +18,7 @@ def annotate(result, options):
     terms = [getattr(options, k, None) for k in ("keyword", "genre")]
     dish = getattr(options, "dish", ()) or ()
     terms.extend([dish] if isinstance(dish, str) else dish)
-    ids = {BUNDLED.identify(word, market) for word in terms if isinstance(word, str) and word}
+    ids = {BUNDLED.route_query(word, market) for word in terms if isinstance(word, str) and word}
     if len(ids) == 1:
         key = next(iter(ids))
         if key in BUNDLED.entities:

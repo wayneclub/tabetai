@@ -1,7 +1,7 @@
 // Join only currently visible directory rows. Never reuse a revoked listing from a snapshot.
 import {directory} from "../pool/public-directory.mjs";
-import food from "../../src/tabetai/knowledge/food-v2.json" with {type:"json"};
-import recipes from "../../src/tabetai/knowledge/regional-profiles.json" with {type:"json"};
+import food from "./food_db_projection.mjs";
+const coreIds=new Set(food.core_ids);
 
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 const aliases=new Map();
@@ -32,16 +32,17 @@ export function branches(market,area,groups,grants) {
 export async function knowledge(path,env,now) {
   if(path==="/v3/knowledge") {
     const record=await env.DB.prepare("SELECT day,summary FROM knowledge_scan ORDER BY day DESC LIMIT 1").first();
-    return reply({schema:3,revision:food.revision,markets:Object.keys(food.markets),
-      foods:Object.keys(food.entities).length,recipes:Object.keys(recipes).length,
-      feeds:{food:"/v2/food",recipes:"/v3/recipes",menus:"/menus",trends:"/trends/{market}",index:"/v3/index/{market}/{area}"},
+    return reply({schema:3,revision:food.revision,markets:food.market_order,
+      foods:coreIds.size,recipes:food.profile_count,
+      foodRelease:{schema:food.schema_version,sequence:food.sequence,authoring_revision:food.authoring_revision,
+        db_sha256:food.db_sha256,semantic_sha256:food.semantic_sha256},
+      feeds:{menus:"/menus",trends:"/trends/{market}",index:"/v3/index/{market}/{area}"},
       platformFields:["bookingPatternPlusHits","verifiedLinks","menuState","items","recognized"],
       menuStates:["linkOnly","noMenuReader","emptySearch","read","failed"],
       menuDetailStates:["advertisedComplete","observedText","partial","imageOnly","linkOnly","hintsOnly","empty","noReader","emptySearch","failed"],
       areaFields:["branches","providers"],
       scan:record?{day:record.day,...JSON.parse(record.summary)}:null});
   }
-  if(path==="/v3/recipes") return reply({schema:3,scope:"typical_example",dietary_status:"unverified",recipes});
   const m=/^\/v3\/index\/([A-Z]{2})\/([a-z_]{2,32})$/.exec(path);
   if(!m) return reply({},404);
   const [,market,area]=m;
@@ -68,7 +69,7 @@ export async function recordScan(request,db,day) {
     for(const [key,counts] of Object.entries(body[field])) {
       if(!pattern.test(key)||!Array.isArray(counts)||counts.length!==width||
           counts.some(n=>!Number.isSafeInteger(n)||n<0||n>100000)||
-          (field==="foods"&&!Object.hasOwn(food.entities,key.split("/")[1]))) return reply({},400);
+          (field==="foods"&&!coreIds.has(key.split("/")[1]))) return reply({},400);
       clean[field][key]=counts;
     }
   }

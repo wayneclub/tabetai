@@ -29,7 +29,7 @@ class AssetTransactionTest(unittest.TestCase):
         for i, name in enumerate(tx.ASSET_PATHS):
             path = self.checkout / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            body = f"old-{i}\n".encode()
+            body = b"SQLite format 3\x00" + bytes(range(256)) if name.endswith(".db") else f"old-{i}\n".encode()
             mode = 0o600 if i % 2 == 0 else 0o644
             path.write_bytes(body)
             path.chmod(mode)
@@ -89,6 +89,25 @@ class AssetTransactionTest(unittest.TestCase):
         self.assertEqual((self.checkout / c).stat().st_ino, before_c)
         self.assertEqual(foreign.read_bytes(), b"other checkout")
         self.assertEqual(unknown.read_bytes(), b"untouched")
+        self.assert_clean()
+
+    def test_database_bytes_and_manifest_last_verification_boundary(self):
+        worker, db, manifest = tx.ASSET_PATHS
+        self.assertTrue(db.endswith("food.db"))
+        self.assertTrue(manifest.endswith("food-manifest.json"))
+        plan = {worker: b"new projection", db: b"SQLite format 3\x00" + bytes(reversed(range(256))),
+                manifest: b"new exact hash manifest"}
+        old_install = tx._install
+        order = []
+
+        def observed(entry, dev):
+            order.append(entry.path)
+            old_install(entry, dev)
+
+        with patch.object(tx, "_install", side_effect=observed):
+            self.assertEqual(self.write(plan), tuple(tx.ASSET_PATHS))
+        self.assertEqual(order, [worker, db, manifest])
+        self.assertEqual((self.checkout / db).read_bytes(), plan[db])
         self.assert_clean()
 
     def test_invalid_plan_path_set_and_payload_refused_before_writes(self):

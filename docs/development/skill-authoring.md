@@ -23,8 +23,8 @@ For anyone, human or AI, who edits `integrations/*/SKILL.md`, `FLOW.md`,
 | RedNote (Xiaohongshu) food-note supplement | `references/rednote.md` |
 | What to say when a command fails | `references/errors.md` |
 | How cards and the picker look | `DESIGN.md` |
-| From a wish to a cuisine, for an undecided user | `FOOD-TOPOLOGY.md`. Its values must be ones the program supports |
-| Food facts | `FOOD-KNOWLEDGE.md`, read in parts by `food guide`. Its headings are the topic names |
+| From a wish to a cuisine, for an undecided user | `references/food-guide.md`. The guide command supplies supported search values |
+| Food facts | one SQLite context via `food guide`; never load the full culinary asset |
 | Command options | `--help`, never a copied list |
 | How the program works inside | Code and `docs/architecture/` |
 | Why something changed, tests on a device, measurements, dates | Git history or `docs/operations/` |
@@ -44,8 +44,7 @@ never forces a change above.
 2  FLOW.md                                read after a pick
 3  references/ first-run, place, recommendation, full, favorites, platforms, booking, opentable,
                itinerary, errors
-4  FOOD-TOPOLOGY.md, DESIGN.md
-5  FOOD-KNOWLEDGE.md
+4  DESIGN.md (food guide is a runtime reference, not a separate culinary data file)
 ```
 
 - Files in the same layer do not name each other. `SKILL.md` or `FLOW.md` opens both.

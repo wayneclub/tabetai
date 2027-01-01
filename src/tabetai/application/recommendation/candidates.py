@@ -749,7 +749,7 @@ class _Discovery:
         places, extra = gathered()
         # Count after shared lists and directory supplements pass the normal filters.
         term = getattr(self.args, "keyword", None) or self.args.genre
-        if (self.direct_food and term and BUNDLED.identify(term, self.market) == "sushi"
+        if (self.direct_food and term and BUNDLED.route_query(term, self.market) == "sushi"
                 and not self.available_only):
             size = min(5, self.args.limit)
             top = diversify(places, lambda r: r, lambda r: -self.list_rank(r), self.tier, size)

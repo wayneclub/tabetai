@@ -1,5 +1,6 @@
 """Command wiring for food reasoning, personal memory and visit history."""
 
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 import os
 from pathlib import Path
@@ -185,56 +186,62 @@ def _emit(result, out):
     } | {"out": str(out)}
 
 
-def _assets():
-    """The folder of the skill files: in the repository, or the installed skill itself."""
-    root = Path(__file__).resolve().parents[3]
-    return root / "integrations/muse" if (root / "integrations/muse").is_dir() else root
+@contextmanager
+def _catalog_view(options):
+    """Pin a single verified database for this operation; no network by default."""
+    from tabetai.knowledge.catalog import bundled_catalog
 
+    preview = getattr(options, "knowledge_db", None)
+    selected = None
+    provenance = {"status": "bundled", "channel": "bundled"}
+    if preview is not None:
+        from tabetai.knowledge.preview import load_local_preview
 
-def _market_view(options, market):
-    """Select an explicit local release once; preserve the existing public V2 path."""
-    from tabetai.application.food import world
-
-    directory = getattr(options, "market_pack_dir", None)
-    if directory is None:
+        result = load_local_preview(preview, cache_dir=getattr(options, "knowledge_cache", None))
+        selected = result.catalog
+        provenance = {"status": result.status, "reason": result.reason,
+                      **({"fallback": "bundled"} if selected is None else {})}
+    elif getattr(options, "refresh", False):
         from tabetai.providers import food_release
 
-        book, source = world.release(food_release.read if options.refresh else None)
-        return book, source, None, {}
-    from tabetai.application.food.market_release_reader import load_market_release, local_reader
-    from tabetai.domain.market_food import BUNDLED
-    from tabetai.domain.regional_profiles import MarketProfileView
-
-    loaded = load_market_release(market, local_reader(directory),
-                                 cache_dir=getattr(options, "market_pack_cache", None))
-    provenance = {"mode": "local_canary", "market": market, "status": loaded.status, "reason": loaded.reason}
-    pair = loaded.pair
-    if pair is None:
-        provenance["fallback"] = "bundled"
-        return BUNDLED, "bundled", None, {"market_pack": provenance}
-    provenance.update(sequence=pair.sequence, manifest_sha256=pair.manifest_sha256,
-                      core_sha256=pair.core_sha256, market_sha256=pair.market_sha256)
-    return pair.vocabulary, "local_market_pack", MarketProfileView(market, pair.profiles), {"market_pack": provenance}
+        provenance = food_release.refresh_status()
+    catalog = selected if selected is not None else bundled_catalog()
+    source = "local_preview" if selected is not None else "bundled"
+    provenance.update(channel=catalog.channel, sequence=catalog.sequence,
+                      db_sha256=catalog.db_sha256, manifest_sha256=catalog.manifest_sha256)
+    try:
+        yield catalog, source, provenance
+    finally:
+        if selected is not None:
+            selected.close()
 
 
 def _world(options):
-    from tabetai.application.food import world
-    from tabetai.domain.food_policy import active_preferences
     from tabetai.providers import markets
 
     area = getattr(options, "area", None)
     destination = markets.resolve_destination(area, options.market)
-    market = destination["market"]
     if getattr(options, "date", None):
         date.fromisoformat(options.date)
-    book, source, profile_view, provenance = _market_view(options, market)
-    local_pack = bool(provenance)
+    with _catalog_view(options) as (catalog, source, provenance):
+        return _world_answer(options, destination, catalog, source, provenance)
+
+
+def _world_answer(options, destination, catalog, source, provenance):
+    from tabetai.application.food import world
+    from tabetai.domain.food_policy import active_preferences
+    from tabetai.domain.market_food import vocabulary_for
+    from tabetai.domain.regional_profiles import CatalogProfileView
+
+    market = destination["market"]
+    book = vocabulary_for(catalog, market)
+    profile_view = CatalogProfileView(catalog, market)
     language = options.language or book.markets.get(market, {}).get("language", "en")
-    result = {"schema_version": 2, "revision": book.revision, "source": source, "market": market,
-              "evidence": "search_only", "operation": options.food_cmd, **provenance}
+    result = {"schema_version": 3, "revision": catalog.revision, "source": source, "market": market,
+              "evidence": "search_only", "operation": options.food_cmd, "knowledge": provenance}
     if options.food_cmd == "resolve":
         return result | world.resolve(book, market, options.term, language, profile_view=profile_view,
-                                      disclose_label_fallback=local_pack)
+                                      disclose_label_fallback=True, catalog=catalog)
     events, rules, taste = [], [], None
     if options.personalize and not options.no_memory:
         people = {person.removeprefix("member:") for person in options.person or ["user"]}
@@ -246,59 +253,59 @@ def _world(options):
         rules = store.constraints(tuple(people), options.override_dislike)
         if "user" in people:
             taste = food_memory.taste(_history(options), food_memory.Feedback(options.feedback_file))
-    # Japan has its own trends and situations. With a restriction they stay out: nobody has checked what is in them.
+    # Japan has its own trends and situations. With a restriction they stay out:
+    # an example does not establish that a venue excludes an ingredient.
     if market == "JP" and not rules and not any(event["direction"] == "avoid" for event in events):
-        answer = _japan_wish(options, bundled_only=local_pack)
+        answer = _japan_wish(options, catalog=catalog)
         if answer:
             return result | {"status": "ok" if answer["directions"] else "no_match", "requires_menu_check": True,
                              "dietary_status": "unverified", **answer,
                              "directions": world.with_names(answer["directions"], market, language,
-                                                            disclose_label_fallback=local_pack)}
+                                                            disclose_label_fallback=True, catalog=catalog)}
     trends = []
     if market in market_trends.MARKETS and options.topic:
-        # The trends count weeks up to today in the country, and learning runs on the clock of Japan.
         today = datetime.now(timezone(timedelta(hours=9))).date()
-        feeds = [market_trends.bundled(market)]
-        if not local_pack:
-            from tabetai.providers import food_trend_feed
-
-            feeds.append(food_trend_feed.read(market))
-        trends = market_trends.latest(market, feeds, today)
+        trends = market_trends.latest(market, [market_trends.bundled(market, catalog=catalog)], today,
+                                      catalog=catalog)
     return result | world.suggestions(book, destination, language, events=events, rules=rules,
                                       taste=taste, topic=options.topic, trends=trends, profile_view=profile_view,
-                                      disclose_label_fallback=local_pack)
+                                      disclose_label_fallback=True, catalog=catalog)
 
 
-def _japan_wish(options, *, bundled_only=False):
-    """Dishes in Japan for a known wish or for what is popular, or None for any other topic."""
+def _japan_wish(options, *, catalog):
+    """Dishes in Japan for a known wish, or None for an unrelated topic."""
     popular = food_trends.asked(options.topic)
-    if not popular and not (options.topic and food_situations.identify(options.topic)):
+    if not popular and not (options.topic and food_situations.identify(options.topic, catalog=catalog)):
         return None
     require_one_place(options.area)
     today = datetime.now(timezone(timedelta(hours=9))).date()
-    feeds = [food_trends.bundled()]
-    if not bundled_only:
-        from tabetai.providers import food_trend_feed
-
-        feeds.append(food_trend_feed.read())
-    trends = food_trends.latest(feeds, today)
+    trends = food_trends.latest([food_trends.bundled(catalog=catalog)], today)
     if popular:
         return {"situation": {"id": "trending", "scope": "trend", "confirm": "menu"},
                 "directions": [food_trends.direction(row) for row in trends[:5]]}
     situation, directions = food_situations.in_japan(
-        options.topic, (area_path(options.area) or "").split("/")[0] or None)
+        options.topic, (area_path(options.area) or "").split("/")[0] or None, catalog=catalog)
     return situation and {"situation": situation, "directions": food_trends.join(situation["id"], directions, trends)}
 
 
 def _guide(options):
     from tabetai.domain.destination import destination
-    if (options.market or options.language or options.refresh or options.personalize
-            or getattr(options, "market_pack_dir", None) is not None or destination(options.area)):
+    if options.market or options.language or options.personalize or destination(options.area):
         return _world(options)
-    text = (_assets() / "FOOD-KNOWLEDGE.md").read_text(encoding="utf-8")
+    # The Japan local/topic guide is retained, but reads only its own verified
+    # database row (not host Markdown files or the full culinary catalogue).
+    with _catalog_view(options) as (catalog, source, provenance):
+        text = catalog.japan_knowledge()
+        answer = _japan_guide(options, text, catalog)
+        if getattr(options, "knowledge_db", None) is not None or options.refresh:
+            return {**answer, "source": source, "knowledge": provenance}
+        return answer
+
+
+def _japan_guide(options, text, catalog):
     if options.topic:
         require_one_place(options.area)
-        wish = _japan_wish(options)
+        wish = _japan_wish(options, catalog=catalog)
         if not wish:
             return food_guide.topic(text, options.topic)
         if food_trends.asked(options.topic):
@@ -311,7 +318,6 @@ def _guide(options):
     day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
     require_one_place(options.area)
     prefecture = (area_path(options.area) or "").split("/")[0] or None
-    # The file is in English: a prefecture is meant by its own name and by its towns.
     places = {prefecture, *(name for path, names in AREA_NAMES.items() if path.split("/")[0] == prefecture
                             for name in names if name.isascii())} - {None}
     return food_guide.local(text, day.month, area=options.area, prefecture=prefecture, places=places)
@@ -386,18 +392,20 @@ def _route(context, japan_known):
 
 def run_food(options, *, catalog, area_known, render_card):
     if options.food_cmd in ("guide", "resolve"):
-        local = getattr(options, "market_pack_dir", None)
-        if getattr(options, "market_pack_cache", None) is not None and local is None:
-            raise ValueError("--market-pack-cache requires --market-pack-dir")
+        local = getattr(options, "knowledge_db", None)
+        if getattr(options, "knowledge_cache", None) is not None and local is None:
+            raise ValueError("--knowledge-cache requires --knowledge-db")
         if local is not None and options.refresh:
-            raise ValueError("--market-pack-dir cannot be combined with --refresh")
+            raise ValueError("--knowledge-db cannot be combined with --refresh")
     if options.food_cmd == "guide":
         return _guide(options)
-    if options.food_cmd == "resolve" and (options.market or options.language or options.refresh
-                                               or getattr(options, "market_pack_dir", None) is not None):
-        if options.corpus or options.allow_draft or options.as_of:
-            raise ValueError("Public vocabulary lookup cannot use editorial corpus flags")
-        return _world(options)
+    if options.food_cmd == "resolve":
+        explicit_catalog = options.market or options.language or options.refresh or local is not None
+        editorial = options.corpus or options.allow_draft or options.as_of
+        if explicit_catalog and editorial:
+            raise ValueError("SQLite vocabulary lookup cannot use editorial corpus flags")
+        if not editorial:
+            return _world(options)
     if options.food_cmd == "preference":
         store = food_memory.Preferences(options.file)
         if options.action == "record":

@@ -6,13 +6,14 @@ Signed-out pages are enough: ``/api/v2/search`` lists restaurants and
 
 from __future__ import annotations
 
+from functools import lru_cache
 import json
 import re
 import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import LIST_S, REVIEWS_S, reader, reject_html, send
@@ -47,31 +48,33 @@ _PLACE_ALIASES = {
     for key, names in PLACES["HK"].items() for token in aliases("HK", [key])
 }
 
-_CUISINE_ALIASES = BUNDLED.query_aliases("HK") | {
-    "sushi": "sushi",
-    "초밥": "sushi",
-    "ramen": "ramen",
-    "ラーメン": "ramen",
-    "라면": "ramen",
-    "dim sum": "dim sum",
-    "hot pot": "hot pot",
-    "hotpot": "hot pot",
-    "yum cha": "yum cha",
-    "cha chaan teng": "cha chaan teng",
-    "wonton": "wonton",
-    "roast goose": "roast goose",
-    "claypot": "claypot rice",
-    "dessert": "dessert",
-    "vegetarian": "vegetarian",
-    "japanese": "Japanese",
-    "cantonese": "Cantonese",
-    "sichuan": "Sichuan",
-    "korean": "Korean",
-    "italian": "Italian",
-    "thai": "Thai",
-    "steak": "steak",
-    "cafe": "cafe"
-}
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return bundled_query_aliases("HK") | {
+        "sushi": "sushi",
+        "초밥": "sushi",
+        "ramen": "ramen",
+        "ラーメン": "ramen",
+        "라면": "ramen",
+        "dim sum": "dim sum",
+        "hot pot": "hot pot",
+        "hotpot": "hot pot",
+        "yum cha": "yum cha",
+        "cha chaan teng": "cha chaan teng",
+        "wonton": "wonton",
+        "roast goose": "roast goose",
+        "claypot": "claypot rice",
+        "dessert": "dessert",
+        "vegetarian": "vegetarian",
+        "japanese": "Japanese",
+        "cantonese": "Cantonese",
+        "sichuan": "Sichuan",
+        "korean": "Korean",
+        "italian": "Italian",
+        "thai": "Thai",
+        "steak": "steak",
+        "cafe": "cafe"
+    }
 
 _SORTS = {
     "rating": "ORScoreDesc",
@@ -113,11 +116,11 @@ def photo_url(value: Any) -> str | None:
 
 
 def cuisine_query(name: str | None) -> str:
-    return listing.alias(name, _CUISINE_ALIASES)
+    return listing.alias(name, _cuisine_aliases())
 
 
 def search_queries(text: str | None) -> list[str]:
-    return listing.with_alias(text, _CUISINE_ALIASES)
+    return listing.with_alias(text, _cuisine_aliases())
 
 
 def place_query(area: str | None) -> str | None:

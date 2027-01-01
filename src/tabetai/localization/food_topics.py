@@ -2,13 +2,10 @@
 
 Google's topics are single words from all reviews: also "stairs", "luggage" and words it translated
 wrongly ("ホルモン" as hormones). So the Japanese label is looked up here and shown in our own words.
-A label that is not listed is left out, unless it is a dish or ingredient in FOOD-TOPOLOGY.json
+A label that is not listed is left out, unless it is a dish or ingredient in the catalog’s Japanese graph
 or a dish name in the glossary. Generic glossary words such as lunch or queue stay out.
 The word list was collected from 127 places on 2026-12-28.
 """
-import json
-from pathlib import Path
-
 from tabetai.localization.i18n import GLOSSARY
 from tabetai.localization.translate import to_simplified
 
@@ -289,47 +286,11 @@ for _line in _WORDS.strip().splitlines():
         _NAMES.setdefault(_word.casefold(), (_spellings.split(",")[0], dict(zip(_LANGS, _shown, strict=True))))
 
 
-def _topology_path():
-    """FOOD-TOPOLOGY.json sits beside the skill files, in the repo or the installed skill."""
-    root = Path(__file__).resolve().parents[3]
-    bundled = root / "integrations/muse/FOOD-TOPOLOGY.json"
-    return bundled if bundled.is_file() else root / "FOOD-TOPOLOGY.json"
+def _topic_lookup(key, catalog=None):
+    from tabetai.knowledge.catalog import bundled_catalog
+    return (catalog if catalog is not None else bundled_catalog()).topic_lookup(key)
 
 
-_PLACES = {"屋台", "居酒屋", "ファミリーレストラン"}  # where one eats, not what
-
-
-def _topology_names():
-    """Dish and ingredient labels from the food graph, keyed by every spelling."""
-    path = _topology_path()
-    if not path.is_file():
-        return {}
-    try:
-        nodes = json.loads(path.read_text(encoding="utf-8")).get("nodes") or []
-    except (OSError, ValueError):
-        return {}
-    found = {}
-    for node in nodes:
-        if node.get("type") not in ("dish", "ingredient"):
-            continue
-        labels = node.get("label") or {}
-        japanese = str(labels.get("ja") or "").strip()
-        if not japanese or japanese in _PLACES:
-            continue
-        shown = {
-            "zh-TW": str(labels.get("zh-TW") or japanese),
-            "en": str(labels.get("en") or japanese),
-            "ko": str(labels.get("ko") or labels.get("en") or japanese),
-        }
-        entry = (japanese, shown)
-        for spelling in (japanese, *labels.values()):
-            word = str(spelling or "").strip()
-            if word:
-                found.setdefault(word.casefold(), entry)
-    return found
-
-
-_TOPOLOGY = _topology_names()
 # Glossary dish rows also hold taste, portion and service words. Those are not Google food topics.
 _GLOSSARY_SKIP = {
     "〆", "あっさり", "こってり", "コスパ", "コース", "セット", "ディナー", "ドリンク", "ランチ",
@@ -372,12 +333,12 @@ def _glossary_names():
 _GLOSSARY = _glossary_names()
 
 
-def food_topics(topics, lang):
+def food_topics(topics, lang, *, catalog=None):
     """[{label, count}] of the topics that name food or drink, in `lang`, most frequent first."""
     kept = {}
     for topic in topics or ():
         key = str(topic.get("label") or "").strip().casefold()
-        known = _NAMES.get(key) or _TOPOLOGY.get(key) or _GLOSSARY.get(key)
+        known = _NAMES.get(key) or _topic_lookup(key, catalog) or _GLOSSARY.get(key)
         if not known:
             continue
         word, names = known

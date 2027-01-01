@@ -1,6 +1,5 @@
 """Search identities, with market defaults independent of the reader's language."""
-import json
-from pathlib import Path
+from functools import lru_cache
 import re
 import unicodedata
 
@@ -21,7 +20,7 @@ def _require(ok, field):
 class Vocabulary:
     """Compile exact aliases and the transitive parent graph once per release."""
 
-    def __init__(self, data):
+    def __init__(self, data, *, allow_empty_market=False):
         _require(data["schema_version"] == 2 and data["status"] == "search_only", "version")
         self.revision = data["revision"]
         self.entities = data["entities"]
@@ -29,7 +28,7 @@ class Vocabulary:
         self.index = {}
         self.lineage = {}
         self.query_ids = {}
-        _require(self.entities and self.markets, "empty vocabulary")
+        _require(self.entities and (self.markets or allow_empty_market), "empty vocabulary")
         for key, row in self.entities.items():
             _require(re.fullmatch("[a-z][a-z0-9_]{0,63}", key), "id")
             _require("en" in row["labels"], "English fallback")
@@ -76,10 +75,20 @@ class Vocabulary:
         aliases.update({name: words[key] for name, key in ids.items()})
         return aliases
 
-    def identify(self, text, market):
+    def core_identity(self, text):
+        """One exact core alias, without market-default or cuisine routing."""
+        word = _fold(text)
+        return self.index.get(word) or self.index.get(word.replace(" ", "_"))
+
+    def route_query(self, text, market):
+        """A market search direction, not an assertion of observed identity."""
         word = _fold(text)
         defaults = self.markets.get(market, {}).get("defaults", {})
-        return defaults.get(word) or self.index.get(word) or self.index.get(word.replace(" ", "_")) or cuisine_id(text)
+        return defaults.get(word) or self.core_identity(text) or cuisine_id(text)
+
+    def identify(self, text, market):
+        """Historical method name; actual identity resolution uses the catalog."""
+        return self.route_query(text, market)
 
     def label(self, key, language):
         labels = self.entities[key]["labels"]
@@ -95,20 +104,89 @@ class Vocabulary:
         return self.lineage[key].union(*(self.entities[k]["tags"] for k in self.lineage[key]))
 
 
-PACK_PATH = Path(__file__).resolve().parents[1] / "knowledge/food-v2.json"
-BUNDLED = Vocabulary(json.loads(PACK_PATH.read_text(encoding="utf-8")))
+def vocabulary_for(catalog, market=None):
+    """Compile the lightweight core and only the requested routing config.
+
+    Identity, aliases, profiles and regional context remain separate indexed
+    queries. A market view never has to load the full lexical corpus.
+    """
+    if market is None:
+        markets = catalog.market_configs()
+    else:
+        config = catalog.market_config(market)
+        markets = {market: config} if config is not None else {}
+    return _core_view(catalog, markets, allow_empty_market=market is not None)
+
+
+def _core_view(catalog, markets, *, allow_empty_market=False):
+    book = Vocabulary({"schema_version": 2, "status": "search_only", "revision": catalog.revision,
+                       "entities": catalog.core_entities(), "markets": markets}, allow_empty_market=allow_empty_market)
+    book.catalog = catalog
+    return book
+
+
+@lru_cache(maxsize=1)
+def bundled_vocabulary():
+    from tabetai.knowledge.catalog import bundled_catalog
+    return vocabulary_for(bundled_catalog())
+
+
+@lru_cache(maxsize=1)
+def _bundled_core_vocabulary():
+    from tabetai.knowledge.catalog import bundled_catalog
+    return _core_view(bundled_catalog(), {}, allow_empty_market=True)
+
+
+@lru_cache(maxsize=14)
+def _bundled_market_vocabulary(market):
+    from tabetai.knowledge.catalog import bundled_catalog
+    return vocabulary_for(bundled_catalog(), market)
+
+
+def bundled_query_aliases(market):
+    """Only a provider that actually routes a query opens its market config."""
+    return _bundled_market_vocabulary(market).query_aliases(market)
+
+
+class _LazyVocabulary:
+    """Shared lightweight search view; imports do not open the database."""
+    _CORE_MEMBERS = frozenset({"revision", "entities", "index", "lineage", "catalog",
+                               "label", "features", "core_identity"})
+
+    def __getattr__(self, name):
+        book = _bundled_core_vocabulary() if name in self._CORE_MEMBERS else bundled_vocabulary()
+        return getattr(book, name)
+
+    def route_query(self, text, market):
+        return _bundled_market_vocabulary(market).route_query(text, market)
+
+    def identify(self, text, market):
+        return self.route_query(text, market)
+
+    def word(self, key, market):
+        return _bundled_market_vocabulary(market).word(key, market)
+
+    def query_word(self, key, market):
+        return _bundled_market_vocabulary(market).query_word(key, market)
+
+    def query_aliases(self, market):
+        return bundled_query_aliases(market)
+
+
+BUNDLED = _LazyVocabulary()
 
 
 def market_genre(text, market):
     """Keep ambiguous Taiwanese 燒肉 broad and preserve the historical CLI value."""
     if not text or market == "JP":
         return cuisine_id(text)
-    key = BUNDLED.identify(text, market)
-    if key == text.strip() and key not in BUNDLED.entities and key not in CUISINES:
-        key = BUNDLED.query_ids.get(market, {}).get(_fold(text), key)
+    book = _bundled_market_vocabulary(market)
+    key = book.route_query(text, market)
+    if key == text.strip() and key not in book.entities and key not in CUISINES:
+        key = book.query_ids.get(market, {}).get(_fold(text), key)
     if market not in _READS_CHINESE and not known_genre(key):
         stem = _CUISINE_END.sub("", text.strip())
-        key = next((found for word in (stem + "料理", stem + "菜") if known_genre(found := BUNDLED.identify(word, market))), None
+        key = next((found for word in (stem + "料理", stem + "菜") if known_genre(found := BUNDLED.route_query(word, market))), None
                    ) or _abroad_word(text) or key
     if market == "TW" and key == "grilled_meat" and text in ("燒肉", "烧肉"):
         return BUNDLED.word(key, market)
@@ -219,7 +297,7 @@ def listing_matcher(keyword, market, *, for_menu=False):
     """Prefer direct lexical evidence for a known dish, never query echoes or reviews."""
     if not keyword or not market or (market == "JP" and not for_menu):
         return None
-    key = BUNDLED.identify(keyword, market)
+    key = BUNDLED.route_query(keyword, market)
     if key not in BUNDLED.entities:
         return dish_matcher(keyword, market)
     entity = BUNDLED.entities[key]
@@ -293,7 +371,7 @@ def ranking_matcher(keyword, genre, market):
     known = listing_matcher(keyword or genre, market)
     if known or not keyword or not market or market == "JP" or len(_fold(keyword)) < 2:
         return known
-    return None if BUNDLED.identify(keyword, market) in CUISINES else word_matcher(keyword)
+    return None if BUNDLED.route_query(keyword, market) in CUISINES else word_matcher(keyword)
 
 
 def menu_evidence(matches, info, *, sections=False):
@@ -344,7 +422,7 @@ def base_drink_evidence(keyword, market, info):
 
     Korean cafes usually print one "아메리카노" and take the temperature at the counter.
     """
-    base = _ICED_BASE.get(BUNDLED.identify(keyword, market)) if keyword and market else None
+    base = _ICED_BASE.get(BUNDLED.route_query(keyword, market)) if keyword and market else None
     if not base:
         return None
 

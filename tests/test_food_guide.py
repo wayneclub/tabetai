@@ -17,7 +17,7 @@ from tabetai.providers import food_trend_feed
 from tabetai.providers.geography.tabelog_areas import PREFECTURES
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE = ROOT / "integrations/muse/FOOD-KNOWLEDGE.md"
+from tabetai.knowledge.catalog import bundled_catalog
 
 
 class GuideClock(datetime):
@@ -67,7 +67,7 @@ class FoodGuideTest(TestCase):
             self.assertTrue(any("New Year" in b[:20] for b in guide("--date", day)["festivals"]), day)
 
     def test_an_answer_is_a_fraction_of_the_file(self):
-        whole = FILE.stat().st_size
+        whole = len(bundled_catalog().japan_knowledge().encode("utf-8"))
         for area in ("東京", "京都", "札幌", "福岡"):
             for month in range(1, 13):
                 size = len(json.dumps(guide("--area", area, "--date", f"2099-{month:02}-10"), ensure_ascii=False).encode())
@@ -77,7 +77,7 @@ class FoodGuideTest(TestCase):
         self.assertIn("Offer from the light list first", guide("--topic", "light")["text"])
         for title in guide()["topics"]:
             self.assertEqual(guide("--topic", title)["topic"], title)
-        named = re.search(r"in the topics (.+)\.", (ROOT / "integrations/muse/FOOD-TOPOLOGY.md").read_text(encoding="utf-8"))
+        named = re.search(r"in the topics (.+)\.", bundled_catalog().context("japan_topology_md"))
         for word in re.findall(r"`([^`]+)`", named[1]):
             self.assertIn("text", guide("--topic", word), word)
 

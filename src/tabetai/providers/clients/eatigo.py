@@ -14,13 +14,14 @@ Chiang Mai, Phuket).
 
 from __future__ import annotations
 
+from functools import lru_cache
 import json
 import re
 import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, urlencode
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.errors import status_error
@@ -144,75 +145,77 @@ _SORTS = {
     "new_release": "new_release",
 }
 
-_CUISINE_ALIASES = {
-    **BUNDLED.query_aliases("SG"),
-    **BUNDLED.query_aliases("HK"),
-    **BUNDLED.query_aliases("TH"),
-    "sushi": "sushi",
-    "壽司": "sushi",
-    "寿司": "sushi",
-    "초밥": "sushi",
-    "ซูชิ": "sushi",
-    "ramen": "ramen",
-    "拉麵": "ramen",
-    "拉面": "ramen",
-    "ラーメン": "ramen",
-    "라면": "ramen",
-    "ราเมน": "ramen",
-    "buffet": "buffet",
-    "自助餐": "buffet",
-    "吃到飽": "buffet",
-    "自助": "buffet",
-    "ビュッフェ": "buffet",
-    "뷔페": "buffet",
-    "บุฟเฟต์": "buffet",
-    "dim sum": "dim sum",
-    "點心": "dim sum",
-    "点心": "dim sum",
-    "딤섬": "dim sum",
-    "飲茶": "dim sum",
-    "hot pot": "hot pot",
-    "hotpot": "hot pot",
-    "火鍋": "hot pot",
-    "火锅": "hot pot",
-    "훠궈": "hot pot",
-    "steak": "steak",
-    "牛排": "steak",
-    "ステーキ": "steak",
-    "스테이크": "steak",
-    "seafood": "seafood",
-    "海鮮": "seafood",
-    "海鲜": "seafood",
-    "해산물": "seafood",
-    "japanese": "japanese",
-    "日式": "japanese",
-    "日本料理": "japanese",
-    "일식": "japanese",
-    "italian": "italian",
-    "義式": "italian",
-    "意式": "italian",
-    "thai": "thai",
-    "泰式": "thai",
-    "タイ料理": "thai",
-    "태국": "thai",
-    "korean": "korean",
-    "韓式": "korean",
-    "韓国料理": "korean",
-    "한식": "korean",
-    "chinese": "chinese",
-    "中菜": "chinese",
-    "中華": "chinese",
-    "中餐": "chinese",
-    "cafe": "cafe",
-    "咖啡": "cafe",
-    "カフェ": "cafe",
-    "카페": "cafe",
-    "bbq": "bbq",
-    "燒烤": "bbq",
-    "烧烤": "bbq",
-    "燒肉": "bbq",
-    "焼肉": "bbq",
-}
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return {
+        **bundled_query_aliases("SG"),
+        **bundled_query_aliases("HK"),
+        **bundled_query_aliases("TH"),
+        "sushi": "sushi",
+        "壽司": "sushi",
+        "寿司": "sushi",
+        "초밥": "sushi",
+        "ซูชิ": "sushi",
+        "ramen": "ramen",
+        "拉麵": "ramen",
+        "拉面": "ramen",
+        "ラーメン": "ramen",
+        "라면": "ramen",
+        "ราเมน": "ramen",
+        "buffet": "buffet",
+        "自助餐": "buffet",
+        "吃到飽": "buffet",
+        "自助": "buffet",
+        "ビュッフェ": "buffet",
+        "뷔페": "buffet",
+        "บุฟเฟต์": "buffet",
+        "dim sum": "dim sum",
+        "點心": "dim sum",
+        "点心": "dim sum",
+        "딤섬": "dim sum",
+        "飲茶": "dim sum",
+        "hot pot": "hot pot",
+        "hotpot": "hot pot",
+        "火鍋": "hot pot",
+        "火锅": "hot pot",
+        "훠궈": "hot pot",
+        "steak": "steak",
+        "牛排": "steak",
+        "ステーキ": "steak",
+        "스테이크": "steak",
+        "seafood": "seafood",
+        "海鮮": "seafood",
+        "海鲜": "seafood",
+        "해산물": "seafood",
+        "japanese": "japanese",
+        "日式": "japanese",
+        "日本料理": "japanese",
+        "일식": "japanese",
+        "italian": "italian",
+        "義式": "italian",
+        "意式": "italian",
+        "thai": "thai",
+        "泰式": "thai",
+        "タイ料理": "thai",
+        "태국": "thai",
+        "korean": "korean",
+        "韓式": "korean",
+        "韓国料理": "korean",
+        "한식": "korean",
+        "chinese": "chinese",
+        "中菜": "chinese",
+        "中華": "chinese",
+        "中餐": "chinese",
+        "cafe": "cafe",
+        "咖啡": "cafe",
+        "カフェ": "cafe",
+        "카페": "cafe",
+        "bbq": "bbq",
+        "燒烤": "bbq",
+        "烧烤": "bbq",
+        "燒肉": "bbq",
+        "焼肉": "bbq",
+    }
 
 
 def locale_code(locale: str | None) -> str:
@@ -321,11 +324,11 @@ def parse_rating(value: Any) -> float | None:
 
 
 def cuisine_query(name: str | None) -> str:
-    return listing.alias(name, _CUISINE_ALIASES)
+    return listing.alias(name, _cuisine_aliases())
 
 
 def search_queries(text: str | None) -> list[str]:
-    return listing.with_alias(text, _CUISINE_ALIASES)
+    return listing.with_alias(text, _cuisine_aliases())
 
 
 _default_open = reader("eatigo", _MAX_BODY, compressed=True)

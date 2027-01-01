@@ -6,11 +6,11 @@ import sys
 import time
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.menu_muse_cache import MenuAsset, MenuMuseCache, MenuMuseRequest
 from tabetai.application.menu_muse_workflow import prepare, finish_translations
-from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.values import full_menu_items
 from tabetai.localization.menu_translation import exact_food_label
 
@@ -36,13 +36,29 @@ class MenuTranslationTests(unittest.TestCase):
                                    for key, entry in result["translation_pending"].items()}, cache=cache or self.cache)
 
     def test_whole_labeled_food_not_search_alias_or_inferred_language(self):
-        self.assertEqual(exact_food_label("ラーメン", "ja", "en", BUNDLED.entities), "ramen")
-        self.assertEqual(exact_food_label("牛肉麵", "zh-TW", "en", BUNDLED.entities), "beef noodle soup")
+        self.assertEqual(exact_food_label("ラーメン", "ja", "en"), "ramen")
+        self.assertIsNone(exact_food_label("牛肉麵", "zh-TW", "en"))
         for text, source in [("麻辣火鍋", "zh-TW"), ("牛肉麵 大份", "zh-TW"), ("ラーメン", "und")]:
-            self.assertIsNone(exact_food_label(text, source, "en", BUNDLED.entities))
+            self.assertIsNone(exact_food_label(text, source, "en"))
         # No target-label substitution from a different Chinese locale.
-        self.assertEqual(exact_food_label("ラーメン", "ja", "zh-CN", BUNDLED.entities), "拉面")
-        self.assertEqual(exact_food_label("ラーメン", "ja", "zh-TW", BUNDLED.entities), "拉麵")
+        self.assertEqual(exact_food_label("ラーメン", "ja", "zh-CN"), "拉面")
+        self.assertEqual(exact_food_label("ラーメン", "ja", "zh-TW"), "拉麵")
+
+    def test_distinct_lexical_identity_blocks_exact_core_label_but_not_official_translation(self):
+        for text, locale in (("牛肉麵", "zh-TW"), ("냉면", "ko"), ("燒肉", "zh-TW"),
+                             ("サバヒー", "ja"), ("カルビ", "ja")):
+            with self.subTest(text=text):
+                self.assertIsNone(exact_food_label(text, locale, "en"))
+                result = self.run_menu([{"name": text, "source_locale": locale}])
+                self.assertEqual(result["status"], "translation_required")
+                self.assertEqual(next(iter(result["translation_pending"].values()))["text"], text)
+                official = self.run_menu([{"name": "Official label", "name_original": text,
+                                           "source_locale": locale, "translation_locale": "en"}])
+                self.assertEqual(official["status"], "native")
+                self.assertEqual(official["items"][0]["name_translation"], "Official label")
+        # Names-only is not approval for automatic menu translation even if
+        # the exact source label is present in the lexical registry.
+        self.assertIsNone(exact_food_label("粄條", "zh-TW", "en"))
 
     def test_native_official_translation_precedes_food_and_preserves_original(self):
         item = full_menu_items({"menu": [{"name": "Restaurant's House Ramen", "name_original": "ラーメン",
@@ -78,6 +94,19 @@ class MenuTranslationTests(unittest.TestCase):
         item["variant"] = "4人分"
         result = self.run_menu([item])
         self.assertEqual([value["text"] for value in result["translation_pending"].values()], ["4人分"])
+
+    def test_identical_label_lookup_is_once_per_pass_even_with_different_context(self):
+        with patch("tabetai.application.menu_muse_workflow.exact_food_label", wraps=exact_food_label) as lookup:
+            result = self.run_menu([{"name": "ラーメン", "section": "主菜", "source_locale": "ja"},
+                                    {"name": "ラーメン", "section": "昼食", "source_locale": "ja"}])
+        self.assertEqual(lookup.call_count, 1)
+        self.assertEqual({entry["field"] for entry in result["translation_pending"].values()}, {"category_original"})
+        with patch("tabetai.application.menu_muse_workflow.exact_food_label", wraps=exact_food_label) as lookup:
+            result = self.run_menu([{"name": "牛肉麵", "section": "主餐", "source_locale": "zh-TW"},
+                                    {"name": "牛肉麵", "section": "午間", "source_locale": "zh-TW"}])
+        self.assertEqual(lookup.call_count, 1)
+        self.assertEqual(len([entry for entry in result["translation_pending"].values()
+                              if entry["field"] == "name_original"]), 2)
 
     def test_same_text_different_sense_and_field_do_not_collide(self):
         one = {"name": "特選", "source_locale": "ja", "section": "肉", "notes": ["特選"]}

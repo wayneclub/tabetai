@@ -7,7 +7,7 @@ from pathlib import Path
 def add_parsers(sub, name="food"):
     food = sub.add_parser(
         name,
-        help="food understanding (opt-in): offline unless --refresh is requested or evaluating venues; evaluate reads public venue pages",
+        help="food understanding: local SQLite search and guides; evaluate reads selected public venue pages",
     )
     actions = food.add_subparsers(dest="food_cmd", required=True)
 
@@ -47,14 +47,14 @@ def add_parsers(sub, name="food"):
         p.add_argument("--consent-file")
 
     def vocabulary(p):
-        p.add_argument("--market", type=str.upper, help="destination country, e.g. TW, KR or US. Selects V2")
+        p.add_argument("--market", type=str.upper, help="destination country, e.g. TW, KR or US")
         p.add_argument("--language", help="display language tag, e.g. zh-TW, th or fr")
         source = p.add_mutually_exclusive_group()
-        source.add_argument("--refresh", action="store_true", help="check the public V2 vocabulary for this run")
-        source.add_argument("--market-pack-dir", type=Path,
-                            help="read an experimental destination pack from a local release directory")
-        p.add_argument("--market-pack-cache", type=Path,
-                       help="optional local market-pack cache and trust ledger; requires --market-pack-dir")
+        source.add_argument("--refresh", action="store_true", help="public SQLite release is not active; use bundled knowledge safely")
+        source.add_argument("--knowledge-db", type=Path,
+                            help="verified local preview food.db with adjacent food-manifest.json")
+        p.add_argument("--knowledge-cache", type=Path,
+                       help="optional explicit private preview cache and trust ledger; requires --knowledge-db")
 
     p = actions.add_parser("guide", help="local food suggestions, with seasonal notes for Japan")
     vocabulary(p)

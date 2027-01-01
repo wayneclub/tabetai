@@ -48,7 +48,7 @@ _FLAVORED_PRODUCT = re.compile(
 
 
 def eligible(market, term, title):
-    key = BUNDLED.identify(term, market)
+    key = BUNDLED.route_query(term, market)
     if not isinstance(title, str) or len(title) > 120 or key not in RULES:
         return False
     if EXCLUDE.search(title) and not (key == "pizza" and title.casefold() == "pizza"):
@@ -78,9 +78,9 @@ def apply(rows, market, term, entries, today=None, *, provider=None):
         item = entries.get(key)
         if item is None:
             prefix = f"{market}/{source_provider}/{ident}/"
-            canonical = BUNDLED.identify(term, market)
+            canonical = BUNDLED.route_query(term, market)
             matches = [value for path, value in entries.items() if path.startswith(prefix)
-                       and "/" not in path[len(prefix):] and BUNDLED.identify(path[len(prefix):], market) == canonical]
+                       and "/" not in path[len(prefix):] and BUNDLED.route_query(path[len(prefix):], market) == canonical]
             item = matches[0] if len(matches) == 1 else None
         if not isinstance(item, dict) or not eligible(market, term, item.get("title")):
             continue
@@ -94,4 +94,4 @@ def apply(rows, market, term, entries, today=None, *, provider=None):
         if source and isinstance(source, str) and source.startswith("https://"):
             row["food_match"] = {"basis": "item", "item": item["title"], "provider": source_provider,
                                  "source": source, "observed": item["day"], "market": market,
-                                 "food": BUNDLED.identify(term, market), "learned": True}
+                                 "food": BUNDLED.route_query(term, market), "learned": True}

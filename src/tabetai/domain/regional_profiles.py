@@ -1,38 +1,39 @@
 """Typical recipe examples. Never use these to attest to a restaurant's ingredients."""
 from copy import deepcopy
 from dataclasses import dataclass, field
-from functools import lru_cache
-import json
-from pathlib import Path
-
-_PATH = Path(__file__).resolve().parents[1] / "knowledge/regional-profiles.json"
 
 
-@lru_cache(maxsize=1)
-def _profiles():
-    return json.loads(_PATH.read_text(encoding="utf-8"))
+def _profiles(market=None):
+    """Deliberate aggregate for editorial/export validation only."""
+    from tabetai.knowledge.catalog import bundled_catalog
+    return bundled_catalog().profiles(market)
+
+
+def _bundled_profile(key):
+    from tabetai.knowledge.catalog import bundled_catalog
+    return bundled_catalog().profile(key)
 
 
 @dataclass(frozen=True)
-class MarketProfileView:
-    """Pin one origin's example recipes and the explicitly legacy other origins."""
-
+class CatalogProfileView:
+    """One pinned release; resolve cross-market origins within that release."""
+    catalog: object = field(repr=False)
     market: str
-    profiles: dict
-    legacy: dict | None = field(default=None, repr=False)
+    disclose: bool = True
+    _entries: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def entry(self, key):
-        if key in self.profiles:
-            return self.profiles[key], "market_pack"
-        other = (self.legacy if self.legacy is not None else _profiles()).get(key)
-        if other and isinstance(other.get("market"), str) and other["market"] != self.market:
-            return other, "bundled_cross_market"
-        # An absent profile for the selected origin remains absent.
-        return None, None
+        # Reuse only the immutable selected release's point lookup during one
+        # guide/resolve. Exclusion, flavor and description see the same row.
+        if key not in self._entries:
+            row = self.catalog.profile(key, requested_market=self.market)
+            source = ("market_pack" if row["market"] == self.market else "same_release_cross_market") if row else None
+            self._entries[key] = (row, source if self.disclose else None)
+        return self._entries[key]
 
 
 def _entry(key, view):
-    return view.entry(key) if view is not None else (_profiles().get(key), None)
+    return view.entry(key) if view is not None else (_bundled_profile(key), None)
 
 
 def profile(key, *, view=None):
@@ -46,6 +47,12 @@ def profile(key, *, view=None):
 
 def restriction_eligible(key, *, view=None):
     """New source examples never substitute for exclusion coverage."""
+    # A local preview is editable and unreviewed. Its declared ingredients,
+    # tags, ancestry and check_scope are not trusted exclusion coverage, even
+    # if one row happens to match the installed release. Never turn preview
+    # data into a hard dietary recommendation.
+    if isinstance(view, CatalogProfileView) and getattr(view.catalog, "trusted_dietary_policy", False) is not True:
+        return False
     row, _ = _entry(key, view)
     return bool(row) and row.get("check_scope") != "example_only"
 

@@ -47,14 +47,15 @@ class ArchitectureTest(TestCase):
 
     def test_dependency_directions(self):
         rules = {
-            "domain": {"domain"},
+            "domain": {"domain", "knowledge"},
             "ports": {"ports"},
-            "application": {"application","domain","ports","localization","storage"},
-            "providers": {"providers","ports","domain"},
-            "presentation": {"presentation","localization","domain","storage"},
-            "localization": {"localization"},
-            "commands": {"commands", "providers", "presentation", "application", "storage", "domain", "ports", "localization"},
-            "storage": {"storage"},
+            "application": {"application", "domain", "ports", "localization", "storage", "knowledge"},
+            "providers": {"providers", "ports", "domain", "knowledge"},
+            "presentation": {"presentation", "localization", "domain", "storage", "knowledge"},
+            "localization": {"localization", "knowledge"},
+            "commands": {"commands", "providers", "presentation", "application", "storage", "domain", "ports", "localization", "knowledge"},
+            "storage": {"storage", "knowledge"},
+            "knowledge": {"knowledge"},
         }
         for layer, allowed in rules.items():
             for file in (PKG/layer).rglob("*.py"):
@@ -62,6 +63,16 @@ class ArchitectureTest(TestCase):
                     with self.subTest(file=file.relative_to(ROOT), dependency=dep):
                         if dep.startswith("tabetai."):
                             self.assertIn(dep.split(".")[1],allowed)
+
+    def test_knowledge_catalog_is_a_stdlib_read_only_leaf(self):
+        # Runtime SQL and manifest I/O must not import provider, domain,
+        # commands, model SDKs, or editorial modules. The neutral data leaf
+        # is available to existing layers without a new dependency cycle.
+        for path in (PKG / "knowledge").glob("*.py"):
+            for dep in dependencies(path):
+                with self.subTest(path=path.name, dependency=dep):
+                    self.assertTrue(dep.startswith("tabetai.knowledge.") or dep.split(".")[0] in sys.stdlib_module_names,
+                                    dep)
 
     def test_platform_clients_stay_below_adapters_and_apart(self):
         """A client talks to one platform. Shared words and formats get a module of their own."""
@@ -85,8 +96,8 @@ class ArchitectureTest(TestCase):
                                     cwd=tmp, capture_output=True, text=True, check=True)
             self.assertEqual(result.stderr, "")
             paths = ["bin/tabelog.py", "SKILL.md", "FLOW.md", "DESIGN.md",
-                     "FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json",
-                     "references/booking.md", "references/recommendation.md", "references/place.md", "references/platforms.md", "references/errors.md", "references/itinerary.md",
+                     "lib/tabetai/knowledge/food.db", "lib/tabetai/knowledge/food-manifest.json",
+                     "references/food-guide.md", "references/booking.md", "references/recommendation.md", "references/place.md", "references/platforms.md", "references/errors.md", "references/itinerary.md",
                      "lib/tabetai/presentation/muse/card.css",
                      "lib/tabetai/presentation/muse/templates/recommendation.html",
                      "lib/tabetai/localization/locale/strings.json"]
@@ -94,6 +105,12 @@ class ArchitectureTest(TestCase):
                 self.assertTrue((install/name).is_file(), name)
             self.assertFalse((install/"bin"/"tabetai").exists())
             self.assertFalse((install/"bin"/"calendar_feed.py").exists())
+            self.assertEqual([p.relative_to(install).as_posix() for p in install.rglob("*.db")],
+                             ["lib/tabetai/knowledge/food.db"])
+            for old in ("FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md", "FOOD-TOPOLOGY.json",
+                        "lib/tabetai/knowledge/food_names.json", "lib/tabetai/knowledge/food-v2.json",
+                        "lib/tabetai/knowledge/regional-profiles.json"):
+                self.assertFalse((install / old).exists(), old)
             for script in ["tabelog.py"]:
                 subprocess.run([sys.executable,str(install/"bin"/script),"--help"], cwd=tmp,
                                capture_output=True, text=True, check=True)

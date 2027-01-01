@@ -1,5 +1,4 @@
 import {knowledge,recordScan} from "./knowledge.mjs";
-import food from "../../src/tabetai/knowledge/food-v2.json" with {type:"json"};
 import {publishTrends,readTrends,trendDay} from "./trends.mjs";
 import {release,latest} from "./release.mjs";
 import {installationToken} from "./app.mjs";
@@ -191,11 +190,6 @@ export default {
     if(request.method==="GET" && path.startsWith("/v3/")) {
       if(new URL(request.url).search) return json({},400);
       return knowledge(path,env,now);
-    }
-    if(request.method==="GET" && path==="/v2/food") {
-      const headers={ETag:'"food-v2-'+food.revision+'"',"Cache-Control":"public, max-age=0, must-revalidate"};
-      return request.headers.get("If-None-Match")===headers.ETag
-        ? new Response(null,{status:304,headers}) : Response.json(food,{headers});
     }
     if(request.method==="GET" && /^\/trends\/(jp|kr|tw|us)$/.test(path))
       return readTrends(env.DB,path.slice(-2),trendDay(now));

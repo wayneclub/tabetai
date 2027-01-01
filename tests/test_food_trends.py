@@ -141,9 +141,10 @@ class FeedTest(TestCase):
 class PublishTest(TestCase):
     def test_muse_uses_one_knowledge_service(self):
         from tabetai.providers import food_release, knowledge_service, learned_menu
-        for url in (food_release.URL, learned_menu.URL, food_trend_feed.URL):
+        for url in (learned_menu.URL, food_trend_feed.URL):
             self.assertTrue(url.startswith(knowledge_service.BASE + "/"))
         self.assertTrue(food_trend_feed.URL.format("tw").endswith("/trends/tw"))
+        self.assertEqual(food_release.refresh_status(), {"status": "fallback", "reason": "public_release_inactive", "fallback": "bundled"})
 
 
 class DirectionTest(TestCase):
@@ -176,7 +177,7 @@ class PackagedTest(TestCase):
             for extra in (("--language", "zh-TW"), ("--market", "JP"), ("--personalize", "--no-memory")):
                 found = guide("--area", "福岡", "--topic", topic, *extra)
                 self.assertEqual((found["status"], found["market"]), ("ok", "JP"))
-                self.assertEqual([{k: v for k, v in row.items() if k != "name"} for row in found["directions"]], plain)
+                self.assertEqual([{k: v for k, v in row.items() if k not in {"name", "name_language", "name_fallback", "name_source"}} for row in found["directions"]], plain)
 
     def test_the_packaged_file_is_sound(self):
         data = food_trends.bundled()

@@ -224,8 +224,8 @@ groups original choices before alternatives, then ranks within each group.
 
 Edit only the source files listed by `editorial/food-authoring/manifest.json`.
 Run `python3 tools/food_knowledge.py check` after authoring changes and then
-`sync --write` to regenerate every fixed projection. `food_names.json` and
-`category_names.json` contain search names and aliases, not factual evidence.
+`sync --write` to regenerate the one SQLite database, its exact manifest and
+the thin Worker projection. Lexical references contain search names and aliases, not factual evidence.
 See [the authoring contract](../development/food-knowledge-authoring.md).
 For search, recommend and prewarm, resolve the destination before interpreting
 food aliases. Outside Japan, `domain/market_food.py` keeps explicit styles
@@ -240,33 +240,23 @@ migration and review. Vocabulary entries never become reviewed claims.
 
 ### Global food vocabulary
 
-`knowledge/food-v2.json` holds stable IDs, sparse language labels, aliases,
-parents, discovery tags and market packs. Add a locale to a label without
-changing the schema. Each pack declares its search language, suggestions,
-city-specific priorities and defaults for ambiguous terms. Display labels
-fall back from locale to language to English. Keep explicit styles distinct.
-The offline Japanese guide still owns seasons and festivals.
+`knowledge/food.db` holds canonical identities, original source references,
+indexed exact normalized and folded lookup, market search rules, city picks,
+origin examples and guide context. Destination selects search language and
+routing; display locale selects labels with explicit actual-language fallback.
+`food resolve --market TW --term 火鍋 --language en` reports ambiguity rather
+than a market-default assumption. `food guide --area Seoul --language zh-TW --topic light`
+selects local search words; Japan's no-market seasonal guide reads just its
+context row. `--personalize` applies local preferences; `--no-memory` bypasses
+personal reads. Unknown ingredients and cross-contact require venue evidence.
 
-- `food resolve --market TW --term 火鍋 --language en` returns the global
-  entity and separate matches across the original lexical corpus.
-- `food guide --area Seoul --language zh-TW --topic light` produces local
-  search words. Use the chosen word as the recommendation keyword. Pass
-  `--market JP` for V2 in Japan. Omit V2 options for the seasonal guide.
-- `--personalize` reads active preferences, restrictions and consented
-  taste data locally. `--no-memory` bypasses all personal reads. Unknown
-  ingredients and cross-contact still require confirmation with the venue.
-
-Increment the positive integer revision with every published change.
-The learning Worker serves the public vocabulary for Muse and the index Worker supports older clients at `GET /v2/food`.
-`--refresh` sends only a revision validator. A 304 reuses the bundled data.
-A newer validated pack applies for the current command. Invalid graphs,
-older versions, missing IDs, timeouts and unsupported responses fall back
-to the bundle. There is no persistent client copy or personal upload.
-Run `node infra/index/check.mjs` and the market food tests before deployment.
-Deploy the Worker separately. Omit `--refresh` to bypass the service.
+The one explicit `--knowledge-db` preview uses an adjacent exact manifest.
+No public reviewed database is deployed: `--refresh` safely uses bundled data
+without HTTP. Learning/Index use the generated thin metadata projection,
+not an independent culinary dataset. See [the SQLite release contract](food-knowledge-releases.md).
 
 In Japan, `application/search/dish.py` turns a dish the user names into a cuisine, its
-Japanese name and evidence. `dish_cuisines.json` maps name endings to cuisines:
+Japanese name and evidence. The database dish-cuisine context maps name endings to cuisines:
 add an ending, not each dish. `--genre` from the host overrides that guess.
 A dish is a food of its own, never an alias of its cuisine.
 A provider with `dish_listing` also reads its own page for the dish. Hot Pepper's

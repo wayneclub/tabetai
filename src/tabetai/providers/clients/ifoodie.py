@@ -8,6 +8,7 @@ aliases Tabetai sends.
 
 from __future__ import annotations
 
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -15,7 +16,7 @@ import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, urlencode, urlsplit
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
 from tabetai.providers.transport import web
@@ -43,7 +44,9 @@ def _place(text, district):
                 if name.endswith("區") == district and listing.contains(text, token)), default=(0, None))[1]
 
 
-_CUISINE_ALIASES = BUNDLED.query_aliases("TW")
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return bundled_query_aliases("TW")
 
 _SORTS = {
     "rating": "rating",
@@ -94,12 +97,12 @@ def restaurant_url(restaurant: str | None, name: str | None = None) -> str | Non
 
 
 def cuisine_query(name: str | None) -> str:
-    return listing.alias(name, _CUISINE_ALIASES)
+    return listing.alias(name, _cuisine_aliases())
 
 
 def search_queries(text: str | None) -> list[str]:
     """Return the typed words, plus a Chinese cuisine label when they name one."""
-    return listing.with_alias(text, _CUISINE_ALIASES)
+    return listing.with_alias(text, _cuisine_aliases())
 
 
 def resolve_place(area: str | None) -> tuple[str | None, str | None]:

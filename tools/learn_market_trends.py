@@ -2,7 +2,7 @@
 """Learn which dishes are rising in Taiwan, Korea or the US. .github/workflows/food-trends.yml runs this every week.
 
 Google Trends gives the weekly searches of a word in one country. The words are the dishes in
-`src/tabetai/knowledge/food-watch.json`. Dishes among this year's rising food searches are measured and printed, for a
+`editorial/food-authoring/context/food-watch.json`. Dishes among this year's rising food searches are measured and printed, for a
 person to list there: rolled omelette rose five times in Korea, and people cook that at home.
 Korea is counted by Naver, which most people there search with. Google steps in when Naver cannot be read.
 One market takes about five minutes, because Google asks for a break after quick reads.
@@ -21,7 +21,7 @@ from naver_trends import NaverTrends, Unavailable
 from tabetai.domain.market_trends import MARKETS, adopt, current, growth, usual_growth, watched
 from tabetai.storage.food_catalog import lexical_matches
 
-FOLDER = ROOT / "src/tabetai/knowledge"
+FOLDER = ROOT / "editorial/food-authoring/context"
 SEEDS = {"TW": ("", "美食"), "KR": ("", "음식"), "US": ("", "food")}
 NAVER_LEVEL = 0.02  # searches against malatang, a common dish: below this a few people look like a wave
 DISHES = ("dish_family:", "dish_variant:")

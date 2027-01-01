@@ -20,6 +20,7 @@ It never submits, edits, or cancels reservations.
 
 from __future__ import annotations
 
+from functools import lru_cache
 import html as html_lib
 import json
 import re
@@ -28,7 +29,7 @@ from datetime import datetime
 from typing import Any, Callable
 from urllib.parse import urlencode, urlparse
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import PLACES, aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport.reading import reader, send
@@ -392,59 +393,61 @@ SG_MICHELIN_OPS: dict[str, str] = {
     "bib gourmand": "1104",
 }
 
-_CUISINE_ALIASES = {
-    **BUNDLED.query_aliases("SG"),
-    **BUNDLED.query_aliases("TH"),
-    "sushi": "sushi",
-    "壽司": "sushi",
-    "寿司": "sushi",
-    "ramen": "ramen",
-    "拉麵": "ramen",
-    "omakase": "omakase",
-    "無菜單": "omakase",
-    "buffet": "buffet",
-    "自助餐": "buffet",
-    "吃到飽": "buffet",
-    "dim sum": "dim sum",
-    "點心": "dim sum",
-    "飲茶": "dim sum",
-    "steak": "steakhouse",
-    "steakhouse": "steakhouse",
-    "牛排": "steakhouse",
-    "seafood": "seafood",
-    "海鮮": "seafood",
-    "japanese": "japanese",
-    "日式": "japanese",
-    "日本料理": "japanese",
-    "chinese": "chinese",
-    "中菜": "chinese",
-    "thai": "thai",
-    "泰式": "thai",
-    "泰國菜": "thai",
-    "italian": "italian",
-    "義大利": "italian",
-    "french": "french",
-    "法式": "french",
-    "korean": "korean",
-    "韓式": "korean",
-    "indian": "indian",
-    "印度": "indian",
-    "vietnamese": "vietnamese",
-    "越南": "vietnamese",
-    "spanish": "spanish",
-    "西班牙": "spanish",
-    "mexican": "mexican",
-    "墨西哥": "mexican",
-    "cafe": "cafe",
-    "咖啡": "cafe",
-    "bbq": "bbq",
-    "燒烤": "bbq",
-    "bar": "bar",
-    "酒吧": "bar",
-    "western": "western",
-    "西餐": "western",
-    "fusion": "fusion",
-}
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return {
+        **bundled_query_aliases("SG"),
+        **bundled_query_aliases("TH"),
+        "sushi": "sushi",
+        "壽司": "sushi",
+        "寿司": "sushi",
+        "ramen": "ramen",
+        "拉麵": "ramen",
+        "omakase": "omakase",
+        "無菜單": "omakase",
+        "buffet": "buffet",
+        "自助餐": "buffet",
+        "吃到飽": "buffet",
+        "dim sum": "dim sum",
+        "點心": "dim sum",
+        "飲茶": "dim sum",
+        "steak": "steakhouse",
+        "steakhouse": "steakhouse",
+        "牛排": "steakhouse",
+        "seafood": "seafood",
+        "海鮮": "seafood",
+        "japanese": "japanese",
+        "日式": "japanese",
+        "日本料理": "japanese",
+        "chinese": "chinese",
+        "中菜": "chinese",
+        "thai": "thai",
+        "泰式": "thai",
+        "泰國菜": "thai",
+        "italian": "italian",
+        "義大利": "italian",
+        "french": "french",
+        "法式": "french",
+        "korean": "korean",
+        "韓式": "korean",
+        "indian": "indian",
+        "印度": "indian",
+        "vietnamese": "vietnamese",
+        "越南": "vietnamese",
+        "spanish": "spanish",
+        "西班牙": "spanish",
+        "mexican": "mexican",
+        "墨西哥": "mexican",
+        "cafe": "cafe",
+        "咖啡": "cafe",
+        "bbq": "bbq",
+        "燒烤": "bbq",
+        "bar": "bar",
+        "酒吧": "bar",
+        "western": "western",
+        "西餐": "western",
+        "fusion": "fusion",
+    }
 
 _CITY_KEYS: dict[str, frozenset[str]] = {
     "SG": frozenset({"singapore"}),
@@ -650,11 +653,11 @@ def sort_code(sort: str | None) -> int | None:
 
 
 def cuisine_query(name: str | None) -> str:
-    return listing.alias(name, _CUISINE_ALIASES)
+    return listing.alias(name, _cuisine_aliases())
 
 
 def search_queries(text: str | None) -> list[str]:
-    return listing.with_alias(text, _CUISINE_ALIASES)
+    return listing.with_alias(text, _cuisine_aliases())
 
 
 def cuisine_id(city: str | None, name: str | None) -> str | None:

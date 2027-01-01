@@ -37,17 +37,11 @@ await check(405, {method:"POST"});
 await check(404, {}, url.replace("JP","US"));
 assert.equal(reads, 5);
 
+// The directory remains an authoritative, grant-scoped service. Culinary
+// releases are bundled locally; do not expose the removed vocabulary route.
 const foodUrl = "https://example.invalid/v2/food";
-await check(429, {}, foodUrl);
+await check(404, {}, foodUrl);
 allowed = true;
 await check(404, {}, foodUrl + "?area=unused");
 await check(405, {method:"POST"}, foodUrl);
-const release = await worker.fetch(new Request(foodUrl), env);
-const pack = await release.json();
-assert.equal(pack.schema_version, 2);
-assert.equal(pack.status, "search_only");
-assert.ok(pack.markets.KR.picks.includes("samgyetang"));
-const headers = {"If-None-Match":release.headers.get("ETag")};
-assert.equal(headers["If-None-Match"], `"food-v2-${pack.revision}"`);
-assert.equal((await worker.fetch(new Request(foodUrl, {headers}), env)).status, 304);
 assert.equal(reads, 5);

@@ -6,7 +6,6 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from food_fixtures import wish
@@ -14,10 +13,11 @@ from tabetai.application.food import world
 from tabetai.application.food.memory import Preferences
 from tabetai.commands.arguments import parse_args
 from tabetai.commands.food import execute
-from tabetai.domain.market_food import BUNDLED, PACK_PATH, Vocabulary
+from tabetai.domain.market_food import BUNDLED
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.domain.taste import cuisines_in
-from tabetai.providers import food_release, food_trend_feed
-from tabetai.storage.food_knowledge import decode, validate_search_pack
+from tabetai.providers import food_trend_feed
+from tabetai.storage.food_knowledge import validate_search_pack
 
 
 def run(*args):
@@ -27,10 +27,12 @@ def run(*args):
 
 class VocabularyTest(unittest.TestCase):
     def test_all_markets_and_references(self):
-        data = decode(PACK_PATH.read_text())
+        root = Path(__file__).resolve().parents[1]
+        data = json.loads((root / "editorial/food-authoring/core.json").read_text())
         validate_search_pack(data)
-        book = Vocabulary(data)
-        self.assertLess(PACK_PATH.stat().st_size, food_release.LIMIT)
+        book = BUNDLED
+        self.assertEqual(book.revision, bundled_catalog().revision)
+        self.assertEqual(len(bundled_catalog().db_sha256), 64)
         self.assertTrue({"TW", "KR", "US", "JP", "TH", "FR", "SG", "HK"} <= book.markets.keys())
         for market, pack in book.markets.items():
             result = run("guide", "--market", market)
@@ -48,66 +50,60 @@ class VocabularyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             run("guide", "--area", "台北", "--market", "KR")
 
-    def test_legacy_vocabulary_is_addressable_without_draft_claims(self):
+    def test_exact_identity_does_not_hide_non_same_regional_candidate(self):
         result = run("resolve", "--market", "TW", "--term", "火鍋", "--term", "日式火鍋")
         broad, specific = result["matches"]
-        self.assertEqual((broad["entity"]["id"], specific["entity"]["id"]), ("hot_pot", "nabe"))
-        self.assertIn("dish_family:hot_pot_chinese", broad["legacy_ids"])
+        self.assertEqual(broad["status"], "ambiguous")
+        self.assertIsNone(broad["entity"])
+        self.assertEqual({row["id"] for row in broad["candidates"]}, {"hot_pot", "dish_family:hot_pot_chinese"})
+        self.assertEqual(specific["entity"]["id"], "nabe")
+        self.assertEqual(specific["candidates"], [])
+        self.assertEqual(BUNDLED.identify("火鍋", "TW"), "hot_pot", "provider search route remains market-specific")
         self.assertEqual(result["evidence"], "search_only")
 
-    def test_names_only_candidates_expose_locale_labels_without_claims(self):
+    def test_names_only_entity_exposes_actual_locale_without_claims(self):
         result = run("resolve", "--market", "JP", "--language", "en", "--term", "柚子",
                      "--term", "抹茶", "--term", "not_a_dish")
         yuzu, matcha, unknown = result["matches"]
-        self.assertIsNone(yuzu["entity"])
-        self.assertEqual(yuzu["legacy_ids"], ["ingredient:yuzu"])
-        self.assertEqual(yuzu["lexical_candidates"], [{"id": "ingredient:yuzu", "kind": "ingredient",
-            "name": "Yuzu", "language": "en", "evidence": "names_only"}])
-        self.assertEqual(matcha["lexical_candidates"][0]["name"], "Matcha")
-        self.assertIsNone(matcha["entity"])
-        self.assertFalse(unknown["lexical_candidates"])
-        self.assertEqual(result["evidence"], "search_only")
-        korean = run("resolve", "--market", "JP", "--language", "ko", "--term", "柚子")["matches"][0]
-        self.assertEqual(korean["legacy_ids"], yuzu["legacy_ids"])
-        self.assertEqual(korean["lexical_candidates"][0]["language"], "ko")
-        self.assertNotEqual(korean["lexical_candidates"][0]["name"], "Yuzu")
+        self.assertEqual(yuzu["status"], "resolved")
+        candidate = yuzu["entity"]
+        self.assertEqual((candidate["id"], candidate["kind"], candidate["name"], candidate["name_language"], candidate["evidence"]),
+                         ("ingredient:yuzu", "ingredient", "Yuzu", "en", "names_only"))
+        self.assertNotIn("recipe", candidate)
+        self.assertEqual(yuzu["candidates"], [])
+        self.assertEqual(matcha["entity"]["name"], "Matcha")
+        self.assertNotIn("recipe", matcha["entity"])
+        self.assertEqual((unknown["status"], unknown["entity"], unknown["candidates"]), ("not_found", None, []))
+        korean = run("resolve", "--market", "JP", "--language", "ko", "--term", "柚子")["matches"][0]["entity"]
+        self.assertEqual(korean["id"], candidate["id"])
+        self.assertEqual(korean["name_language"], "ko")
+        self.assertNotEqual(korean["name"], "Yuzu")
 
-    def test_unsafe_or_inconsistent_release_falls_back_atomically(self):
-        for mutate in (
-            lambda d: d.update(private="leak"),
-            lambda d: d.update(revision=0),
-            lambda d: d["entities"]["sushi"].update(parents=["sushi"]),
-            lambda d: d["entities"]["sushi"].update(aliases=["ramen"]),
-            lambda d: d["entities"]["sushi"]["labels"].update(fr=[]),
-            lambda d: d["markets"]["TW"].update(picks=["missing"]),
-            lambda d: d["markets"].pop("KR"),
-        ):
-            data = decode(PACK_PATH.read_text())
-            data["revision"] += 1
-            mutate(data)
-            self.assertEqual(world.release(lambda _: json.dumps(data).encode()), (BUNDLED, "fallback"))
-        for raw in (None, b"{", b'{"x":1,"x":2}', b"[]", b"\xff"):
-            self.assertEqual(world.release(lambda _: raw), (BUNDLED, "fallback"))
+    def test_missing_or_inconsistent_preview_falls_back_to_verified_bundled(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "food.db"
+            for content in (None, b"{}", b"SQLite format 3\x00"):
+                if content is not None:
+                    path.write_bytes(content)
+                result = run("guide", "--market", "JP", "--knowledge-db", str(path), "--no-memory")
+                self.assertEqual(result["source"], "bundled")
+                self.assertEqual(result["knowledge"]["fallback"], "bundled")
+                self.assertEqual(result["knowledge"]["status"], "unavailable")
 
-    def test_only_a_public_revision_is_requested(self):
-        with patch.object(food_release, "urlopen", side_effect=HTTPError(food_release.URL, 304, "", {}, None)) as send:
+    def test_inactive_refresh_does_not_request_any_remote_version(self):
+        with patch("socket.socket.connect", side_effect=AssertionError("network forbidden")),                 patch("socket.getaddrinfo", side_effect=AssertionError("network forbidden")):
             result = run("guide", "--area", "Seoul", "--refresh", "--no-memory")
-        self.assertEqual(result["source"], "current")
-        request = send.call_args.args[0]
-        self.assertEqual(request.full_url, food_release.URL)
-        self.assertIsNone(request.data)
-        self.assertEqual(request.header_items(), [("User-agent", "Tabetai/2.0"), ("If-none-match", f'"food-v2-{BUNDLED.revision}"'),
-                                                 ("Accept", "application/json")])
+        self.assertEqual(result["source"], "bundled")
+        self.assertEqual(result["knowledge"]["reason"], "public_release_inactive")
+        self.assertEqual(result["knowledge"]["db_sha256"], bundled_catalog().db_sha256)
 
-    def test_new_release_is_run_local(self):
-        data = decode(PACK_PATH.read_text())
-        data["revision"] += 1
-        data["entities"]["juk"]["labels"]["vi"] = "Cháo"
-        with patch.object(food_release, "read", return_value=json.dumps(data).encode()):
-            result = run("guide", "--market", "KR", "--language", "vi", "--topic", "light", "--refresh")
-        self.assertEqual(result["directions"][0]["name"], "Cháo")
-        self.assertEqual(result["source"], "shared")
+    def test_refresh_does_not_mutate_the_bundled_local_vocabulary(self):
+        args = ("guide", "--market", "KR", "--language", "vi", "--topic", "light")
+        normal = run(*args)
+        refreshed = run(*args, "--refresh")
+        self.assertEqual(normal["directions"], refreshed["directions"])
         self.assertNotIn("vi", BUNDLED.entities["juk"]["labels"])
+        self.assertTrue(refreshed["directions"][0]["name_fallback"])
 
     def test_user_history_and_preferences_stay_local(self):
         self.assertIn("samgyetang", cuisines_in("삼계탕"))

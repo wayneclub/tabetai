@@ -4,6 +4,7 @@ The manifest declares editable inputs, not runtime output files or publication
 approval. Compiler-specific semantic validation happens after this path gate.
 """
 from dataclasses import dataclass
+from datetime import datetime
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -21,13 +22,17 @@ REQUIRED_SHARDS = ("us-east-south", "us-west-midwest", "kr-north-central", "kr-s
 OPTIONAL_SHARDS = ("kr-menu-800-labels",)
 OLD_EDITORIAL_FOLDERS = ("drafts", "labels", "regional-candidates", "parallel-learning", "references")
 MANIFEST_FIELDS = {"schema_version", "status", "core", "profiles", "crosswalk", "categories", "legacy",
-                   "regional_candidates", "parallel_learning", "references"}
+                   "regional_candidates", "parallel_learning", "references", "release", "context"}
 FIXED_PATHS = {"core": "core.json", "profiles": "profiles.json", "crosswalk": "crosswalk.json",
                "categories": "categories.json"}
 TOPOLOGY = "legacy/FOOD-TOPOLOGY.json"
 FRAGMENTS = ["legacy/FOOD-KNOWLEDGE.md", "legacy/FOOD-TOPOLOGY.md"]
 LABELS = "legacy/labels/food-labels-draft.json"
 PROJECTION = "parallel-learning/lexical-projection.json"
+CONTEXT_PATHS = {"dish_cuisines": "context/dish_cuisines.json", "situations": "context/food-situations.json",
+                 "watch": "context/food-watch.json", "place_evidence": "context/place_evidence.json",
+                 "trends": {market: f"context/food-trends-{market.lower()}.json" for market in ("JP", "KR", "TW", "US")}}
+RELEASE_FIELDS = {"schema_version", "sequence", "channel", "built_at"}
 
 
 @dataclass(frozen=True)
@@ -36,6 +41,9 @@ class AuthoringInputs:
     root: Path
     manifest: dict
     status: str
+    release: dict
+    context: dict
+    context_paths: dict[str, Path]
     core: dict
     profiles: dict
     crosswalk: dict
@@ -97,6 +105,7 @@ def _object(data, name):
 def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
     """Read the exact manifest inventory; never search generated runtime paths."""
     checkout = Path(checkout)
+    _directory(checkout)
     editorial = checkout / AUTHORITY.parent
     root = checkout / AUTHORITY
     _directory(editorial)
@@ -111,6 +120,21 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
              "Invalid food authoring manifest")
     _require(all(manifest[key] == name for key, name in FIXED_PATHS.items()),
              "Invalid core/profiles/crosswalk/categories source path")
+
+    release = manifest["release"]
+    _require(isinstance(release, dict) and set(release) == RELEASE_FIELDS
+             and type(release["schema_version"]) is int and release["schema_version"] == 2
+             and type(release["sequence"]) is int and 0 < release["sequence"] <= 2**53 - 1
+             and release["channel"] == "bundled" and isinstance(release["built_at"], str)
+             and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", release["built_at"]),
+             "Invalid bundled food release settings")
+    try:
+        datetime.strptime(release["built_at"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as error:
+        raise ValueError("Invalid bundled food release built_at") from error
+    _require(manifest["context"] == CONTEXT_PATHS, "Invalid food context source declaration")
+    context_paths = [value for key, value in CONTEXT_PATHS.items() if key != "trends"]
+    context_paths.extend(CONTEXT_PATHS["trends"].values())
 
     legacy = manifest["legacy"]
     _require(isinstance(legacy, dict) and set(legacy) == {"topology", "fragments", "labels", "drafts"}
@@ -132,7 +156,7 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
              "Missing KFPI reference for label evidence")
 
     declared = [*FIXED_PATHS.values(), TOPOLOGY, *FRAGMENTS, LABELS, *drafts, *regional,
-                *shards, PROJECTION, *references]
+                *shards, PROJECTION, *references, *context_paths]
     _require(len(declared) == len(set(declared)), "Duplicate authoring source path")
     paths = {name: _source(root, name) for name in declared}
     # A new or renamed file must be declared deliberately. This avoids a
@@ -148,11 +172,15 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
     raw = {name: path.read_bytes() for name, path in paths.items()}
     source_hashes = {name: sha256(data).hexdigest() for name, data in sorted({**raw, "manifest.json": manifest_bytes}.items())}
     source_digest = sha256(json.dumps(source_hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    context = {Path(name).name: decode(raw[name].decode("utf-8")) for name in context_paths}
+    _require(all(isinstance(value, list if name == "place_evidence.json" else dict)
+                 for name, value in context.items()), "Invalid food context object")
     objects = {key: _object(raw[relative], relative) for key, relative in FIXED_PATHS.items()}
     _require(objects["core"].get("status") == "search_only" and objects["crosswalk"].get("status") == "approved",
              "Invalid core or crosswalk authoring status")
     return AuthoringInputs(
-        root=root, manifest=manifest, status=manifest["status"], **objects,
+        root=root, manifest=manifest, status=manifest["status"], release=release, context=context,
+        context_paths={Path(name).name: paths[name] for name in context_paths}, **objects,
         **{key + "_path": paths[relative] for key, relative in FIXED_PATHS.items()},
         topology_path=paths[TOPOLOGY], fragment_paths=tuple(paths[name] for name in FRAGMENTS),
         labels_path=paths[LABELS], draft_paths=tuple(paths[name] for name in drafts),

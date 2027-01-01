@@ -105,7 +105,7 @@ _SUSHI = {market: term for term, markets in (
 def _sushi_query(query):
     term = query.keyword or query.genre
     return (term and not query.dish and not (query.keyword and query.genre)
-            and BUNDLED.identify(term, query.market) == "sushi")
+            and BUNDLED.route_query(term, query.market) == "sushi")
 
 
 # Where Google knows no such food it answers with places of other countries. Wide enough for a whole region.
@@ -203,7 +203,7 @@ class GoogleMapsCatalog:
         term = query.keyword or query.genre
         template = service = key = None
         if term and not (more or query.dish or (query.keyword and query.genre)):
-            key = BUNDLED.identify(term, query.market)
+            key = BUNDLED.route_query(term, query.market)
             template = _FOOD_QUERIES.get((query.market, key))
             if template:
                 matches = listing_matcher(term, query.market)

@@ -71,6 +71,21 @@ class MenuSharedEligibilityTests(unittest.TestCase):
             self.assertEqual(row["shadow_hits"],0,mode)
             self.assertEqual(row["shadow_writes"],0,mode)
 
+    def test_exact_food_positive_and_ambiguous_negative_controls(self):
+        # The independent positive oracle is explicit in every locale.
+        for source, text in bench.FOOD_LABELS.items():
+            for target, expected in bench.FOOD_LABELS.items():
+                with self.subTest(source=source,target=target):
+                    self.assertEqual(bench.flow.exact_food_label(text,source,target),expected)
+        self.assertIsNone(bench.flow.exact_food_label(bench.AMBIGUOUS_FOOD_LABEL,"en","ja"))
+        row=self.result["controls"]["ambiguous_food_label"]
+        self.assertEqual(row["food_known_fields"],0)
+        self.assertEqual(row["residual"],8)
+        self.assertEqual(row["unresolved"],1)
+        self.assertEqual(row["shadow_key_builds"],0)
+        self.assertEqual(row["shadow_hits"],0)
+        self.assertEqual(row["shadow_writes"],0)
+
     def test_denials_and_unreviewed_answers_do_not_even_call_production_key_builder(self):
         shadow=bench.Shadow()
         cache=Mock()

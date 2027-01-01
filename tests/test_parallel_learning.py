@@ -17,6 +17,7 @@ from food_authoring_registry import load_authoring
 from tabetai.application.food.world import resolve
 from tabetai.domain.market_food import BUNDLED
 from tabetai.storage.food_catalog import lexical_matches
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.storage.food_index import fold, normalize
 
 CLOCK = "2027-01-01T03:00:00Z"
@@ -46,7 +47,7 @@ class ParallelLearningTest(unittest.TestCase):
         self.assertEqual(self.selection["base_names_sha256"], digest(self.base))
         self.assertEqual(self.selection["shard_sha256"], self.hashes)
         self.assertEqual(self.selection["holds"], self.report["holds"])
-        installed = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+        installed = bundled_catalog().lexical_records()
         self.assertEqual(installed, project_names(ROOT, self.base, shards=self.shards, hashes=self.hashes,
                                                   report=self.report, inputs=self.inputs))
         self.assertEqual(len(self.base), 3217)
@@ -102,7 +103,7 @@ class ParallelLearningTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid proposed mapping"):
             compile_names(ROOT, core_entities=candidate, inputs=self.inputs)
         self.assertEqual(compile_names(ROOT, core_entities=self.core, inputs=self.inputs)["entities"],
-                         json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"])
+                         bundled_catalog().lexical_records())
 
     def test_all_selected_names_actual_resolve_while_holds_remain_draft(self):
         rows = {(s["shard_id"], digest(r)): (s, r) for s in self.shards for r in s["ledger"]["lexical"]}
@@ -110,11 +111,14 @@ class ParallelLearningTest(unittest.TestCase):
             s, r = rows[(ref["shard_id"], ref["row_sha256"])]
             self.assertEqual(lexical_matches([r["name"]])[r["name"]], [r["entity_id"]])
             match, = resolve(BUNDLED, s["ledger"]["market"], [r["name"]], r["locale"])["matches"]
-            candidate, = match["lexical_candidates"]
-            self.assertEqual(candidate["id"], r["entity_id"])
-            self.assertEqual(candidate["evidence"], "names_only")
-            self.assertEqual(candidate["language"], r["locale"])
-            self.assertIsNone(match["entity"])
+            ref_row = bundled_catalog().by_ref(r["entity_id"])
+            candidates = match["candidates"] or [match["entity"]]
+            candidate = next(c for c in candidates if c["id"] == ref_row["canonical_id"])
+            self.assertIn(r["entity_id"], {ref["id"] for ref in candidate["matched_refs"]})
+            self.assertTrue(any(ref["evidence"] == "names_only" for ref in candidate["matched_refs"]))
+            self.assertTrue(candidate["name"])
+            if candidate["evidence"] == "names_only" and match["entity"]:
+                self.assertNotIn("recipe", match["entity"])
         for held in self.selection["holds"]:
             self.assertNotIn(held["entity_id"], lexical_matches([held["name"]])[held["name"]])
         self.assertEqual(BUNDLED.revision, 8)

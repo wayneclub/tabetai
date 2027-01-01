@@ -1,5 +1,4 @@
 """A wish such as "late at night" gives dishes to look for abroad, never a fact about a restaurant."""
-import json
 from pathlib import Path
 import re
 import unittest
@@ -14,8 +13,9 @@ from tabetai.providers.geography.tabelog_areas import PREFECTURES
 from tabetai.storage.food_catalog import names_of
 from tests.test_food_guide import guide
 
-DATA = json.loads((Path(food_situations.__file__).resolve().parents[1] /
-                   "knowledge/food-situations.json").read_text(encoding="utf-8"))
+from tabetai.knowledge.catalog import bundled_catalog
+
+DATA = bundled_catalog().situations()
 MARKETS = ("TW", "KR", "US")
 WISHES = set(DATA["situations"]) - {"sweet_break"}  # Abroad the dessert topic answers it.
 
@@ -99,7 +99,7 @@ class SituationTest(unittest.TestCase):
         self.assertTrue(ids(ask("FR", "暖胃")))
 
 
-PAGE = (Path(__file__).resolve().parents[1] / "integrations/muse/FOOD-TOPOLOGY.md").read_text(encoding="utf-8")
+PAGE = (Path(__file__).resolve().parents[1] / "editorial/food-authoring/legacy/FOOD-TOPOLOGY.md").read_text(encoding="utf-8")
 ROWS = {"Light": ["light"], "Warming": ["warming"], "Hot or muggy": ["hot_day"], "Tired": ["tired"], "Rich": ["rich"],
         "Spicy": ["spicy"], "With drinks": ["with_drinks"], "Group": ["group"], "With children": ["with_children"],
         "With older": ["with_elders"], "Date or": ["date"], "High-end": ["special"], "Alone": ["solo"],

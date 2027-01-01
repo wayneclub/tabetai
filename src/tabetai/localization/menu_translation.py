@@ -1,18 +1,7 @@
 """Exact menu label localization; never infer a dish from search synonyms."""
-import re
 import unicodedata
 
-_LOCALE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}")
-
-
-def canonical_locale(value):
-    """Preserve the requested region/script; only canonicalize tag casing."""
-    if not isinstance(value, str) or not _LOCALE.fullmatch(value):
-        return "und"
-    language, *parts = value.split("-")
-    return "-".join([language.lower(), *(part.title() if len(part) == 4 and part.isalpha()
-                                        else part.upper() if len(part) == 2 and part.isalpha()
-                                        else part.lower() for part in parts)])
+from tabetai.knowledge.language import canonical_locale
 
 
 def exact_text(value):
@@ -30,12 +19,12 @@ def locale_matches(actual, requested):
     return actual != "und" and (actual == requested or _label_locale(actual) == requested)
 
 
-def exact_food_label(text, source_locale, target_locale, entities):
-    """Translate only a complete, unambiguous language-tagged label.
+def exact_food_label(text, source_locale, target_locale, catalog=None):
+    """Translate only a complete core label with explicit locale and eligibility.
 
-    The vocabulary's labels describe names, not a restaurant's recipe. Its
-    untagged search synonyms, parent labels, market defaults, generic glossary
-    entries and draft facts are deliberately not translation evidence.
+    The immutable registry includes every lexical reference in the collision
+    gate, including unknown-locale search aliases. A names-only label, search
+    alias, locale fallback or parent identity can never supply a menu label.
     """
     source = _label_locale(canonical_locale(source_locale))
     target = _label_locale(canonical_locale(target_locale))
@@ -44,8 +33,21 @@ def exact_food_label(text, source_locale, target_locale, entities):
     text = exact_text(text)
     if not text:
         return None
-    matches = [row["labels"] for row in entities.values()
-               if exact_text(row["labels"].get(source)) == text]
-    if matches:
-        return matches[0].get(target) if len(matches) == 1 else None
-    return None
+    # A locally composed preview can be internally consistent without any
+    # editorial authority. Its own eligibility bits cannot authorize menu
+    # translations. Only the installed trusted bundle may do that.
+    if catalog is not None and getattr(catalog, "channel", None) != "bundled":
+        return None
+    from tabetai.knowledge.catalog import bundled_catalog
+    trusted = bundled_catalog()
+    if catalog is not None and catalog is not trusted:
+        return None
+    catalog = trusted
+    matches = [row for row in catalog.lookup(text)
+               if row["tier"] == "search_only" and exact_text(row["payload"]["labels"].get(source)) == text]
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    if not catalog.menu_eligible(match["id"], source):
+        return None
+    return match["payload"]["labels"].get(target)

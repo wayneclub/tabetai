@@ -49,7 +49,11 @@ _PHRASES={
 WORDS={key:dict(zip(LOCALES,values)) for key,values in _PHRASES.items()}
 # The known-label control is fixed independently of the bundled resolver.
 # A resolver or lexicon regression must fail, not be hidden by its own oracle.
-FOOD_LABELS={"en":"hot pot","ja":"火鍋","ko":"훠궈","zh-TW":"火鍋","zh-CN":"火锅"}
+FOOD_LABELS={"en":"ramen","ja":"ラーメン","ko":"라멘","zh-TW":"拉麵","zh-CN":"拉面"}
+# The broad English hot-pot label collides with a narrower lexical identity.
+# Keep a separate negative control; do not treat the collision as a known
+# deterministic translation or let it inflate the repeat-reuse cohort.
+AMBIGUOUS_FOOD_LABEL="hot pot"
 EXCLUDED={"Fixture unresolved text","Fixture bare echo","Fixture explicitly preserved"}
 
 
@@ -89,7 +93,7 @@ class Case:
 
 def case_for(profile,market,target,branch,*,source=None,channel="dine-in",daypart="lunch",scope="menu-a",
              section="section",description="description",option_group="group",price="100",grant_mode="active",
-             alternate_oracle=False,special=False,many=0):
+             alternate_oracle=False,special=False,many=0,ambiguous_food=False):
     source=source or MARKETS[market]
     origin=f"https://authored-fixture.invalid/{market}/{branch}"
     asset_url=origin+"/"+scope
@@ -111,8 +115,11 @@ def case_for(profile,market,target,branch,*,source=None,channel="dine-in",daypar
                                 "translation_locale":target,"translation_fields":["name_translation"],
                                 "sources":ref,"price_display":"45"},target)
     if official["name_translation"]!=WORDS["official"][target]:raise AssertionError("native typed translation lost")
+    if ambiguous_food and (source!="en" or target=="en"):
+        raise ValueError("ambiguous-name control requires cross-language English source")
     items=[row,{**deepcopy(row),"price_display":"150"},
-           {"name_original":FOOD_LABELS[source],"source_locale":source,"sources":ref,"price_display":"30"},official]
+           {"name_original":AMBIGUOUS_FOOD_LABEL if ambiguous_food else FOOD_LABELS[source],
+            "source_locale":source,"sources":ref,"price_display":"30"},official]
     if special:
         for text in sorted(EXCLUDED):
             items.append({"name_original":text,"source_locale":source,"sources":ref,"price_display":"11"})
@@ -143,6 +150,7 @@ def model_answer(case,entry):
     if source=="und" or text=="Fixture unresolved text":return None
     if text=="Fixture bare echo":return text  # actual answer validation rejects the echo
     if text=="Fixture explicitly preserved":return {"status":"preserved","text":text}
+    if source=="en" and text==AMBIGUOUS_FOOD_LABEL and entry["field"]=="name_original":return None
     if text==FOOD_LABELS.get(source) and entry["field"]=="name_original":return FOOD_LABELS[target]
     for kind,labels in WORDS.items():
         if text==labels.get(source):
@@ -472,6 +480,13 @@ def controls(root):
     assert stats["unresolved"]==3 and stats["denied_unreviewed_or_unresolved"]>0 and stats["denied_locale"]>0
     stats,_=play("special_unresolved_replay","special-b",branch="special",special=True)
     assert stats["unresolved"]==3 and stats["shadow_hits"]<stats["residual"]
+    # A broad label with more than one identity must reach unresolved
+    # translation rather than be silently promoted to a known exact label.
+    # No synthetic sharing grant is assigned to this negative control.
+    stats,_=play("ambiguous_food_label","ambiguous",market="US",target="ja",branch="ambiguous",
+                 grant_mode="none",ambiguous_food=True)
+    assert stats["food_known_fields"]==0 and stats["unresolved"]==1 and stats["residual"]==8
+    assert stats["shadow_key_builds"]==stats["shadow_hits"]==stats["shadow_writes"]==0
     stats,_=play("multi_batch_seed","many-a",branch="many",many=105)
     assert stats["baseline_batches"]>1
     stats,_=play("multi_batch_independent","many-b",branch="many",many=105)

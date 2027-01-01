@@ -129,10 +129,7 @@ else
       '*/VERSION' '*/LICENSE' '*/requirements.txt' \
       '*/integrations/muse/*' '*/src/tabetai/*'
     cp "$TMP/src/integrations/muse/SKILL.md" "$TMP/src/integrations/muse/FLOW.md" \
-       "$TMP/src/integrations/muse/DESIGN.md" \
-       "$TMP/src/integrations/muse/FOOD-KNOWLEDGE.md" \
-       "$TMP/src/integrations/muse/FOOD-TOPOLOGY.md" \
-       "$TMP/src/integrations/muse/FOOD-TOPOLOGY.json" "$TMP/bundle/"
+       "$TMP/src/integrations/muse/DESIGN.md" "$TMP/bundle/"
     cp -R "$TMP/src/integrations/muse/references" \
           "$TMP/src/integrations/muse/hooks" \
           "$TMP/src/integrations/muse/assets" "$TMP/bundle/"
@@ -182,9 +179,8 @@ That is the whole install:
   `--help` always runs. A fresh install, an older install without a
   manifest, a source-tarball install, or a manifest that does not
   match the copied files compiles everything, exactly as before.
-- `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md`, `references/`, `FOOD-KNOWLEDGE.md`, and
-  `FOOD-TOPOLOGY.md` / `FOOD-TOPOLOGY.json` come from `integrations/muse/`.
-- The Python package is copied as-is to `lib/tabetai/`.
+- `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md` and `references/` come from `integrations/muse/`.
+- The Python package is copied to `lib/tabetai/`, including one verified read-only `knowledge/food.db` and its small `food-manifest.json`. Authoring data and obsolete culinary JSON/Markdown assets are not installed.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand.
 - `assets/tabi/` holds Tabi mascot assets: website/brand and

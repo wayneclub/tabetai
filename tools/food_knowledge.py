@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Developer-only entry for canonical food authoring and offline projections."""
+"""The developer-only canonical food authoring and SQLite build entry."""
 from argparse import ArgumentParser
+from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
@@ -11,20 +12,26 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from food_authoring_registry import load_authoring
-from food_asset_compiler import check_assets, compile_assets
-from food_asset_transaction import snapshot_assets, write_assets
+from food_asset_transaction import ASSET_PATHS, snapshot_assets, write_assets
 from build_regional_candidate_corpus import build as build_draft
 
+DB_PATH = "src/tabetai/knowledge/food.db"
+MANIFEST_PATH = "src/tabetai/knowledge/food-manifest.json"
 
-def build_canary(*args, **kwargs):
-    # Importing the artifact compiler may load the packaged vocabulary. A
-    # broken/missing generated core must not prevent inventory/check/sync.
-    from build_food_market_release import build
-    return build(*args, **kwargs)
+
+def compile_database(*args, **kwargs):
+    # Missing/corrupt generated SQLite or preview files must not prevent
+    # inventory or compiler repair from the independent authoring authority.
+    from food_db_compiler import compile_database as compile
+    return compile(*args, **kwargs)
+
+
+def check_database(*args, **kwargs):
+    from food_db_compiler import check_database as check
+    return check(*args, **kwargs)
 
 
 def _new_output(path, checkout):
-    """Artifact staging is separate from tracked authoring and generated assets."""
     raw = Path(path).expanduser()
     if raw.exists() or raw.is_symlink():
         raise FileExistsError("Output must be a new directory")
@@ -37,8 +44,6 @@ def _new_output(path, checkout):
 
 
 def _inventory(inputs):
-    # Digests/relative filenames are useful for the editor; no draft contents,
-    # inferred review status or raw source material are emitted.
     return {"status": "authoring", "valid": True,
             "source_digest": inputs.source_digest,
             "sources": dict(sorted(inputs.source_hashes.items())),
@@ -48,11 +53,42 @@ def _inventory(inputs):
                        "reference_files": len(inputs.reference_paths)}}
 
 
-def _build(options, checkout, inputs, planned):
-    """Build privately, then deliver only complete output from the same source snapshot."""
+def _same_sources(checkout, inputs):
+    if load_authoring(checkout).source_digest != inputs.source_digest:
+        raise ValueError("Authoring changed during compilation; retry from a consistent snapshot")
+
+
+def _validate_plan(planned):
+    if type(planned) is not dict or set(planned) != set(ASSET_PATHS) or any(
+            type(body) is not bytes or not body for body in planned.values()):
+        raise ValueError("Compiler returned an unexpected generated asset set")
+
+
+def _preview(staged, options, checkout, inputs):
+    planned = compile_database(checkout, channel="local_preview", sequence=options.sequence,
+                               built_at=options.as_of, inputs=inputs)
+    _validate_plan(planned)
+    database = planned[DB_PATH]
+    manifest_bytes = planned[MANIFEST_PATH]
+    manifest = json.loads(manifest_bytes)
+    descriptor = manifest["db"]
+    if (manifest["channel"] != "local_preview" or manifest["sequence"] != options.sequence
+            or manifest["authoring_revision"] != "sha256:" + inputs.source_digest
+            or descriptor["key"] != "food.db" or descriptor["size"] != len(database)
+            or descriptor["sha256"] != sha256(database).hexdigest()):
+        raise ValueError("Preview compiler returned inconsistent database provenance")
+    staged.mkdir()
+    (staged / "food.db").write_bytes(database)
+    (staged / "food-manifest.json").write_bytes(manifest_bytes)
+    return {"status": "local_preview", "sequence": manifest["sequence"],
+            "revision": manifest["revision"], "db_bytes": len(database),
+            "db_sha256": descriptor["sha256"], "semantic_sha256": descriptor["semantic_sha256"],
+            "manifest_sha256": sha256(manifest_bytes).hexdigest()}
+
+
+def _build(options, checkout, inputs):
+    """Draft or preview from source, without requiring a write to the installed projection."""
     out = _new_output(options.out, checkout)
-    # Existing compiler/builders own schema and publication boundaries. Even
-    # failed builds or a source edit during compilation leave requested out absent.
     with TemporaryDirectory(prefix="tabetai-food-authoring-build-") as folder:
         staged = Path(folder) / "artifact"
         if options.command == "build-draft":
@@ -64,19 +100,14 @@ def _build(options, checkout, inputs, planned):
                 return {"status": "invalid_draft", "valid": False, "result": result}, 1
             status = "quarantine"
         else:
-            result = build_canary(staged, sequence=options.sequence, as_of=options.as_of, checkout=checkout)
-            if result.get("status") != "local_canary":
-                raise ValueError("Canary compiler did not return a local canary")
-            status = "local_canary"
-        if load_authoring(checkout).source_digest != inputs.source_digest or check_assets(checkout, planned):
-            raise ValueError("Authoring or generated assets changed during build; retry from a consistent snapshot")
+            result = _preview(staged, options, checkout, inputs)
+            status = "local_preview"
+        _same_sources(checkout, inputs)
         if not staged.is_dir() or staged.is_symlink():
             raise ValueError("Compiler did not produce a valid staged directory")
-        # copytree's exclusive target creation refuses an existing destination,
-        # including a race with another caller; it never merges with user files.
+        # A new, exclusive destination: do not merge with existing user data.
         copytree(staged, out)
-    return {"status": status, "valid": True, "source_digest": inputs.source_digest,
-            "result": result}, 0
+    return {"status": status, "valid": True, "source_digest": inputs.source_digest, "result": result}, 0
 
 
 def run(options):
@@ -84,23 +115,32 @@ def run(options):
     inputs = load_authoring(checkout)
     if options.command == "inventory":
         return _inventory(inputs), 0
+    if options.command in {"build-draft", "build-db"}:
+        return _build(options, checkout, inputs)
     writing = options.command == "sync" and options.write
-    # Snapshot generated files before compiling, not after. The writer owns a
-    # lock, input/output drift fences and rollback of its fixed output allowlist.
+    # Snapshot generated files before the independent canonical compilation.
     expected_outputs = snapshot_assets(checkout) if writing else None
-    planned = compile_assets(checkout, inputs=inputs)
+    planned = compile_database(checkout, inputs=inputs)
+    _validate_plan(planned)
+    drift = check_database(checkout, planned)
+    _same_sources(checkout, inputs)
     if writing:
-        updated = write_assets(checkout, planned, expected_input_digest=inputs.source_digest,
-                               input_digest=lambda selected: load_authoring(selected).source_digest,
-                               expected_outputs=expected_outputs)
+        # Semantic equivalence on another SQLite producer must not cause
+        # gratuitous DB churn. Exact packaged SHA is validated by the checker.
+        if not drift:
+            if snapshot_assets(checkout) != expected_outputs:
+                raise ValueError("Generated assets changed during check; retry")
+            _same_sources(checkout, inputs)
+            updated = ()
+        else:
+            updated = write_assets(checkout, planned, expected_input_digest=inputs.source_digest,
+                                   input_digest=lambda selected: load_authoring(selected).source_digest,
+                                   expected_outputs=expected_outputs)
         return {"status": "synced", "valid": True, "source_digest": inputs.source_digest,
                 "updated": list(updated), "generated": sorted(planned)}, 0
-    drift = check_assets(checkout, planned)
     if drift:
         return {"status": "drift", "valid": False, "source_digest": inputs.source_digest,
                 "mismatches": sorted(drift), "next_step": "Run sync --write after reviewing authoring changes"}, 1
-    if options.command in {"build-draft", "build-canary"}:
-        return _build(options, checkout, inputs, planned)
     return {"status": "current", "valid": True, "source_digest": inputs.source_digest,
             "generated": sorted(planned)}, 0
 
@@ -110,15 +150,15 @@ def parser():
     top.add_argument("--checkout", type=Path, default=ROOT, help="Selected authoring repository (default: this checkout)")
     commands = top.add_subparsers(dest="command", required=True)
     commands.add_parser("inventory", help="List canonical source files and hashes; read-only")
-    commands.add_parser("check", help="Validate canonical inputs and exact generated projections; read-only")
-    sync = commands.add_parser("sync", help="Check projections or write the fixed generated assets explicitly")
-    sync.add_argument("--write", action="store_true", help="Apply the complete validated projection")
+    commands.add_parser("check", help="Validate the canonical source and generated SQLite release; read-only")
+    sync = commands.add_parser("sync", help="Check projections or write the complete verified database explicitly")
+    sync.add_argument("--write", action="store_true", help="Apply the fixed generated database, manifest and Worker projection")
     draft = commands.add_parser("build-draft", help="Stage the complete quarantine corpus, never publish")
-    canary = commands.add_parser("build-canary", help="Stage the immutable local-only market pack canary")
-    for command in (draft, canary):
+    db = commands.add_parser("build-db", help="Build an explicit local-only SQLite preview and manifest")
+    for command in (draft, db):
         command.add_argument("--out", required=True, type=Path, help="New directory outside the checkout")
         command.add_argument("--as-of", required=True, help="Explicit RFC3339 clock")
-    canary.add_argument("--sequence", required=True, type=int, help="Monotonic local release sequence")
+    db.add_argument("--sequence", required=True, type=int, help="Monotonic local release sequence")
     return top
 
 

@@ -27,7 +27,7 @@ from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.food_trends import REPORTS as REPORT, SEARCHES, adopt, current, of_peak
 from tabetai.storage.food_catalog import names_of
 
-OUT = ROOT / "src/tabetai/knowledge/food-trends-jp.json"
+OUT = ROOT / "editorial/food-authoring/context/food-trends-jp.json"
 VIEWS = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/ja.wikipedia/all-access/user/{}/monthly/{}/{}"
 SITE = "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/ja.wikipedia/all-access/user/monthly/{}/{}"
 MONTHS = 4

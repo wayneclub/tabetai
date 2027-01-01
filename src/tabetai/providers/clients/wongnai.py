@@ -7,13 +7,14 @@ only changes the page language and the search aliases.
 
 from __future__ import annotations
 
+from functools import lru_cache
 import json
 import re
 import urllib.request
 from typing import Any, Callable
 from urllib.parse import quote, urlencode
 
-from tabetai.domain.market_food import BUNDLED
+from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import aliases
 from tabetai.providers.clients import listing
 from tabetai.providers.transport import web
@@ -59,12 +60,14 @@ _IDS = _REGION_IDS | _DISTRICT_IDS
 _REGIONS = [(token, _IDS[key]) for token, key in aliases("TH", _IDS).items()]
 _CITY_TOKENS = frozenset(aliases("TH", (*_REGION_IDS, "thailand")))
 
-_CUISINE_ALIASES = BUNDLED.query_aliases("TH") | {
-    "sushi": "sushi",
-    "ramen": "ramen",
-    # The Thai term brings a much wider list dominated by low-review delivery shops.
-    "pad_thai": "pad_thai",
-}
+@lru_cache(maxsize=1)
+def _cuisine_aliases():
+    return bundled_query_aliases("TH") | {
+        "sushi": "sushi",
+        "ramen": "ramen",
+        # The Thai term brings a much wider list dominated by low-review delivery shops.
+        "pad_thai": "pad_thai",
+    }
 
 _SORTS = {
     "rating": "1",
@@ -106,11 +109,11 @@ def photo_url(value: Any) -> str | None:
 
 
 def cuisine_query(name: str | None) -> str:
-    return listing.alias(name, _CUISINE_ALIASES)
+    return listing.alias(name, _cuisine_aliases())
 
 
 def search_queries(text: str | None) -> list[str]:
-    return listing.with_alias(text, _CUISINE_ALIASES)
+    return listing.with_alias(text, _cuisine_aliases())
 
 
 def resolve_region(area: str | None) -> int | None:

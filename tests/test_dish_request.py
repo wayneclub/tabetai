@@ -333,11 +333,13 @@ class OrderTest(TestCase):
 class KnowledgeFilesTest(TestCase):
     def test_compiled_files_match_their_sources(self):
         names = sync_food_names.compile_names(ROOT)
-        self.assertEqual(names["entities"], food_catalog._entities())
+        from tabetai.knowledge.catalog import bundled_catalog
+        self.assertEqual(names["entities"], bundled_catalog().lexical_records())
         self.assertEqual(sync_food_names.compile_category_names(ROOT, names), food_catalog.food_catalog()[1])
 
     def test_each_ending_means_one_offered_cuisine(self):
-        table = food_catalog._read("dish_cuisines.json")
+        from tabetai.knowledge.catalog import bundled_catalog
+        table = bundled_catalog().dish_cuisines()
         endings = [word for words in table.values() for word in words]
         self.assertLessEqual(set(table), set(CUISINES))
         self.assertEqual(len(endings), len(set(endings)))

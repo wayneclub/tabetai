@@ -41,14 +41,18 @@ class FoodAuthoringRegistryTest(unittest.TestCase):
         self.assertEqual(a.source_hashes, actual)
         self.assertEqual(a.source_digest,
                          sha256(json.dumps(actual, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
-        # Stage A generated runtime projections remain byte-identical.
-        for source, generated in ((a.core_path, "src/tabetai/knowledge/food-v2.json"),
-                                  (a.profiles_path, "src/tabetai/knowledge/regional-profiles.json"),
-                                  (a.crosswalk_path, "docs/development/food-id-map.json"),
-                                  (a.categories_path, "src/tabetai/knowledge/categories.json"),
-                                  (a.topology_path, "integrations/muse/FOOD-TOPOLOGY.json"),
-                                  *((p, "integrations/muse/" + p.name) for p in a.fragment_paths)):
-            self.assertEqual(source.read_bytes(), (ROOT / generated).read_bytes(), generated)
+        self.assertEqual(a.release, {"schema_version": 2, "sequence": 1, "channel": "bundled",
+                                     "built_at": "2027-01-01T00:00:00Z"})
+        self.assertEqual(set(a.context), {"dish_cuisines.json", "food-situations.json", "food-watch.json",
+                                         "place_evidence.json", "food-trends-jp.json", "food-trends-kr.json",
+                                         "food-trends-tw.json", "food-trends-us.json"})
+        self.assertEqual(set(a.context), set(a.context_paths))
+        for name, path in a.context_paths.items():
+            self.assertEqual(a.context[name], json.loads(path.read_text(encoding="utf-8")))
+        self.assertEqual(len(a.context["place_evidence.json"]), 4)
+        self.assertEqual({name: row["market"] for name, row in a.context.items() if name.startswith("food-trends-")},
+                         {"food-trends-jp.json": "JP", "food-trends-kr.json": "KR",
+                          "food-trends-tw.json": "TW", "food-trends-us.json": "US"})
 
     def test_checkout_independent_digest_and_no_generated_source_dependency(self):
         original = load_authoring(ROOT)
@@ -79,6 +83,12 @@ class FoodAuthoringRegistryTest(unittest.TestCase):
             lambda m: m.update(schema_version=True),
             lambda m: m.update(status="approved"),
             lambda m: m.update(ignored="runtime/file.json"),
+            lambda m: m["release"].update(sequence=0),
+            lambda m: m["release"].update(sequence=True),
+            lambda m: m["release"].update(channel="reviewed"),
+            lambda m: m["release"].update(built_at="2027-02-30T00:00:00Z"),
+            lambda m: m["release"].update(built_at="2027-01-01"),
+            lambda m: m["context"].update(situations="../food-situations.json"),
         )
         for change in mutations:
             with self.subTest(change=change), TemporaryDirectory() as temp:

@@ -11,7 +11,8 @@ from build_regional_candidate_corpus import load_regional_ledgers, validate_prof
 from food_authoring_registry import load_authoring
 from tabetai.application.food.world import resolve, suggestions
 from tabetai.domain.market_food import BUNDLED
-from tabetai.domain.regional_profiles import _profiles, MarketProfileView, restriction_eligible
+from tabetai.domain.regional_profiles import _profiles, CatalogProfileView, restriction_eligible
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.storage.food_catalog import lexical_matches
 from tabetai.providers.markets import resolve_destination
 
@@ -37,22 +38,33 @@ class FoodDepthTest(unittest.TestCase):
                 self.assertIn(key, BUNDLED.markets[market]["picks"])
                 for language in ("en", "ja", "ko", "zh-TW", "zh-CN"):
                     match, = resolve(BUNDLED, market, [term], language)["matches"]
-                    self.assertEqual(match["entity"]["id"], key)
-                    self.assertEqual(match["entity"]["search"], BUNDLED.word(key, market))
-                    recipe = match["entity"]["recipe"]
-                    self.assertEqual(recipe["language"], "zh-TW")
-                    self.assertEqual(recipe["market"], market)
-                    self.assertEqual(recipe["scope"], "typical_example")
-                    self.assertEqual(recipe["check_scope"], "example_only")
-                    self.assertEqual(recipe["dietary_status"], "unverified")
-                    self.assertTrue(recipe["confirm_with_venue"])
+                    candidates = match["candidates"] or [match["entity"]]
+                    self.assertIn(key, {candidate["id"] for candidate in candidates if candidate})
+                    if match["status"] == "ambiguous":
+                        self.assertIsNone(match["entity"])
+                    elif match["entity"]["evidence"] == "search_only":
+                        self.assertEqual(match["entity"]["id"], key)
+                        self.assertEqual(match["entity"]["search"], BUNDLED.word(key, market))
+                        recipe = match["entity"]["recipe"]
+                        self.assertEqual(recipe["language"], "zh-TW")
+                        self.assertEqual(recipe["market"], market)
+                        self.assertEqual(recipe["scope"], "typical_example")
+                        self.assertEqual(recipe["check_scope"], "example_only")
+                        self.assertEqual(recipe["dietary_status"], "unverified")
+                        self.assertTrue(recipe["confirm_with_venue"])
+                    else:
+                        self.assertNotIn("recipe", match["entity"])
                 result = guide(market, term)
-                self.assertIn(key, [row["id"] for row in result["directions"]])
+                direction = next(row for row in result["directions"] if row["id"] == key)
                 self.assertTrue(result["requires_menu_check"])
+                self.assertEqual(direction["recipe"]["market"], market)
+                self.assertEqual(direction["recipe"]["scope"], "typical_example")
+                self.assertEqual(direction["recipe"]["check_scope"], "example_only")
+                self.assertTrue(direction["recipe"]["confirm_with_venue"])
 
     def test_omitted_concern_never_makes_new_examples_eligible(self):
         for market, cases in EXAMPLES.items():
-            local = MarketProfileView(market, {k: v for k, v in _profiles().items() if v["market"] == market})
+            local = CatalogProfileView(bundled_catalog(), market)
             for key, term in cases.items():
                 self.assertNotIn("nuts", _profiles()[key]["check"])
                 self.assertFalse(restriction_eligible(key))

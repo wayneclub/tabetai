@@ -19,7 +19,6 @@ from tabetai.application.menu_muse_cache import (
     MenuAsset, MenuMuseRequest, MenuMuseCache, validate_muse_menu,
     TRANSLATABLE_FIELDS, TRANSLATION_FIELDS, recognition_item,
 )
-from tabetai.domain.market_food import BUNDLED
 from tabetai.localization.menu_translation import canonical_locale, exact_food_label, exact_text, locale_matches
 from tabetai.domain.values import full_menu_items
 from tabetai.domain.platforms import MAP_SOURCE
@@ -29,7 +28,7 @@ MAX_JSON = 4 * 1024 * 1024
 MAX_SOURCES = 16
 MAX_BYTES = 12 * 1024 * 1024
 CONTRACT = "muse-menu-v1"
-TRANSLATION_POLICY = "menu-text-v3"
+TRANSLATION_POLICY = "menu-text-v4"
 MAX_TRANSLATION_FIELDS = 100
 MAX_TRANSLATION_CHARS = 12_000
 MAX_TRANSLATION_BYTES = 64_000
@@ -607,6 +606,7 @@ def _translate_items(items,request,source,cache,*,attribution=None,accept_prefil
                      typed_source=False,native_ids=(),unresolved=()):
     pending={}
     memo={}
+    food_memo={}
     unresolved=set(unresolved)
     native_ids=set(native_ids)
     chars=0
@@ -628,10 +628,14 @@ def _translate_items(items,request,source,cache,*,attribution=None,accept_prefil
         else:
             if locale_matches(locale,target):
                 chosen=text
-            elif entry["field"]=="name_original" and (known:=exact_food_label(text,locale,target,BUNDLED.entities)):
-                chosen=known
             else:
-                chosen=_cache_text(cache,request,entry)
+                known=None
+                if entry["field"]=="name_original":
+                    label_key=(text,locale,target)
+                    if label_key not in food_memo:
+                        food_memo[label_key]=exact_food_label(text,locale,target)
+                    known=food_memo[label_key]
+                chosen=known if known is not None else _cache_text(cache,request,entry)
                 # Old visual hosts may supply a translation in extraction.
                 # An unattested source echo is not an explicit translation.
                 if chosen is None and supplied and exact_text(supplied)!=text:

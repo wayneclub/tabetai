@@ -1,54 +1,46 @@
-"""Opt-in local market canary enters the real guide/resolve command without network."""
-
-from contextlib import redirect_stdout, redirect_stderr
+"""Actual CLI with a selected immutable SQLite preview; no public feed."""
+from contextlib import redirect_stdout, redirect_stderr, ExitStack
 from copy import deepcopy
 from hashlib import sha256
 import io
 import json
-import os
 from pathlib import Path
+from shutil import copytree
+import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from food_db_compiler import compile_database
 from tabetai import cli
-from tabetai.application.food import world
-from tabetai.application.food.market_release import PILOT_MARKETS, build_release
 from tabetai.application.food.memory import Preferences
 from tabetai.domain.market_food import BUNDLED
-from tabetai.domain.regional_profiles import MarketProfileView, concerns, names, profile, recipe_topic
-from tabetai.providers import food_release, food_trend_feed
+from tabetai.domain.regional_profiles import CatalogProfileView, concerns, names, profile, recipe_topic
+from tabetai.providers import food_trend_feed
+from tabetai.knowledge.catalog import bundled_catalog
 
-ROOT = Path(__file__).resolve().parents[1]
-KNOWLEDGE = ROOT / "src/tabetai/knowledge"
-LOCALES = ("en", "ja", "ko", "zh-TW", "zh-CN")
-BUILD_TIME = "2026-12-31T00:00:00Z"
-
-
-def source(name):
-    return json.loads((KNOWLEDGE / name).read_text(encoding="utf-8"))
+LOCALES = ("en", "ja", "ko", "zh-TW", "zh-CN", "es")
+CLOCK = "2027-01-01T00:00:00Z"
 
 
-def stage(directory, *, sequence, reorder=False):
-    vocabulary = source("food-v2.json")
-    if reorder:
-        vocabulary["revision"] += 1
-        picks = vocabulary["markets"]["TW"]["picks"]
-        picks[0], picks[1] = picks[1], picks[0]
-    raw, objects = build_release(vocabulary, source("regional-profiles.json"),
-                                 json.loads((ROOT / "docs/development/food-id-map.json").read_text()),
-                                 source("food_names.json"), sequence=sequence, built_at=BUILD_TIME)
-    directory.mkdir()
-    (directory / "objects").mkdir()
-    (directory / "manifest.json").write_bytes(raw)
-    for key, value in objects.items():
-        (directory / key).write_bytes(value)
-    return json.loads(raw), sha256(raw).hexdigest()
+def stage(dest, *, selected=ROOT, sequence=5):
+    plan = compile_database(selected, channel="local_preview", sequence=sequence, built_at=CLOCK)
+    dest.mkdir()
+    for name in ("food.db", "food-manifest.json"):
+        (dest / name).write_bytes(plan["src/tabetai/knowledge/" + name])
+    return dest / "food.db"
 
 
 def run(*args, expected_exit=None):
     out, err = io.StringIO(), io.StringIO()
-    with redirect_stdout(out), redirect_stderr(err):
+    with ExitStack() as stack:
+        stack.enter_context(redirect_stdout(out)); stack.enter_context(redirect_stderr(err))
+        stack.enter_context(patch("socket.socket.connect", side_effect=AssertionError("network forbidden")))
+        stack.enter_context(patch("socket.getaddrinfo", side_effect=AssertionError("network forbidden")))
+        stack.enter_context(patch.object(food_trend_feed, "read", side_effect=AssertionError("knowledge feed forbidden")))
         try:
             cli.main(["food", *map(str, args)])
         except SystemExit as error:
@@ -57,180 +49,137 @@ def run(*args, expected_exit=None):
         else:
             if expected_exit is not None:
                 raise AssertionError(f"expected exit {expected_exit}")
-    return json.loads(out.getvalue())
+    return json.loads(out.getvalue()) if out.getvalue().strip() else {}
 
 
-def without_opt_in(result):
-    """Ignore only the explicit canary provenance when comparing a baseline release."""
-    result = deepcopy(result)
-    result.pop("market_pack", None)
-    result["source"] = "bundled"
-    items = result.get("directions", []) + [match["entity"] for match in result.get("matches", []) if match["entity"]]
-    for item in items:
-        item.pop("name_language", None)
-        item.pop("name_fallback", None)
-        if "recipe" in item:
-            item["recipe"].pop("profile_source", None)
-    return result
+def semantics(result):
+    return {key: value for key, value in result.items() if key not in {"source", "knowledge"}}
 
 
 class FoodMarketRuntimeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = TemporaryDirectory()
-        cls.addClassCleanup(cls.temp.cleanup)
+        cls.temp = TemporaryDirectory(); cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name)
-        cls.base = cls.root / "baseline"
-        cls.next = cls.root / "changed-order"
-        cls.bad = cls.root / "corrupt"
-        cls.manifest, cls.digest = stage(cls.base, sequence=1)
-        cls.next_manifest, cls.next_digest = stage(cls.next, sequence=2, reorder=True)
-        bad, _ = stage(cls.bad, sequence=3)
-        (cls.bad / bad["markets"]["TW"]["key"]).write_bytes(b"corrupted selected market")
+        cls.base = stage(cls.root / "baseline")
+        changed = cls.root / "selected-authority"
+        copytree(ROOT / "editorial/food-authoring", changed / "editorial/food-authoring")
+        core_path = changed / "editorial/food-authoring/core.json"
+        data = json.loads(core_path.read_text()); picks = data["markets"]["TW"]["picks"]
+        picks[0], picks[1] = picks[1], picks[0]
+        core_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        cls.next = stage(cls.root / "changed-order", selected=changed, sequence=6)
 
-    def setUp(self):
-        self.enterContext(patch.object(food_release, "read", side_effect=AssertionError("unexpected vocabulary network")))
-        self.enterContext(patch.object(food_trend_feed, "read", side_effect=AssertionError("unexpected trend network")))
-        self.enterContext(patch.dict(os.environ, {"TABETAI_NO_CACHE": "0"}))
-
-    def test_real_guide_uses_selected_pair_revision_and_pick_order(self):
-        result = run("guide", "--market", "TW", "--language", "ja", "--market-pack-dir", self.next)
-        self.assertEqual(result["source"], "local_market_pack")
-        self.assertEqual(result["evidence"], "search_only")
-        self.assertEqual(result["revision"], BUNDLED.revision + 1)
-        self.assertEqual(result["directions"][0]["id"], "braised_pork_rice")
-        self.assertEqual(result["directions"][0]["name"], BUNDLED.label("braised_pork_rice", "ja"))
-        self.assertEqual(result["directions"][0]["search"], BUNDLED.word("braised_pork_rice", "TW"))
-        recipe = result["directions"][0]["recipe"]
-        self.assertEqual((recipe["scope"], recipe["dietary_status"], recipe["profile_source"]),
-                         ("typical_example", "unverified", "market_pack"))
-        self.assertTrue(recipe["confirm_with_venue"])
-        provenance = result["market_pack"]
-        self.assertEqual((provenance["mode"], provenance["market"], provenance["status"], provenance["sequence"]),
-                         ("local_canary", "TW", "activated", 2))
-        self.assertEqual(provenance["manifest_sha256"], self.next_digest)
-        self.assertEqual(provenance["core_sha256"], self.next_manifest["global"]["sha256"])
-        self.assertEqual(provenance["market_sha256"], self.next_manifest["markets"]["TW"]["sha256"])
+    def test_selected_preview_order_and_provenance(self):
+        result = run("guide", "--market", "TW", "--language", "ja", "--knowledge-db", self.next)
+        self.assertEqual((result["source"], result["knowledge"]["channel"], result["knowledge"]["status"], result["knowledge"]["sequence"]),
+                         ("local_preview", "local_preview", "activated", 6))
+        self.assertEqual(result["knowledge"]["db_sha256"], sha256(self.next.read_bytes()).hexdigest())
+        item = result["directions"][0]
+        self.assertEqual((item["id"], item["name"], item["search"]),
+                         ("braised_pork_rice", BUNDLED.label("braised_pork_rice", "ja"), BUNDLED.word("braised_pork_rice", "TW")))
+        self.assertTrue(item["recipe"]["confirm_with_venue"])
+        self.assertEqual(item["recipe"]["dietary_status"], "unverified")
         normal = run("guide", "--market", "TW", "--language", "ja")
-        self.assertNotIn("market_pack", normal)
         self.assertEqual(normal["directions"][0]["id"], "beef_noodle_soup")
 
-    def test_real_resolve_preserves_exact_identity_and_cross_origin_examples(self):
-        result = run("resolve", "--market", "TW", "--term", "火鍋", "--term", "日式火鍋",
-                     "--term", "柚子", "--language", "ko", "--market-pack-dir", self.base)
-        hotpot, nabe, yuzu = result["matches"]
-        self.assertEqual(hotpot["entity"]["id"], "hot_pot")
-        self.assertEqual(hotpot["entity"]["recipe"]["market"], "TW")
-        self.assertEqual(hotpot["entity"]["recipe"]["profile_source"], "market_pack")
+    def test_same_database_origin_and_ambiguity_are_not_market_defaults(self):
+        result = run("resolve", "--market", "TW", "--term", "火鍋", "--term", "日式火鍋", "--term", "柚子",
+                     "--language", "ko", "--knowledge-db", self.base)
+        broad, nabe, yuzu = result["matches"]
+        self.assertEqual((broad["status"], broad["entity"]), ("ambiguous", None))
+        self.assertEqual({r["id"] for r in broad["candidates"]}, {"hot_pot", "dish_family:hot_pot_chinese"})
         self.assertEqual(nabe["entity"]["id"], "nabe")
         self.assertEqual(nabe["entity"]["recipe"]["market"], "JP")
-        self.assertEqual(nabe["entity"]["recipe"]["profile_source"], "bundled_cross_market")
-        self.assertEqual(nabe["entity"]["recipe"]["dietary_status"], "unverified")
-        self.assertIsNone(yuzu["entity"])
-        self.assertEqual(yuzu["lexical_candidates"][0]["evidence"], "names_only")
-        self.assertEqual(result["market_pack"]["market"], "TW")
+        self.assertEqual(nabe["entity"]["recipe"]["profile_source"], "same_release_cross_market")
+        self.assertEqual(yuzu["entity"]["evidence"], "names_only")
+        self.assertNotIn("recipe", yuzu["entity"])
 
-    def test_display_language_fallback_is_explicit_only_in_local_canary(self):
-        args = ("resolve", "--market", "TW", "--language", "ko", "--term", "braised_pork_rice")
-        local = run(*args, "--market-pack-dir", self.base)["matches"][0]["entity"]
-        old = run(*args)["matches"][0]["entity"]
-        self.assertEqual(local["id"], "braised_pork_rice")
-        self.assertEqual(local["name"], old["name"])
-        self.assertEqual(local["name_language"], "en")
-        self.assertTrue(local["name_fallback"])
-        self.assertNotIn("name_language", old)
-        exact = run("resolve", "--market", "TW", "--language", "en", "--term", "braised_pork_rice",
-                    "--market-pack-dir", self.base)["matches"][0]["entity"]
-        self.assertNotIn("name_language", exact)
-        self.assertNotIn("name_fallback", exact)
-        self.assertEqual(exact["recipe"]["language"], "zh-TW")
+    def test_locale_label_and_explicit_fallback_are_same_source(self):
+        for language in ("en", "ko", "fr"):
+            flags = ("resolve", "--market", "TW", "--language", language, "--term", "braised_pork_rice")
+            normal = run(*flags); local = run(*flags, "--knowledge-db", self.base)
+            self.assertEqual(semantics(normal), semantics(local))
+            row = local["matches"][0]["entity"]
+            self.assertEqual(row["id"], "braised_pork_rice")
+            self.assertEqual(row["name_fallback"], row["name_language"] != language)
+            self.assertEqual(row["recipe"]["language"], "zh-TW")
 
-    def test_existing_fourteen_markets_and_five_locales_keep_their_output(self):
+    def test_every_market_and_five_locales_same_semantics_in_preview(self):
         for market, configuration in BUNDLED.markets.items():
-            term = configuration["picks"][0]
             for language in LOCALES:
                 with self.subTest(market=market, language=language):
                     flags = ("--market", market, "--language", language)
-                    baseline = run("resolve", *flags, "--term", term)
-                    local = run("resolve", *flags, "--term", term, "--market-pack-dir", self.base)
-                    self.assertEqual(without_opt_in(local), baseline)
-                    self.assertEqual(local["market_pack"]["market"], market)
-                    if market in PILOT_MARKETS:
-                        self.assertEqual(local["source"], "local_market_pack")
-                    else:
-                        self.assertEqual(local["source"], "bundled")
-                        self.assertEqual(local["market_pack"]["status"], "unsupported")
-                        self.assertEqual(local["market_pack"]["fallback"], "bundled")
-                    base_guide = run("guide", *flags)
-                    local_guide = run("guide", *flags, "--market-pack-dir", self.base)
-                    self.assertEqual(without_opt_in(local_guide), base_guide)
+                    for operation, extra in (("guide", ()), ("resolve", ("--term", configuration["picks"][0]))):
+                        baseline = run(operation, *flags, *extra)
+                        local = run(operation, *flags, *extra, "--knowledge-db", self.base)
+                        self.assertEqual(local["source"], "local_preview")
+                        self.assertEqual(semantics(local), semantics(baseline))
 
-    def test_trend_questions_and_fallback_are_local_only(self):
+    def test_spanish_display_uses_actual_label_or_attributed_fallback(self):
+        for extra in ((), ("--knowledge-db", self.base)):
+            guide = run("guide", "--market", "ES", "--language", "es", "--no-memory", *extra)
+            self.assertEqual([(r["id"], r["name"], r["name_language"], r["name_fallback"]) for r in guide["directions"]],
+                             [("tapas", "tapas", "es", False), ("paella", "paella", "es", False),
+                              ("gazpacho", "gazpacho", "es", False), ("patatas_bravas", "patatas bravas", "es", False)])
+            result = run("resolve", "--market", "KR", "--language", "es", "--term", "콩나물국밥", "--term", "火鍋", *extra)
+            fallback, ambiguous = result["matches"]
+            row = fallback["entity"]
+            self.assertEqual((row["id"], row["name"], row["name_language"], row["name_fallback"], row["evidence"]),
+                             ("dish_variant:kongnamul_gukbap", "콩나물국밥", "ko", True, "names_only"))
+            self.assertNotIn("recipe", row)
+            self.assertEqual((ambiguous["status"], ambiguous["entity"]), ("ambiguous", None))
+            self.assertEqual({c["id"] for c in ambiguous["candidates"]}, {"hot_pot", "dish_family:hot_pot_chinese"})
+            self.assertTrue(all(c["name_fallback"] and c["name_language"] != "es" for c in ambiguous["candidates"]))
+
+    def test_preview_trends_are_bundled_local_rows_and_malformed_preview_falls_back(self):
         for market in ("JP", "TW", "KR", "US"):
-            with self.subTest(market=market):
-                result = run("guide", "--market", market, "--topic", "trending", "--market-pack-dir", self.base)
-                self.assertEqual(result["market_pack"]["market"], market)
-                self.assertEqual(result["situation"]["id"], "trending")
-                self.assertEqual(result["dietary_status"], "unverified")
-        for directory in (self.bad, self.root / "missing"):
-            fallback = run("guide", "--market", "TW", "--topic", "ingredients:牛肉",
-                           "--market-pack-dir", directory)
-            self.assertEqual(fallback["source"], "bundled")
-            self.assertEqual(fallback["market_pack"]["fallback"], "bundled")
-            self.assertTrue(fallback["market_pack"]["reason"])
-            self.assertTrue(fallback["requires_menu_check"])
-            self.assertNotIn("sequence", fallback["market_pack"])
+            result = run("guide", "--market", market, "--topic", "trending", "--knowledge-db", self.base)
+            self.assertEqual(result["source"], "local_preview")
+            self.assertEqual(result["situation"]["id"], "trending")
+            self.assertEqual(result["dietary_status"], "unverified")
+        for bad in (self.root / "missing" / "food.db", self.root / "bad" / "food.db"):
+            if bad.parent.name == "bad":
+                copytree(self.base.parent, bad.parent); bad.write_bytes(b"corrupt")
+            result = run("guide", "--market", "TW", "--topic", "ingredients:牛肉", "--knowledge-db", bad)
+            self.assertEqual(result["source"], "bundled")
+            self.assertEqual(result["knowledge"]["fallback"], "bundled")
+            self.assertTrue(result["knowledge"]["reason"])
+            self.assertTrue(result["requires_menu_check"])
 
-    def test_local_recipe_filter_and_remembered_allergy_stay_unverified(self):
+    def test_hard_restrictions_are_unreviewed_in_preview_not_assumed_safe(self):
         prefs = self.root / "test_preferences.json"
         Preferences(prefs).record({"type": "allergy", "ingredient": "wheat"})
-        local = ("--market-pack-dir", self.base, "--market", "TW")
-        normal = run("guide", *local, "--topic", "ingredients:牛肉")
-        self.assertIn("beef_noodle_soup", [row["id"] for row in normal["directions"]])
-        guarded = run("guide", *local, "--topic", "ingredients:牛肉", "--personalize", "--preferences", prefs,
-                      "--consent-file", self.root / "consent.json", "--profile-file", self.root / "profile.json",
-                      "--feedback-file", self.root / "feedback.json")
+        flags = ("--market", "TW", "--topic", "ingredients:牛肉")
+        normal = run("guide", *flags, "--knowledge-db", self.base)
+        self.assertIn("beef_noodle_soup", [r["id"] for r in normal["directions"]])
+        personalized = ("--personalize", "--preferences", prefs, "--consent-file", self.root / "consent.json",
+                        "--profile-file", self.root / "profile.json", "--feedback-file", self.root / "feedback.json")
+        guarded = run("guide", *flags, *personalized, "--knowledge-db", self.base)
+        self.assertEqual((guarded["status"], guarded["restriction_status"], guarded["directions"]),
+                         ("no_match", "unreviewed_preview", []))
         self.assertTrue(guarded["requires_menu_check"])
-        self.assertEqual(guarded["dietary_status"], "unverified")
-        self.assertNotIn("beef_noodle_soup", [row["id"] for row in guarded["directions"]])
-        for row in guarded["directions"]:
-            self.assertNotIn("wheat", row["recipe"]["check"])
-            self.assertTrue(row["recipe"]["confirm_with_venue"])
+        default = run("guide", *flags, *personalized)
+        self.assertNotIn("beef_noodle_soup", [r["id"] for r in default["directions"]])
+        self.assertEqual(default["dietary_status"], "unverified")
 
-    def test_only_explicit_local_cache_can_persist_and_no_cache_does_not_create_it(self):
-        with TemporaryDirectory() as root, patch.dict(os.environ, {"TABETAI_CACHE_DIR": root}):
-            local = ("resolve", "--market", "TW", "--term", "火鍋", "--market-pack-dir", self.base)
-            result = run(*local)
-            self.assertEqual(result["market_pack"]["status"], "activated")
-            self.assertEqual(list(Path(root).iterdir()), [])
-            disabled = Path(root) / "disabled"
-            with patch.dict(os.environ, {"TABETAI_NO_CACHE": "1"}):
-                result = run(*local, "--market-pack-cache", disabled)
-            self.assertEqual(result["market_pack"]["status"], "activated")
-            self.assertFalse(disabled.exists())
-            enabled = Path(root) / "enabled"
-            result = run(*local, "--market-pack-cache", enabled)
-            self.assertEqual(result["market_pack"]["status"], "activated")
-            self.assertTrue(enabled.is_dir())
-            hit = run(*local, "--market-pack-cache", enabled)
-            self.assertEqual(hit["market_pack"]["status"], "not_modified")
-            self.assertEqual(hit["market_pack"]["manifest_sha256"], self.digest)
-
-    def test_incompatible_options_fail_without_attempting_network(self):
-        result = run("guide", "--market-pack-dir", self.base, "--refresh", expected_exit=2)
-        self.assertIn("--refresh", result["error"])
-        result = run("guide", "--market-pack-cache", self.root / "not-created", expected_exit=1)
-        self.assertIn("requires --market-pack-dir", result["error"])
+    def test_incompatible_options_fail_without_network(self):
+        run("guide", "--knowledge-db", self.base, "--refresh", expected_exit=2)
+        result = run("guide", "--knowledge-cache", self.root / "not-created", expected_exit=1)
+        self.assertIn("requires --knowledge-db", result["error"])
         self.assertFalse((self.root / "not-created").exists())
 
 
 class PinnedProfileViewTest(unittest.TestCase):
-    def test_every_profile_predicate_uses_same_view_and_missing_origin_stays_missing(self):
-        # Synthetic unit-only example: the compiler rejects changed recipe data.
-        baseline = source("regional-profiles.json")
+    def test_every_predicate_reads_same_selected_profile_and_no_cross_release_fallback(self):
+        baseline = bundled_catalog().profiles()
         selected = deepcopy(baseline["beef_noodle_soup"])
         selected.update(ingredients=["synthetic-example"], check=["milk"])
-        view = MarketProfileView("TW", {"beef_noodle_soup": selected}, legacy=baseline)
+        calls = []
+        def point(key, requested_market=None):
+            calls.append((key, requested_market))
+            return {"beef_noodle_soup": selected, "nabe": baseline["nabe"]}.get(key)
+        view = CatalogProfileView(SimpleNamespace(profile=point, trusted_dietary_policy=False), "TW")
         key = "beef_noodle_soup"
         self.assertEqual(profile(key, view=view)["recipe"]["ingredients"], ["synthetic-example"])
         self.assertTrue(names(key, "synthetic-example", view=view))
@@ -240,17 +189,5 @@ class PinnedProfileViewTest(unittest.TestCase):
         self.assertEqual(concerns(key, view=view), {"milk"})
         self.assertFalse(profile("braised_pork_rice", view=view))
         self.assertEqual(concerns("braised_pork_rice", view=view), set())
-        self.assertEqual(profile("nabe", view=view)["recipe"]["profile_source"], "bundled_cross_market")
-        self.assertIn("pork", concerns("nabe", view=view))
-
-        target = {"market": "TW"}
-        visible = world.suggestions(BUNDLED, target, "en", topic="ingredients:synthetic-example", profile_view=view)
-        self.assertEqual([row["id"] for row in visible["directions"]], [key])
-        rules = [{"key": "milk", "hard": True}]
-        self.assertFalse(world.suggestions(BUNDLED, target, "en", rules=rules,
-                                          topic="ingredients:synthetic-example", profile_view=view)["directions"])
-        rules = [{"key": "synthetic-example", "hard": False}]
-        self.assertFalse(world.suggestions(BUNDLED, target, "en", rules=rules,
-                                          topic="ingredients:synthetic-example", profile_view=view)["directions"])
-        strict = world.suggestions(BUNDLED, target, "en", rules=[{"key": "pork", "hard": True}], profile_view=view)
-        self.assertNotIn("braised_pork_rice", [row["id"] for row in strict["directions"]])
+        self.assertEqual(profile("nabe", view=view)["recipe"]["profile_source"], "same_release_cross_market")
+        self.assertEqual(calls.count((key, "TW")), 1)

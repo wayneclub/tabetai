@@ -25,7 +25,7 @@ The public GET /menus endpoint serves one bounded release. The CLI sends no sear
 
 ## Knowledge V3 public views
 
-`GET /v3/knowledge` exposes bundled knowledge counts, feed paths and the latest aggregate coverage scan. `GET /v3/recipes` serves typical recipe examples, not restaurant-specific ingredient or dietary guarantees. `GET /v3/index/{market}/{area}` joins the approved public directory and active index grants for a canonical public area; revoked, disabled or unverified links do not become branch evidence. Linked platform URLs share an identity only where the reviewed branch mapping establishes it. CLI name lookups and eligible recommendation results consume these links by exact matching, falling back to live results when the index is missing, invalid or late. A result without a matching link is not assigned an inferred branch ID.
+`GET /v3/knowledge` exposes the thin generated SQLite release metadata (core/market/profile counts and release digest), active feed paths and aggregate coverage scan. It does not serve a culinary recipe or vocabulary database.
 
 The authenticated `POST /v3/scan` records bounded counts of platform coverage, menu reader outcomes, recognized food identifiers and city coverage. A city read failure is omitted (unknown); an observed empty city is reported as zero. The scanner does not persist raw restaurant responses or create unreviewed food entities. Optional menuDetails records source-observed text, advertised-complete categories, partial, image-only, link-only, hints-only, empty or failed reads with item, photo and link counts. Source-row, priced, categorized, described, noted and variant-row counts measure structured field coverage without storing the raw full menus. This records source scope rather than claiming a restaurant serves only those items. Older Workers retain the legacy aggregates only. New food entities and broader link coverage remain separate evidence-driven work; the panel and scan are not a guarantee that every platform or area has results.
 
@@ -33,7 +33,7 @@ The authenticated `POST /v3/scan` records bounded counts of platform coverage, m
 
 Run node infra/learn/check.mjs and python3 tools/run_tests.py test_menu_release.py test_daily_learning.py. Apply schema.sql to the configured D1 binding before deployment. Keep the Python panel, manifest.json and Worker patterns aligned. The prior lease protocol remains supported during a main-first rollout. Apply the configured schema locally and deploy the Worker before expecting the expanded panel or menuDetails to be served. The application release workflow does not deploy a Worker. The scheduled runner needs LEARN_KEY and the Worker also needs APP_PKCS8 for scoped installation tokens.
 
-Muse uses the learning Worker for all food updates. GET /v2/food serves the packaged vocabulary with an ETag.
+Muse uses the verified local SQLite database for food knowledge. The public SQLite release is inactive; the old culinary JSON endpoints are not served by the new source. `food_db_projection.mjs` is generated from the same authoring authority, not independently editable. `check_food_db_artifact.mjs` tests the exact database/manifest wire protocol locally; no artifact route is activated.
 GET /trends/{jp,tw,kr,us} serves unexpired D1 feeds. Authenticated POST /trends updates one market and
 rejects invalid data. Older dates cannot replace newer data. GET /menus serves verified branch titles.
 The topology and lexical catalog remain local references for discovery.

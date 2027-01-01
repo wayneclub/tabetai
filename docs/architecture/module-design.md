@@ -45,7 +45,7 @@ how often a user meets the gap is not measured.
 ### Knowledge
 
 - **One food identity.** A word becomes a food ID in `domain/market_food.py`, and the ID becomes the
-  market's word from `knowledge/food-v2.json`. A platform keeps only the words that differ from its
+  market's word from the SQLite catalogue. A platform keeps only the words that differ from its
   market's, such as a facet name or page code. The optional market `queries` section holds local
   aliases and search words, including broad cuisine terms. Only entity labels and aliases enter
   the lexical menu matcher.
@@ -88,7 +88,7 @@ reads through `reading.py` so these stages share scheduling and timeout behavior
 
 ### Services, site, tools, tests and skill text
 
-- `infra/` keeps reading `food-v2.json` directly. The Worker and Python then share one vocabulary.
+- `infra/` reads the generated thin Worker projection; Python reads the exact SQLite catalogue from the same authoring authority.
 - `site/` stays apart, and nothing in the runtime depends on it.
 - `tools/` holds what a maintainer runs. A one-off trial is deleted when its result is written down.
 - Tests check behavior through a module's public functions. 177 uses of private names tie tests to

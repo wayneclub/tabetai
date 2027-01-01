@@ -1104,6 +1104,8 @@ remain outside this candidate.
 
 ## P2 local market-pack canary: capacity and disconnected reads (2026-12-31)
 
+**Historical offline fixture.** The SQLite architecture replaces this per-market JSON experiment; these numbers are not the current packaged format or network contract. See [one SQLite release](../architecture/food-knowledge-releases.md).
+
 The compatibility and input-validation gate passed before these measurements.
 Two independent builds from the same explicit time and sequence produced
 identical canonical bytes and hashes. The local staged CLI matched 40 legacy
@@ -1157,3 +1159,19 @@ cache bytes unchanged. Physical cache GC, a reviewed publication/record
 withdrawal service, actual network timing and actual model token usage
 remain unmeasured or unimplemented; no new cloud service is required or
 active for this canary.
+
+
+## SQLite food catalogue: local measurement (2027-01-01)
+
+The generated immutable database is 2,310,144 raw bytes (764,633 gzip9),
+plus a 412-byte descriptor. It contains 3,322 canonical entities, 3,477
+source references, 24,019 lookup edges, 14 markets, 202 origin profiles
+and 13 context rows. On the development Mac (SQLite 3.54.1, OS cache warm),
+fresh verified open/point lookup/close median 2.075 ms; 100 lookups 3.952 ms;
+selected market and pick profiles 2.369 ms; core/routing 8.303 ms. Warm
+point lookup median 0.0194 ms, selected market/profile 0.113 ms. Exact SQL
+plans use the lookup primary key and reference/entity rowid rather than a
+full name scan. These are observed local fixtures, not live latency or a
+cloud cost estimate. The indexed SQLite asset is larger compressed than
+the former flat JSON; it reduces repeated parsing and enforces identity/
+source boundaries rather than promising a smaller distribution archive.

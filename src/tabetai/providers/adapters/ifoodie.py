@@ -242,7 +242,7 @@ class IFoodieCatalog(ReviewList):
 
         rows = collect(query, queries, fetch, normalize, page_size=_PAGE, pages=max(pages, 4) if filtered else pages)
         if words and not (query.dish or query.vacancy_date or (query.keyword and query.genre)):
-            food = BUNDLED.identify(words, "TW")
+            food = BUNDLED.route_query(words, "TW")
             for row in rows:
                 if evidence := taiwan_delivery(row, food):
                     row["food_match"] = evidence

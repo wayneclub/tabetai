@@ -12,9 +12,8 @@ LAYERS = [
     ["references/abroad.md"],
     ["references/menu.md", "references/place.md", "references/recommendation.md", "references/platforms.md", "references/rednote.md", "references/booking.md", "references/opentable.md",
      "references/itinerary.md", "references/errors.md", "references/first-run.md", "references/full.md",
-     "references/favorites.md"],
-    ["FOOD-TOPOLOGY.md", "DESIGN.md"],
-    ["FOOD-KNOWLEDGE.md"],
+     "references/favorites.md", "references/food-guide.md"],
+    ["DESIGN.md"],
 ]
 LEVEL = {name: level for level, names in enumerate(LAYERS) for name in names}
 
@@ -36,7 +35,7 @@ class SkillLayersTest(TestCase):
     def test_every_skill_file_can_be_reached_from_the_entry(self):
         for name in LEVEL:
             if name != "SKILL.md":
-                self.assertIn(f"`{name}`", read("SKILL.md") + read("FOOD-TOPOLOGY.md"), name)
+                self.assertIn(f"`{name}`", read("SKILL.md"), name)
 
     def test_only_the_entry_and_the_flow_use_state_numbers(self):
         for name, level in LEVEL.items():

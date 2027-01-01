@@ -18,8 +18,11 @@ class NamedDishesTest(unittest.TestCase):
         self.assertEqual(names(["薄皮鮮蝦餃 蝦餃皮薄餡靚", "蝦餃好食"]), {"蝦餃": 2})
         self.assertEqual(names(["The best Pad Thai in town", "ผัดไทยอร่อยค่ะ"]), {"泰式炒河粉": 2})
 
-    def test_chicken_rice_is_the_hainanese_dish(self):
-        self.assertEqual(names(["Best chicken rice ever"]), {"海南雞飯": 1})
+    def test_ambiguous_chicken_rice_is_a_raw_review_mention(self):
+        row, = named_dishes(["Best chicken rice ever"])
+        self.assertEqual(row["name"], "chicken rice")
+        self.assertNotIn("food_id", row)
+        self.assertNotIn("labels", row)
 
     def test_the_shops_own_menu_line_is_found_without_size_and_mark(self):
         menu = [{"name": "👍설레임 삼겹살(180g)"}, {"name": "미나리삼겹살(170g)"}, {"name": "야채곱창"}, {"name": "Sides"}]
@@ -48,18 +51,26 @@ class NamedDishesTest(unittest.TestCase):
         self.assertEqual(names(["食事の最中に席を移動、クルマで行ける、また来るかしら"]), {})
         self.assertEqual(names(["The savory broth"]), {})
 
-    def test_hainanese_chicken_rice_has_its_thai_name_only_from_a_thai_review(self):
-        self.assertEqual(named_dishes(["The chicken rice is tender"])[0]["labels"]["ko"], "하이난 치킨라이스")
-        self.assertEqual(named_dishes(["ข้าวมันไก่อร่อย"])[0]["labels"]["ko"], "카오만가이")
+    def test_unregistered_thai_word_can_be_observed_on_its_own_menu_without_identity(self):
+        rows = named_dishes(["ข้าวมันไก่อร่อย"], menu=[{"name": "ข้าวมันไก่"}])
+        row, = rows
+        self.assertEqual(row["name"], "ข้าวมันไก่")
+        self.assertNotIn("food_id", row)
+        self.assertNotIn("labels", row)
 
     def test_a_chinese_word_is_not_shown_as_the_japanese_dish_of_that_spelling(self):
         self.assertEqual(named_dishes(["山東煎餅很香"])[0]["written"], "煎餅")
         from tabetai.presentation.muse.recommendation import _dish_name
-        self.assertEqual(_dish_name(named_dishes(["乌龙茶好喝"])[0], "zh-TW"), "烏龍茶")
+        tea, = named_dishes(["乌龙茶好喝"])
+        self.assertEqual(_dish_name(tea, "zh-TW"), "乌龙茶")
+        self.assertNotIn("food_id", tea)
+        self.assertNotIn("labels", tea)
 
-    def test_the_catalogue_still_has_every_dish_with_a_thai_name(self):
-        from tabetai.storage import dish_mentions
-        self.assertLessEqual(set(dish_mentions._THAI_NAMES), {key.split(":")[1] for key, *_ in dish_mentions.dish_entities()})
+    def test_stored_thai_label_of_the_same_identity_combines_review_mentions(self):
+        row, = named_dishes(["Pad Thai was superb", "ผัดไทยอร่อยค่ะ"])
+        self.assertEqual(row["food_id"], "pad_thai")
+        self.assertEqual(row["mentions"], 2)
+        self.assertEqual(row["labels"]["zh-TW"], "泰式炒河粉")
 
     def test_the_card_keeps_them_beside_what_google_reviews_praise(self):
         from argparse import Namespace

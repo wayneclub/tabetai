@@ -3,12 +3,13 @@
 A dish is the shop's own menu item or a name in the food catalogue, and a review has to contain it.
 Nothing is guessed from a menu or a cuisine. The rating belongs to the visit, not to the dish.
 """
+from collections import defaultdict
 from functools import lru_cache
 from itertools import zip_longest
 import re
 import unicodedata
 
-from tabetai.storage.food_catalog import dish_entities
+from tabetai.storage.food_catalog import _catalog, _forms, _kind
 
 GOOD_VISIT = 3.5  # of 5, as for the dishes that praise wording names
 _HANGUL, _HAN, _KANA, _THAI = "가-힣", "一-鿿", "ぁ-ヶー", "\u0e00-\u0e7f"
@@ -32,18 +33,6 @@ _LOOSE = {"料理", "定食", "點心", "点心", "甜點", "甜点", "甜品", 
 # A family such as 廣東料理 or 飲茶 is a kind of restaurant. 海老料理 is a kind of dish, but names none.
 _KINDS = re.compile(r"(?:料理|飲茶|定食|甜點|湯品|麵類|糕點|洋食|中華|小餐館|潔食|飲食|美食|藥膳|小菜)$")
 _PLAIN = {"dish_variant:rice", "beverage:mineral_water"}  # they come with any meal
-# The catalogue has no Thai spellings yet. These are the dishes that menus and reviews in Thailand name most.
-_THAI_NAMES = {
-    "pad_thai": "ผัดไทย", "pad_see_ew": "ผัดซีอิ๊ว", "som_tam": "ส้มตำ", "tom_yum": "ต้มยำกุ้ง", "tom_kha_gai": "ต้มข่าไก่",
-    "green_curry": "แกงเขียวหวาน", "massaman": "มัสมั่น", "mango_sticky": "ข้าวเหนียวมะม่วง", "satay": "สะเต๊ะ",
-    "khao_soi": "ข้าวซอย", "w_khao_kha_moo": "ข้าวขาหมู", "khao_man_gai": "ข้าวมันไก่", "larb": "ลาบหมู",
-    "w_thai_stir_fried_morning_glory": "ผัดผักบุ้ง", "w_panang_curry": "พะแนง", "red_curry": "แกงเผ็ด",
-    "gapao": "ข้าวกะเพรา", "thai_basil": "ผัดกะเพรา", "oyster_omelet": "หอยทอด", "crab_fried_rice": "ข้าวผัดปู",
-}
-# Abroad these mean the Hainanese dish. The catalogue gives them to Japanese rice with chicken.
-_USUAL = {word: "dish_variant:khao_man_gai" for word in ("chicken rice", "雞飯", "鸡饭")}
-# The catalogue calls the dish by its Thai name in Japanese and Korean. Only a review in Thai means that one.
-_HAINANESE = {"ja": "海南チキンライス", "ko": "하이난 치킨라이스"}
 # Not eaten or not there: 못 먹다, 품절, sold out.
 _MISSED = re.compile(r"^[^.!?\n。！？]{0,6}(?:못\s?먹|못\s?시|품절|없어서|沒吃到|没吃到|賣完|卖完|售罄|売り切れ|食べられなかった|หมด)|^[^.!?\n]{0,12}sold out", re.I)
 
@@ -79,20 +68,44 @@ def _spelled(word):
 
 @lru_cache(maxsize=1)
 def _catalogue():
-    """{name without spaces: (pattern, food, labels)}, longest name first."""
+    """Distinct canonical review mentions or a raw ambiguous name, never first-hit identity."""
+    refs = list(_catalog().refs())
+    collisions = defaultdict(set)
+    by_food = defaultdict(list)
+    order = ("dish_variant", "dish_family", "beverage")
+    for ref in refs:
+        for _, name, _ in _forms(ref):
+            collisions[_squeeze(" ".join(_plain(name).split()))].add(ref["canonical_id"])
+        if _kind(ref) in order:
+            by_food[ref["canonical_id"]].append(ref)
+    # Exact tagged core labels of the same canonical identity (e.g. Thai
+    # spelling) can support a raw review-name match. Untagged query aliases
+    # are collision blockers, not new observed names.
+    core = {ref["canonical_id"]: ref for ref in refs if ref["tier"] == "search_only"}
     found = {}
-    for key, labels, names in dish_entities():
-        if key.startswith("dish_family:") and _KINDS.search(labels.get("zh-TW") or "") or "cuisine" in (labels.get("en") or "").lower():
-            continue
-        if key in _PLAIN:
-            continue
-        for name in (*names, *filter(None, [_THAI_NAMES.get(key.split(":")[1])]), *(word for word in _USUAL if _USUAL[word] == key)):
-            word = " ".join(_plain(name).split())
-            if pattern := _spelled(word):
-                if _USUAL.get(word, key) == key:
-                    found.setdefault(_squeeze(word), (pattern, key, labels))
+    for canonical_id, rows in by_food.items():
+        rows.sort(key=lambda ref: (order.index(_kind(ref)), ref["ordinal"]))
+        for ref in rows:
+            key, labels = ref["id"], ref["payload"]["labels"]
+            if (_kind(ref) == "dish_family" and _KINDS.search(labels.get("zh-TW") or "")
+                    or "cuisine" in (labels.get("en") or "").lower() or key in _PLAIN):
+                continue
+            names = [name for _, name, _ in _forms(ref)]
+            if canonical_id in core:
+                names.extend(name for _, name, role in _forms(core[canonical_id]) if role == "label")
+            for name in names:
+                word = " ".join(_plain(name).split())
+                pattern = _spelled(word)
+                if not pattern:
+                    continue
+                squeezed = _squeeze(word)
+                if collisions[squeezed] != {canonical_id}:
+                    # Preserve what the reviewer wrote, but no identity,
+                    # cross-language label or dish/drink classification.
+                    found[squeezed] = (pattern, word, None, False)
+                else:
+                    found.setdefault(squeezed, (pattern, canonical_id, labels, _kind(ref) == "beverage"))
     return dict(sorted(found.items(), key=lambda item: -len(item[0])))
-
 
 def _menu_words(menu):
     """{word: menu line} with the last word of a Korean line too: guests write 삼겹살 for 설레임 삼겹살."""
@@ -134,7 +147,7 @@ def named_dishes(texts, ratings=(), menu=(), shop=()):
         return []
     known = _catalogue()
     # The shop's own lines are looked for first, so 야채곱창 of its menu is not only 곱창.
-    wanted = {_squeeze(word): (pattern, *known.get(_squeeze(word), (None, line, None))[1:])
+    wanted = {_squeeze(word): (pattern, *known.get(_squeeze(word), (None, line, None, False))[1:])
               for word, line in sorted(_menu_words(menu).items(), key=lambda pair: -len(pair[0])) if (pattern := _spelled(word))}
     hidden = [re.escape(_plain(name)) for name in shop if name and len(name) > 1]
     signs = re.compile("|".join(sorted(hidden, key=len, reverse=True))) if hidden else None
@@ -148,12 +161,12 @@ def named_dishes(texts, ratings=(), menu=(), shop=()):
         packed, japanese, here = _squeeze(text), re.search(r"[ぁ-ヶ]", text), {}
         for words in (wanted, known):
             for word in [word for word in words if word in packed]:
-                pattern, key, labels = words[word]
+                pattern, key, labels, drink = words[word]
                 hits = list(re.finditer(pattern, text))
                 if any(not _MISSED.match(text[hit.end():]) for hit in hits):
-                    said = labels and ({**labels, **_HAINANESE} if key == _USUAL["chicken rice"] and not re.search(f"[{_THAI}]|カオマン|카오만", word) else labels)
-                    row = {"name": (labels.get("ja") or word) if labels else key, **({"labels": said} if labels else {}),
-                           **({"drink": True} if key.startswith("beverage:") else {})}
+                    row = {"name": (labels.get("ja") or word) if labels else key,
+                           **({"labels": labels, "food_id": key} if labels else {}),
+                           **({"drink": True} if drink else {})}
                     if labels and not japanese and re.fullmatch(rf"[{_HAN}]+", word):
                         row["written"] = word  # 煎餅 of a Chinese review is not the Japanese cracker of that name
                     here.setdefault(key, row)
@@ -174,7 +187,8 @@ def _joined(*lists):
     """The counts of different reviewers added up, by dish."""
     found = {}
     for row in (row for rows in lists for row in rows):
-        kept = found.setdefault(row["name"], {**row, "mentions": 0, **{k: 0 for k in ("positive", "mixed") if k in row}})
+        key = ("id", row["food_id"]) if row.get("food_id") else ("raw", row["name"])
+        kept = found.setdefault(key, {**row, "mentions": 0, **{k: 0 for k in ("positive", "mixed") if k in row}})
         for key in ("mentions", "positive", "mixed"):
             if key in row:
                 kept[key] = kept.get(key, 0) + row[key]
