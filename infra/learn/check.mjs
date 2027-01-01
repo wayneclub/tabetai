@@ -226,4 +226,16 @@ assert.equal((await (await getFeed("v3/knowledge")).json()).scan.menuDetails.res
 assert.equal((await (await getFeed("v3/knowledge")).json()).scan.menuDetails.resy.source_rows,0);
 assert.equal((await request("v3/scan",{...scoped,menuDetails:{resy:{state:"linkOnly",items:3,photos:0,links:1}}})).status,400);
 
+// A same-day public scan can prove its exact generated-release provenance;
+// historic unmarked scans and wrong-digest submissions never gain the marker.
+assert.equal(Object.hasOwn((await (await getFeed("v3/knowledge")).json()).scan,"scanContract"),false);
+const marked={...scoped,scanContract:1,semantic_sha256:knowledge.foodRelease.semantic_sha256};
+for(const invalid of [{...marked,scanContract:true},{...marked,semantic_sha256:"0".repeat(64)},
+  {...scoped,scanContract:1},{...scoped,semantic_sha256:marked.semantic_sha256}])
+  assert.equal((await request("v3/scan",invalid)).status,400);
+assert.equal((await request("v3/scan",marked)).status,200);
+const scanned=(await (await getFeed("v3/knowledge")).json()).scan;
+assert.equal(scanned.scanContract,1);
+assert.equal(scanned.semantic_sha256,knowledge.foodRelease.semantic_sha256);
+
 console.log("V3 area, grant withdrawal, branch join and scan passed");

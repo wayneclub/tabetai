@@ -76,6 +76,64 @@ class KnowledgeTest(TestCase):
              patch("knowledge_scan.booking_signals", return_value=Counter()):
             self.assertEqual(scan()["areas"], {"JP/ginza": [0, 0]})
 
+    def test_scan_dedup_requires_complete_same_day_same_database_provenance(self):
+        import knowledge_scan as tool
+        from copy import deepcopy
+        day, digest = "2027-01-01", "a"*64
+        scopes = {f"{m}/{a}":[0,0] for m, keys in tool.shared_pool._PUBLIC.items() for a in keys}
+        names = tool.platforms()
+        body = {"schema":3,"foodRelease":{"semantic_sha256":digest},"scan":{
+            "day":day,"scanContract":1,"semantic_sha256":digest,
+            "areas":scopes,"foods":{},"platforms":{n:[0,0,3,0,0] for n in names},
+            "menuDetails":{n:{"state":"observedText","items":0,"photos":0,"links":0} for n in names}}}
+        self.assertTrue(tool.already_complete(body, day, digest))
+        variants = []
+        for key in ("scanContract","semantic_sha256"):
+            other=deepcopy(body); del other["scan"][key]; variants.append(other)
+        other=deepcopy(body); other["scan"]["day"]="2026-12-31"; variants.append(other)
+        other=deepcopy(body); other["foodRelease"]["semantic_sha256"]="b"*64; variants.append(other)
+        other=deepcopy(body); other["scan"]["semantic_sha256"]="b"*64; variants.append(other)
+        for key in ("areas","platforms","menuDetails"):
+            other=deepcopy(body); other["scan"][key].pop(next(iter(other["scan"][key]))); variants.append(other)
+        for state in ("partial","failed","unknown",["empty"]):
+            other=deepcopy(body); other["scan"]["menuDetails"][names[0]]["state"]=state; variants.append(other)
+        other=deepcopy(body); other["scan"]["platforms"][names[0]][2]=4; variants.append(other)
+        other=deepcopy(body); other["scan"]["scanContract"]=True; variants.append(other)
+        for variant in variants:
+            self.assertFalse(tool.already_complete(variant,day,digest))
+
+    def test_exact_duplicate_avoids_scan_subprocess_and_upload_unknown_does_not(self):
+        import knowledge_scan as tool
+        import subprocess
+        from datetime import datetime,timezone
+        day=datetime.now(timezone.utc).date().isoformat(); digest="a"*64
+        names=tool.platforms()
+        body={"schema":3,"foodRelease":{"semantic_sha256":digest},"scan":{"day":day,"scanContract":1,
+            "semantic_sha256":digest,"areas":{f"{m}/{a}":[0,0] for m,keys in tool.shared_pool._PUBLIC.items() for a in keys},
+            "foods":{},"platforms":{n:[0,0,3,0,0] for n in names},
+            "menuDetails":{n:{"state":"empty","items":0,"photos":0,"links":0} for n in names}}}
+        response=MagicMock(status=200)
+        response.geturl.return_value=tool.BASE+"/v3/knowledge"
+        response.read.return_value=json.dumps(body).encode()
+        response.__enter__.return_value=response
+        with patch.object(tool,"bundled_catalog",return_value=SimpleNamespace(semantic_sha256=digest)), \
+             patch.object(tool,"urlopen",return_value=response) as fetch, \
+             patch.object(subprocess,"run") as runner, patch.object(tool,"call") as upload, patch("builtins.print"):
+            tool.run()
+            fetch.assert_called_once()
+            self.assertEqual(fetch.call_args.args[0].full_url,tool.BASE+"/v3/knowledge")
+            runner.assert_not_called(); upload.assert_not_called()
+        def fake_scan(args,**kwargs):
+            Path(args[-1]).write_text(json.dumps({"platforms":{},"areas":{},"foods":{}}))
+        with patch.object(tool,"bundled_catalog",return_value=SimpleNamespace(semantic_sha256=digest)), \
+             patch.object(tool,"urlopen",side_effect=TimeoutError), \
+             patch.object(subprocess,"run",side_effect=fake_scan) as runner, \
+             patch.object(tool,"call",return_value={}) as upload, patch("builtins.print"):
+            tool.run()
+            runner.assert_called_once()
+            upload.assert_called_once_with("/v3/scan",{"platforms":{},"areas":{},"foods":{},
+                "scanContract":1,"semantic_sha256":digest})
+
     def test_disagreeing_detail_id_is_rejected(self):
         c = MagicMock()
         c.search.return_value = [{"id": "a", "url": "https://example.org/a"}]

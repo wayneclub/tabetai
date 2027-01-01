@@ -15,6 +15,7 @@ from daily_learning import BASE, ROOT, call
 from food_market_audit import CASES
 from tabetai.providers.transport import plain
 from tabetai.domain.market_food import BUNDLED
+from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers import registry, shared_pool
 from tabetai.providers.adapters.official_site import SYSTEMS
@@ -177,15 +178,74 @@ def scan():
     return {"areas": areas, "platforms": stats, "foods": {k: [v] for k, v in foods.items()}, "menuDetails": menu_details}
 
 
+SCAN_CONTRACT = 1
+# These are completed coverage observations, not proof of complete menus.
+# A partial or failed reader must remain eligible for a real retry.
+OBSERVED = {"advertisedComplete", "observedText", "imageOnly", "linkOnly", "hintsOnly",
+            "empty", "noReader", "emptySearch"}
+
+
+def already_complete(body, day, semantic):
+    """Skip only an exact same-day, same-release, complete coverage scan."""
+    if not isinstance(body, dict) or body.get("schema") != 3:
+        return False
+    release, record = body.get("foodRelease"), body.get("scan")
+    if (not isinstance(release, dict) or release.get("semantic_sha256") != semantic
+            or not isinstance(record, dict) or record.get("day") != day
+            or type(record.get("scanContract")) is not int or record["scanContract"] != SCAN_CONTRACT
+            or record.get("semantic_sha256") != semantic):
+        return False
+    names = set(platforms())
+    scopes = {f"{m}/{a}" for m, keys in shared_pool._PUBLIC.items() for a in keys}
+    stats, areas, details, foods = (record.get(k) for k in ("platforms", "areas", "menuDetails", "foods"))
+    if (not all(isinstance(x, dict) for x in (stats, areas, details, foods))
+            or set(stats) != names or set(details) != names or set(areas) != scopes):
+        return False
+    def counts(values, width):
+        return isinstance(values, list) and len(values) == width and all(
+            type(v) is int and 0 <= v <= 100000 for v in values)
+    if not all(counts(v, 2) for v in areas.values()) or not all(counts(v, 1) for v in foods.values()):
+        return False
+    for name in names:
+        row, detail = stats[name], details[name]
+        if (not counts(row, 5) or row[2] not in (0, 1, 2, 3) or row[4] > row[3]
+                or not isinstance(detail, dict) or not isinstance(detail.get("state"), str)
+                or detail["state"] not in OBSERVED
+                or not counts([detail.get(k) for k in ("items", "photos", "links")], 3)
+                or detail["items"] != row[3]):
+            return False
+    return True
+
+
+def current_scan(day, semantic):
+    """Read a bounded public aggregate, never a branch or title payload."""
+    url = BASE + "/v3/knowledge"
+    try:
+        with urlopen(Request(url, headers={"User-Agent": "Tabetai-Learn/3"}), timeout=12) as response:
+            if response.geturl() != url or response.status != 200:
+                return False
+            data = response.read(128 * 1024 + 1)
+        return len(data) <= 128 * 1024 and already_complete(json.loads(data), day, semantic)
+    except (OSError, HTTPException, ValueError, TypeError, AttributeError):
+        return False
+
+
 def run():
     import subprocess
     import tempfile
+    day = datetime.now(timezone.utc).date().isoformat()
+    semantic = bundled_catalog().semantic_sha256
+    if current_scan(day, semantic):
+        print("Complete current coverage scan already recorded; no duplicate provider reads", flush=True)
+        return
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "coverage.json"
         env = {k: v for k, v in os.environ.items() if k != "LEARN_KEY"}
         env["TABETAI_CACHE_DIR"] = folder
         subprocess.run([sys.executable, __file__, str(output)], env=env, timeout=600, check=True)
-        print(call("/v3/scan", json.loads(output.read_text())))
+        body = json.loads(output.read_text())
+        body.update(scanContract=SCAN_CONTRACT, semantic_sha256=semantic)
+        print(call("/v3/scan", body))
 
 
 if __name__ == "__main__":

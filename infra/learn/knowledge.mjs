@@ -64,6 +64,14 @@ export async function recordScan(request,db,day) {
   const body=await request.json().catch(()=>null);
   if(!body?.platforms || !body?.foods || !body?.areas) return reply({},400);
   const clean={};
+  // The coverage runner may skip a duplicate only when the accepted scan
+  // carried the current release identity. Historic unmarked scans remain
+  // readable but cannot supply duplicate-suppression provenance.
+  if(Object.hasOwn(body,"scanContract") || Object.hasOwn(body,"semantic_sha256")) {
+    if(body.scanContract!==1 || body.semantic_sha256!==food.semantic_sha256) return reply({},400);
+    clean.scanContract=1;
+    clean.semantic_sha256=food.semantic_sha256;
+  }
   for(const [field,pattern,width] of [["platforms",/^[a-z][a-z0-9_]{1,40}$/,5],
       ["foods",/^[A-Z]{2}\/[a-z0-9_]+$/,1],["areas",/^[A-Z]{2}\/[a-z_]+$/,2]]) {
     clean[field]={};
