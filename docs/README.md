@@ -50,6 +50,7 @@
 - [Card design](../integrations/muse/DESIGN.md): principles, tokens, card layouts and layout checks.
 - [Muse widget limits](operations/muse-widget-limits.md): what was tried on a device and what failed.
 - [Performance](operations/performance.md): request budgets, benchmarks, and rollout limits.
+- [Shared menu translation eligibility replay](operations/menu-translation-eligibility.md): synthetic-only residual reuse measurement and approval gate.
 - [Mixed search optimization plan](operations/mixed-search-plan.md) (proposal) covers latency, candidate loss and the five-city comparison.
 - [Decision record: Provider-neutral source layout](decisions/0001-provider-neutral-source-layout.md).
 - [Privacy and third parties](operations/privacy-and-third-parties.md): booking-record privacy rule and external services.
