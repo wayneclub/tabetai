@@ -1,3 +1,4 @@
+import {boundedJSON} from "./request-body.mjs";
 // Trend collection and Muse use the same calendar day across all four feeds.
 export const trendDay = now => new Date(now+9*3600000).toISOString().slice(0,10);
 const markets = ["JP","TW","KR","US"];
@@ -53,28 +54,10 @@ function projection(data,today,strict) {
     new Set([...trends,...waiting].map(row=>row.dish)).size!==trends.length+waiting.length) return null;
   return {...project(data,common),trends,...(Object.hasOwn(data,"waiting")?{waiting}:{})};
 }
-async function boundedBody(request) {
-  const size=Number(request.headers.get("Content-Length")??Infinity);
-  if(!Number.isSafeInteger(size)||size<1||size>MAX_BYTES||!request.body) return null;
-  const out=new Uint8Array(size), reader=request.body.getReader();
-  let offset=0;
-  try {
-    for(;;) {
-      const {done,value}=await reader.read();
-      if(done) break;
-      if(value.byteLength>size-offset) { await reader.cancel(); return null; }
-      out.set(value,offset);
-      offset+=value.byteLength;
-    }
-    return offset===size?new TextDecoder("utf-8",{fatal:true}).decode(out):null;
-  } catch { return null; }
-  finally { reader.releaseLock(); }
-}
 export async function publishTrends(request,db,today) {
-  const raw=await boundedBody(request);
+  const raw=await boundedJSON(request,MAX_BYTES);
   if(raw===null) return invalid();
-  let data;
-  try { data=projection(JSON.parse(raw),today,true); } catch { return invalid(); }
+  const data=projection(raw,today,true);
   if(!data) return invalid();
   const result=await db.prepare(`INSERT INTO food_trends VALUES (?,?,?,?)
     ON CONFLICT(market) DO UPDATE SET learned=excluded.learned,expires=excluded.expires,payload=excluded.payload

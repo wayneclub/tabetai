@@ -458,8 +458,14 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
     let calls=0;
     await maintain(db,900000,async url=>{if(url===origin) calls++;return new Response(null,{status:403});},[origin]);
     assert.equal(calls,0);
-    assert.equal(await renewChecked(db,origin,proof),1);
+    await db.prepare("INSERT OR REPLACE INTO directory_feed(origin,attempted,due) VALUES(?,?,?)").bind(origin,900010,900610).run();
+    assert.equal(await renewChecked(db,origin,proof,900000),0);
+    assert.equal(await renewChecked(db,origin,proof,900010),1);
     assert.equal(await renewChecked(db,origin,proof),0);
+    await db.prepare(`INSERT OR REPLACE INTO directory_health
+      SELECT listing,revision,900100,900100,0,0,1 FROM directory WHERE listing=?`).bind(listing).run();
+    assert.equal(await renewChecked(db,origin,{...proof,at:900050},900010),0);
+    assert.equal((await db.prepare("SELECT verified FROM directory WHERE listing=?").bind(listing).first()).verified,900000);
     assert.equal(await renewChecked(db,origin,{key:"seoul",at:900001}),0);
     await db.prepare("UPDATE directory SET url=? WHERE listing=?").bind(url+"-wrong",listing).run();
     assert.equal(await renewChecked(db,origin,{...proof,at:900010}),0);
@@ -475,6 +481,35 @@ print(json.dumps({m: route(m,"discover").direct for m in sys.argv[2:]}))
   assert.equal(await task(900001),0);
   assert.equal(await task(900000+86400),1);
   assert.equal((await db.prepare("SELECT outcome FROM directory_diagnostic WHERE origin=?").bind(source).first()).outcome,"parsed");
+  // A delayed origin read cannot publish after a newer claim has completed.
+  // Exercise actual D1 batches and explicit deferred barriers, not timers.
+  for(const newerFails of [false,true]) {
+    const raceOrigin="https://race-"+Number(newerFails)+".example.invalid/";
+    const raceScope="race/"+Number(newerFails),originRow=listing=>({listing,provider:"resy",origin:raceOrigin,
+      url:raceOrigin+listing,name:listing,cuisine:"Cafe",scope:raceScope});
+    const before=2000000,after=before+601;
+    let unblock,entered;
+    const waiting=new Promise(resolve=>{unblock=resolve}),started=new Promise(resolve=>{entered=resolve});
+    const doc=()=>new Response("<html></html>",{headers:{"Content-Type":"text/html"}});
+    // Retain an independently verified prior row, so failure is not deletion.
+    await refreshPage(db,before-10,raceOrigin,"*",()=>[originRow("prior-"+Number(newerFails))],async()=>doc());
+    const previous=refreshDue(db,before,[[raceOrigin,()=>refreshPage(db,before,raceOrigin,"*",
+      ()=>[originRow("late-"+Number(newerFails))],async()=>{entered();await waiting;return doc()})]]);
+    await started;
+    const newer=await refreshDue(db,after,[[raceOrigin,()=>refreshPage(db,after,raceOrigin,"*",
+      ()=>[originRow("new-"+Number(newerFails))],async()=>newerFails?new Response(null,{status:503}):doc())]]);
+    assert.equal(newer,newerFails?0:1);
+    unblock();
+    assert.equal(await previous,0);
+    const diag=await db.prepare("SELECT checked,outcome FROM directory_diagnostic WHERE origin=?").bind(raceOrigin).first();
+    assert.equal(diag.checked,after);
+    assert.equal(diag.outcome,newerFails?"http_503":"parsed");
+    const rows=(await directory(db,raceScope,after+1,true,true)).flatMap(g=>g.rows);
+    assert.deepEqual(rows.map(r=>r.listing),newerFails?[]:["new-0"]);
+    assert.equal(await db.prepare("SELECT listing FROM directory WHERE listing=?").bind("late-"+Number(newerFails)).first(),null);
+    const prior=await db.prepare("SELECT verified FROM directory WHERE listing=?").bind("prior-"+Number(newerFails)).first();
+    assert.equal(prior.verified,before-10);
+  }
   const redirect=location=>new Response(null,{status:308,headers:{location}});
   const canonical=await officialPage("https://www.example.org/",async site=>
     site==="https://example.org/home"?page():redirect("https://example.org/home"));

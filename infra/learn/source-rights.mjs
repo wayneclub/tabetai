@@ -56,3 +56,37 @@ export function aggregateReport(report) {
   return {providers,quality,totals,gaps,errors:number(report?.errors)?report.errors:0,
     sources:withheldSources(),candidates:0,titleEvidence:TITLE_SCOPE};
 }
+
+// A corrupt row is not an empty successful panel. Historical panels may use
+// an older manifest, so keep their validated subset without current-day claims.
+export function readAggregateReport(raw) {
+  if(typeof raw!=="string"||raw.length>500000||new TextEncoder().encode(raw).length>500000) return null;
+  let parsed;
+  try { parsed=JSON.parse(raw); } catch { return null; }
+  if(!object(parsed)||!object(parsed.providers)||!object(parsed.quality)||!object(parsed.totals)||
+    !Array.isArray(parsed.gaps)||!number(parsed.errors)) return null;
+  const report=aggregateReport(parsed);
+  if(!Object.keys(report.providers).length||!Object.keys(report.quality).length||!Object.keys(report.totals).length) return null;
+  for(const name of manifest.providers) {
+    if(Object.hasOwn(parsed.providers,name)&&!states.has(parsed.providers[name])) return null;
+  }
+  for(const key of manifest.cases) {
+    if(!Object.hasOwn(parsed.quality,key)) continue;
+    const row=parsed.quality[key];
+    if(!object(row)) return null;
+    if(row.error) {
+      if(typeof row.error!=="string"||row.error.length>200) return null;
+      continue;
+    }
+    if(counters.some(k=>!number(row[k],5)||row[k]>row.count)||row.delivery>row.menu_titles||
+      row.menu_titles+row.base+row.options>row.count||
+      (Object.hasOwn(row,"seconds")&&(!Number.isFinite(row.seconds)||row.seconds<0||row.seconds>45*60))) return null;
+  }
+  for(const key of totalGroups) {
+    if(!Object.hasOwn(parsed.totals,key)) continue;
+    const row=parsed.totals[key];
+    if(!object(row)||totalKeys.some(k=>!number(row[k]))||row.slots%5||row.returned>row.slots||
+      row.titles>row.returned||row.failed*5>row.slots) return null;
+  }
+  return report;
+}

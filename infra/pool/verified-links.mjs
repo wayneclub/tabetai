@@ -48,7 +48,7 @@ async function individualChecks(now,request) {
   return results;
 }
 
-export async function renewChecked(db,origin,proof) {
+export async function renewChecked(db,origin,proof,attempt=null) {
   if(!proof || checks[proof.key]?.origin!==origin) return 0;
   const {key,at}=proof;
   const {results}=await db.prepare("SELECT listing,url,verified,revision FROM directory WHERE origin=? AND enabled=1")
@@ -59,7 +59,10 @@ export async function renewChecked(db,origin,proof) {
   const updates=verified.filter(r=>r.verified<at).map(r=>db.prepare(
     `UPDATE directory SET verified=?1,revision=revision+1 WHERE listing=?2 AND url=?3
       AND origin=?4 AND revision=?5 AND enabled=1 AND verified<?1 AND NOT EXISTS
-      (SELECT 1 FROM directory_closure WHERE listing=?2 AND url=?3)`).bind(at,r.listing,r.url,origin,r.revision));
+      (SELECT 1 FROM directory_closure WHERE listing=?2 AND url=?3)
+      AND (?6 IS NULL OR EXISTS (SELECT 1 FROM directory_feed WHERE origin=?4 AND attempted=?6))
+      AND NOT EXISTS (SELECT 1 FROM directory_health h WHERE h.listing=directory.listing
+        AND h.revision=directory.revision AND h.checked>=?1 AND h.missing>0)`).bind(at,r.listing,r.url,origin,r.revision,attempt));
   if(!updates.length) return 0;
   const changed=await db.batch(updates);
   return changed.reduce((n,r)=>n+r.meta.changes,0);

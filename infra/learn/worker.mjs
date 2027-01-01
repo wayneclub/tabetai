@@ -1,9 +1,10 @@
 import {knowledge,recordScan} from "./knowledge.mjs";
 import {publishTrends,readTrends,trendDay} from "./trends.mjs";
 import {release} from "./release.mjs";
+import {boundedJSON} from "./request-body.mjs";
 import {installationToken} from "./app.mjs";
 import manifest from "./manifest.json" with {type:"json"};
-import {AGGREGATE_ONLY,TITLE_SCOPE,aggregateReport,withheldSources} from "./source-rights.mjs";
+import {AGGREGATE_ONLY,TITLE_SCOPE,readAggregateReport,withheldSources} from "./source-rights.mjs";
 
 const workflow = "https://api.github.com/repos/wayneclub/tabetai/actions/workflows/platform-apis.yml/dispatches";
 const dayOf = now => new Date(now).toISOString().slice(0,10);
@@ -106,24 +107,37 @@ async function claim(db,now) {
     sources:[],prior:{},aggregate_only:AGGREGATE_ONLY});
 }
 
-async function complete(db,input,now) {
+function exactPanel(report) {
+  return report&&Object.keys(report.providers).length===manifest.providers.length&&
+    Object.keys(report.quality).length===manifest.cases.length;
+}
+function currentReport(report) {
+  if(!exactPanel(report)) return null;
+  try {
+    const expected=summarize({providers:report.providers,quality:report.quality,menus:{}});
+    if(expected.errors!==report.errors||JSON.stringify(expected.gaps)!==JSON.stringify(report.gaps)||
+      Object.keys(expected.totals).length!==Object.keys(report.totals).length||
+      Object.entries(expected.totals).some(([key,row])=>!report.totals[key]||
+        Object.entries(row).some(([field,value])=>report.totals[key][field]!==value))) return null;
+    return report;
+  } catch { return null; }
+}
+
+async function complete(db,input) {
   if(!object(input)) return json({error:"invalid report"},400);
   const {day,lease}=input;
   if(typeof day!=="string" || typeof lease!=="string") return json({},400);
-  const valid=await db.prepare("SELECT 1 FROM daily WHERE day=? AND lease=? AND completed IS NULL AND until_ms>?")
-    .bind(day,lease,now).first();
-  if(!valid) return json({error:"expired or duplicate"},409);
   const report=summarize(input);
-  // Do not read or extend old raw menu/candidate tables. Aggregate
-  // statistics are the only admitted report payload; historic title
-  // material is retained in place pending a separate remediation decision.
+  // One fenced write, using the clock after bounded body validation. A
+  // duplicate, superseded or expired lease cannot commit a report.
   report.sources=withheldSources();
   report.candidates=0;
   report.titleEvidence=TITLE_SCOPE;
-  const writes=[db.prepare("UPDATE daily SET completed=?,report=?,lease=NULL WHERE day=? AND lease=? AND completed IS NULL")
-    .bind(now,JSON.stringify(report),day,lease)];
-  const results=await db.batch(writes);
-  if(!results.at(-1).meta.changes) return json({error:"duplicate"},409);
+  const now=Date.now();
+  const accepted=await db.prepare(`UPDATE daily SET completed=?,report=?,lease=NULL
+    WHERE day=? AND lease=? AND completed IS NULL AND until_ms>? RETURNING day`)
+    .bind(now,JSON.stringify(report),day,lease,now).first();
+  if(!accepted) return json({error:"expired or duplicate"},409);
   return json({day,errors:report.errors,totals:report.totals,sources:report.sources});
 }
 
@@ -151,16 +165,21 @@ export default {
       return release(path,env.DB,dayOf(now));
     if(path==="/health" && request.method==="GET") {
       const job=await env.DB.prepare("SELECT day,scheduled,completed,attempts,report FROM daily ORDER BY day DESC LIMIT 1").first();
-      const raw=JSON.parse(job?.report??"null");
-      const report=raw?aggregateReport(raw):null;
-      const stale=!job || job.day<dayOf(now-97*60000) || (!job.completed && now>job.scheduled+60*60000);
+      const report=job?.completed?currentReport(readAggregateReport(job.report)):null;
+      const stale=!job || job.day<dayOf(now-97*60000) ||
+        (job.completed?!report:now>job.scheduled+60*60000);
       return json({day:job?.day,completed:job?.completed,attempts:job?.attempts,stale,
         errors:report?.errors,totals:report?.totals,states:report?.providers},stale?503:200);
     }
     if(!env.LEARN_KEY || request.headers.get("Authorization")!=="Bearer "+env.LEARN_KEY) return json({},401);
     if(request.method==="GET" && path==="/report") {
       const rows=await env.DB.prepare("SELECT day,report FROM daily WHERE completed IS NOT NULL ORDER BY day DESC LIMIT 7").all();
-      return json(rows.results.map(r=>({day:r.day,...aggregateReport(JSON.parse(r.report))})));
+      return json(rows.results.map(r=>{
+        const report=readAggregateReport(r.report);
+        // Older smaller panels remain readable as historical aggregates. An
+        // exact current panel must also match its stored aggregate totals.
+        return report&&(!exactPanel(report)||currentReport(report))?{day:r.day,...report}:{day:r.day,status:"invalid_report"};
+      }));
     }
     if(request.method==="GET" && path==="/changes")
       return json([]); // Historic unlicensed title deltas are not served.
@@ -182,7 +201,7 @@ export default {
     if(path==="/claim") return claim(env.DB,now);
     if(path!=="/complete") return json({},404);
     if(Number(request.headers.get("Content-Length")??Infinity)>500000) return json({},413);
-    try { return await complete(env.DB,await request.json(),now); }
+    try { return await complete(env.DB,await boundedJSON(request,500000)); }
     catch(err) {
       if(err instanceof SyntaxError || err.message==="invalid report") return json({error:"invalid report"},400);
       throw err;

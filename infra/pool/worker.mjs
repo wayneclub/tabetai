@@ -53,7 +53,7 @@ export default {
         catch(error) {
           if(error.message!=="http_403") throw error;
           action??=latestChecks(now).catch(()=>({}));
-          const confirmed=await renewChecked(env.DB,site,(await action)[site]);
+          const confirmed=await renewChecked(env.DB,site,(await action)[site],now);
           if(!confirmed) throw error;
           return {confirmed};
         }

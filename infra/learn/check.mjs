@@ -64,6 +64,21 @@ for(const bad of [null,[],"bad",{...goodRow,seconds:-1},{...goodRow,seconds:2701
   assert.equal((await request("complete",{...job,...panel,quality:{...panel.quality,[caseKey]:bad}})).status,400);
 }
 assert.equal(db.prepare("SELECT completed FROM daily WHERE day=?").get(job.day).completed,null);
+// Request starts under a valid lease but the body arrives after its expiry.
+// Freeze the clock and release the body explicitly, without sleeping.
+const originalClock=Date.now;
+let clock=originalClock(),releaseBody;
+const delayedBytes=new TextEncoder().encode(JSON.stringify({...job,...panel}));
+const delayedBody=new ReadableStream({start(controller){releaseBody=()=>{controller.enqueue(delayedBytes);controller.close()}}});
+try {
+  Date.now=()=>clock;
+  const delayed=worker.fetch(new Request("https://example.org/complete",{method:"POST",body:delayedBody,duplex:"half",
+    headers:{Authorization:"Bearer "+env.LEARN_KEY,"Content-Length":String(delayedBytes.byteLength)}}),env);
+  clock+=46*60000;
+  releaseBody();
+  assert.equal((await delayed).status,409);
+} finally { Date.now=originalClock; }
+assert.equal(db.prepare("SELECT completed FROM daily WHERE day=?").get(job.day).completed,null);
 assert.equal((await request("complete",{...job,...panel})).status,200);
 assert.equal((await request("complete",{...job,...panel})).status,409);
 for(const table of ["candidates","menus","revisions","learning_release"])
@@ -79,6 +94,20 @@ assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,manifest.c
 assert.equal(report.titleEvidence,"source_rights_unverified");
 assert.equal(report.candidates,0);
 assert.equal(report.quality[manifest.cases[0]].menu_titles,1);
+const healthReply=()=>worker.fetch(new Request("https://example.org/health"),env);
+assert.equal((await healthReply()).status,200);
+const reportReply=()=>worker.fetch(new Request("https://example.org/report",{headers:{Authorization:"Bearer "+env.LEARN_KEY}}),env);
+for(const invalid of ["broken","{}",JSON.stringify({...report,quality:{}}),JSON.stringify({...report,errors:report.errors+1}),JSON.stringify({...report,gaps:[]})]) {
+  db.prepare("UPDATE daily SET report=?").run(invalid);
+  const status=await healthReply();
+  assert.equal(status.status,503);
+  assert.equal((await status.json()).stale,true);
+  assert.equal(db.prepare("SELECT report FROM daily").get().report,invalid);
+  const rows=await (await reportReply()).json();
+  assert.equal(rows[0].status,"invalid_report");
+}
+db.prepare("UPDATE daily SET report=?").run(persisted);
+assert.equal((await healthReply()).status,200);
 db.exec("UPDATE daily SET day='2000-01-01'");
 await plan(env,now,false);
 const again=await (await request("claim")).json();
@@ -280,7 +309,7 @@ const learnRows=(await (await getFeed("v3/index/CA/fixture")).json()).branches;
 assert.equal(learnRows.length,1);
 assert.equal(learnRows[0].name,"fixture-80");
 assert.equal((await request("v3/scan",{},"wrong")).status,401);
-assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{},areas:{"CA/toronto":[1,1]}})).status,200);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,3,1,0]},foods:{},areas:{"CA/toronto":[1,1]}})).status,200);
 const knowledge=await (await getFeed("v3/knowledge")).json();
 assert.equal(knowledge.schema,3);
 assert.equal(knowledge.foodRelease.schema,2);
@@ -291,8 +320,8 @@ assert.equal(Object.hasOwn(knowledge.feeds,"food"),false);
 assert.equal(Object.hasOwn(knowledge.feeds,"recipes"),false);
 assert.equal(Object.hasOwn(knowledge.feeds,"menus"),false);
 assert.equal(knowledge.menuTitleEvidence,"source_rights_unverified");
-assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/samgyetang":[1]},areas:{"CA/toronto":[1,1]}})).status,200);
-assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/not_a_core_id":[1]},areas:{"CA/toronto":[1,1]}})).status,400);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,3,1,0]},foods:{"KR/samgyetang":[1]},areas:{"CA/toronto":[1,1]}})).status,200);
+assert.equal((await request("v3/scan",{platforms:{resy:[1,1,3,1,0]},foods:{"KR/not_a_core_id":[1]},areas:{"CA/toronto":[1,1]}})).status,400);
 const scoped={platforms:{resy:[1,1,3,0,0]},foods:{},areas:{"CA/toronto":[1,1]},
   menuDetails:{resy:{state:"linkOnly",items:0,photos:0,links:1,source_rows:0,priced:0,categorized:0,described:0,noted:0,variant_rows:0}}};
 assert.equal((await request("v3/scan",scoped)).status,200);
@@ -311,5 +340,32 @@ assert.equal((await request("v3/scan",marked)).status,200);
 const scanned=(await (await getFeed("v3/knowledge")).json()).scan;
 assert.equal(scanned.scanContract,1);
 assert.equal(scanned.semantic_sha256,knowledge.foodRelease.semantic_sha256);
-
-console.log("V3 area, grant withdrawal, branch join and scan passed");
+const storedScan=db.prepare("SELECT summary FROM knowledge_scan").get().summary;
+for(const invalid of [{...marked,private_blob:prohibitedTitle},{...marked,platforms:[]},
+  {...marked,foods:12},{...marked,areas:{"CA/private_branch":[1,1]}},
+  {...marked,platforms:{resy:[1,1,10,0,0]}},{...marked,platforms:{resy:[1,1,3,1,2]}},
+  {...marked,platforms:{...marked.platforms,private_branch:[0,0,0,0,0]}},
+  {...marked,menuDetails:{resy:{...marked.menuDetails.resy,private_url:prohibitedTitle}}}])
+  assert.equal((await request("v3/scan",invalid)).status,400);
+assert.equal(db.prepare("SELECT summary FROM knowledge_scan").get().summary,storedScan);
+// Historical fields and unknown scope keys never reach public metadata.
+const oldScan={...marked,day:"wrong",private_blob:prohibitedTitle,
+  semantic_sha256:"0".repeat(64),platforms:{...marked.platforms,private_branch:[0,0,0,0,0]},
+  areas:{...marked.areas,"CA/private_branch":[1,1]},
+  menuDetails:{resy:{...marked.menuDetails.resy,private_url:prohibitedTitle}}};
+const oldScanBytes=JSON.stringify(oldScan);
+db.prepare("UPDATE knowledge_scan SET summary=?").run(oldScanBytes);
+const oldPublic=await (await getFeed("v3/knowledge")).json();
+assert.deepEqual(oldPublic.foodRelease,knowledge.foodRelease);
+assert.deepEqual(oldPublic.scan,{...scanned,semantic_sha256:"0".repeat(64)});
+assert.equal(db.prepare("SELECT summary FROM knowledge_scan").get().summary,oldScanBytes);
+for(const raw of ["broken","{}",JSON.stringify({...marked,platforms:{resy:[1,1,3,0,1]}})]) {
+  db.prepare("UPDATE knowledge_scan SET summary=?").run(raw);
+  const publicReply=await getFeed("v3/knowledge");
+  assert.equal(publicReply.status,200);
+  const publicBody=await publicReply.json();
+  assert.equal(publicBody.scan,null);
+  assert.deepEqual(publicBody.foodRelease,knowledge.foodRelease);
+  assert.equal(db.prepare("SELECT summary FROM knowledge_scan").get().summary,raw);
+}
+console.log("V3 area, grant withdrawal, branch join and strict historical scan passed");

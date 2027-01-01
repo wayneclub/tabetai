@@ -1,7 +1,67 @@
 // Join only currently visible directory rows. Never reuse a revoked listing from a snapshot.
 import {directory} from "../pool/public-directory.mjs";
 import food from "./food_db_projection.mjs";
-const coreIds=new Set(food.core_ids);
+import manifest from "./manifest.json" with {type:"json"};
+import {boundedJSON} from "./request-body.mjs";
+const coreIds=new Set(food.core_ids), markets=new Set(food.market_order);
+// Scan contract 1 includes the platform panel plus six booking-only readers.
+// City keys are the fixed public directory scopes, never arbitrary queries.
+const scanProviders=new Set([...manifest.providers,"covermanager","dish","resdiary","resty","toreta","zenchef"]);
+const scanAreas=new Set(("CA/toronto US/nyc US/la KR/seoul TW/taipei TW/new_taipei TW/taichung TW/tainan TW/kaohsiung TW/hsinchu TW/taoyuan TW/chiayi " +
+  "JP/ginza JP/umeda JP/kyoto JP/shinjuku GB/london FR/paris AU/sydney HK/hong_kong SG/singapore TH/bangkok TH/chiang_mai TH/phuket TH/pattaya " +
+  "MY/kuala_lumpur VN/ho_chi_minh_city PH/manila ID/jakarta ID/bali").split(" "));
+const object=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
+const count=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000;
+const states=["advertisedComplete","observedText","partial","imageOnly","linkOnly","hintsOnly","empty","noReader","emptySearch","failed"];
+const scanFields=["platforms","foods","areas","menuDetails","scanContract","semantic_sha256"];
+const detailFields=["priced","categorized","described","noted","variant_rows"];
+function projectScan(body,strict=false) {
+  if(!object(body)||![body.platforms,body.foods,body.areas].every(object)||
+    (strict&&Object.keys(body).some(k=>!scanFields.includes(k)))) return null;
+  const clean={};
+  if(Object.hasOwn(body,"scanContract")||Object.hasOwn(body,"semantic_sha256")) {
+    if(body.scanContract!==1||typeof body.semantic_sha256!=="string"||!/^([a-f0-9]{64})$/.test(body.semantic_sha256)||
+      (strict&&body.semantic_sha256!==food.semantic_sha256)) return null;
+    clean.scanContract=1;
+    clean.semantic_sha256=body.semantic_sha256;
+  }
+  for(const [field,width,admitted] of [["platforms",5,key=>scanProviders.has(key)],
+    ["foods",1,key=>{const parts=key.split("/"); return parts.length===2&&markets.has(parts[0])&&coreIds.has(parts[1])}],
+    ["areas",2,key=>scanAreas.has(key)]]) {
+    clean[field]={};
+    for(const [key,counts] of Object.entries(body[field])) {
+      if(!admitted(key)) { if(strict) return null; continue; }
+      if(!Array.isArray(counts)||counts.length!==width||!counts.every(count)||
+        (field==="platforms"&&(counts[2]>4||counts[4]>counts[3]||(counts[2]!==3&&counts[3]!==0)))) return null;
+      clean[field][key]=counts;
+    }
+  }
+  if(!Object.keys(clean.platforms).length||!Object.keys(clean.areas).length) return null;
+  if(Object.hasOwn(body,"menuDetails")) {
+    if(!object(body.menuDetails)) return null;
+    clean.menuDetails={};
+    for(const [key,row] of Object.entries(body.menuDetails)) {
+      if(!scanProviders.has(key)) { if(strict) return null; continue; }
+      if(!Object.hasOwn(clean.platforms,key)||!object(row)||!states.includes(row.state)||
+        ![row.items,row.photos,row.links].every(count)||row.items!==clean.platforms[key][3]||
+        (strict&&Object.keys(row).some(k=>!["state","items","photos","links","source_rows",...detailFields].includes(k)))) return null;
+      clean.menuDetails[key]={state:row.state,items:row.items,photos:row.photos,links:row.links};
+      if(Object.hasOwn(row,"source_rows")) {
+        if(!count(row.source_rows)||row.source_rows<row.items||detailFields.some(k=>!count(row[k])||row[k]>row.source_rows)) return null;
+        clean.menuDetails[key].source_rows=row.source_rows;
+        for(const field of detailFields) clean.menuDetails[key][field]=row[field];
+      } else if(detailFields.some(k=>Object.hasOwn(row,k))) return null;
+    }
+  }
+  return clean;
+}
+function readScan(record) {
+  if(typeof record?.summary!=="string"||record.summary.length>64000||new TextEncoder().encode(record.summary).length>64000) return null;
+  try {
+    const clean=projectScan(JSON.parse(record.summary));
+    return clean?{day:record.day,...clean}:null;
+  } catch { return null; }
+}
 
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 const aliases=new Map();
@@ -42,7 +102,7 @@ export async function knowledge(path,env,now) {
       menuStates:["linkOnly","noMenuReader","emptySearch","read","failed"],
       menuDetailStates:["advertisedComplete","observedText","partial","imageOnly","linkOnly","hintsOnly","empty","noReader","emptySearch","failed"],
       areaFields:["branches","providers"],
-      scan:record?{day:record.day,...JSON.parse(record.summary)}:null});
+      scan:readScan(record)});
   }
   const m=/^\/v3\/index\/([A-Z]{2})\/([a-z_]{2,32})$/.exec(path);
   if(!m) return reply({},404);
@@ -61,46 +121,8 @@ export async function knowledge(path,env,now) {
 
 export async function recordScan(request,db,day) {
   if(Number(request.headers.get("Content-Length")??Infinity)>64000) return reply({},413);
-  const body=await request.json().catch(()=>null);
-  if(!body?.platforms || !body?.foods || !body?.areas) return reply({},400);
-  const clean={};
-  // The coverage runner may skip a duplicate only when the accepted scan
-  // carried the current release identity. Historic unmarked scans remain
-  // readable but cannot supply duplicate-suppression provenance.
-  if(Object.hasOwn(body,"scanContract") || Object.hasOwn(body,"semantic_sha256")) {
-    if(body.scanContract!==1 || body.semantic_sha256!==food.semantic_sha256) return reply({},400);
-    clean.scanContract=1;
-    clean.semantic_sha256=food.semantic_sha256;
-  }
-  for(const [field,pattern,width] of [["platforms",/^[a-z][a-z0-9_]{1,40}$/,5],
-      ["foods",/^[A-Z]{2}\/[a-z0-9_]+$/,1],["areas",/^[A-Z]{2}\/[a-z_]+$/,2]]) {
-    clean[field]={};
-    for(const [key,counts] of Object.entries(body[field])) {
-      if(!pattern.test(key)||!Array.isArray(counts)||counts.length!==width||
-          counts.some(n=>!Number.isSafeInteger(n)||n<0||n>100000)||
-          (field==="foods"&&!coreIds.has(key.split("/")[1]))) return reply({},400);
-      clean[field][key]=counts;
-    }
-  }
-  if(body.menuDetails!==undefined) {
-    if(!body.menuDetails || typeof body.menuDetails!=="object" || Array.isArray(body.menuDetails)) return reply({},400);
-    clean.menuDetails={};
-    const states=["advertisedComplete","observedText","partial","imageOnly","linkOnly","hintsOnly","empty","noReader","emptySearch","failed"];
-    for(const [key,row] of Object.entries(body.menuDetails)) {
-      if(!Object.hasOwn(clean.platforms,key)||!row||!states.includes(row.state)||
-         [row.items,row.photos,row.links].some(n=>!Number.isSafeInteger(n)||n<0||n>100000)||
-         row.items!==clean.platforms[key][3]) return reply({},400);
-      clean.menuDetails[key]={state:row.state,items:row.items,photos:row.photos,links:row.links};
-      if(row.source_rows!==undefined) {
-        const fields=["priced","categorized","described","noted","variant_rows"];
-        if(!Number.isSafeInteger(row.source_rows)||row.source_rows<row.items||row.source_rows>100000||
-           fields.some(k=>!Number.isSafeInteger(row[k])||row[k]<0||row[k]>row.source_rows)) return reply({},400);
-        clean.menuDetails[key].source_rows=row.source_rows;
-        for(const field of fields) clean.menuDetails[key][field]=row[field];
-      }
-    }
-  }
-  if(!Object.keys(clean.platforms).length || !Object.keys(clean.areas).length) return reply({},400);
+  const clean=projectScan(await boundedJSON(request,64000),true);
+  if(!clean) return reply({},400);
   await db.prepare("INSERT OR REPLACE INTO knowledge_scan(day,summary) VALUES (?,?)").bind(day,JSON.stringify(clean)).run();
   return reply({day,platforms:Object.keys(clean.platforms).length,areas:Object.keys(clean.areas).length,foods:Object.keys(clean.foods).length});
 }
