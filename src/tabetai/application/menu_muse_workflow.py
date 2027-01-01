@@ -698,8 +698,15 @@ def _cache_text(cache,request,entry,value=None):
     return (result[field][0] if note else result[field]) if result is not None else None
 
 
+def _keyed_translation_slots(items,request,source,attribution):
+    """Resolve immutable originals and their exact run-local identity once."""
+    target=canonical_locale(request.locale)
+    for item,field,index,entry in _translation_slots(items,request,source,attribution):
+        yield item,field,index,entry,_text_id(entry,target)
+
+
 def _translate_items(items,request,source,cache,*,attribution=None,
-                     typed_source=False,native_ids=(),unresolved=()):
+                     typed_source=False,native_ids=(),unresolved=(),prepared_slots=None):
     pending={}
     memo={}
     food_memo={}
@@ -708,9 +715,11 @@ def _translate_items(items,request,source,cache,*,attribution=None,
     chars=0
     size=0
     target=canonical_locale(request.locale)
-    for item,field,index,entry in _translation_slots(items,request,source,attribution or {}):
+    defer_l1=cache._on()
+    slots=(_keyed_translation_slots(items,request,source,attribution or {})
+           if prepared_slots is None else prepared_slots)
+    for item,field,index,entry,key in slots:
         text,locale=entry["text"],entry["source_locale"]
-        key=_text_id(entry,target)
         trusted=typed_source or id(item) in native_ids
         supplied=_text(_slot_value(item,field,index)) if trusted else None
         # Official/current-run values outrank any cache hit. Memoization only
@@ -725,22 +734,41 @@ def _translate_items(items,request,source,cache,*,attribution=None,
             if locale_matches(locale,target):
                 chosen=text
             else:
-                known=None
-                if entry["field"]=="name_original":
-                    label_key=(text,locale,target)
-                    if label_key not in food_memo:
-                        food_memo[label_key]=exact_food_label(text,locale,target)
-                    known=food_memo[label_key]
-                chosen=known if known is not None else _cache_text(cache,request,entry)
+                # A field that cannot enter this already nonempty batch
+                # need not repeatedly probe Food/L1 on every continuation.
+                # Leave it unresolved in the private working result; the
+                # next pass checks it fresh when it fits. No negative cache
+                # or cross-pass decision is persisted. An all-warm menu
+                # still performs its usual one exact lookup per key.
+                # Disabled/no-store cache paths need no deferral preflight.
+                entry_bytes=None
+                deferred=False
+                if defer_l1 and pending:
+                    deferred=(len(pending)>=MAX_TRANSLATION_FIELDS or
+                              chars+len(text)>MAX_TRANSLATION_CHARS)
+                    if not deferred:
+                        entry_bytes=len(json.dumps({key:entry},ensure_ascii=False,separators=(",",":")).encode("utf-8"))+1
+                        deferred=size+entry_bytes>MAX_TRANSLATION_BYTES
+                if deferred:
+                    chosen=None
+                else:
+                    known=None
+                    if entry["field"]=="name_original":
+                        label_key=(text,locale,target)
+                        if label_key not in food_memo:
+                            food_memo[label_key]=exact_food_label(text,locale,target)
+                        known=food_memo[label_key]
+                    chosen=known if known is not None else _cache_text(cache,request,entry)
+                    if (chosen is None and len(pending)<MAX_TRANSLATION_FIELDS
+                            and chars+len(text)<=MAX_TRANSLATION_CHARS):
+                        if entry_bytes is None:
+                            entry_bytes=len(json.dumps({key:entry},ensure_ascii=False,separators=(",",":")).encode("utf-8"))+1
+                        if size+entry_bytes<=MAX_TRANSLATION_BYTES:
+                            pending[key]=entry
+                            chars+=len(text)
+                            size+=entry_bytes
             memo[key]=chosen
         _set_slot(item,field,index,chosen)
-        if (chosen is None and key not in unresolved and key not in pending
-                and len(pending)<MAX_TRANSLATION_FIELDS and chars+len(text)<=MAX_TRANSLATION_CHARS):
-            entry_bytes=len(json.dumps({key:entry},ensure_ascii=False,separators=(",",":")).encode("utf-8"))+1
-            if size+entry_bytes<=MAX_TRANSLATION_BYTES:
-                pending[key]=entry
-                chars+=len(text)
-                size+=entry_bytes
     return pending
 
 
@@ -827,12 +855,13 @@ def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=
         return _native_localized(root,state,rows,cache,typed_source=True,owner=owner)
 
 
-def _native_localized(root,state,items,cache,*,typed_source=False,owner=None):
+def _native_localized(root,state,items,cache,*,typed_source=False,owner=None,prepared_slots=None):
     request=_request(state["request"])
     cache=_run_cache(cache,state)
     unresolved=state.get("translation_unresolved",[])
     pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source,
-                             attribution=state.get("source_attribution"),unresolved=unresolved)
+                             attribution=state.get("source_attribution"),unresolved=unresolved,
+                             prepared_slots=prepared_slots)
     save(root/"result.json",{"items":items})
     save(root/"translation-pending.json",pending)
     if owner:owner.localization(pending,complete=state["complete"],unresolved=unresolved)
@@ -842,7 +871,7 @@ def _native_localized(root,state,items,cache,*,typed_source=False,owner=None):
             "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False,**_cache_notice(state)}
 
 
-def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None):
+def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None,prepared_slots=None):
     request=_request(state["request"])
     cache=_run_cache(cache,state)
     if native_items is None:
@@ -855,7 +884,8 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
     # sharing exactly one bounded localization pass and continuation.
     pending=_translate_items([*payload["items"],*native_items],request,state["source_locale"],cache,
                              attribution=state.get("source_attribution"),
-                             typed_source=current_translations,native_ids={id(item) for item in native_items},unresolved=unresolved)
+                             typed_source=current_translations,native_ids={id(item) for item in native_items},unresolved=unresolved,
+                             prepared_slots=prepared_slots)
     valid=validate_muse_menu(request,payload)
     result=valid.to_dict()
     save(run/"result.json",{**result,**({"native_items":native_items} if native_items else {})})
@@ -973,8 +1003,12 @@ def _finish_translations_locked(run,payload,*,cache=None,owner=None):
     root,state=_state(run); request=_request(state["request"]); cache=_run_cache(cache or MenuMuseCache(),state)
     pending=_read(root/"translation-pending.json")
     result=_read(root/"result.json")
-    slots=list(_translation_slots([*result["items"],*result.get("native_items",[])],request,state["source_locale"],state.get("source_attribution",{})))
-    by_id={_text_id(entry,request.locale):entry for _,_,_,entry in slots}
+    # Pending validation, answer application and the next bounded pass all
+    # read the same originals in this locked operation. Only translation
+    # slots change, so reusing the exact prepared contexts/IDs is safe.
+    slots=list(_keyed_translation_slots([*result["items"],*result.get("native_items",[])],
+                                       request,state["source_locale"],state.get("source_attribution",{})))
+    by_id={key:entry for _,_,_,entry,key in slots}
     if type(pending) is not dict or any(key not in by_id or by_id[key]!=entry for key,entry in pending.items()):
         raise ValueError("pending translation identity changed; run menu-prepare again")
     answers=_translation_answers(payload,pending)
@@ -986,13 +1020,16 @@ def _finish_translations_locked(run,payload,*,cache=None,owner=None):
         else:
             _cache_text(cache,request,entry,answer)
             unresolved.discard(key)
-    for item,field,index,entry in slots:
-        key=_text_id(entry,request.locale)
+    for item,field,index,entry,key in slots:
         if key in answers and _slot_value(item,field,index) is None:
             _set_slot(item,field,index,answers[key])
     state["translation_unresolved"]=sorted(unresolved)
     save(root/"request.json",state)
     if state.get("native_mode"):
-        return _native_localized(root,state,result["items"],cache,typed_source=True,owner=owner)
-    native_items=result.pop("native_items",None)
-    return _localized(root,state,result,cache,current_translations=True,native_items=native_items,owner=owner)
+        return _native_localized(root,state,result["items"],cache,typed_source=True,owner=owner,prepared_slots=slots)
+    # The previous validated result already contains precisely the native
+    # rows, including the empty case. Do not normalize a second, different
+    # list under the already-validated continuation identity.
+    native_items=result.pop("native_items",[])
+    return _localized(root,state,result,cache,current_translations=True,native_items=native_items,owner=owner,
+                      prepared_slots=slots)
