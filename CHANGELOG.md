@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.1.0] - 2027-01-01
+
 Summary (zh-TW): 深化日本、美國、韓國及台灣料理知識；依確切名稱查詢時可取得附來源的未審核地域與料理作法示例，日常推薦仍保持精簡。
 Summary (zh-CN): 深化日本、美国、韩国及台湾料理知识；按确切名称查询时可查看附来源的未审核地域与烹饪示例，日常推荐仍保持简洁。
 Summary (en): Deeper culinary knowledge for Japan, the US, Korea and Taiwan, with optional source-attributed regional and preparation examples for exact identities and unchanged routine recommendations.
