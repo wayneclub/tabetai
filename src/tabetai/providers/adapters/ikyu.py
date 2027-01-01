@@ -1604,6 +1604,9 @@ class IkyuCatalog:
 
     def detail(self, url: str, locale: str = "tw") -> dict:
         vid, info = self._detail_page(url, locale)
+        return self._detail_plans(vid, info)
+
+    def _detail_plans(self, vid, info):
         plans, read = optional(lambda: self._fetch_plans(vid), {"courses": [], "seat_only_plans": []})
         if not read:
             info["read_failed"] = ["courses"]
@@ -1611,6 +1614,22 @@ class IkyuCatalog:
         info["seat_only_plans"] = plans["seat_only_plans"]
         info["course_count"] = len(plans["courses"])
         return info
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        """Read public a-la-carte rows without an unrelated reservation-plan query.
+
+        Only the route's positively loaded native menu takes this fast path.
+        An absent/unverified menu retains the normal plans-only fallback,
+        including course links and its existing unavailable menu status.
+        """
+        vid, info = self._detail_page(url, locale)
+        if info.get("menu") and info.get("menu_status") == "loaded" and info.get("menu_scope") == "listed_items":
+            # The route parser initializes these empty placeholders; an
+            # omitted reservation-plan read is not evidence of no plans.
+            return {**{key: value for key, value in info.items()
+                       if key not in ("courses", "seat_only_plans", "course_count")},
+                    "_selected_alacarte_read": True}
+        return self._detail_plans(vid, info)
 
     def courses(self, venue: dict, locale: str = "tw") -> list[dict]:
         vid = venue.get("id") or ikyu_id(venue.get("url"))
@@ -1646,7 +1665,10 @@ class IkyuCatalog:
         return out
 
     def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
-        """The fresh selected detail already includes the restaurant route and plans."""
+        """Reuse the exact native route, or the existing plans-only result."""
+        if (info and info.get("_selected_alacarte_read") is True and info.get("menu")
+                and info.get("menu_status") == "loaded" and info.get("menu_scope") == "listed_items"):
+            return {key: info[key] for key in ("menu", "menu_url", "menu_status", "menu_scope") if key in info}
         if info is not None and "course_count" in info and "courses" in info:
             result = {key: info[key] for key in ("menu", "menu_url", "menu_status", "menu_scope", "courses", "seat_only_plans", "course_count") if key in info}
             result.setdefault("menu_status", "loaded" if result.get("menu") else "unavailable")
