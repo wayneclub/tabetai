@@ -416,14 +416,15 @@ class YelpCatalog:
         found, _ = optional(lambda: client.scrollable_photos([ident], opener=self._opener, pool=self._pool), {})
         return [url for item in found.get(ident, [])[:5] if (url := _large((item.get("photoUrl") or {}).get("url")))]
 
-    def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10) -> dict[str, Any]:
+    def detail(self, url: str, locale: str = "tw", *, max_review_pages: int = 1, per_page: int = 10,
+               include_reviews: bool = True) -> dict[str, Any]:
         def reviews(ident):
             return client.all_reviews(ident, per_page=per_page, max_pages=max_review_pages,
                                       opener=self._opener, pool=self._pool)
 
         # A search already resolved the business. Only that stable identity
         # permits independent reads. Aliases still need the authoritative ID.
-        if client.is_enc_biz_id(url):
+        if client.is_enc_biz_id(url) and include_reviews:
             with ThreadPoolExecutor(max_workers=1) as executor:
                 pending = executor.submit(reviews, url)
                 details = client.business_details(url, opener=self._opener, pool=self._pool)
@@ -431,10 +432,16 @@ class YelpCatalog:
                     raise ValueError("Unexpected Yelp business identity")
                 review_data = pending.result()
         else:
-            details = client.business_details(url, opener=self._opener, pool=self._pool)
-            review_data = reviews(details["encBizId"])
+            details = client.business_details(url, opener=self._opener, pool=self._pool,
+                                              **({"include_not_recommended": False} if not include_reviews else {}))
+            if client.is_enc_biz_id(url) and details["encBizId"] != url:
+                raise ValueError("Unexpected Yelp business identity")
+            review_data = reviews(details["encBizId"]) if include_reviews else None
         biz = details.get("jsonld") or {}
         if not biz:
+            # Some pages expose the alias and name only in the reviews result.
+            if review_data is None:
+                review_data = reviews(details["encBizId"])
             biz = {"encid": details["encBizId"], "alias": review_data.get("alias"), "name": review_data.get("name")}
         venue = _normalize_business(biz, hours_biz=details.get("hours"), review_data=review_data)
         venue["not_recommended"] = details.get("not_recommended")
@@ -442,6 +449,9 @@ class YelpCatalog:
         venue["cover_urls"] = _page_photos(biz)
         venue.update(self.menus(venue, locale))
         return venue
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def enrich(
         self,

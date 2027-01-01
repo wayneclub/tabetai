@@ -175,7 +175,7 @@ def _menu_item(item: dict[str, Any], *, section: str | None = None, section_orig
     return {key: value for key, value in row.items() if value not in (None, "")}
 
 
-def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
+def parse_menu(payload: dict[str, Any] | None, *, localized_locale: str | None = None) -> dict[str, Any]:
     """Keep every Catchtable category, item, price, description and menu photo."""
     data = payload if isinstance(payload, dict) else {}
     categories = {}
@@ -197,20 +197,36 @@ def parse_menu(payload: dict[str, Any] | None) -> dict[str, Any]:
         rows.extend(item for item in (data.get(key) or []) if isinstance(item, dict))
     def category_path(parent):
         path, origins, visited = [], [], set()
+        translated = True
         while str(parent) in categories and str(parent) not in visited:
             visited.add(str(parent))
             label, original, parent = categories[str(parent)]
             path.insert(0, label)
             if original:
                 origins.insert(0, original)
+            translated = translated and bool(original and label != original)
         return (" / ".join(path) or None,
-                " / ".join(origins) if origins and len(origins) == len(path) else None)
+                " / ".join(origins) if origins and len(origins) == len(path) else None,
+                bool(path and translated))
 
     for item in rows:
-        section, section_original = category_path(item.get("parentFoodMenuSeq"))
+        section, section_original, section_translated = category_path(item.get("parentFoodMenuSeq"))
         row = _menu_item(item, section=section, section_original=section_original)
         if not row:
             continue
+        # The localeCode menu endpoint publishes distinct localized and Origin
+        # fields. Preserve identical/fallback values as unqualified originals;
+        # do not infer the original language from the shop's country.
+        if localized_locale in {"en-US", "ja-JP", "ko-KR", "zh-TW", "zh-CN"}:
+            translated = []
+            for raw, original, field in (("menuName", "menuNameOrigin", "name_translation"),
+                                         ("menuDesc", "menuDescOrigin", "description_translation")):
+                candidate, source = _text(item.get(raw)), _text(item.get(original))
+                if candidate and source and candidate != source:
+                    translated.append(field)
+            if section_translated: translated.append("category_translation")
+            if translated:
+                row.update(translation_locale=localized_locale, translation_fields=translated)
         key = (str(item.get("foodMenuSeq")), row["name"].casefold(), row.get("price"),
                row.get("section"), row.get("description"), row.get("name_original"), row.get("description_original"))
         if key in seen:
@@ -541,6 +557,9 @@ class CatchtableCatalog:
             info["photo_url"] = info["photos"][0]
         return info
 
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, max_review_pages=0)
+
     def enrich(
         self,
         venue: dict[str, Any],
@@ -556,7 +575,8 @@ class CatchtableCatalog:
 
     def _menu(self, ident: str, locale: str) -> dict[str, Any]:
         try:
-            return parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener))
+            return parse_menu(client.shop_menu(ident, locale=locale, opener=self._opener),
+                              localized_locale=client.locale_code(locale))
         except (ValueError, OSError) as error:
             if refusal(error)[0]:
                 raise

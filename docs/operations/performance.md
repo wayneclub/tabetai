@@ -1033,3 +1033,33 @@ were observed. These are separate network samples, not evidence of a speedup.
 For the January 1 visit in the Maps sample of ten Ginza sushi and ten Taipei
 cafe results, two listed a day off, three had special hours, fourteen warned
 of possible changes and one lacked usable date-specific information.
+
+## Selected-menu local optimization: Phase 1 candidate (2026-12-31)
+
+An offline comparison against `b5dfdcb4` used 15 repetitions per checkout,
+resetting caches between repetitions. Run `python3 tools/benchmark_menu_phase1.py
+--checkout /path/to/baseline --runs 15` and repeat for the candidate. Provider
+responses and raster menus are controlled fixtures; socket connections and DNS
+are blocked. The timings are local milliseconds, not live provider or Muse
+latency. Response-body bytes exclude request and response headers.
+
+| Scenario | Requests old → new | Body bytes old → new | New visual tiles old → new | Pending translation fields old → new |
+| --- | ---: | ---: | ---: | ---: |
+| iFoodie cold dish + board lists | 4 → 4 | 1,089 → 1,089 | — | — |
+| iFoodie warm lists | 2 → 0 | 80 → 0 | — | — |
+| Complete native menu, explicit locale, two exact labels and one unknown | 0 → 0 | 0 → 0 | 0 → 0 | 3 → 1 |
+| Complete native menu, warm | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 |
+| Raster menu cold | 2 → 2 | 461,977 → 461,977 | 2 → 2 | 1 → 1 |
+| Raster menu unchanged | 2 → 2 | 461,977 → 0 | 0 → 0 | 0 → 0 |
+| One changed raster page, price only | 2 → 2 | 461,978 → 230,989 | 1 → 1 | 0 → 0 |
+| Raster menu display-language change | 2 → 2 | 461,978 → 0 | 0 → 0 | 1 → 1 |
+
+Counts were the same in all 15 repetitions. The unchanged raster local
+processing p50/p95 was 24.477/25.154 ms before and 4.507/5.679 ms after.
+Conditional 304 responses still require requests. Sources without usable
+validators use bounded full reads; PDF assets retain the existing read path.
+The iFoodie empty-tail reuse expires after five minutes; a failed or ambiguous
+page cannot seed it. Selected-only provider detail tests demonstrate omitted
+review calls or operations without changing ordinary detail behavior. No
+provider timing, real host image reading, token consumption, cross-user cache
+hit rate, or all-market inventory coverage is established by these results.

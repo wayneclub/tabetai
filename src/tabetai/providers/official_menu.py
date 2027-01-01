@@ -6,6 +6,10 @@ import re
 from tabetai.domain.menu_fields import _is, _words, _price_fields, _source_notes
 
 
+def _declared_locale(value):
+    return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}", value) else None
+
+
 def _objects(value):
     for obj in value if isinstance(value, list) else (value,):
         if isinstance(obj, dict):
@@ -41,6 +45,8 @@ def _structured(block):
             if not _is(item, None, "MenuItem") or not (name := _words(item.get("name"))):
                 continue
             row = {"name": name}
+            if locale := _declared_locale(item.get("inLanguage")):
+                row["source_locale"] = locale
             if book:
                 row["menu"] = book
             if path:
@@ -85,9 +91,15 @@ class _MenuHTML(HTMLParser):
         self.blocks = []
         self.pending = None
         self.section = ""
+        self.document_locale = None
+        self.declared_locales = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if "lang" in attrs or "xml:lang" in attrs:
+            locale = _declared_locale(attrs.get("lang", attrs.get("xml:lang")))
+            self.declared_locales.add(locale.lower() if locale else None)
+            if tag == "html": self.document_locale = locale
         classes = set((attrs.get("class") or "").split())
         if self.field:
             # HTML list items may omit a closing tag. A new item or explicit
@@ -195,6 +207,12 @@ def parse_items(html, layout="structured"):
     parser.feed(html)
     parser.close()
     parser.flush()
+    # HTML language is declared for visible text; an override or mixed
+    # declarations make the row-wide language unknown. JSON-LD content has
+    # its own language metadata and is not inferred from the HTML document.
+    if parser.document_locale and parser.declared_locales == {parser.document_locale.lower()}:
+        for row in parser.items.values():
+            row["source_locale"] = parser.document_locale
     for row in _structured(parser.blocks):
         parser.add(row)
     return list(parser.items.values())

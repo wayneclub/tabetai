@@ -918,6 +918,7 @@ class TripadvisorCatalog(ReviewList):
         max_review_pages: int = 1,
         per_page: int = 10,
         include_menu: bool = True,
+        include_reviews: bool = True,
     ) -> dict[str, Any]:
         location = client.location_id(url)
         if not location:
@@ -932,6 +933,7 @@ class TripadvisorCatalog(ReviewList):
             page_job = pool.submit(
                 client.restaurant_page,
                 int(location), int(geo), locale=locale, review_limit=per_page, opener=self._opener,
+                **({"include_reviews": False} if not include_reviews else {}),
             )
             overview_job = pool.submit(
                 client.restaurant_overview, int(location), locale=locale, opener=self._opener,
@@ -953,7 +955,7 @@ class TripadvisorCatalog(ReviewList):
                     raise
                 menus = {}
         reviews: list[dict[str, Any]] = list(first_page)
-        for page in range(1, max(1, int(max_review_pages))):
+        for page in range(1, max(1, int(max_review_pages)) if include_reviews else 1):
             batch = client.restaurant_reviews(
                 int(location), locale=locale, limit=per_page, offset=page * per_page, opener=self._opener
             )
@@ -974,6 +976,9 @@ class TripadvisorCatalog(ReviewList):
             info.update(parse_menus(menus))
         info.pop("_localize_name", None)
         return info
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def identity(self, row: dict[str, Any], locale: str = "tw") -> dict[str, Any]:
         """Prove a translated listing with the English name, phone and coordinates."""

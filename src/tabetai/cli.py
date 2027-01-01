@@ -77,7 +77,8 @@ def _selected_menu_detail(row, provider, locale):
     """Read a single exact branch and its provider-owned complete menu hook."""
     with provider.limits():
         catalog=provider.catalog()
-        data=catalog.detail(row["url"],locale)
+        menu_read = getattr(catalog, "menu_detail", None)
+        data = (menu_read if callable(menu_read) else catalog.detail)(row["url"], locale)
         if not isinstance(data,dict): return {}
         place=row.get("place") or {}
         if data.get("id") and place.get("id") and str(data["id"])!=str(place["id"]): return {}
@@ -122,7 +123,7 @@ class _Commands:
 
     def _menu_prepare(self, options):
         from tabetai.application.menu_muse_workflow import prepare, continuation
-        from tabetai.providers.transport.plain import fetch_menu_asset
+        from tabetai.providers.transport.plain import fetch_menu_asset, fetch_menu_asset_response
         from tabetai.providers.official_menu import read_site, read_catalog_site
         if options.run or options.continuation:
             if not options.run or not options.continuation or options.summary or options.index:
@@ -146,7 +147,9 @@ class _Commands:
             if row.get("official_menu_url"):
                 if known:=read_catalog_site(identity,row["official_menu_url"]): return known
             return read_site(identity,market=row.get("market"),selected=True)
-        return prepare(options.summary,options.index,options.lang,fetch=lambda url,row:fetch_menu_asset(url),read_detail=detail,read_official=official)
+        return prepare(options.summary,options.index,options.lang,fetch=lambda url,row:fetch_menu_asset(url),
+                       fetch_response=lambda url,row,conditional:fetch_menu_asset_response(url,conditional=conditional),
+                       read_detail=detail,read_official=official)
 
     def _menu_save(self, options):
         from tabetai.application.menu_muse_workflow import finish, finish_translations, MAX_JSON

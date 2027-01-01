@@ -414,6 +414,12 @@ class KakaoCatalog:
         info["reviews_recent"] = [row for row in reviews if row.get("excerpt")]
         return info
 
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        ident = client.restaurant_id(url)
+        if not ident:
+            raise ValueError("Kakao Map detail needs a place URL or place id")
+        return _detail_row(client.panel(ident, opener=self._opener))
+
     def enrich(
         self,
         venue: dict[str, Any],

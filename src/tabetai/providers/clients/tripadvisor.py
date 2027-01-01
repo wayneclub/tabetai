@@ -565,9 +565,10 @@ def restaurant_page(
     locale: str = "tw",
     review_limit: int = 10,
     opener=None,
+    include_reviews: bool = True,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], list[dict]]:
-    """Read content, detail, ratings and the first review page in one POST."""
-    content, detail, ratings, reviews = gql_many([
+    """Read content and detail, optionally ratings and reviews, in one POST."""
+    operations = [
         ("content", {"locationId": int(location), "locale": locale_code(locale)}),
         ("detail", {
             "rssId": f"ta-{location}",
@@ -579,14 +580,20 @@ def restaurant_page(
             "numTimeslots": 9,
             "fetchBestNearby": False,
         }),
-        ("ratings", {"locationId": int(location)}),
-        ("reviews", {
-            "locationId": int(location),
-            "locale": locale_code(locale),
-            "limit": max(1, min(int(review_limit), 20)),
-            "offset": 0,
-        }),
-    ], opener=opener, locale=locale)
+    ]
+    if include_reviews:
+        operations.extend([
+            ("ratings", {"locationId": int(location)}),
+            ("reviews", {
+                "locationId": int(location),
+                "locale": locale_code(locale),
+                "limit": max(1, min(int(review_limit), 20)),
+                "offset": 0,
+            }),
+        ])
+    blocks = gql_many(operations, opener=opener, locale=locale)
+    content, detail = blocks[:2]
+    ratings, reviews = blocks[2:] if include_reviews else ({}, {})
     restaurants = ((detail.get("RestaurantPresentation_searchRestaurantsById") or {}).get("restaurants") or [])
     facts = restaurants[0] if restaurants and isinstance(restaurants[0], dict) else {}
     ratings_on_detail = detail.get("reviewRatingAndCount")

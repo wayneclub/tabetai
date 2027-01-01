@@ -1238,7 +1238,7 @@ class OpenTableCatalog(VenueCatalog):
             "page": res.get("page") or page,
         }
 
-    def detail(self, url: str, locale: str = "tw") -> dict:
+    def detail(self, url: str, locale: str = "tw", *, include_reviews: bool = True) -> dict:
         rid = restaurant_id(url)
         if not rid:
             raise ValueError(f"Unsupported OpenTable URL: {url}")
@@ -1253,10 +1253,11 @@ class OpenTableCatalog(VenueCatalog):
             "form_url": target,
         }
         if _RID_RE.match(rid):
-            review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
-            if ok and isinstance(review_data, dict):
-                info["reviews"] = review_data["reviews"]
-                info["review_count"] = review_data["total_count"]
+            if include_reviews:
+                review_data, ok = optional(lambda: self.reviews(target, page=1, page_size=10, locale=locale), None)
+                if ok and isinstance(review_data, dict):
+                    info["reviews"] = review_data["reviews"]
+                    info["review_count"] = review_data["total_count"]
             page, page_ok = optional(lambda: browser_http.get_session().fetch_text(target, target), None)
             if page_ok and isinstance(page, tuple) and len(page) == 2:
                 facts = parse_profile_html(page[1])
@@ -1282,6 +1283,9 @@ class OpenTableCatalog(VenueCatalog):
                     "menu_status": "unavailable", "_menu_failed": True,
                 })
         return info
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def enrich(
         self,

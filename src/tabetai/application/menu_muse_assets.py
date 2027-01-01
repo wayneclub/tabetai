@@ -207,16 +207,18 @@ def _batch(root, manifest, offset):
             "complete": False, "auto_publish": False}
 
 
-def prepare_menu_muse_assets(sources, run_root, *, batch_size=6):
+def prepare_menu_muse_assets(sources, run_root, *, batch_size=6, allow_empty=False):
     """Prepare first batch from explicit local sources and an unused run path.
 
     Sources are mappings ``{path, source_url, source_id}``. Duplicate source
     contents are processed once but all original URL/ID associations survive.
     Use continuation to request further visual batches of at most six assets.
+    The selected-menu workflow may allow an empty manifest if all inputs
+    were revalidated from complete local page readings.
     """
     if type(batch_size) is not int or not 1 <= batch_size <= 6:
         raise ValueError("menu visual batches must contain one to six assets")
-    if not isinstance(sources, (list, tuple)) or not 0 < len(sources) <= MAX_SOURCES:
+    if not isinstance(sources, (list, tuple)) or not (0 if allow_empty else 1) <= len(sources) <= MAX_SOURCES:
         raise ValueError("menu source count exceeds bounds")
     entries = [_source(s, i) for i, s in enumerate(sources, 1)]
     if len({s["source_id"] for s, _ in entries}) != len(entries):

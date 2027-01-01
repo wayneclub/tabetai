@@ -396,6 +396,12 @@ class NaverCatalog(day_times.KnownLimits):
         info["reviews_recent"] = reviews
         return info
 
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        ident = client.restaurant_id(url)
+        if not ident:
+            raise ValueError("Naver Place detail needs a restaurant URL or place id")
+        return _detail_row(client.restaurant(ident, locale=locale, opener=self._opener))
+
     def enrich(
         self,
         venue: dict[str, Any],

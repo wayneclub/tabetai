@@ -327,6 +327,7 @@ class WongnaiCatalog(ReviewList):
         max_review_pages: int = 1,
         per_page: int = 10,
         include_menu: bool = True,
+        include_reviews: bool = True,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -335,7 +336,7 @@ class WongnaiCatalog(ReviewList):
         business = payload["business"]
         row = _normalize_row(business)
         reviews = [_normalize_review(item) for item in payload.get("reviews") or []]
-        if max_review_pages > 1 or (not reviews and row.get("reviews") != 0):
+        if include_reviews and (max_review_pages > 1 or (not reviews and row.get("reviews") != 0)):
             start_page = 2 if reviews else 1
             for page in range(start_page, max(1, int(max_review_pages)) + 1):
                 batch = client.reviews(ident, page=page, locale=locale, opener=self._opener)
@@ -358,6 +359,9 @@ class WongnaiCatalog(ReviewList):
         if include_menu:
             row.update(_menu_fields(payload))
         return row
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     @staticmethod
     def area_scope(area: str | None) -> str | None:

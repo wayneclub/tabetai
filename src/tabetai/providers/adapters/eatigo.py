@@ -360,6 +360,7 @@ class EatigoCatalog(day_times.KnownLimits, ReviewList):
         include_photos: bool = False,
         review_size: int = 10,
         on_details=None,
+        include_reviews: bool = True,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -376,7 +377,7 @@ class EatigoCatalog(day_times.KnownLimits, ReviewList):
 
         comments_block: dict[str, Any] = {}
         pid = raw_detail.get("pid")
-        if pid is not None:
+        if include_reviews and pid is not None:
             loaded_comments, ok = optional(
                 lambda: client.comments(pid, start=0, size=review_size, locale=locale, opener=self._opener),
                 failed,
@@ -407,6 +408,9 @@ class EatigoCatalog(day_times.KnownLimits, ReviewList):
         if failed:
             row["read_failed"] = failed
         return row
+
+    def menu_detail(self, url: str, locale: str = "en") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def menus(self, venue: dict[str, Any], locale: str = "en", info: dict | None = None) -> dict[str, Any]:
         if (known := known_menu(info)) is not None:

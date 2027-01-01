@@ -1,5 +1,6 @@
 """Selected menu workflow integration, using only local synthetic sources."""
 import io,json,sys,unittest
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image
@@ -39,12 +40,22 @@ class WorkflowTest(unittest.TestCase):
     def prepare(self,lang="en"):
         return prepare(self.summary,1,lang,fetch=self.fetch,cache=self.cache)
 
+    def translate(self, result):
+        values = {"category_original": "Main course", "name_original": "Beef noodles"}
+        return finish_translations(result["run"], {key: values[entry["field"]]
+                                  for key, entry in result["translation_pending"].items()}, cache=self.cache)
+
     def test_first_miss_changed_page_and_price_only_translation_reuse(self):
         first=self.prepare();self.assertEqual(len(first["assets"]),2);self.assertNotIn(self.other,self.calls)
         result=finish(first["run"],response(first,[item("s1"),item("s2","150")]),cache=self.cache)
-        self.assertEqual(result["status"],"translation_required");self.assertEqual(len(result["translation_pending"]),1)
-        done=finish_translations(first["run"],{key:"Beef noodles" for key in result["translation_pending"]},cache=self.cache)
+        self.assertEqual(result["status"],"translation_required")
+        self.assertEqual({(entry["field"], entry["text"]) for entry in result["translation_pending"].values()},
+                         {("name_original", "牛肉麵"), ("category_original", "主餐")})
+        self.assertEqual(len(result["translation_pending"]), 2)
+        done=self.translate(result)
         self.assertEqual(done["result"]["items"][0]["name_translation"],"Beef noodles")
+        self.assertEqual(done["result"]["items"][0]["category_original"], "主餐")
+        self.assertEqual(done["result"]["items"][0]["category_translation"], "Main course")
         hit=self.prepare();self.assertEqual(hit["status"],"cache_hit");self.assertNotIn("assets",hit)
         self.data[self.two]=image("blue")
         changed=self.prepare();self.assertEqual(len(changed["assets"]),1);self.assertEqual(changed["known_pages"][0]["asset_id"],"s1")
@@ -54,7 +65,10 @@ class WorkflowTest(unittest.TestCase):
         locale=self.prepare("ja");self.assertEqual(locale["status"],"translation_required");self.assertNotIn("assets",locale)
 
     def test_url_change_same_content_and_partial_failure(self):
-        first=self.prepare();finish(first["run"],response(first,[item("s1",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        first=self.prepare()
+        pending=finish(first["run"],response(first,[item("s1",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        self.assertEqual([entry["field"] for entry in pending["translation_pending"].values()], ["category_original"])
+        self.translate(pending)
         new_url="https://example.com/new.png";self.data[new_url]=self.data[self.one];self.write([new_url,self.two])
         hit=self.prepare();self.assertEqual(hit["status"],"validated");self.assertNotIn("assets",hit)
         self.assertEqual(hit["result"]["request"]["assets"][0]["source_url"],new_url)
@@ -87,7 +101,9 @@ class WorkflowTest(unittest.TestCase):
 
     def test_authoritative_removed_page_vs_advertised_failed_page(self):
         first=self.prepare()
-        done=finish(first["run"],response(first,[item("s1","100",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        pending=finish(first["run"],response(first,[item("s1","100",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
+        self.assertEqual([entry["field"] for entry in pending["translation_pending"].values()], ["category_original"])
+        done=self.translate(pending)
         self.assertEqual(len(done["result"]["items"]),2)
         self.write([self.one])
         raw=json.loads(self.summary.read_text());raw["restaurants"][0]["menu_status"]="complete";self.summary.write_text(json.dumps(raw))
@@ -104,3 +120,53 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(partial["result"]["status"],"partial");self.assertFalse(partial["menu_inventory_complete"])
         self.assertTrue(any(self.two in w for w in partial["warnings"]))
         self.assertEqual(partial["translation_pending"],{});self.assertNotIn("assets",partial)
+
+    def test_bounded_translation_chars_complete_only_after_all_batches(self):
+        # Fifteen long unknown labels exceed the text budget, but not the count budget.
+        items = [{"name": f"Fixture {n} " + "漢" * 890, "price_text": f"{n + 100}"}
+                 for n in range(15)]
+        self.summary.write_text(json.dumps({"restaurants": [{"rank": 1, "name": "Exact",
+            "provider": "inline", "url": "https://inline.app/one", "menu_status": "complete",
+            "menu_items": items, "menu_photos": [self.one]}]}))
+        no_cache = MenuMuseCache(self.root / "no-cache", enabled=False)
+        result = prepare(self.summary, 1, "en", fetch=self.fetch, cache=no_cache)
+        run = result["run"]
+        translated = {}
+        batches = 0
+        while result["status"] == "translation_required":
+            self.assertEqual(result["items"], [])
+            self.assertEqual(result["run"], run)
+            pending = result["translation_pending"]
+            self.assertTrue(pending)
+            self.assertLessEqual(len(pending), 100)
+            self.assertLessEqual(sum(len(entry["text"]) for entry in pending.values()), 12_000)
+            self.assertFalse(set(translated) & set(pending))
+            answer = {key: f"Translated item {len(translated) + n}" for n, key in enumerate(pending)}
+            translated.update(answer)
+            result = finish_translations(run, answer, cache=no_cache)
+            batches += 1
+            self.assertLessEqual(batches, 2)
+        self.assertEqual(batches, 2)
+        self.assertEqual(result["status"], "native")
+        self.assertEqual(len(translated), 15)
+        self.assertEqual([item["price_text"] for item in result["items"]], [item["price_text"] for item in items])
+        self.assertEqual([item["name_original"] for item in result["items"]], [item["name"] for item in items])
+        self.assertEqual(result["translation_pending"], {})
+        self.assertTrue(all(item["name_translation"] for item in result["items"]))
+        self.assertEqual(self.calls, [])
+
+    def test_legacy_in_flight_translation_identity_requires_restart(self):
+        self.summary.write_text(json.dumps({"restaurants": [{"rank": 1, "name": "Exact",
+            "provider": "inline", "url": "https://inline.app/one", "menu_status": "complete",
+            "menu_items": [{"name": "Unclassified source text"}]}]}))
+        result = self.prepare()
+        entry = next(iter(result["translation_pending"].values()))
+        old_id = sha256((entry["field"] + "\0" + entry["text"]).encode()).hexdigest()[:32]
+        root = Path(result["run"])
+        (root / "translation-pending.json").write_text(json.dumps({old_id: {"field": entry["field"], "text": entry["text"]}}))
+        before = (root / "result.json").read_bytes()
+        with self.assertRaisesRegex(ValueError, "menu-prepare"):
+            finish_translations(result["run"], {old_id: "Stale answer"}, cache=self.cache)
+        self.assertEqual((root / "result.json").read_bytes(), before)
+        self.assertFalse(list((self.root / "cache").rglob("translation-*.json")))
+        self.assertEqual(self.prepare()["status"], "translation_required")

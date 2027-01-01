@@ -504,6 +504,7 @@ class HungryHubCatalog(ReviewList):
         include_photos: bool = False,
         review_size: int = 10,
         on_details=None,
+        include_reviews: bool = True,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -523,7 +524,7 @@ class HungryHubCatalog(ReviewList):
         reviews: list[dict[str, Any]] = []
         total_reviews = None
         avg_rating = None
-        if numeric_id:
+        if include_reviews and numeric_id:
             loaded_reviews, ok = optional(
                 lambda: client.restaurant_reviews(
                     numeric_id, page=1, page_size=review_size, locale=locale, opener=self._opener,
@@ -568,6 +569,9 @@ class HungryHubCatalog(ReviewList):
         if failed:
             row["read_failed"] = failed
         return row
+
+    def menu_detail(self, url: str, locale: str = "en") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def menus(self, venue: dict[str, Any], locale: str = "en", info: dict | None = None) -> dict[str, Any]:
         if (known := known_menu(info, "food_photo_urls", "menu_board_urls")) is not None:

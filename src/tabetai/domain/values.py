@@ -257,7 +257,10 @@ _MENU_TEXT_FIELDS = ("name", "name_original", "section", "category", "menu", "de
                      "description_original", "desc_original", "price_text", "price_original",
                      "price_currency_status", "currency", "source", "source_url", "meal", "variant",
                      "price_min", "price_max", "discounted_price_text", "variant_group", "section_note",
-                     "section_original", "description_source", "source_item_id", "photo_url", "menu_updated")
+                     "section_original", "description_source", "source_item_id", "photo_url", "menu_updated",
+                     "source_locale", "translation_locale", "name_translation", "description_translation",
+                     "category_original", "category_translation", "variant_original", "variant_translation",
+                     "channel_original", "availability_original", "price_qualifier_original")
 _MENU_NUMBER_FIELDS = ("price", "price_jpy", "price_min", "price_max", "discounted_price")
 
 
@@ -294,7 +297,7 @@ def menu_record(item):
     for key in _MENU_TEXT_FIELDS:
         value = item.get(key)
         if isinstance(value, str) and value.strip():
-            limit = 1000 if key == "source_url" else 600 if key in ("description", "desc", "summary", "description_original", "desc_original") else 250
+            limit = 1000 if key == "source_url" else 600 if key in ("description", "desc", "summary", "description_original", "desc_original", "description_translation") else 250
             out[key] = value.strip()[:limit]
     for key in _MENU_NUMBER_FIELDS:
         value = item.get(key)
@@ -305,7 +308,7 @@ def menu_record(item):
     for key in ("serving", "sold_out"):
         if isinstance(item.get(key), bool):
             out[key] = item[key]
-    for key in ("notes", "dietary_labels", "labels", "tags", "allergens", "source_tags", "recommend_reasons"):
+    for key in ("notes", "notes_original", "notes_translation", "translation_fields", "dietary_labels", "labels", "tags", "allergens", "source_tags", "recommend_reasons"):
         value = item.get(key)
         values = value if isinstance(value, list) else [value]
         notes = [v.strip()[:300] for v in values[:30] if isinstance(v, str) and v.strip()]

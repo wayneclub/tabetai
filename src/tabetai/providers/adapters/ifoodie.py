@@ -259,17 +259,21 @@ class IFoodieCatalog(ReviewList):
         per_page: int = 10,
         include_menu: bool = True,
         menu_images: bool = True,
+        include_reviews: bool = True,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("iFoodie detail needs a restaurant URL or restaurant id")
-        info, first = detail_and_reviews(
-            lambda: client.restaurant(ident, opener=self._opener),
-            lambda: client.checkins(ident, limit=per_page, offset=0, opener=self._opener),
-        )
+        if include_reviews:
+            info, first = detail_and_reviews(
+                lambda: client.restaurant(ident, opener=self._opener),
+                lambda: client.checkins(ident, limit=per_page, offset=0, opener=self._opener),
+            )
+        else:
+            info, first = client.restaurant(ident, opener=self._opener), []
         reviews: list[dict[str, Any]] = []
         raw_reviews: list[dict[str, Any]] = []
-        for page in range(max(1, int(max_review_pages))):
+        for page in range(max(1, int(max_review_pages)) if include_reviews else 0):
             batch = first if page == 0 else client.checkins(ident, limit=per_page, offset=page * per_page, opener=self._opener)
             raw_reviews.extend(batch)
             reviews.extend(_normalize_review(row) for row in batch)
@@ -290,6 +294,9 @@ class IFoodieCatalog(ReviewList):
         else:
             row["dishes"] = info.get("dishes") or info.get("dish_names")
         return row
+
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        return self.detail(url, locale, include_reviews=False)
 
     def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True) -> dict[str, Any]:
         dishes: list[dict[str, Any]] = []

@@ -20,6 +20,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from tabetai.storage.private_file import save
+from tabetai.localization.menu_translation import canonical_locale
 
 SCHEMA_VERSION = 1
 MAX_ASSETS = 30
@@ -28,6 +29,15 @@ MAX_ITEMS = 1000
 MAX_FILE_BYTES = 4 * 1024 * 1024
 MAX_TTL_SECONDS = 30 * 24 * 60 * 60
 DEFAULT_TTL_SECONDS = 7 * 24 * 60 * 60
+TRANSLATABLE_FIELDS = ("name_original", "description_original", "category_original", "variant_original",
+                       "notes_original", "price_qualifier_original", "availability_original", "channel_original")
+TRANSLATION_FIELDS = tuple(field.replace("_original", "_translation") for field in TRANSLATABLE_FIELDS)
+
+
+def recognition_item(item):
+    """A page or menu reading is never the owner of target-language text."""
+    return {**item, **{field: None for field in TRANSLATION_FIELDS}}
+
 
 
 def _text(value, name, limit=1000, nullable=False):
@@ -202,10 +212,18 @@ class MenuMuseItem:
     channel_original: str | None = None
     category_order: int | None = None
     row_order: int | None = None
+    category_translation: str | None = None
+    variant_translation: str | None = None
+    notes_translation: tuple[str | None, ...] | None = None
+    price_qualifier_translation: str | None = None
+    availability_translation: str | None = None
+    channel_translation: str | None = None
+    source_locale: str | None = None
 
     def to_dict(self):
         return {**asdict(self),"notes_original":list(self.notes_original),
-                "dietary":[asdict(d) for d in self.dietary],"sources":[s.to_dict() for s in self.sources]}
+                "dietary":[asdict(d) for d in self.dietary],"sources":[s.to_dict() for s in self.sources],
+                "notes_translation":list(self.notes_translation) if self.notes_translation is not None else None}
 
 
 @dataclass(frozen=True)
@@ -270,14 +288,17 @@ def _item(raw, assets, inspected):
             "amount_display","currency_display","price_display","variant_original","notes_original",
             "dietary","sources")
     optional=("description_original","description_translation","price_qualifier_original",
-              "availability_original","channel_original","category_order","row_order")
+              "availability_original","channel_original","category_order","row_order","source_locale",
+              "category_translation","variant_translation","notes_translation","price_qualifier_translation",
+              "availability_translation","channel_translation")
     if type(raw) is not dict or not set(keys)<=set(raw)<=set(keys+optional):
         raise ValueError("invalid menu item fields")
     raw={**dict.fromkeys(optional),**raw}
     values={name:_text(raw[name],name,nullable=(name!="name_original")) for name in
             ("name_original","name_translation","category_original","amount_display","currency_display",
              "price_display","variant_original","description_original","description_translation",
-             "price_qualifier_original","availability_original","channel_original")}
+             "price_qualifier_original","availability_original","channel_original","category_translation",
+             "variant_translation","price_qualifier_translation","availability_translation","channel_translation")}
     price_status=raw["price_status"]
     if price_status not in ("amount","range","market_price","included","not_shown","uncertain"):
         raise ValueError("invalid price status")
@@ -314,12 +335,24 @@ def _item(raw, assets, inspected):
     refs=_item_refs(raw["sources"],assets)
     if not {SourceRef(r.asset_id,r.page) for r in refs}<=inspected:
         raise ValueError("menu item must reference inspected source page")
-    if values["description_original"] is None and values["description_translation"] is not None:
-        raise ValueError("translated description requires original text")
+    for original, translated in zip(TRANSLATABLE_FIELDS, TRANSLATION_FIELDS):
+        if original != "notes_original" and values[original] is None and values[translated] is not None:
+            raise ValueError("translated field requires original text")
+    notes = _strings(raw["notes_original"], "note")
+    localized_notes = raw["notes_translation"]
+    if localized_notes is not None:
+        if type(localized_notes) is not list or len(localized_notes) != len(notes):
+            raise ValueError("translated notes must match original notes")
+        localized_notes = tuple(_text(note, "translated note", nullable=True) for note in localized_notes)
+    source_locale = raw["source_locale"]
+    if source_locale is not None:
+        _text(source_locale,"source locale",200)
+        source_locale = canonical_locale(source_locale)
+
     order_values={field:(None if raw[field] is None else _integer(raw[field],field,MAX_ITEMS))
                   for field in ("category_order","row_order")}
-    return MenuMuseItem(**values,**order_values,price_status=price_status,notes_original=_strings(raw["notes_original"],"note"),
-                        dietary=tuple(diet),sources=refs)
+    return MenuMuseItem(**values,**order_values,price_status=price_status,notes_original=notes,
+                        notes_translation=localized_notes,source_locale=source_locale,dietary=tuple(diet),sources=refs)
 
 
 def validate_muse_menu(request: MenuMuseRequest, payload: dict) -> MenuMuseResult:
@@ -453,6 +486,36 @@ class MenuMuseCache:
         # avoid using source URLs, path traversal or restaurant names as paths.
         save(path,entry)
 
+    def _image_descriptor_path(self, restaurant_id, scope):
+        identity=sha256(_json(scope).encode()).hexdigest()
+        restaurant_key=sha256(restaurant_id.encode()).hexdigest()
+        return self.directory/restaurant_key/("image-"+identity+".json"),identity
+
+    def get_image_descriptor(self,restaurant_id,scope):
+        if not self._on():
+            return None
+        path,identity=self._image_descriptor_path(restaurant_id,scope)
+        # A descriptor must be replaceable when a fresh response supersedes it.
+        if not os.access(path.parent,os.W_OK):
+            return None
+        data=self._read_entry(path)
+        if type(data) is dict and set(data)=={"identity","descriptor"} and data["identity"]==identity:
+            return data["descriptor"]
+        return None
+
+    def put_image_descriptor(self,restaurant_id,scope,descriptor):
+        path,identity=self._image_descriptor_path(restaurant_id,scope)
+        self._write_entry(path,{"identity":identity,"descriptor":descriptor})
+
+    def delete_image_descriptor(self,restaurant_id,scope):
+        if self._on():
+            path,_=self._image_descriptor_path(restaurant_id,scope)
+            try:
+                self._check_path(path).unlink(missing_ok=True)
+            except (OSError,ValueError):
+                # An unsafe/unavailable cache cannot block a fresh source read.
+                pass
+
     def _page_request(self, request, asset_id, page):
         asset=next((a for a in request.assets if a.asset_id==asset_id),None)
         if asset is None:
@@ -509,8 +572,7 @@ class MenuMuseCache:
         encoded=self._rewrite_page(payload,internal,"content-page",1)
         # Recognition is independent of display-language choice. Returned
         # translations must be produced/read via the dedicated text cache.
-        encoded["items"]=[{**i,"name_translation":None,"description_translation":None}
-                          for i in encoded["items"]]
+        encoded["items"]=[recognition_item(i) for i in encoded["items"]]
         result=validate_muse_menu(internal,encoded)
         self._write_entry(path,result.to_dict())
         return self.get_page(request,asset_id,page) if self._on() else self._rewrite_page(result.to_dict(),request,asset_id,page)
@@ -533,12 +595,12 @@ class MenuMuseCache:
         except (ValueError,TypeError,RecursionError):
             return None
 
-    def _translation_path(self,request,original_fields,source_locale,target_locale,translation_version):
+    def _translation_path(self,request,original_fields,source_locale,target_locale,translation_version,*,context=None):
         if type(original_fields) is not dict or not 1<=len(original_fields)<=30:
             raise ValueError("invalid original textual fields")
         # Whitelisted textual fields only: prices, currency and OCR metadata
         # cannot accidentally invalidate otherwise identical translation.
-        allowed={"name_original","category_original","variant_original","notes_original","description_original"}
+        allowed=set(TRANSLATABLE_FIELDS)
         if not set(original_fields)<=allowed:
             raise ValueError("translation key accepts original textual fields only")
         normalized={}
@@ -552,19 +614,25 @@ class MenuMuseCache:
                 raise ValueError("invalid translation locale")
         _text(translation_version,"translation version",200)
         identity={"schema_version":SCHEMA_VERSION,"restaurant_id":request.restaurant_id,
-                  "source_locale":source_locale,"target_locale":target_locale,
+                  "source_provider":request.source_provider,
+                  "source_locale":canonical_locale(source_locale),"target_locale":canonical_locale(target_locale),
                   "translation_version":translation_version,"original_fields":normalized}
+        if context is not None:
+            if type(context) is not dict or not set(context) <= {"provider","section","channel","menu","name","description","option_group","option"}:
+                raise ValueError("invalid translation context")
+            identity["context"] = {key: unicodedata.normalize("NFC", _text(value,key))
+                                   for key,value in context.items() if value is not None}
         key=sha256(_json(identity).encode()).hexdigest()
         return self.directory/request.restaurant_key/("translation-"+key+".json"),identity
 
-    def put_translation(self,request,original_fields,source_locale,target_locale,translation_version,translated_fields):
-        path,identity=self._translation_path(request,original_fields,source_locale,target_locale,translation_version)
+    def put_translation(self,request,original_fields,source_locale,target_locale,translation_version,translated_fields,*,context=None):
+        path,identity=self._translation_path(request,original_fields,source_locale,target_locale,translation_version,context=context)
         _validate_translation_fields(identity["original_fields"],translated_fields)
         self._write_entry(path,{"identity":identity,"translated_fields":translated_fields})
         return translated_fields
 
-    def get_translation(self,request,original_fields,source_locale,target_locale,translation_version):
-        path,identity=self._translation_path(request,original_fields,source_locale,target_locale,translation_version)
+    def get_translation(self,request,original_fields,source_locale,target_locale,translation_version,*,context=None):
+        path,identity=self._translation_path(request,original_fields,source_locale,target_locale,translation_version,context=context)
         data=self._read_entry(path)
         try:
             if data is None or _json(data["identity"])!=_json(identity):

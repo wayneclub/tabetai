@@ -514,6 +514,9 @@ class TheForkCatalog(day_times.KnownLimits, ReviewList):
             self._photos_cache[(rid, client.accept_language(locale))] = list(info["hero_photo_urls"])
         return info
 
+    def menu_detail(self, url: str, locale: str = "en") -> dict:
+        return self.detail(url, locale, reviews=False)
+
     def enrich(self, row: dict, locale: str = "en", *, include_gallery: bool = True, menu_mode: str = "always",
                meal: str | None = None) -> dict[str, Any]:
         """The restaurant's page. One request brings its menu and photos, so the options leave nothing out."""

@@ -8,6 +8,7 @@ aliases Tabetai sends.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import urllib.request
@@ -17,6 +18,8 @@ from urllib.parse import quote, urlencode, urlsplit
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
+from tabetai.providers.transport import web
+from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.reading import LIST_S, reader, reject_html, send
 from tabetai.providers.transport.cooldown import refusal
 
@@ -136,6 +139,10 @@ def price_level(budget_max: int | None) -> str | None:
 
 
 _default_open = reader("ifoodie", _MAX_BODY, keep={"/api/": LIST_S})
+# These two paged lists need source-level validation, not a body-size rule.
+_menu_open = reader("ifoodie", _MAX_BODY)
+_MENU_PAGES = DiskCache("ifoodie-menu-pages")
+_MENU_TERMINAL_S = 300
 
 
 def api_get(
@@ -159,7 +166,8 @@ def api_get(
         },
         method="GET",
     )
-    raw = send(request, timeout, opener or _default_open, "iFoodie", _MAX_BODY)
+    fetch = opener or (_menu_open if path.endswith(("/dish/", "/menu/")) else _default_open)
+    raw = send(request, timeout, fetch, "iFoodie", _MAX_BODY)
     reject_html(raw, url, "iFoodie", provider="ifoodie", record_refusal=opener is None)
     parsed = json.loads(raw.decode("utf-8"))
     if not isinstance(parsed, dict) or not parsed.get("success"):
@@ -238,6 +246,55 @@ class _PagedRows(list):
     partial = False
 
 
+def _confirmed_menu_page(path: str, payload: dict, size: int, seen: set[str]) -> bool:
+    """The observed successful dish/menu list envelope, with complete, unique rows."""
+    if (set(payload) != {"success", "response", "info"} or payload["success"] is not True
+            or payload["info"] != {} or not isinstance(payload["response"], list)):
+        return False
+    batch = payload["response"]
+    ids = [row["id"] for row in batch if isinstance(row, dict)
+           and isinstance(row.get("id"), str) and row["id"].strip()]
+    if not (len(batch) <= size and len(ids) == len(batch) == len(set(ids)) and not seen.intersection(ids)):
+        return False
+    if path.endswith("/dish/"):
+        return all(isinstance(row.get("name"), str) and row["name"].replace("🌟", "").strip() for row in batch)
+    if path.endswith("/menu/"):
+        for row in batch:
+            url = row.get("url") or row.get("src")
+            try:
+                if not isinstance(url, str) or not url.startswith(("https://", "http://")) or not urlsplit(url).hostname:
+                    return False
+            except ValueError:
+                return False
+        return True
+    return False
+
+
+def _menu_page(path: str, params: dict, *, prefix: str | None, seen: set[str], opener: Callable | None) -> dict:
+    """Keep validated pages and only a confirmed terminal page for five minutes.
+
+    The digest of all preceding pages is the observed source revision; a different
+    prefix cannot reuse a previous tail. Replace rather than retain old revisions.
+    An injected transport or unconfirmed prefix does not use the persistent cache.
+    """
+    if opener is not None or prefix is None:
+        return api_get(path, params, opener=opener)
+    key = json.dumps(["ifoodie-menu-page-v1", API_BASE, path, params], sort_keys=True)
+    with web.one_reader(key):
+        found = _MENU_PAGES.read_json(key)
+        if isinstance(found, dict) and found.get("prefix") == prefix:
+            payload = found.get("payload")
+            if isinstance(payload, dict) and _confirmed_menu_page(path, payload, params["limit"], seen):
+                if payload["response"] or params["offset"] > 0:
+                    return payload
+        payload = api_get(path, params)
+        if _confirmed_menu_page(path, payload, params["limit"], seen):
+            batch = payload["response"]
+            if batch or params["offset"] > 0:
+                _MENU_PAGES.write_json(key, {"prefix": prefix, "payload": payload}, LIST_S if batch else _MENU_TERMINAL_S)
+        return payload
+
+
 def _paged_rows(
     path: str,
     params: dict[str, Any] | None = None,
@@ -251,9 +308,11 @@ def _paged_rows(
     seen: set[str] = set()
     offset = 0
     size = max(1, int(page_size))
+    prefix: str | None = "start"
     for _ in range(max(1, int(max_pages))):
         try:
-            payload = api_get(path, {**(params or {}), "limit": size, "offset": offset}, opener=opener)
+            payload = _menu_page(path, {**(params or {}), "limit": size, "offset": offset},
+                                 prefix=prefix, seen=seen, opener=opener)
         except (OSError, RuntimeError, ValueError) as error:
             if not rows or refusal(error)[0]:
                 raise
@@ -263,6 +322,10 @@ def _paged_rows(
         if not isinstance(batch, list):
             rows.partial = True
             return rows
+        if prefix is not None and _confirmed_menu_page(path, payload, size, seen):
+            prefix = hashlib.sha256((prefix + json.dumps(payload, sort_keys=True)).encode()).hexdigest()
+        else:
+            prefix = None
         added = 0
         for row in batch:
             if not isinstance(row, dict):
@@ -276,6 +339,7 @@ def _paged_rows(
             rows.append(row)
             added += 1
         if not batch:
+            rows.partial = rows.partial or prefix is None
             return rows
         if added == 0:
             rows.partial = True

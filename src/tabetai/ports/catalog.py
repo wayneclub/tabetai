@@ -146,6 +146,12 @@ class Catalog(Directory, Protocol):
     def gallery(self, venue: dict, locale: str, *, categories=(1, 3, 4)) -> dict: ...
 
 
+class MenuDetail(Protocol):
+    """Optional selected-menu detail without unrelated review reads."""
+
+    def menu_detail(self, url: str, locale: str) -> dict: ...
+
+
 class VenueCatalog(Catalog, Protocol):
     """Optional availability capability for a provider-specific venue URL."""
 
