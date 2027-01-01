@@ -113,8 +113,8 @@ jobs:
           python3 tools/food_knowledge.py check
           # Only the intended VERSION/CHANGELOG edits may differ from the
           # tested commit; never package an accidental source edit or file.
-          git diff --exit-code -- src integrations requirements.txt INSTALL.md
-          git diff --cached --exit-code -- src integrations requirements.txt INSTALL.md
+          git diff --quiet -- src integrations requirements.txt INSTALL.md || exit 1
+          git diff --cached --quiet -- src integrations requirements.txt INSTALL.md || exit 1
           [ -z "$(git ls-files --others --exclude-standard -- src integrations requirements.txt INSTALL.md)" ] || exit 1
           echo "The install bundle could not be built." > "$RUNNER_TEMP/reason.md"
           python3 tools/build_skill_bundle.py --host muse "$RUNNER_TEMP/tabetai-muse"

@@ -38,13 +38,13 @@ def names(source: Path) -> set[str]:
                               check=True, capture_output=True, text=True).stdout.split())
 
 
-def changed(results: dict[str, list[str]]) -> list[str]:
+def failures(results: dict[str, list[str]]) -> list[str]:
     return [name for name, (state, _) in results.items() if state in {"changed", "timeout"}]
 
 
 def worse(last: Path, *, ask=ask, names=names) -> dict[str, str]:
     """The platforms that fail only with the new code, and why."""
-    failing = changed(ask(ROOT, []))
+    failing = failures(ask(ROOT, []))
     if not failing:
         return {}
     # A platform that the last release does not have must work before it is released.
@@ -54,7 +54,7 @@ def worse(last: Path, *, ask=ask, names=names) -> dict[str, str]:
     if not suspects:
         return {}
     again = ask(ROOT, suspects)
-    return {name: again[name][1] for name in changed(again)}
+    return {name: again[name][1] for name in failures(again)}
 
 
 def main(arguments: list[str]) -> int:
