@@ -12,22 +12,69 @@ update check compares it against the latest GitHub Release.
 <!-- Add one line for each user-visible change, under Added, Changed or Fixed.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
+Summary (zh-TW): 菜單保留不同來源項目、起價與價格範圍及點餐方式，避免誤合併；地區料理指南更精準，卡片譯文依文字用途分開驗證，未能套用的內容維持待處理。更新包只包含已納入版本控制的正常檔案，發行復原不再混入未發布程式；共用趨勢與分店索引更嚴格核對，重複檢查與本機翻譯、知識讀取也減少不必要工作。 更新通知失敗時會安靜重試，「之後再說」只記錄實際顯示的版本。 進一步區分未能讀取的菜單頁面、印刷價格界限與實際原文字段，選項語言及分批譯文更準確；依明確食材和麩質限制排除不合適的料理，不推斷安全。健康檢查不再接受損壞報告，過期更新不能覆蓋新資料；已有完整菜單或快取時減少多餘讀取。 推薦卡不再顯示座位日曆、時間格與訂位列，訂位資訊留到選店後再看。
+Summary (zh-CN): 菜单保留不同来源项目、起价与价格范围及点餐方式，避免误合并；地区菜品指南更精准，卡片译文按文字用途分开验证，未能应用的内容维持待处理。更新包只包含已纳入版本控制的正常文件，发行恢复不再混入未发布程序；共享趋势与门店索引更严格核实，重复检查及本机翻译、知识读取也减少不必要的工作。 更新通知失败时会安静重试，「之后再说」只记录实际显示的版本。 进一步区分未能读取的菜单页面、印刷价格界限与实际原文字段，选项语言及分批译文更准确；按明确食材和麸质限制排除不合适的菜品，不推断安全。健康检查不再接受损坏报告，过期更新不能覆盖新数据；已有完整菜单或缓存时减少多余读取。 推荐卡不再显示座位日历、时间格与订位行，订位信息留到选店后再看。
+Summary (en): Menus preserve distinct source rows, starting prices, ranges and service channels; regional food guidance is more precise, and card translations are scoped by text role with unapplied text still pending. Release recovery packages only its prepared commit and tracked regular files. Shared trend and directory observations are validated more strictly, and redundant local translation, catalogue and completed coverage work is reduced. Update notices retry failed reads silently and Later applies only to the version shown. Further distinguish unread visual and PDF menu portions from complete coverage, retain printed price bounds and option-specific language, and safely continue partial translations. Exclude foods on exact positive ingredient or gluten evidence without claiming safety. Invalid health reports and superseded refreshes fail closed; selected native menus and exact full-cache hits skip redundant reads. Recommendation cards no longer show the seat calendar, time chips or booking rows; booking details wait until after you pick.
+Summary (ja): メニューの異なる項目・最低価格・価格帯・提供方法を保ち、地域の料理案内を正確にします。カードの翻訳は項目の用途ごとに検証し、反映できないものは未処理のままです。リリース復旧時に未公開の変更を混入させず、追跡された通常ファイルのみを梱包します。共有トレンドと店舗索引の検証を強化し、重複した翻訳・知識の読み込みや完了済みの確認を減らします。 更新の確認に失敗しても静かに再試行し、「あとで」は表示されたバージョンだけに適用します。 未読のメニュー画像やPDFを完全な一覧とせず、印刷された価格の上下限と選択肢の原文を保持し、翻訳を安全に再開します。明示された食材とグルテン条件により候補を除外し、安全性は推測しません。不正な稼働報告や古い更新を拒否し、不要な読み取りを減らします。 おすすめカードに座席カレンダー、時間チップ、予約行を表示しなくなりました。予約情報はお店を選んだ後に確認できます。
+Summary (ko): 메뉴에서 다른 항목·시작 가격·가격 범위·주문 방식을 보존하고 지역 음식 안내를 더 정확히 해요. 카드 번역은 문구의 역할별로 확인하며 적용하지 못한 번역은 대기 상태로 남겨요. 릴리스 복구 시 준비된 커밋과 추적된 일반 파일만 묶고, 공유 트렌드 및 지점 색인을 더 엄격히 검증하며 불필요한 번역·지식 읽기와 완료된 검사를 줄여요. 업데이트 확인 실패 시 조용히 다시 시도하고, 나중에 선택은 실제로 표시된 버전에만 적용돼요. 읽지 못한 메뉴 이미지·PDF를 완료된 목록으로 표시하지 않고, 인쇄된 가격 범위와 옵션 원문을 보존하며 나누어 번역한 내용을 이어서 처리해요. 명시된 식재료와 글루텐 제한에 맞지 않는 음식은 제외하지만 안전성을 추정하지 않아요. 잘못된 상태 보고서와 오래된 갱신을 거부하고 불필요한 읽기를 줄여요. 추천 카드에 좌석 달력, 시간 칩, 예약 행이 더 이상 표시되지 않아요. 예약 정보는 가게를 고른 뒤에 확인할 수 있어요.
+Summary (es): Los menús conservan filas, precios desde, intervalos y canales distintos; las guías regionales son más precisas y las traducciones de tarjetas se validan por función, dejando pendiente lo no aplicado. La recuperación de versiones empaqueta solo el commit preparado y archivos normales bajo control de versiones. Se validan mejor las tendencias y sucursales compartidas y se reducen comprobaciones y lecturas locales redundantes. Los avisos de actualización reintentan silenciosamente las lecturas fallidas y «Más tarde» solo se aplica a la versión mostrada. Se distinguen las partes visuales o PDF sin leer, se conservan los límites impresos de precios y el idioma de cada opción, y se reanudan de forma segura las traducciones parciales. Se excluyen alimentos por ingredientes identificados o gluten sin inferir seguridad. Se rechazan informes de salud inválidos y actualizaciones obsoletas, y se reducen lecturas redundantes. Las tarjetas de recomendación ya no muestran el calendario de asientos, los horarios ni las filas de reserva; los detalles de reserva aparecen después de elegir.
+Fixed (zh-TW): 未讀取的菜單不當成完整、保留價格界限及選項原文; 分批譯文可安全續傳; 依明確食材及麩質限制排除不合適項目; 保留實際菜單項目、起價、範圍及點餐方式; 卡片譯文不會套到不同用途的文字; 精準核對日本地方料理及同名地區，未核實資料不會當成安全或價格證明; 更新通知只記錄已顯示的版本，失敗時不誤記; 推薦卡移除座位日曆、時間格、訂位與服務費列
+Fixed (zh-CN): 未读取的菜单不当成完整、保留价格界限及选项原文; 分批译文可安全续传; 按明确食材及麸质限制排除不合适项目; 保留实际菜单项目、起价、范围及点餐方式; 卡片译文不会应用到不同用途的文字; 精准核实日本地方菜品及同名地区，未核实资料不会当作安全或价格证明; 更新通知只记录已显示的版本，失败时不误记; 推荐卡移除座位日历、时间格、订位与服务费行
+Fixed (en): Keep unread menu portions partial, preserve printed price bounds and option evidence; Safely continue and retry scoped translations; Exclude explicitly identified ingredients and gluten cautions without inferring safety; Preserve source-specific menu rows, starting prices, ranges and ordering channels; Keep translations scoped to their card text role, leaving unapplied text pending; Improve validated Japanese regional context and exact locality routing without guessing; Bind update reminders to the shown release and retry failed reads silently; Recommendation cards drop the seat calendar, time chips, and booking and service-charge rows
+Fixed (ja): 未読メニューを完全とせず、価格の上下限と選択肢の原文を保持します; 翻訳を安全に再開します; 明示された食材・グルテン条件で候補を除外します; メニューの項目・最低価格・価格帯・注文方法を正確に保ちます; カードの翻訳を用途の異なる文字に適用しません; 日本の地域料理と同名地名を正確に区別します; 表示されたバージョンだけに更新通知の回答を記録します; おすすめカードから座席カレンダー、時間チップ、予約とサービス料の行を削除しました
+Fixed (ko): 읽지 못한 메뉴는 부분 상태로 유지하고 가격 범위와 옵션 원문을 보존해요; 번역을 안전하게 이어서 처리해요; 명시된 식재료와 글루텐 제한으로 후보를 제외해요; 메뉴의 실제 항목·시작 가격·범위·주문 방식을 보존해요; 카드 번역을 다른 역할의 문구에 적용하지 않아요; 일본 지역 음식과 같은 이름의 장소를 정확히 구분해요; 표시된 버전에만 업데이트 알림 응답을 기록해요; 추천 카드에서 좌석 달력, 시간 칩, 예약 및 서비스 요금 행을 제거했어요
+Fixed (es): Mantiene parciales los menús incompletos y conserva precios y textos de opciones; Permite reanudar traducciones por función; Excluye por ingredientes explícitos o gluten sin inferir seguridad; Conserva filas, precios desde, rangos y canales de menú; Mantiene las traducciones de tarjetas separadas por función; Distingue el contexto regional japonés y los nombres de lugares ambiguos; Registra la respuesta de actualización solo para la versión mostrada; Las tarjetas de recomendación ya no incluyen el calendario de asientos, los horarios ni las filas de reserva y cargo por servicio
+New (zh-TW): 日本地方料理指南依明確地區補上原有料理資料（僅供參考）
+New (zh-CN): 日本地方菜品指南按明确地区补充原有菜品资料（仅供参考）
+New (en): Original Japanese regional context for exact localities, as unreviewed reference only
+New (ja): 地域が特定できる場合に既存の未確認料理資料を参考表示
+New (ko): 정확한 일본 지역에 기존 미검토 음식 자료를 참고용으로 표시해요
+New (es): Contexto regional japonés original para localidades exactas, solo como referencia no revisada
+Importance: important
 
+### Fixed
+
+- Preserve distinct published menu rows and source notes, explicit Japanese starting-price qualifiers and booking variants, Yelp aggregate price bounds and unpriced options, and Kakao image channel/branch attribution. Never merge independent menu evidence simply because names match.
+- Keep card translations scoped to text role and validated pending identity. A translation for one meaning must not affect another role or source; unapplied or unchanged text stays pending. Reuse only the private, versioned and expiring local overlay, not an unscoped previous translation.
+- Preserve original, unreviewed Japanese regional context only for validated localities or unique topics, and distinguish exact qualified localities and ambiguous same-name destinations, without changing bundled food data or claiming dietary safety or venue availability.
+- Strictly project the allowed fields of published trend feeds, reject malformed daily reports, and select verified directory rows before limiting them so stale rows do not mask verified coverage. Shared titles remain withheld without source rights. These Worker-side corrections require their own rollout.
+- Recover an unpublished release from its exact prepared source commit and notes, never a later unrelated main change. Compare repeated new-only platform timeouts against the previous release rather than silently ignoring them. Stage only Git-tracked regular install files; ignored user files and linked paths cannot enter a package.
+
+- Handle update-hook read failures without waking or consuming the daily check;
+  bind Later to the newest observed, shown release, honor notices-off, and
+  keep notice-state writes atomic. Duplicate taps and ignored re-asks no
+  longer consume additional declines.
+
+- Keep unavailable visual/PDF pages partial, use physical page counts and actual delivered tile references, and preserve printed starting/up-to amounts as bounds, not exact prices. Native PDF strings remain review hints. Retain nested source locale and original price qualifiers.
+- Make manual scoped translations cumulative across partial replies and exact retries idempotent; reject stale responses before changing retention, and never persist no-store text.
+- Exclude foods using exact explicit positive ingredient evidence and multilingual gluten cautions, without treating absent evidence or a typical recipe as proof of safety.
+- Reject invalid completed health reports, strictly project allowed aggregate scan fields and exact public scopes, and fence expired leases and superseded directory refreshes before publication. No source-derived shared titles are enabled.
+
+- Recommendation cards no longer render the seat calendar, time chips, or the
+  booking and service-charge information rows. Those belong to the booking
+  flow after a pick, where the platform card still shows them. The one warning
+  that stays is that a place cannot be booked online at all.
+
+### Changed
+
+- Skip reservation-plan requests when Ikyu already supplies a native selected menu; avoid redundant page-cache reads after a verified full menu hit. Keep incomplete and fallback paths intact.
+- Reuse validated translation slots and avoid unnecessary future-batch local cache reads while preserving the exact pending text, source provenance, unresolved states and model request boundaries. Concurrent first catalogue access shares one verified database construction without sharing SQL connections.
+- Skip a duplicate daily coverage scan only when the current UTC day's aggregate records the exact catalogue semantic digest and complete expected platform/area coverage with no partial or failed observations; unknown or older reports are measured normally.
 
 ## [2.0.1] - 2027-01-01
 
-Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。 推薦卡不再顯示座位日曆、時間格與訂位列，訂位資訊留到選店後再看。
-Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。 推荐卡不再显示座位日历、时间格与订位行，订位信息留到选店后再看。
-Summary (en): Fix the food-asset transaction tests failing under a group-writable umask. Recommendation cards no longer show the seat calendar, time chips or booking rows; booking details wait until after you pick.
-Summary (ja): グループ書き込み可能な umask 環境で料理アセット取引テストが失敗する問題を修正しました。 おすすめカードに座席カレンダー、時間チップ、予約行を表示しなくなりました。予約情報はお店を選んだ後に確認できます。
-Summary (ko): 그룹 쓰기가 가능한 umask 환경에서 음식 자산 거래 테스트가 실패하던 문제를 고쳤어요. 추천 카드에 좌석 달력, 시간 칩, 예약 행이 더 이상 표시되지 않아요. 예약 정보는 가게를 고른 뒤에 확인할 수 있어요.
-Summary (es): Se corrigieron las pruebas de transacciones de activos gastronómicos que fallaban con una umask de escritura de grupo. Las tarjetas de recomendación ya no muestran el calendario de asientos, los horarios ni las filas de reserva; los detalles de reserva aparecen después de elegir.
-Fixed (zh-TW): 測試 fixture 父目錄改為私有權限，不再受 umask 影響；推薦卡移除座位日曆、時間格、訂位與服務費列
-Fixed (zh-CN): 测试 fixture 父目录改为私有权限，不再受 umask 影响；推荐卡移除座位日历、时间格、订位与服务费行
-Fixed (en): Test fixture parents are now private regardless of umask; Recommendation cards drop the seat calendar, time chips, and booking and service-charge rows
-Fixed (ja): テスト用フィクスチャの親ディレクトリを umask によらず非公開にしました; おすすめカードから座席カレンダー、時間チップ、予約とサービス料の行を削除しました
-Fixed (ko): 테스트 픽스처 상위 폴더가 umask와 관계없이 비공개가 됐어요; 추천 카드에서 좌석 달력, 시간 칩, 예약 및 서비스 요금 행을 제거했어요
-Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin importar la umask; Las tarjetas de recomendación ya no incluyen el calendario de asientos, los horarios ni las filas de reserva y cargo por servicio
+Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。
+Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。
+Summary (en): Fix the food-asset transaction tests failing under a group-writable umask.
+Summary (ja): グループ書き込み可能な umask 環境で料理アセット取引テストが失敗する問題を修正しました。
+Summary (ko): 그룹 쓰기가 가능한 umask 환경에서 음식 자산 거래 테스트가 실패하던 문제를 고쳤어요.
+Summary (es): Se corrigieron las pruebas de transacciones de activos gastronómicos que fallaban con una umask de escritura de grupo.
+Fixed (zh-TW): 測試 fixture 父目錄改為私有權限，不再受 umask 影響
+Fixed (zh-CN): 测试 fixture 父目录改为私有权限，不再受 umask 影响
+Fixed (en): Test fixture parents are now private regardless of umask
+Fixed (ja): テスト用フィクスチャの親ディレクトリを umask によらず非公開にしました
+Fixed (ko): 테스트 픽스처 상위 폴더가 umask와 관계없이 비공개가 됐어요
+Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin importar la umask
 
 ### Fixed
 
@@ -35,10 +82,6 @@ Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin import
   permissions, so they pass under a group-writable umask (e.g. 0007) instead
   of tripping the writer's unsafe-parent check. The writer's safety check is
   unchanged and is now covered by an explicit refusal test.
-- Recommendation cards no longer render the seat calendar, time chips, or the
-  booking and service-charge information rows. Those belong to the booking
-  flow after a pick, where the platform card still shows them. The one warning
-  that stays is that a place cannot be booked online at all.
 
 ## [2.0.0] - 2027-01-01
 
