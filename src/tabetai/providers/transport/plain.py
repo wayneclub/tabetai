@@ -96,10 +96,11 @@ def _menu_asset_metadata(answer, request, redirects, status, data=None):
             for x in value.split(",")} - {""}
     directives = {x.strip().lower() for value in _header_values(headers, "Cache-Control")
                   for x in value.split(",")}
+    no_store = any(value.partition("=")[0].strip() == "no-store" for value in directives)
     tags, modified = _header_values(headers, "ETag"), _header_values(headers, "Last-Modified")
     encodings = _header_values(headers, "Content-Encoding")
     lengths = _header_values(headers, "Content-Length")
-    if ("no-store" in directives or not vary <= {"accept", "user-agent", "accept-encoding", "accept-language"}
+    if (no_store or not vary <= {"accept", "user-agent", "accept-encoding", "accept-language"}
             or len(tags) > 1 or len(modified) > 1
             or any(value.strip().lower() != "identity" for value in encodings)):
         exact = False
@@ -108,7 +109,7 @@ def _menu_asset_metadata(answer, request, redirects, status, data=None):
             raise InvalidMenuBody("menu source returned a partial representation")
         if lengths and (len(lengths) != 1 or not lengths[0].isdigit() or int(lengths[0]) != len(data)):
             raise InvalidMenuBody("menu source body length mismatch")
-    return {"status": status, "data": data, "exact_url": exact,
+    return {"status": status, "data": data, "exact_url": exact, "no_store": no_store,
             "etag": tags[0] if len(tags) == 1 else None,
             "last_modified": modified[0] if len(modified) == 1 else None}
 

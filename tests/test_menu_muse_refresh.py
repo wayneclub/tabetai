@@ -18,7 +18,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from tabetai.application.menu_muse_cache import MenuAsset, MenuMuseCache
 from tabetai.application.menu_muse_refresh import MenuImageRefresh
-from tabetai.application.menu_muse_workflow import prepare, finish
+from tabetai.application.menu_muse_workflow import prepare, continuation, finish, finish_translations
 from tabetai.ports.menu_asset import InvalidMenuBody, validators
 from tabetai.providers.transport import host_turn, plain, web
 
@@ -39,8 +39,8 @@ def reading(task, items):
                 "sources":[{"asset_id":asset,"page":1}]} for asset,price in items]}
 
 
-def reply(status, data=None, *, etag=None, last_modified=None, exact_url=True):
-    return {"status":status,"data":data,"etag":etag,"last_modified":last_modified,"exact_url":exact_url}
+def reply(status, data=None, *, etag=None, last_modified=None, exact_url=True, no_store=False):
+    return {"status":status,"data":data,"etag":etag,"last_modified":last_modified,"exact_url":exact_url,"no_store":no_store}
 
 
 class ConditionalWorkflowTest(TestCase):
@@ -216,6 +216,125 @@ class ConditionalWorkflowTest(TestCase):
         self.prepare()
         self.assertEqual(self.calls[0],(self.one,{}))
 
+    def no_store_response(self,url,row,conditional):
+        self.calls.append((url,dict(conditional)))
+        answer=Mock(headers=Message())
+        answer.geturl.return_value=url
+        answer.headers["Cache-Control"]="private, No-Store"
+        answer.headers["ETag"]=self.tags[url]
+        return plain._menu_asset_metadata(answer,Request(url),plain._MenuRedirects(),200,self.data[url])
+
+    def derivative_snapshot(self):
+        return {path.name:path.read_bytes() for path in self.cache.directory.rglob("*.json")
+                if not path.name.startswith("image-")}
+
+    def test_explicit_no_store_never_reuses_or_writes_derivatives_across_save_commands(self):
+        self.write([self.one])
+        task=self.prepare(self.no_store_response)
+        self.assertEqual(task["status"],"review_required")
+        self.assertEqual(task["cache_policy"],"source_no_store")
+        self.assertEqual(task["known_pages"],[])
+        self.assertEqual(list(self.cache.directory.rglob("*.json")),[])
+        payload=reading(task,[("s1","100")])
+        payload["items"][0].update(name_original="架空料理",source_locale="ja")
+        # A new invocation has an enabled cache: the run must enforce its
+        # explicit source policy independently of the caller/environment.
+        separate=MenuMuseCache(self.cache.directory,enabled=True)
+        pending=finish(task["run"],payload,cache=separate)
+        self.assertEqual(pending["status"],"translation_required")
+        self.assertEqual(pending["cache_policy"],"source_no_store")
+        self.assertEqual(list(separate.directory.rglob("*.json")),[])
+        final=finish_translations(task["run"],{key:"Fixture label" for key in pending["translation_pending"]},
+                                  cache=MenuMuseCache(self.cache.directory,enabled=True))
+        self.assertEqual(final["status"],"validated")
+        self.assertEqual(final["cache_policy"],"source_no_store")
+        self.assertEqual(final["result"]["items"][0]["name_translation"],"Fixture label")
+        self.assertTrue(final["menu_inventory_complete"])
+        self.assertTrue((Path(final["run"])/"result.json").is_file())
+        self.assertEqual(list(separate.directory.rglob("*.json")),[])
+        again=self.prepare(self.no_store_response)
+        self.assertEqual(again["status"],"review_required")
+        self.assertEqual(again["known_pages"],[])
+        self.assertTrue(all(not conditional for _,conditional in self.calls))
+
+    def test_no_store_policy_survives_visual_continuation(self):
+        urls=[f"https://example.com/fixture-{n}.png" for n in range(8)]
+        for n,url in enumerate(urls):
+            self.data[url]=image((n*21,n*13,n*17))
+            self.tags[url]=f'"fixture-{n}"'
+        self.write(urls)
+        first=self.prepare(self.no_store_response)
+        self.assertEqual(first["status"],"review_required")
+        self.assertTrue(first["continuation"])
+        task=first
+        while task["continuation"]:
+            task=continuation(task["run"],task["continuation"],cache=MenuMuseCache(self.cache.directory,enabled=True))
+            self.assertEqual(task["cache_policy"],"source_no_store")
+        done=finish(first["run"],reading(first,[(f"s{n+1}",str(100+n)) for n in range(8)]),cache=self.cache)
+        self.assertEqual(done["status"],"validated")
+        self.assertEqual(done["cache_policy"],"source_no_store")
+        self.assertEqual(len(done["result"]["items"]),8)
+        self.assertEqual(len(self.calls),8)
+        self.assertEqual(list(self.cache.directory.rglob("*.json")),[])
+
+    def test_no_store_304_does_not_restore_prior_same_scope_derivatives(self):
+        self.seed()
+        before=self.derivative_snapshot()
+        def response(url,row,conditional):
+            if url==self.two and conditional:
+                self.calls.append((url,dict(conditional)))
+                answer=Mock(headers=Message())
+                answer.geturl.return_value=url
+                answer.headers["Cache-Control"]="no-store"
+                answer.headers["ETag"]=self.tags[url]
+                return plain._menu_asset_metadata(answer,Request(url),plain._MenuRedirects(),304)
+            # Even if the unconditional response omits the flag, retain the
+            # restrictive policy observed on this source during this run.
+            return self.response(url,row,conditional)
+        task=self.prepare(response)
+        self.assertEqual(task["status"],"review_required")
+        self.assertEqual(task["cache_policy"],"source_no_store")
+        self.assertEqual(task["known_pages"],[])
+        self.assertEqual(self.calls,[(self.one,{"etag":self.tags[self.one]}),(self.two,{"etag":self.tags[self.two]}),
+                                     (self.two,{}),(self.one,{})])
+        done=finish(task["run"],reading(task,[("s1","101"),("s2","151")]),cache=self.cache)
+        self.assertEqual(done["status"],"validated")
+        self.assertEqual(done["cache_policy"],"source_no_store")
+        self.assertEqual([row["amount_display"] for row in done["result"]["items"]],["101","151"])
+        self.assertEqual(self.derivative_snapshot(),before)
+        self.assertEqual(list(self.cache.directory.rglob("image-*.json")),[])
+
+    def test_no_store_independent_source_does_not_invalidate_current_safe_304_observation(self):
+        self.write(menu_asset_sources={
+            self.one:{"provider":"inline","branch_url":"https://inline.app/shop","channel":"dine-in"},
+            self.two:{"provider":"official","branch_url":"https://example.com/other","channel":"delivery"}})
+        self.seed()
+        before=self.derivative_snapshot()
+        def response(url,row,conditional):
+            if url==self.two:
+                return self.no_store_response(url,row,conditional)
+            return self.response(url,row,conditional)
+        task=self.prepare(response)
+        self.assertEqual(task["status"],"review_required")
+        self.assertEqual(task["cache_policy"],"source_no_store")
+        self.assertEqual([page["asset_id"] for page in task["known_pages"]],["s1"])
+        self.assertEqual(len(self.calls),2)
+        done=finish(task["run"],reading(task,[("s2","155")]),cache=self.cache)
+        self.assertEqual([row["amount_display"] for row in done["result"]["items"]],["100","155"])
+        self.assertEqual(self.derivative_snapshot(),before)
+
+    def test_no_store_failed_visual_fallback_keeps_private_run_but_not_translation_cache(self):
+        self.write([self.one],menu_status="partial",menu_items=[{"name":"架空料理","source_locale":"ja"}])
+        self.data[self.one]=b"unsupported no-store body"
+        result=self.prepare(self.no_store_response)
+        self.assertEqual(result["status"],"translation_required")
+        self.assertEqual(result["cache_policy"],"source_no_store")
+        done=finish_translations(result["run"],{key:"Fixture label" for key in result["translation_pending"]},
+                                 cache=MenuMuseCache(self.cache.directory,enabled=True))
+        self.assertEqual(done["status"],"native_partial")
+        self.assertEqual(done["items"][0]["name_translation"],"Fixture label")
+        self.assertEqual(list(self.cache.directory.rglob("*.json")),[])
+
     def test_invalid_fresh_body_invalidates_descriptor_and_yields_partial(self):
         self.seed()
         def partial(url,row,conditional):
@@ -296,11 +415,13 @@ class TransportValidatorTest(TestCase):
         answer.headers["Cache-Control"]="no-store"
         result=plain._menu_asset_metadata(answer,Request(url),plain._MenuRedirects(),200,b"data")
         self.assertFalse(result["exact_url"])
+        self.assertTrue(result["no_store"])
         del answer.headers["Cache-Control"]
         answer.headers["Vary"]="Accept"
         answer.headers["Vary"]="*"
         result=plain._menu_asset_metadata(answer,Request(url),plain._MenuRedirects(),200,b"data")
         self.assertFalse(result["exact_url"])
+        self.assertFalse(result["no_store"])
 
     def test_partial_200_content_range_rejected_even_with_valid_image(self):
         url="https://example.com/a.png"

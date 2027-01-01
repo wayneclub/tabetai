@@ -337,6 +337,15 @@ def _state(run):
     return root,_read(root/"request.json")
 
 
+def _run_cache(cache,state):
+    """A no-store (or old, unmarked) run cannot perform reusable cache I/O."""
+    return cache if state.get("cache_policy")=="local" else MenuMuseCache(cache.directory,enabled=False)
+
+
+def _cache_notice(state):
+    return {"cache_policy":"source_no_store"} if state.get("cache_policy")=="source_no_store" else {}
+
+
 def _task(run,state,batch,*,cache):
     request=_request(state["request"])
     known=state.get("known_pages",[])
@@ -363,7 +372,7 @@ def _task(run,state,batch,*,cache):
             "known_pages":[{"asset_id":x["asset_id"],"page":x["page"],"items":len(x["items"])} for x in known],"source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],
             "task":"Read only uncached source pages. Preserve original name/price/notes; leave localized fields null for the separate compact translation cache. Do not copy known pages; the program merges them. After all batches submit inspected pages, unresolved reasons and original readings only. Continue when requested. Never infer safety.",
             "response_schema":{"schema_version":1,"request":request.to_dict(),"status":"partial | complete","inspected_pages":[{"asset_id":"s1","page":1}],"unresolved":[],"items":[{"name_original":"printed text","name_translation":None,"category_original":None,"price_status":"amount | range | market_price | included | not_shown | uncertain","amount_display":None,"currency_display":None,"price_display":None,"variant_original":None,"notes_original":[],"dietary":[],"sources":[{"asset_id":"s1","page":1}],"description_original":None,"description_translation":None,"price_qualifier_original":None,"availability_original":None,"channel_original":None,"category_order":None,"row_order":None,"source_locale":None}]},
-            "complete":False,"menu_inventory_complete":False,"auto_publish":False}
+            "complete":False,"menu_inventory_complete":False,"auto_publish":False,**_cache_notice(state)}
 
 
 def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache=None,fetch_response=None):
@@ -423,10 +432,11 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
     sources=[]; aggregate=0; raw_files={}; batch=None
     try:
         refresh=MenuImageRefresh(cache,_identity(row),row["provider"],lang,CONTRACT,attribution,fetch_response)
-        for n,url in enumerate(urls,1):
+        def acquire(n,url,*,force=False):
+            nonlocal aggregate
             try:
-                data=refresh.read(url,row,f"s{n}",fetch)
-                if data is None and f"s{n}" in refresh.reused: continue
+                data=refresh.read(url,row,f"s{n}",fetch,force=force)
+                if data is None and f"s{n}" in refresh.reused: return
                 if not isinstance(data,bytes) or not 0<len(data)<=MAX_BYTES or aggregate+len(data)>64*1024*1024:
                     raise ValueError("menu asset bounds")
                 aggregate+=len(data)
@@ -440,12 +450,23 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
                     f.write(data)
                 sources.append({"path":str(raw/name),"source_url":url,"source_id":f"s{n}"})
             except (ValueError,OSError,RuntimeError): warnings.append(f"menu source unavailable: {url}")
+        for n,url in enumerate(urls,1):
+            acquire(n,url)
+        # An earlier conditional response from the same source scope must
+        # not stand in for a representation now marked no-store.
+        if refresh.no_store_scopes:
+            for source_id,entry in list(refresh.reused.items()):
+                if entry.asset.scope_sha256 in refresh.no_store_scopes:
+                    acquire(int(source_id[1:]),entry.asset.source_url,force=True)
+            sources.sort(key=lambda source:int(source["source_id"][1:]))
         if sources or refresh.reused:
             batch=prepare_menu_muse_assets(sources,run/"assets",allow_empty=bool(refresh.reused))
     finally:
         _remove_raw(raw,fd,raw_files,directory_identity)
+    cache_policy="source_no_store" if refresh.no_store_scopes else "local"
+    cache=_run_cache(cache,{"cache_policy":cache_policy})
     if batch is None:
-        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution)
+        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution,cache_policy=cache_policy)
     request_assets=[]; doc_rows=[]
     for group in batch["source_groups"]:
         pages=group.get("page_count")
@@ -475,21 +496,21 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
     doc_rows=[item for item in doc_rows if item["asset_id"] in accepted_ids]
     if not request_assets:
         # No completed review exists; preserve the protected generated run.
-        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution)
+        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution,cache_policy=cache_policy)
     request=MenuMuseRequest(_identity(row),row["provider"],lang,CONTRACT,tuple(request_assets))
-    state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale"))}
+    state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale")),"cache_policy":cache_policy}
     for asset in request.assets:
         if not asset.page_sha256: continue
         revalidated=refresh.known_pages(asset)
         if revalidated:
             state["known_pages"].extend(revalidated)
             continue
-        for page in range(1,asset.page_count+1):
+        for page in range(1,asset.page_count+1) if cache._on() else ():
             if (prior:=cache.get_page(request,asset.asset_id,page)) is not None:
                 state["known_pages"].append({"asset_id":asset.asset_id,"page":page,"items":prior["items"]})
     save(run/"request.json",state)
     if owner:owner.capture_assets()
-    if not warnings and (prior:=cache.get(request)) is not None and prior.complete:
+    if cache._on() and not warnings and (prior:=cache.get(request)) is not None and prior.complete:
         if owner:owner.review(source_complete,no_visual=True)
         return _localized(run,state,prior.to_dict(),cache,status="cache_hit",owner=owner)
     if len(state["known_pages"])==sum(a.page_count for a in request.assets):
@@ -503,7 +524,7 @@ def continuation(run,token,*,cache=None):
     with owned_run(run,"continue") as owner:
         root,state=_state(run)
         batch=continue_menu_muse_assets(root/"assets",parse_menu_json(token))
-        return _next_useful_batch(root,state,batch,cache or MenuMuseCache(),owner=owner)
+        return _next_useful_batch(root,state,batch,_run_cache(cache or MenuMuseCache(),state),owner=owner)
 
 
 def _next_useful_batch(run,state,batch,cache,*,owner=None):
@@ -664,6 +685,8 @@ def _set_slot(item,field,index,value):
 
 
 def _cache_text(cache,request,entry,value=None):
+    if not cache._on():
+        return value
     field,text,source=entry["field"],entry["text"],entry["source_locale"]
     note=field=="notes_original"
     original={field:[text] if note else text}
@@ -778,15 +801,16 @@ def _native_rows(items,locale,warnings):
     return rows
 
 
-def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution):
+def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution,*,cache_policy="local"):
     if items:
         return _native_response(parent,{**row,"menu_status":"partial"},locale,items,links,warnings,cache,
-                                attribution=attribution,final_status="native_partial")
+                                attribution=attribution,final_status="native_partial",cache_policy=cache_policy)
     return {"status":"link_only","restaurant":row["name"],"items":[],"source_links":links,
-            "source_attribution":attribution,"warnings":warnings,"complete":False,"auto_publish":False}
+            "source_attribution":attribution,"warnings":warnings,"complete":False,"auto_publish":False,
+            **_cache_notice({"cache_policy":cache_policy})}
 
 
-def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native"):
+def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native",cache_policy="local"):
     # Native source rows never need image model reading. Their textual fields
     # share the same translation key contract as visually read menu rows.
     root=create_owned_run(parent)
@@ -796,7 +820,7 @@ def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=
         rows=_native_rows(items,locale,warnings)
         state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],
                "source_locale":canonical_locale(row.get("menu_source_locale")),"links":links,"warnings":warnings,
-               "source_attribution":attribution or {},"final_status":final_status,
+               "source_attribution":attribution or {},"final_status":final_status,"cache_policy":cache_policy,
                "complete":row.get("menu_status")=="complete" and not warnings}
         save(root/"request.json",state)
         if owner:owner.review(state["complete"],no_visual=True)
@@ -805,6 +829,7 @@ def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=
 
 def _native_localized(root,state,items,cache,*,typed_source=False,owner=None):
     request=_request(state["request"])
+    cache=_run_cache(cache,state)
     unresolved=state.get("translation_unresolved",[])
     pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source,
                              attribution=state.get("source_attribution"),unresolved=unresolved)
@@ -814,11 +839,12 @@ def _native_localized(root,state,items,cache,*,typed_source=False,owner=None):
     return {"status":"translation_required" if pending else state.get("final_status","native"), "run":str(root),"restaurant":state["restaurant"],
             "items":[] if pending else items,"translation_pending":pending,"translation_unresolved":unresolved,
             "localization_complete":not pending and not unresolved,"target_locale":request.locale,
-            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False}
+            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False,**_cache_notice(state)}
 
 
 def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None):
     request=_request(state["request"])
+    cache=_run_cache(cache,state)
     if native_items is None:
         before=len(state["warnings"])
         native_items=_native_rows(state["native_items"],request.locale,state["warnings"])
@@ -837,7 +863,7 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
     # Keep recognition independent of locale and policy; do not duplicate
     # target text in the recognition cache or merge native rows into it.
     recognized={**result,"items":[recognition_item(item) for item in result["items"]]}
-    if status!="cache_hit" and not current_translations:
+    if cache._on() and status!="cache_hit" and not current_translations:
         cache.put(request,recognized)
     if owner:owner.localization(pending,complete=bool(valid.complete and state.get("inventory_complete")
                                      and not state["warnings"]),unresolved=unresolved)
@@ -846,7 +872,7 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
             "target_locale":request.locale,"restaurant":state["restaurant"],"native_items":[] if pending else native_items,
             "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],
             "complete":valid.complete,"menu_inventory_complete":bool(state.get("inventory_complete") and valid.complete and not state["warnings"]),
-            "coverage_scope":"prepared_sources_only","auto_publish":False}
+            "coverage_scope":"prepared_sources_only","auto_publish":False,**_cache_notice(state)}
 
 
 def _review_fragment(request,payload,known_pages):
@@ -873,7 +899,7 @@ def finish(run,payload,*,cache=None):
 
 
 def _finish_locked(run,payload,*,cache=None,owner=None):
-    root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
+    root,state=_state(run); request=_request(state["request"]); cache=_run_cache(cache or MenuMuseCache(),state)
     reviewed=_review_fragment(request,payload,state["known_pages"])
     source_partial=bool(state["warnings"])
     known={(x["asset_id"],x["page"]) for x in state["known_pages"]}
@@ -904,7 +930,7 @@ def _finish_locked(run,payload,*,cache=None,owner=None):
     result=reviewed
     if source_partial and reviewed.complete:
         result=validate_muse_menu(request,{**reviewed.to_dict(),"status":"partial","unresolved":[*state["warnings"]]})
-    if reviewed.complete:
+    if reviewed.complete and cache._on():
         values=reviewed.to_dict()
         for asset in request.assets:
             if not asset.page_sha256: continue
@@ -944,7 +970,7 @@ def finish_translations(run,payload,*,cache=None):
 
 
 def _finish_translations_locked(run,payload,*,cache=None,owner=None):
-    root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
+    root,state=_state(run); request=_request(state["request"]); cache=_run_cache(cache or MenuMuseCache(),state)
     pending=_read(root/"translation-pending.json")
     result=_read(root/"result.json")
     slots=list(_translation_slots([*result["items"],*result.get("native_items",[])],request,state["source_locale"],state.get("source_attribution",{})))

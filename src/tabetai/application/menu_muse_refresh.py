@@ -30,6 +30,7 @@ class MenuImageRefresh:
         self.fetch_response = fetch_response
         self.reused = {}
         self.pending = {}
+        self.no_store_scopes = set()
 
     def scope_key(self, url):
         return source_scope(url, self.attribution.get(url))
@@ -72,15 +73,21 @@ class MenuImageRefresh:
             raise
         # Any fresh body supersedes the old validator. Write its replacement
         # only after complete preparation, not on a redirect or no-store.
-        if type(response) is dict and response.get("status") == 200:
-            self.cache.delete_image_descriptor(self.restaurant_id, self.scope(url))
+        if type(response) is dict:
+            if response.get("no_store") is True:
+                self.no_store_scopes.add(self.scope_key(url))
+            if response.get("status") == 200 or response.get("no_store") is True:
+                self.cache.delete_image_descriptor(self.restaurant_id, self.scope(url))
         return response
 
-    def read(self, url, row, source_id, fetch):
+    def read(self, url, row, source_id, fetch, *, force=False):
         """Return fresh bytes, or None when the exact cached representation was revalidated."""
         if self.fetch_response is None:
             return fetch(url, row)
-        prior = self.prior(url, source_id)
+        if force:
+            self.reused.pop(source_id,None)
+            self.pending.pop(source_id,None)
+        prior = None if force or self.no_store_scopes else self.prior(url, source_id)
         conditional = prior.conditional if prior else {}
         response = self._ask(url, row, conditional)
         if type(response) is not dict:
@@ -88,7 +95,7 @@ class MenuImageRefresh:
         if response.get("status") == 304:
             # A redirect, mismatched validator, absent/corrupt descriptor or an
             # unsolicited 304 cannot establish the original representation.
-            if (prior and response.get("exact_url") is True and response.get("data") is None
+            if (prior and response.get("no_store") is not True and response.get("exact_url") is True and response.get("data") is None
                     and all(response.get(k) in (None, v) for k, v in conditional.items())):
                 self.reused[source_id] = prior
                 return None
@@ -99,13 +106,13 @@ class MenuImageRefresh:
         if not isinstance(data, bytes):
             raise ValueError("invalid menu asset body")
         conditional = validators(response.get("etag"), response.get("last_modified"))
-        if conditional and response.get("exact_url") is True:
+        if conditional and response.get("exact_url") is True and not self.no_store_scopes:
             self.pending[source_id] = conditional
         return data
 
     def observe(self, group, asset, sources):
         """Persist metadata for complete raster pages, not PDF/native text or visual files."""
-        if not asset.page_sha256 or group.get("limitations") or group.get("unprepared_pages"):
+        if self.no_store_scopes or not asset.page_sha256 or group.get("limitations") or group.get("unprepared_pages"):
             return
         source_types = {s["source_id"]: Path(s["path"]).suffix for s in sources}
         for ref in group["sources"]:
@@ -137,6 +144,8 @@ class MenuImageRefresh:
 
     def known_pages(self, asset):
         """Use the validated snapshot from the 304, not a second cache read."""
+        if asset.scope_sha256 in self.no_store_scopes:
+            return []
         for entry in self.reused.values():
             if (entry.asset.scope_sha256, entry.asset.sha256, entry.asset.page_sha256) != (
                     asset.scope_sha256, asset.sha256, asset.page_sha256):
