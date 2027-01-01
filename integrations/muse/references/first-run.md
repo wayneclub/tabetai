@@ -50,22 +50,17 @@ Open when only the name is called; also shown after installing.
 
 ## Update
 
-- `update` with `remind: true`: after the cards, ask its `notice` as
-  written, options unchanged; never update without the tap or hold up
-  the cards. `small_notice: true`: small line only, say nothing.
-- "Later": run `tabelog.py update later --lang <chat language>` to
-  record it, then drop it. On `ask_disable: true`, ask
-  `ask_disable_text` once, options unchanged; keep runs
-  `update notices on`, stop removes the hook, runs `update notices off`.
-  Either answer is final.
-- Update tapped: reinstall latest release (not `main`) per INSTALL.md
-  — back up first, plain copy, data kept, `VERSION` rewritten,
-  read-only verification; failure restores backup, old version stays.
-  Refresh notice hook per INSTALL.md, never recreate one turned off.
-  Success: reread the new entry file, flow and references in use
-  before replying, continue this chat: updated, keep chatting, plus
-  first `highlights` item. New conversation only if the new flow
-  cannot carry this chat's state; say why.
-- `update.proactive_notice: true`: older install; after cards,
-  create/record hook unless declined (record, never re-ask).
-  INSTALL.md has details.
+- `update.remind: true`: after cards show its `notice` and options
+  unchanged; update only on tap. `small_notice`: small line only.
+- "Later": `tabelog.py update later --version <shown version> --lang <chat language>`
+  (also hook notices). If `recorded: false`, say it wasn't saved.
+  On `ask_disable: true`, ask `ask_disable_text` once, options unchanged;
+  keep runs `update notices on`, stop removes hook and runs
+  `update notices off`. Either answer is final.
+- Update tapped: follow INSTALL.md (latest release only, backup,
+  plain copy, keep data, verify, restore on failure). Refresh notice
+  hook there, never recreate one turned off. On success reread the new
+  entry, flow and active references; continue this chat, mention the
+  first highlight. New chat only if state cannot carry over; say why.
+- `update.proactive_notice: true`: older install; after cards create
+  and record hook unless declined (record, never re-ask); see INSTALL.md.

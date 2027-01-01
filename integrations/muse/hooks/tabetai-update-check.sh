@@ -41,23 +41,27 @@ fi
 
 # The tag rides the releases/latest redirect; the GitHub API's shared
 # unauthenticated quota must not be able to silence update notices.
-latest="$(curl --fail --silent --head --max-time 10 \
+if ! latest="$(curl --fail --silent --head --max-time 10 \
       -H 'User-Agent: tabetai-update-check' \
       'https://github.com/wayneclub/tabetai/releases/latest' 2>/dev/null \
-  | sed -n 's/^[Ll]ocation:.*\/releases\/tag\/v\([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
-  | head -n 1)"
-
-# One read per local day, recorded only after a conclusive answer, so a
-# failed read retries on a later daytime poll. Dry runs record nothing.
-if [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${HATCH_HOOK_DRY_RUN:-0}" != "1" ]]; then
-  mkdir -p "$HATCH_HOOK_STATE_DIR"
-  printf '%s\n' "$today" > "$CHECKED_FILE"
+  | tr -d '\r' \
+  | sed -n 's|^[Ll]ocation: https://github.com/wayneclub/tabetai/releases/tag/v\([0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' \
+  | awk 'NR == 1 { print }')"; then
+  latest=""
 fi
 
 if [[ ! "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   log "update check inconclusive" '{"ok":false}'
   silent "could not read latest release" '{"ok":false}'
 fi
+
+# A failed read/announcement retries on a later poll; dry runs record nothing.
+record_checked() {
+  if [[ "${HATCH_HOOK_DRY_RUN:-0}" != "1" ]]; then
+    mkdir -p "$HATCH_HOOK_STATE_DIR"
+    printf '%s\n' "$today" > "$CHECKED_FILE"
+  fi
+}
 
 # Newer means strictly greater semantic version. An unparseable installed
 # VERSION (pre-semver installs) counts as older than any release.
@@ -71,10 +75,13 @@ if [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     newer=1
   fi
 else
+  # An unparseable VERSION is unknown, not arbitrary JSON payload text.
+  current=""
   newer=1
 fi
 
 if [[ "$newer" != "1" ]]; then
+  record_checked
   silent "already on latest release" "{\"current\":\"$current\",\"latest\":\"$latest\"}"
 fi
 
@@ -83,7 +90,28 @@ if [[ -f "$STATE_FILE" ]]; then
   notified="$(tr -d '[:space:]' < "$STATE_FILE")"
 fi
 if [[ "$notified" == "$latest" ]]; then
+  record_checked
   silent "this version was already announced" "{\"latest\":\"$latest\"}"
+fi
+
+# Wire the observed version to the shared notice state before a wake. This
+# records the correct Later target even when no search checked versions yet.
+# It also honors notices-off and avoids a second notice for an in-chat update.
+announce=(update announce --version "v$latest")
+if [[ "${HATCH_HOOK_DRY_RUN:-0}" == "1" ]]; then
+  announce+=(--dry-run)
+fi
+if ! decision="$(python3 "${VERSION_FILE%/*}/bin/tabelog.py" "${announce[@]}" 2>/dev/null \
+      | python3 -c 'import json,sys; r=json.load(sys.stdin); print("wake" if r.get("recorded") is True and r.get("notify") is True else "silent" if r.get("recorded") is True else "retry")')"; then
+  decision="retry"
+fi
+if [[ "$decision" == "retry" ]]; then
+  log "update notice state could not be saved" '{"ok":false}'
+  silent "could not record update notice" '{"ok":false}'
+fi
+record_checked
+if [[ "$decision" != "wake" ]]; then
+  silent "notice disabled or already shown" '{"ok":true}'
 fi
 
 # Dry runs must not consume the announcement.

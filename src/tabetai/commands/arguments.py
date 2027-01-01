@@ -768,6 +768,10 @@ def _update_options(sub, command_name):
     upn = upsub.add_parser("notices")
     upn.add_argument("action", choices=["on", "off", "status"])
     upl = upsub.add_parser("later")
+    upl.add_argument("--version", help="exact version shown in the update notice")
+    upa = upsub.add_parser("announce", help="internal: record an observed release for the update hook")
+    upa.add_argument("--version", required=True)
+    upa.add_argument("--dry-run", action="store_true")
     upl.add_argument(
         "--lang",
         default=DEFAULT_LANG,

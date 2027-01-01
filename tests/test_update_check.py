@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from pathlib import Path
 from tabetai.application.update_check import (
     ASK_DISABLE, LATER, NOTICE, NOTICE_TAIL, OPTION, PROACTIVE, SMALL_NOTICE,
     check_update, fetch_latest, notice_html, parse_highlights, parse_summaries,
-    parse_version, proactive_status, record_later, select_highlights,
+    parse_version, proactive_status, record_announcement, record_later, select_highlights,
     set_proactive,
 )
 
@@ -113,6 +114,65 @@ class UpdateCheckTest(unittest.TestCase):
         self.later(now=1_000_000)
         self.assertFalse(self.check(now=1_000_000 + 3 * DAY + 1)["remind"])
         self.assertTrue(self.check(now=1_000_000 + 7 * DAY + 1)["remind"])
+
+    def test_duplicate_later_and_ignored_reask_do_not_repeat_notification(self):
+        self.version.write_text("1.0.0")
+        self.check(now=1_000_000)
+        first = self.later(now=1_000_001)
+        second = self.later(now=1_000_002)
+        self.assertEqual((first["declines"], second["declines"], second["muted"]), (1, 1, False))
+        when = 1_000_001 + 3 * DAY + 1
+        self.assertTrue(self.check(now=when)["remind"])
+        self.assertFalse(self.check(now=when + 1)["remind"])
+        self.assertTrue(self.later(now=when + 2)["muted"])
+
+    def test_hook_later_binds_the_announced_release_not_the_stale_cache(self):
+        self.version.write_text("2.0.0")
+        self.state.write_text(json.dumps({"latest": release("v1.3.0"), "proactive": "on", "last_check": 1_000_000,
+                                         "check_ok": True}))
+        self.assertFalse(record_later("en", version="v2.0.1", now=1_000_000,
+                                      version_file=self.version, state_file=self.state)["recorded"])
+        self.assertEqual(record_announcement("v2.0.1", now=1_000_000, version_file=self.version, state_file=self.state),
+                         {"recorded": True, "notify": True})
+        for invalid in ("v1.3.0", "v2.0.0", "v2.0.2"):
+            self.assertFalse(record_later("en", version=invalid, now=1_000_000,
+                                          version_file=self.version, state_file=self.state)["recorded"])
+        declined = record_later("en", version="v2.0.1", now=1_000_000, version_file=self.version, state_file=self.state)
+        self.assertEqual((declined["recorded"], declined["version"]), (True, "v2.0.1"))
+        result = self.check(now=1_000_001, result=release("v2.0.1"))
+        self.assertTrue(result["small_notice"])
+        self.assertFalse(result["remind"])
+        self.assertEqual(result["latest"], "v2.0.1")
+
+    def test_a_delayed_later_cannot_decline_a_newer_release(self):
+        self.version.write_text("1.0.0")
+        self.check(now=1_000_000, result=release("v1.1.0"))
+        self.check(now=1_000_000 + DAY + 1, result=release("v1.2.0"))
+        before = self.state.read_bytes()
+        self.assertFalse(record_later("en", version="v1.1.0", now=1_000_000 + DAY + 2,
+                                      version_file=self.version, state_file=self.state)["recorded"])
+        self.assertEqual(self.state.read_bytes(), before)
+
+    def test_corrupt_cache_fields_keep_existing_opt_out_and_do_not_raise(self):
+        self.version.write_text("1.0.0")
+        self.state.write_text(json.dumps({"proactive": "off", "last_check": "invalid", "declines": [],
+                                         "declined_versions": 42, "snooze_until": "invalid"}))
+        result = self.check(now=1_000_000)
+        self.assertTrue(result["remind"])
+        self.assertFalse(result["proactive_notice"])
+        self.assertEqual(proactive_status(state_file=self.state), {"proactive_notices": "off"})
+        self.assertEqual(self.state.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(record_announcement("v1.2.0", version_file=self.version, state_file=self.state),
+                         {"recorded": True, "notify": False})
+
+    def test_failed_later_save_reports_not_recorded(self):
+        from unittest.mock import patch
+        self.version.write_text("1.0.0")
+        self.check(now=1_000_000)
+        before = self.state.read_bytes()
+        with patch("tabetai.application.update_check.save_json", side_effect=OSError("disk unavailable")):
+            self.assertFalse(self.later(now=1_000_001)["recorded"])
+        self.assertEqual(self.state.read_bytes(), before)
 
     def test_second_later_mutes_the_version_but_not_the_next(self):
         self.version.write_text("1.0.0")
@@ -343,6 +403,10 @@ class HookTest(unittest.TestCase):
         if version is not None:
             self.skill.mkdir(parents=True, exist_ok=True)
             (self.skill / "VERSION").write_text(version)
+        if self.skill.is_dir() and not (self.skill / "bin/tabelog.py").exists():
+            (self.skill / "bin").mkdir(exist_ok=True)
+            (self.skill / "bin/tabelog.py").write_text(
+                f"import runpy; runpy.run_path({str(ROOT / 'tools/tabetai_cli.py')!r}, run_name='__main__')\n")
         return subprocess.run(
             ["bash", str(ROOT / "integrations/muse/hooks/tabetai-update-check.sh")], check=True, capture_output=True, text=True,
             env={**os.environ, "HOME": str(self.home), "PATH": f"{self.home}{os.pathsep}{os.environ['PATH']}",
@@ -369,6 +433,38 @@ class HookTest(unittest.TestCase):
         # Already read today: later daytime polls stay silent, and the
         # next day the announced version is not announced again.
         self.assertEqual(self.poll("1.9.0", TABETAI_UPDATE_HOUR="20"), "silent")
+        self.assertEqual(self.poll("1.9.0", TABETAI_UPDATE_DAY="2027-01-02"), "silent")
+
+    def test_failed_network_poll_is_silent_and_retries_without_consuming_state(self):
+        curl = self.home / "curl"
+        valid = curl.read_text()
+        curl.write_text("#!/bin/sh\nexit 28\n")
+        self.assertEqual(self.poll("1.9.0"), "silent")
+        self.assertFalse((self.home / "state").exists())
+        curl.write_text(valid)
+        self.assertIn("v1.10.0", self.poll("1.9.0"))
+
+    def test_wrong_redirect_origin_is_not_an_observation(self):
+        curl = self.home / "curl"
+        curl.write_text(curl.read_text().replace("github.com/wayneclub/tabetai/", "example.invalid/"))
+        self.assertEqual(self.poll("1.9.0"), "silent")
+        self.assertFalse((self.home / "state").exists())
+
+    def test_real_cli_later_handles_hook_only_announcement(self):
+        self.assertIn("v1.10.0", self.poll("1.9.0"))
+        self.assertTrue((self.home / "workspace/tabetai-update.json").is_file())
+        command = [sys.executable, str(ROOT / "tools/tabetai_cli.py"), "update", "later", "--version", "v1.10.0", "--lang", "en"]
+        result = subprocess.run(command, check=True, capture_output=True, text=True,
+                                env={**os.environ, "HOME": str(self.home)})
+        self.assertEqual(json.loads(result.stdout)["version"], "v1.10.0")
+
+    def test_hook_honors_off_and_in_chat_reminder(self):
+        self.skill.mkdir(parents=True)
+        state = self.home / "workspace/tabetai-update.json"
+        state.write_text(json.dumps({"proactive": "off"}))
+        self.assertEqual(self.poll("1.9.0"), "silent")
+        self.assertEqual(json.loads(state.read_text()), {"proactive": "off"})
+        state.write_text(json.dumps({"reminded_version": "v1.10.0", "latest": release("v1.10.0")}))
         self.assertEqual(self.poll("1.9.0", TABETAI_UPDATE_DAY="2027-01-02"), "silent")
 
     def test_nothing_is_announced_after_tabi_was_removed(self):

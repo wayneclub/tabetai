@@ -574,7 +574,7 @@ Creating the hook, with the Muse hook tools:
   waitlists are kept, and offer the one-tap update option whose text
   already contains the install approval plus a "Later" option (the same
   options the in-chat question uses; see `references/first-run.md`,
-  including recording a "Later" with `tabelog.py update later`). Never
+  including recording a "Later" for the exact displayed version). Never
   update without the tap.
 - Dry-run the hook first; enable it only when the dry run decides
   cleanly (silent when current, wake only for a genuinely newer version).

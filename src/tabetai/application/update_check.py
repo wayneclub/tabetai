@@ -37,10 +37,13 @@ ask waits a week instead of three days, until they update once.
 """
 from html import escape
 import json
+import math
 import re
 import time
 from urllib.request import Request
 from pathlib import Path
+
+from tabetai.storage.workspace import locked, save_json
 
 LATEST_URL = "https://api.github.com/repos/wayneclub/tabetai/releases/latest"
 # The same release without the API: releases/latest redirects to the
@@ -193,9 +196,9 @@ _IMPORTANCE_RE = re.compile(
 
 def parse_version(text):
     """'v1.2.3' / '1.2.3' -> (1, 2, 3); anything else (incl. SHAs) -> None."""
-    if not isinstance(text, str):
+    if not isinstance(text, str) or len(text) > 64:
         return None
-    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", text.strip())
+    match = re.fullmatch(r"v?([0-9]+)\.([0-9]+)\.([0-9]+)", text.strip())
     return tuple(int(part) for part in match.groups()) if match else None
 
 
@@ -305,29 +308,65 @@ def fetch_latest(send, timeout=2.0):
 def _read_state(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except Exception:
+        state = data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
         return {}
+    # A partially corrupt older cache must not lose a valid notices-off choice.
+    for key in ("last_check", "last_reminded", "snooze_until"):
+        value = state.get(key)
+        if type(value) not in (int, float) or (type(value) is float and not math.isfinite(value)):
+            state.pop(key, None)
+    for key in ("reminded_version", "announced_version", "muted_version", "snooze_version"):
+        if not parse_version(state.get(key)):
+            state.pop(key, None)
+    declines = state.get("declines")
+    if "declines" in state:
+        state["declines"] = {key: min(value, 2) for key, value in declines.items()
+                             if parse_version(key) and type(value) is int and value > 0} if isinstance(declines, dict) else {}
+    versions = state.get("declined_versions")
+    if "declined_versions" in state:
+        state["declined_versions"] = list(dict.fromkeys(value for value in versions if parse_version(value))) if isinstance(versions, list) else []
+    latest = state.get("latest")
+    if not isinstance(latest, dict) or not parse_version(latest.get("version")):
+        state.pop("latest", None)
+    else:
+        for key in ("summaries", "fixed", "new"):
+            values = latest.get(key)
+            latest[key] = {lang: value for lang, value in values.items()
+                           if (isinstance(value, str) if key == "summaries"
+                               else isinstance(value, list) and all(isinstance(item, str) for item in value))} if isinstance(values, dict) else {}
+        if not isinstance(latest.get("url"), str):
+            latest.pop("url", None)
+    return state
 
 
 def _write_state(path, state):
     try:
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        Path(path).write_text(json.dumps(state, ensure_ascii=False),
-                              encoding="utf-8")
-    except Exception:
-        pass
+        save_json(path, state)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _installed_version(path):
+    try:
+        return parse_version(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def set_proactive(enabled, state_file=None):
-    """Record the proactive-notice choice; "off" is never re-asked. Returns what is saved, so a failed save shows."""
+    """Record the proactive-notice choice; "off" is never re-asked. Returns what is saved."""
     path = Path(state_file) if state_file else default_state_file()
-    state = _read_state(path)
-    state["proactive"] = "on" if enabled else "off"
-    # Answering the ask-once question settles it for good.
-    if state.pop("ask_disable_pending", None):
-        state["ask_disable_asked"] = True
-    _write_state(path, state)
+    try:
+        with locked(path):
+            state = _read_state(path)
+            state["proactive"] = "on" if enabled else "off"
+            if state.pop("ask_disable_pending", None):
+                state["ask_disable_asked"] = True
+            _write_state(path, state)
+    except (OSError, ValueError):
+        pass
     return proactive_status(path)
 
 
@@ -337,55 +376,95 @@ def proactive_status(state_file=None):
     return {"proactive_notices": value if value in ("on", "off") else None}
 
 
-def record_later(lang="zh-TW", *, now=None, version_file=None, state_file=None):
-    """Record a "later" tap for the latest known version.
+def _known_version(state):
+    # The newest already observed release, whether discovered by a search or
+    # the hook. A late tap cannot decline a newer, different release.
+    cached = state.get("latest") or {}
+    versions = (parse_version(cached.get("version")), parse_version(state.get("announced_version")))
+    return max((version for version in versions if version is not None), default=None)
 
-    First decline snoozes the question (three days, a week for unknown
-    installs) leaving only the small line; the second mutes the version.
-    Two muted versions in a row raise the ask-once question about
-    proactive notices, returned here so the host can ask it now.
+
+def record_announcement(version, *, now=None, version_file=None, state_file=None, dry_run=False):
+    """Record the exact version observed by the hook's verified redirect, without a network call."""
+    now = time.time() if now is None else now
+    version_file = Path(version_file) if version_file else default_version_file()
+    state_file = Path(state_file) if state_file else default_state_file()
+    parsed = parse_version(version)
+    current = _installed_version(version_file)
+
+    def decide(state):
+        known = _known_version(state)
+        if (not parsed or (current and parsed <= current) or (known and parsed < known)
+                or state.get("proactive") == "off"):
+            return {"recorded": True, "notify": False}
+        normalized = format_version(parsed)
+        if normalized in (state.get("muted_version"), state.get("reminded_version"), state.get("announced_version")):
+            return {"recorded": True, "notify": False}
+        if dry_run:
+            return {"recorded": True, "notify": True}
+        state.update(announced_version=normalized, reminded_version=normalized, last_reminded=now)
+        saved = _write_state(state_file, state)
+        return {"recorded": saved, "notify": saved}
+
+    try:
+        if dry_run:
+            return decide(_read_state(state_file))
+        with locked(state_file):
+            return decide(_read_state(state_file))
+    except (OSError, ValueError):
+        return {"recorded": False, "notify": False}
+
+
+def record_later(lang="zh-TW", *, version=None, now=None, version_file=None, state_file=None):
+    """Decline only the exact newer version previously shown by a search or hook.
+
+    First decline snoozes the question; the second mutes that version. An
+    unobserved, stale or already installed version cannot mutate notice state.
     """
     lang = lang if lang in NOTICE else "en"
     now = time.time() if now is None else now
     version_file = Path(version_file) if version_file else default_version_file()
     state_file = Path(state_file) if state_file else default_state_file()
-    state = _read_state(state_file)
-    latest = state.get("latest") if isinstance(state.get("latest"), dict) else {}
-    version = latest.get("version")
-    if not parse_version(version):
+    try:
+        with locked(state_file):
+            state = _read_state(state_file)
+            selected = parse_version(version) if version is not None else parse_version(state.get("reminded_version"))
+            current = _installed_version(version_file)
+            if (not selected or selected != _known_version(state)
+                    or (current and selected <= current)):
+                return {"recorded": False}
+            version = format_version(selected)
+            if version not in (state.get("reminded_version"), state.get("announced_version")):
+                return {"recorded": False}
+            declines = state.setdefault("declines", {})
+            # A repeated tap on the same already-snoozed question is not
+            # a second decline. Only the actual re-ask consumes that snooze.
+            prior = declines.get(version, 0)
+            repeated = prior == 1 and state.get("snooze_version") == version
+            count = prior if repeated else min(2, prior + 1)
+            declines[version] = count
+            muted = count >= 2
+            if muted:
+                state["muted_version"] = version
+                declined = state.setdefault("declined_versions", [])
+                if version not in declined:
+                    declined.append(version)
+                if len(declined) >= 2 and not state.get("ask_disable_asked"):
+                    state["ask_disable_pending"] = True
+            elif not repeated:
+                state["snooze_version"] = version
+                state["snooze_until"] = now + (REMIND_COOLDOWN_S if current else UNKNOWN_REMIND_COOLDOWN_S)
+            if not _write_state(state_file, state):
+                return {"recorded": False}
+            ask = bool(muted and state.get("ask_disable_pending"))
+            return {
+                "recorded": True, "version": version, "declines": count, "muted": muted,
+                "ask_disable": ask, "ask_disable_text": ASK_DISABLE[lang] if ask else None,
+                "keep_option": KEEP_NOTICES[lang] if ask else None,
+                "stop_option": STOP_NOTICES[lang] if ask else None,
+            }
+    except (OSError, ValueError):
         return {"recorded": False}
-    declines = state.get("declines") if isinstance(state.get("declines"), dict) else {}
-    count = int(declines.get(version) or 0) + 1
-    declines[version] = count
-    state["declines"] = declines
-    muted = count >= 2
-    if muted:
-        state["muted_version"] = version
-        declined = state.get("declined_versions") or []
-        if version not in declined:
-            declined.append(version)
-        state["declined_versions"] = declined
-        if len(declined) >= 2 and not state.get("ask_disable_asked"):
-            state["ask_disable_pending"] = True
-    else:
-        try:
-            current = parse_version(version_file.read_text(encoding="utf-8"))
-        except Exception:
-            current = None
-        state["snooze_version"] = version
-        state["snooze_until"] = now + (REMIND_COOLDOWN_S if current else UNKNOWN_REMIND_COOLDOWN_S)
-    _write_state(state_file, state)
-    ask = bool(muted and state.get("ask_disable_pending"))
-    return {
-        "recorded": True,
-        "version": version,
-        "declines": count,
-        "muted": muted,
-        "ask_disable": ask,
-        "ask_disable_text": ASK_DISABLE[lang] if ask else None,
-        "keep_option": KEEP_NOTICES[lang] if ask else None,
-        "stop_option": STOP_NOTICES[lang] if ask else None,
-    }
 
 
 def _behind_minors(current, latest):
@@ -398,7 +477,25 @@ def _behind_minors(current, latest):
 
 def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
                  version_file=None, state_file=None):
-    """Decide whether to show the update question now. Never raises. `send` opens one request."""
+    """Decide whether to show the update question now; a state failure stays silent."""
+    state_file = Path(state_file) if state_file else default_state_file()
+    version_file = Path(version_file) if version_file else default_version_file()
+    try:
+        with locked(state_file):
+            return _check_update(lang, send=send, now=now, fetch=fetch,
+                                 version_file=version_file, state_file=state_file)
+    except (OSError, ValueError, TypeError, OverflowError):
+        return {
+            "update_available": False, "remind": False, "small_notice": False,
+            "small_notice_text": None, "current": format_version(_installed_version(version_file)),
+            "latest": None, "summary": None, "highlights": [], "importance": None,
+            "urgent": False, "behind_minors": None, "all_updates_url": None,
+            "declines": 0, "muted": False, "ask_disable_pending": False,
+            "notice": None, "option": None, "later_option": None, "proactive_notice": False,
+        }
+
+
+def _check_update(lang, *, send, now, fetch, version_file, state_file):
     lang = lang if lang in NOTICE else "en"
     now = time.time() if now is None else now
     version_file = Path(version_file) if version_file else default_version_file()
@@ -425,6 +522,10 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
             state["latest"] = fetched
         _write_state(state_file, state)
     latest_parsed = parse_version(latest.get("version")) if latest else None
+    announced = parse_version(state.get("announced_version"))
+    if announced and (not latest_parsed or announced > latest_parsed):
+        latest_parsed = announced
+        latest = {"version": format_version(announced), "summaries": {}}
     version = format_version(latest_parsed)
     available = bool(latest_parsed) and (current is None or latest_parsed > current)
     if latest_parsed and not available:
@@ -449,6 +550,8 @@ def check_update(lang="zh-TW", *, send=None, now=None, fetch=None,
         elif decline_count == 1 and state.get("snooze_version") == version \
                 and now >= (state.get("snooze_until") or 0):
             remind = True  # the one re-ask after a "later"
+            state.pop("snooze_version", None)
+            state.pop("snooze_until", None)
         else:
             small = True  # asked once already, or snoozing: small line only
     if remind:
