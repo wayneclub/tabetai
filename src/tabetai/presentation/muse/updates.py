@@ -22,6 +22,21 @@ def _translate_visible(document, changes):
     return "".join(parts)
 
 
+_TRANSLATION_MARKER=re.compile(r'(?:<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>)|(<span(?=[^>]*\bdata-translation-id="([0-9a-f]{32})")[^>]*>)([^<]*)(</span>)',re.I|re.S)
+
+
+def edit_translation_ids(document, changes):
+    """Apply only renderer-owned simple text nodes, never a matching source substring."""
+    seen=set()
+    def replace(match):
+        key=match[2]
+        if key not in changes:
+            return match[0]
+        seen.add(key)
+        return match[1]+_esc(changes[key])+match[4]
+    return _TRANSLATION_MARKER.sub(replace,document), seen
+
+
 def edit_card(document, changes, text, row, lang):
     escaped = {_esc(key): _esc(value) for key, value in changes.items()}
     translated = _translate_visible(document, escaped)

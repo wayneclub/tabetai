@@ -9,6 +9,7 @@ from tabetai.domain.values import restaurant_photos
 def write_cards(result, picked, args, out_dir, render_card):
     """Adapter to the existing card renderer; no second template or ranking."""
     from tabetai.localization.translate import collect_pending, glossary
+    from tabetai.application.host.card_assist import visible_items
 
     records, strings = [], []
     for rank, (offer, row, info, course) in enumerate(picked, 1):
@@ -31,9 +32,7 @@ def write_cards(result, picked, args, out_dir, render_card):
             else None
         )
         path.write_text(render_card(rank, {**row, "score": max(0, min(100, offer["score"]))}, info, shown, args, "", None, slots), encoding="utf-8")
-        strings += [(offer["item"]["name"], "menu_item")] + [
-            (x.get("title"), "review_title") for x in (info.get("reviews_recent") or [])[:3]
-        ]
+        strings.extend(visible_items([(row,info,shown)],scoped=True))
         records.append(
             {
                 "rank": rank,
@@ -60,7 +59,7 @@ def write_cards(result, picked, args, out_dir, render_card):
                 "card_html": str(path),
             }
         )
-    pending, stats = collect_pending([s for s in strings if s[0]], args.lang)
+    pending, stats = collect_pending(strings, args.lang)
     return (
         {
             "stage": "full",

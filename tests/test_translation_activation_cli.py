@@ -79,25 +79,28 @@ class TranslationActivationCLI(unittest.TestCase):
         self.assertEqual(expired["status"],"translation_required")
 
     def test_manual_render_ids_no_cache_and_public_export_excludes_private_overlay(self):
+        from tabetai.localization.card_text import ref
         card=self.root/"card.html"
-        card.write_text("<p>Fixture original</p>")
+        row={"rank":1,"name":"Example","card_html":str(card),"plan":"Fixture original",
+             "rating":4,"reviews":10,"score":80,"url":"https://fixture.invalid/shop","provider":"tabelog"}
+        candidate=ref("Fixture original","menu_item",row=row,origin="menu")
+        key=candidate.key("en")[:32]
+        card.write_text(f'<span data-translation-id="{key}">Fixture original</span>')
         summary=self.root/"recommend-summary.json"
-        summary.write_text(json.dumps({"stage":"full","query":{"lang":"en"},"restaurants":[
-            {"rank":1,"name":"Example","card_html":str(card),"plan":"Fixture original",
-             "rating":4,"reviews":10,"score":80}]}))
+        summary.write_text(json.dumps({"stage":"full","query":{"lang":"en"},"restaurants":[row]}))
         task=self.root/"strings-to-translate.json"
-        task.write_text(json.dumps({"lang":"en","strings":[{"id":"fixture-id","source":"Fixture original"}]}))
+        task.write_text(json.dumps({"lang":"en","strings":[{"id":key,**candidate.payload()}]}))
         answer=self.root/"translations.json"
         answer.write_text('{"unknown":"Wrong"}')
         before=summary.read_bytes(),card.read_bytes()
         self.cli("render-translations","--summary",summary,"--translations",answer,"--lang","en",no_cache=True,error=True)
         self.assertEqual((summary.read_bytes(),card.read_bytes()),before)
-        answer.write_text('{"fixture-id":"Fixture original"}')
+        answer.write_text(json.dumps({key:"Fixture original"}))
         echo=self.cli("render-translations","--summary",summary,"--translations",answer,"--lang","en",no_cache=True)
         self.assertEqual(echo["remaining_pending"],["Fixture original"])
         self.assertEqual(echo["translated"],0)
         self.assertFalse(self.overlay.exists())
-        answer.write_text('{"fixture-id":"Fixture localized"}')
+        answer.write_text(json.dumps({key:"Fixture localized"}))
         done=self.cli("render-translations","--summary",summary,"--translations",answer,"--lang","en",no_cache=True)
         self.assertEqual(done["remaining_pending"],[])
         self.assertEqual(done["cache_written_local_overlay"],0)

@@ -7,6 +7,8 @@ from types import SimpleNamespace
 
 from tabetai.application.host.media import card_path, card_rows, inline_files
 from tabetai.localization.i18n import DEFAULT_LANG
+from tabetai.localization.card_text import CONTEXTS, branch_scope, from_entry
+from tabetai.presentation.muse.updates import edit_translation_ids
 from tabetai.localization.translate import _clean_text, _echo, lint_text, save_translations
 from tabetai.storage.food_knowledge import decode
 from tabetai.storage.private_file import MAX_BYTES
@@ -46,38 +48,30 @@ def _translation_batch(path, root, summary, lang):
         entries = task.get("strings")
         if type(entries) is not list:
             raise ValueError("Invalid pending translation task")
-    sources, fallbacks, display_groups = {}, {}, {}
+    sources, seen = {}, set()
     for entry in entries:
         if type(entry) is not dict or not _clean_text(entry.get("id")) or not _clean_text(entry.get("source")):
             raise ValueError("Invalid pending translation entry")
-        key, source = entry["id"], entry["source"].strip()
-        if key in sources or source in fallbacks:
+        key, candidate = entry["id"], from_entry(entry)
+        if key in sources or candidate in seen:
             raise ValueError("Duplicate pending translation identity")
-        sources[key] = source
-        fallback = entry.get("fallback")
-        if fallback is not None and not isinstance(fallback, str):
-            raise ValueError("Invalid pending fallback")
-        fallbacks[source] = fallback
-        display_groups.setdefault(fallback or source,set()).add(source)
+        if candidate.branch and key!=candidate.key(lang)[:32]:
+            raise ValueError("Pending translation identity changed; regenerate the cards")
+        sources[key]=candidate
+        seen.add(candidate)
     if not set(raw) <= sources.keys():
         raise ValueError("Translation batch contains unknown pending IDs")
-    mapping, changes = {}, {}
-    for key, value in raw.items():
-        rendered = _clean_text(value)
+    answers={}
+    for key,value in raw.items():
+        rendered=_clean_text(value)
         if rendered is None:
             raise ValueError("Invalid translated text")
-        source = sources[key]
-        if _echo(source, rendered):
-            continue  # unchanged text is not a validated translation
-        mapping[source] = rendered
-        displayed = fallbacks[source] or source
-        previous = changes.setdefault(displayed, rendered)
-        if previous != rendered:
-            raise ValueError("Conflicting translations for one displayed string")
-    for displayed in changes:
-        if not display_groups[displayed] <= mapping.keys():
-            raise ValueError("Ambiguous displayed fallback requires all matching pending IDs")
-    return mapping, changes, [source for source in fallbacks if source not in mapping]
+        candidate=sources[key]
+        if (candidate.context in CONTEXTS and candidate.branch and not _echo(candidate.source,rendered)
+                and (candidate.context!="review_title" or not candidate.source.endswith(("...","…"))
+                     or rendered.endswith(("...","…")))):
+            answers[key]=rendered
+    return sources,answers
 
 
 def update_cards(args, *, fetch_image, edit_card, write_compare):
@@ -88,19 +82,27 @@ def update_cards(args, *, fetch_image, edit_card, write_compare):
     lang = args.lang or (summary.get("query") or {}).get("lang") or DEFAULT_LANG
     reviews = _load_summaries(getattr(args, "summaries", None))
     translations = getattr(args, "translations", None)
-    changes, done, missing, updated = {}, [], [], 0
-    if translations:
-        mapping, changes, remaining = _translation_batch(translations, root, summary, lang)
+    done, missing, updated, mapping, applied = [], [], 0, {}, set()
+    sources,answers = _translation_batch(translations, root, summary, lang) if translations else ({},{})
     writes = {}
     for row in card_rows(summary):
         rank = row["rank"]
         path = card_path(root, row["card_html"])
         original = path.read_text(encoding="utf-8")
         text = reviews.get(str(rank)) or reviews.get(row["name"])
-        document, changed, injected = edit_card(original, changes, text, row, lang)
-        updated += int(changed)
-        if translations and row.get("plan") in mapping:
-            row["plan_display"] = mapping[row["plan"]]
+        branch=branch_scope(row)
+        changes={key:value for key,value in answers.items() if sources[key].branch==branch}
+        document,matched=edit_translation_ids(original,changes)
+        for key in matched:
+            candidate=sources[key]
+            mapping[candidate]=answers[key]
+            applied.add(key)
+        document, _, injected = edit_card(document, {}, text, row, lang)
+        updated += int(document!=original)
+        plans={answers[key] for key in matched if sources[key].context in ("course","menu_item")
+               and sources[key].source==row.get("plan")}
+        if len(plans)==1:
+            row["plan_display"]=next(iter(plans))
         if injected:
             row["review_summary"] = injected
             done.append(rank)
@@ -111,11 +113,13 @@ def update_cards(args, *, fetch_image, edit_card, write_compare):
 
     out = {}
     if translations:
+        remaining=[candidate.source for key,candidate in sources.items() if key not in applied]
         lint = [warning for value in mapping.values() for warning in lint_text(value, lang, "translation")]
         summary.setdefault("translation", {}).update(pending=len(remaining), translated=len(mapping),
                                                       lint_warnings=lint)
         out["translations"] = {"lang": lang, "translated": len(mapping), "cards_updated": updated,
-                               "remaining_pending": remaining, "lint_warnings": lint,
+                               "remaining_pending": remaining, "unapplied_ids": [key for key in sources if key not in applied],
+                               "lint_warnings": lint,
                                "cache_written_local_overlay": save_translations(mapping, lang)}
     if getattr(args, "summaries", None):
         out.update(injected_ranks=done, missing_ranks=missing)

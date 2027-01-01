@@ -133,7 +133,7 @@ def address_html(args, address, maps_url, *, copy=True, display=None):
         return ""
     link = f'<a href="{_esc(maps_url)}" target="_blank" rel="noopener">{_esc(address)}</a>'
     line = _beside(link, copy_button(args, address, _t(args, "address"))) if copy else link
-    gloss = address_gloss(address, display) or address_gloss(address, lookup(address, _lang(args)))
+    gloss = address_gloss(address, display) or address_gloss(address, lookup(address, _lang(args), "venue_address"))
     if gloss:
         line += f'<span data-source-label style="display:block;color:var(--c-muted)">{_esc(gloss)}</span>'
     return line
@@ -378,7 +378,7 @@ def _station_walk_html(args, r, *, locality=None, access=None):
             return (f'{_esc(label)} <span class="walkic{far}" style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap">'
                     f'{icon("walk")}{_esc(_t(args, "walk_short", n=mins))}</span>')
     base = place_label(r, _lang(args)) if locality is None else (
-        lookup(locality, _lang(args)) or place_label({**r, "area_genre": locality}, _lang(args)))
+        lookup(locality, _lang(args), "venue_area") or place_label({**r, "area_genre": locality}, _lang(args)))
     d = _dist(r)
     if not d: return _esc(base)
     mins = max(1, round(d/80))
@@ -577,7 +577,7 @@ def venue_title(args, name, alias=None):
     the platform name leads and a differing alias (the other name sellers
     list it under) sits under it. The same name twice shows once."""
     name = str(name or "").strip()
-    translated = lookup(name, _lang(args)) if name else None
+    translated = lookup(name, _lang(args), "venue_name") if name else None
     if translated and translated.strip() and translated.strip() != name:
         return translated.strip(), str(alias or name).strip() if str(alias or "").strip() != translated.strip() else name
     alias = str(alias or "").strip()

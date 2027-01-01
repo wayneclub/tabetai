@@ -119,6 +119,11 @@ class AccessTemplateTest(unittest.TestCase):
             self.assertEqual(_area_genre(text), text)
 
 
+def _fixture_ref(source,context="menu_item"):
+    from tabetai.localization.card_text import ref
+    return ref(source,context,row={"url":"https://translation-fixture.invalid/a","provider":"tabelog"})
+
+
 class BatchCacheTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -134,46 +139,46 @@ class BatchCacheTest(unittest.TestCase):
 
     def test_seed_hit_first_install(self):
         # common vocabulary ships in the glossary seed: no agent tokens
-        self.assertEqual(tr.lookup("煮干", "zh-TW"), "小魚乾")
-        self.assertEqual(tr.lookup("和え玉", "zh-TW"), "拌麵加麵")
+        self.assertEqual(tr.lookup("煮干", "zh-TW", "menu_item"), "小魚乾")
+        self.assertEqual(tr.lookup("和え玉", "zh-TW", "menu_item"), "拌麵加麵")
         pending, stats = tr.collect_pending(
             [("煮干SOBA", "course"), ("中華そば", "course")], "zh-TW")
         self.assertEqual(pending, [])
         self.assertEqual(stats["cache_hits"], 2)
 
     def test_pending_dedup_and_overlay_roundtrip(self):
-        items = [("特製濃厚つけ麺大盛り", "course"),
-                 ("特製濃厚つけ麺大盛り", "menu_item")]
+        items = [_fixture_ref("特製濃厚つけ麺大盛り","course"),
+                 _fixture_ref("特製濃厚つけ麺大盛り","menu_item")]
         pending, stats = tr.collect_pending(items, "zh-TW")
-        self.assertEqual(len(pending), 1)
-        self.assertEqual(stats["unique_strings"], 1)
-        tr.save_translations({"特製濃厚つけ麺大盛り": "特製濃郁沾麵大份"}, "zh-TW")
+        self.assertEqual(len(pending), 2)
+        self.assertEqual(stats["unique_strings"], 2)
+        tr.save_translations({items[0]: "特製濃郁沾麵大份"}, "zh-TW")
         pending2, stats2 = tr.collect_pending(items, "zh-TW")
-        self.assertEqual(pending2, [])
+        self.assertEqual([p["context"] for p in pending2], ["menu_item"])
         self.assertEqual(stats2["cache_hits"], 1)
         self.assertEqual(tr.export_local_additions(), {})
         path=tr.cache_path()
         self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         tr.reload_local()
-        self.assertEqual(tr.lookup("特製濃厚つけ麺大盛り", "zh-TW"),"特製濃郁沾麵大份")
+        self.assertEqual(tr.lookup("特製濃厚つけ麺大盛り", "zh-TW",reference=items[0]),"特製濃郁沾麵大份")
 
     def test_local_overlay_wins_over_seed(self):
-        tr.save_translations({"煮干": "煮干魚乾"}, "zh-TW")
-        self.assertEqual(tr.lookup("煮干", "zh-TW"), "煮干魚乾")
+        tr.save_translations({_fixture_ref("煮干"): "煮干魚乾"}, "zh-TW")
+        self.assertEqual(tr.lookup("煮干", "zh-TW", reference=_fixture_ref("煮干")), "煮干魚乾")
 
 
     def test_no_cache_never_reads_or_writes_private_overlay_and_render_scope_is_ephemeral(self):
         source="Fixture private source"
-        tr.save_translations({source:"Private saved text"},"en")
+        tr.save_translations({_fixture_ref(source):"Private saved text"},"en")
         before=tr.cache_path().read_bytes()
         with patch.dict(os.environ, {"TABETAI_NO_CACHE":"1"}), patch.object(tr,"_private_overlay",side_effect=AssertionError("private read")):
-            self.assertIsNone(tr.lookup(source,"en"))
-            self.assertEqual(tr.lookup("煮干","zh-TW"),"小魚乾")
-            self.assertEqual(tr.save_translations({source:"Current translated text"},"en"),0)
-            self.assertIsNone(tr.lookup(source,"en"))
-            with tr.preserve_labels((),{("en",source):"Current translated text"}):
-                self.assertEqual(tr.lookup(source,"en"),"Current translated text")
-            self.assertIsNone(tr.lookup(source,"en"))
+            self.assertIsNone(tr.lookup(source,"en",reference=_fixture_ref(source)))
+            self.assertEqual(tr.lookup("煮干","zh-TW","menu_item"),"小魚乾")
+            self.assertEqual(tr.save_translations({_fixture_ref(source):"Current translated text"},"en"),0)
+            self.assertIsNone(tr.lookup(source,"en",reference=_fixture_ref(source)))
+            with tr.preserve_labels((),{("en",_fixture_ref(source)):"Current translated text"}):
+                self.assertEqual(tr.lookup(source,"en",reference=_fixture_ref(source)),"Current translated text")
+            self.assertIsNone(tr.lookup(source,"en",reference=_fixture_ref(source)))
         self.assertEqual(tr.cache_path().read_bytes(),before)
 
     def test_unsafe_or_echo_overlay_is_never_reused_or_exported(self):
@@ -181,21 +186,25 @@ class BatchCacheTest(unittest.TestCase):
         path.write_text(json.dumps({"en":{"Fixture":"Unsafe public text"}}))
         path.chmod(0o644)
         tr.reload_local()
-        self.assertIsNone(tr.lookup("Fixture","en"))
+        self.assertIsNone(tr.lookup("Fixture","en",reference=_fixture_ref("Fixture")))
         self.assertEqual(tr.export_local_additions(),{})
-        self.assertEqual(tr.save_translations({"Cafe\u0301":"Café"},"en"),0)
+        self.assertEqual(tr.save_translations({_fixture_ref("Cafe\u0301"):"Café"},"en"),0)
         self.assertEqual(path.stat().st_mode & 0o777,0o644)
-        tr.save_translations({"Fixture":"New private answer"},"en")
-        self.assertEqual(path.stat().st_mode & 0o777,0o600)
-        tr.reload_local()
-        self.assertEqual(tr.lookup("Fixture","en"),"New private answer")
+        before=path.read_bytes()
+        self.assertEqual(tr.save_translations({_fixture_ref("Fixture"):"New private answer"},"en"),0)
+        self.assertEqual(path.read_bytes(),before)
+        with patch.dict(os.environ,{"TABETAI_TRANSLATION_CACHE":str(path.with_name("fresh.json"))}):
+            self.assertEqual(tr.save_translations({_fixture_ref("Fixture"):"New private answer"},"en"),1)
+            self.assertEqual(tr.cache_path().stat().st_mode & 0o777,0o600)
+            tr.reload_local()
+            self.assertEqual(tr.lookup("Fixture","en",reference=_fixture_ref("Fixture")),"New private answer")
 
     def test_overlay_cache_path_change_does_not_reuse_another_owner_scope(self):
-        tr.save_translations({"Fixture":"Private A"},"en")
+        tr.save_translations({_fixture_ref("Fixture"):"Private A"},"en")
         with patch.dict(os.environ, {"TABETAI_TRANSLATION_CACHE":str(Path(self.tmp.name)/"other.json")}):
-            self.assertIsNone(tr.lookup("Fixture","en"))
-            tr.save_translations({"Fixture":"Private B"},"en")
-        self.assertEqual(tr.lookup("Fixture","en"),"Private A")
+            self.assertIsNone(tr.lookup("Fixture","en",reference=_fixture_ref("Fixture")))
+            tr.save_translations({_fixture_ref("Fixture"):"Private B"},"en")
+        self.assertEqual(tr.lookup("Fixture","en",reference=_fixture_ref("Fixture")),"Private A")
 
     def test_symlink_target_is_never_read_or_overwritten(self):
         path=tr.cache_path()
@@ -204,8 +213,8 @@ class BatchCacheTest(unittest.TestCase):
         outside.chmod(0o600)
         path.symlink_to(outside)
         tr.reload_local()
-        self.assertIsNone(tr.lookup("Fixture","en"))
-        self.assertEqual(tr.save_translations({"Fixture":"Current render"},"en"),0)
+        self.assertIsNone(tr.lookup("Fixture","en",reference=_fixture_ref("Fixture")))
+        self.assertEqual(tr.save_translations({_fixture_ref("Fixture"):"Current render"},"en"),0)
         self.assertEqual(outside.read_text(),'{"en":{"Fixture":"Secret"}}')
 
 
@@ -270,7 +279,7 @@ class LabelFilterTest(unittest.TestCase):
         source = 'Une excellente soirée'
         pending, _ = tr.collect_pending([(source, 'review_title'), ('這家拉麵非常美味', 'review_title')], 'zh-TW')
         self.assertEqual([item['source'] for item in pending], [source])
-        with tr.preserve_labels({('ja', source)}):
-            self.assertEqual(tr.lookup(source, 'ja'), source)
-            self.assertIsNone(tr.lookup(source, 'en'))
-        self.assertIsNone(tr.lookup(source, 'ja'))
+        with tr.preserve_labels({('ja', _fixture_ref(source,'review_title'))}):
+            self.assertEqual(tr.lookup(source, 'ja', reference=_fixture_ref(source,'review_title')), source)
+            self.assertIsNone(tr.lookup(source, 'en', reference=_fixture_ref(source,'review_title')))
+        self.assertIsNone(tr.lookup(source, 'ja', reference=_fixture_ref(source,'review_title')))

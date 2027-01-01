@@ -420,6 +420,12 @@ def _comparison_stats(r, args, rated):
 
 
 def _compare_row(r, args, provider_names, best, cp, pick):
+    from tabetai.localization.card_text import card_scope
+    with card_scope(r,r):
+        return _compare_row_scoped(r,args,provider_names,best,cp,pick)
+
+
+def _compare_row_scoped(r, args, provider_names, best, cp, pick):
     rated = ratings(r, provider_names)
     is_pick = r["rank"] == pick["rank"]
     tags = _comparison_tags(r, args, best, cp, _compare_pill)

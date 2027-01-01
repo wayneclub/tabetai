@@ -288,7 +288,8 @@ class RegionalTest(TestCase):
                     apply_text(request, {"summaries": {"1": "ok"}, "translations": values})
             save.assert_not_called()
             apply_text(request, {"summaries": {"1": "ok"}, "translations": {"1": "範例"}})
-            save.assert_called_once_with({"例": "範例"}, "zh-TW")
+            from tabetai.localization.card_text import ref
+            save.assert_called_once_with({ref("例","course"): "範例"}, "zh-TW")
 
     def test_speculation_overlaps_selection_without_changing_order(self):
         from threading import Event
@@ -373,7 +374,7 @@ class RegionalTest(TestCase):
                 return {"selection": [2, 0], "summaries": {},
                         "translations": {keys["試作献立甲"]: "first"}, "keep": [keys["試作献立丙"]]}
         chosen, remap = combined_choice(items, 2, intent, Host(), args, "zh-TW")
-        pending, _ = collect_pending(visible_items(chosen), "zh-TW")
+        pending, _ = collect_pending(visible_items(chosen,scoped=True), "zh-TW")
         result = remap(text_request(chosen, pending, "zh-TW"))
         # The built-in table names Sushi, so nobody is asked to translate it.
         self.assertEqual(result["translations"], {"1": "Example 2", "2": "試作献立丙", "3": "Example 0", "4": "first"})

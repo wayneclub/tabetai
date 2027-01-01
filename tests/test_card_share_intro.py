@@ -35,8 +35,10 @@ class IntroTest(TestCase):
             cache = os.path.join(tmp, "translations.json")
             with patch.dict(os.environ, {"TABETAI_TRANSLATION_CACHE": cache}):
                 translate.reload_local()
+                from tabetai.localization.card_text import ref
+                row={"url":"https://shop.example/","provider":"tripadvisor"}
                 translate.save_translations(
-                    {INTRO: "溫馨的北印度餐廳，供應坦都裡烤雞與濃郁咖哩。"}, "zh-TW")
+                    {ref(INTRO,"description",row=row,origin="venue"): "溫馨的北印度餐廳，供應坦都裡烤雞與濃郁咖哩。"}, "zh-TW")
                 card = _render_card(1, {"name": "Shop", "url": "https://shop.example/",
                                         "provider": "tripadvisor", "description": INTRO},
                                     {}, None, ARGS, "", None, [])

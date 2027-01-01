@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 
 from tabetai.application.search.discovery import meal_window
 from tabetai.domain.food_hours import restaurant_visit, with_seat
+from tabetai.localization.card_text import from_entry
+from tabetai.localization.menu_translation import canonical_locale
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.application.recommendation import review_stats
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
@@ -19,6 +21,8 @@ from tabetai.application.host.card_assist import (
     fill_translations,
     known_text,
     text_request,
+    request_ref,
+    public_text_request,
     text_task,
     visible_items,
 )
@@ -399,7 +403,7 @@ class _HostText:
         self.run, self.selection, self.combined = run, selection, candidates.combined
         self.emitted, self.pending, self.asked_at = emitted, pending, None
         # Labels from late menus were never offered to the host. Show provider text.
-        self.offered = [p for p in pending if not self.combined or p["source"] in selection.combined_reply.sources]
+        self.offered = [p for p in pending if not self.combined or from_entry(p) in selection.combined_reply.sources]
         self.request = text_request(emitted, self.offered, _lang(run.args), run.first_rank, asks_for_facts(run.args))
         self.wanted = self.request["translations"] or self.request["summaries"]
 
@@ -410,7 +414,7 @@ class _HostText:
         self.asked_at = time.monotonic()
         if not self.run.chosen or self.wanted:
             self.run.assist.publish(
-                "text", {"stage": "text", "task": text_task(self.request), "reply_shape": TEXT_SHAPE, **self.request}
+                "text", {"stage": "text", "task": text_task(self.request), "reply_shape": TEXT_SHAPE, **public_text_request(self.request)}
             )
 
     def _reply(self, timings):
@@ -429,7 +433,7 @@ class _HostText:
         reply = self._reply(timings)
         summaries, warnings = apply_text(self.request, reply)
         preserved = {
-            (_lang(self.run.args), value.strip())
+            (canonical_locale(_lang(self.run.args)), request_ref(self.request,key))
             for key, value in reply["translations"].items()
             if self.request["translations"][key][1] == value.strip()
         }
@@ -439,7 +443,7 @@ class _HostText:
             translated=len(self.offered) - len(preserved),
             host_kept=len(preserved),
         )
-        translations = {(_lang(self.run.args), self.request["translations"][key][1]): value.strip()
+        translations = {(canonical_locale(_lang(self.run.args)), request_ref(self.request,key)): value.strip()
                         for key, value in reply["translations"].items()
                         if self.request["translations"][key][1] != value.strip()}
         return summaries, warnings, preserved, translations
@@ -478,7 +482,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         emitted = _with_google(google, emitted)
         if run.others and not run.chosen and not later:
             emitted, additional = _unique_map_cards(emitted)
-    items = visible_items(emitted)
+    items = visible_items(emitted,scoped=True)
     if later and reads.links:
         items.extend(reads.partner_courses())
     pending, stats, pending_path = _write_pending(args, items)

@@ -17,6 +17,7 @@ from tabetai.domain.cuisines import cuisine_id
 from tabetai.domain.market_food import matches_label
 from tabetai.localization.kinds import kinds_text, known_kinds
 from tabetai.domain.dishes import extract_dishes, fruit_signals, merge_dishes
+from tabetai.localization.card_text import card_scope, ref as text_ref
 from tabetai.localization.translate import to_simplified, to_traditional
 from tabetai.storage.dish_mentions import card_dishes, dish_line
 from tabetai.domain.seat_days import week_from
@@ -334,7 +335,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
         _items = "".join(
             f'<div class="revitem"><div class="revitem-h">{own_logo}'
             + (f'<span class="revitem-r">★ {_esc(x.get("rating"))}</span>' if x.get("rating") else "")
-            + (f'<span class="revitem-t">{_esc(translate_title_cached(x.get("title"), _lang(args)))}</span>' if x.get("title") else "")
+            + (f'<span class="revitem-t" data-translation-id="{text_ref(x.get("title"),"review_title",item=x).key(_lang(args))[:32]}">{_esc(translate_title_cached(x.get("title"), _lang(args), item=x))}</span>'  if x.get("title") else "")
             + f'</div><div class="revitem-b">{_esc(_translate_text(x.get("excerpt") or "", _lang(args)))}</div></div>'
             for x in shown if x.get("own")
         )
@@ -456,15 +457,15 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     _rec_name = (course.get("name") or "").strip() if course else ""
     _courses = shown_courses(info.get("courses") or [], *(getattr(args, k, None) for k in ("date", "time", "people")), market=destination_for(args))
     all_items = [
-        (c["name"], c.get("price_jpy") or _price_words(c, args), c.get("photo_url"), menu_description(c), c.get("meal"))
+        (c["name"], c.get("price_jpy") or _price_words(c, args), c.get("photo_url"), menu_description(c), c.get("meal"), "course", c, "course")
         for c in _courses[:10]
     ]
     all_items += [
-        (m["name"], m.get("price_jpy") or _price_words(m, args, source_menu=True), m.get("photo_url"), menu_description(m), m.get("meal"))
+        (m["name"], m.get("price_jpy") or _price_words(m, args, source_menu=True), m.get("photo_url"), menu_description(m), m.get("meal"), "menu_item", m, "menu")
         for m in card_menu_items(info)
     ]
     if _rec_name and all(n != _rec_name for n, *_ in all_items):
-        all_items.insert(0, (_rec_name, course.get("price_jpy") or _price_words(course, args), course.get("photo_url"), menu_description(course), course.get("meal")))
+        all_items.insert(0, (_rec_name, course.get("price_jpy") or _price_words(course, args), course.get("photo_url"), menu_description(course), course.get("meal"), "course", course, "course"))
 
     # Featured recommended course stays visible at the top; excluded from 其他菜單.
     featured = None
@@ -477,15 +478,17 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
     # Sort photo items first; no gray placeholder or "無圖片" label for text-only items.
     others.sort(key=lambda x: not bool(x[2]))
 
-    def _render_item(n, p, img, summ, meal, *, rec=False):
+    def _render_item(n, p, img, summ, meal, context, item, origin, *, rec=False):
+        text_id=text_ref(n,context,item=item,origin=origin).key(_lang(args))[:32]
+        desc_id=text_ref(summ,"description",item=item,origin=origin).key(_lang(args))[:32]
         source, img = n, None if by_guest(img) else img
-        disp = translate_dish_cached(n, _lang(args))
+        disp = translate_dish_cached(n, _lang(args), context=context,item=item,origin=origin)
         ref = (f'<small data-source-label style="display:block;font-size:12px;color:var(--c-muted);'
                f'overflow-wrap:anywhere">{_esc(source)}</small>') if (disp != source) else ""
         pills_html = _item_pills(args, source, None if isinstance(p, str) else p, summ, meal=meal)
-        summ = translate_description_cached(summ, _lang(args)) if summ else summ
+        summ = translate_description_cached(summ, _lang(args), item=item,origin=origin) if summ else summ
         desc_html = (f'<div style="font-size:12px;line-height:1.45;color:var(--c-muted);'
-                     f'margin-top:3px;overflow-wrap:anywhere">{_esc(summ)}</div>') if summ else ""
+                     f'margin-top:3px;overflow-wrap:anywhere"><span data-translation-id="{desc_id}">{_esc(summ)}</span></div>') if summ else ""
         row_style = (
             "display:flex;align-items:center;gap:12px;width:100%;max-width:100%;"
             "box-sizing:border-box;padding:12px 16px;"
@@ -513,7 +516,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         return (
             f'<div style="{row_style}">{photo_html}'
             f'<div style="flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box">'
-            f'<div style="font-size:14px;font-weight:750;line-height:1.35;color:var(--c-ink);overflow-wrap:anywhere">{_esc(disp)}{rec_label}</div>'
+            f'<div style="font-size:14px;font-weight:750;line-height:1.35;color:var(--c-ink);overflow-wrap:anywhere"><span data-translation-id="{text_id}">{_esc(disp)}</span>{rec_label}</div>'
             f'{ref}{desc_html}{bottom_html}</div></div>'
         )
 
@@ -524,7 +527,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         price = course.get("price_jpy") if course else None
         featured_html = _render_item(_rec_name, price, course.get("photo_url") if course else None,
                                      menu_description(course) if course else None,
-                                     course.get("meal") if course else None, rec=True)
+                                     course.get("meal") if course else None, "course",course,"course", rec=True)
 
     _notes_html = f'<div class="m-note">{_esc(" · ".join(note_parts))}</div>' if note_parts else ""
     _time_html = f'<div class="m-note">{_esc(time_note)}</div>' if time_note else ""
@@ -544,7 +547,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         url = extra.get("url") if isinstance(extra, dict) else extra
         title = (extra.get("name") or extra.get("label")) if isinstance(extra, dict) else None
         if isinstance(url, str) and url.startswith("https://") and url != official_menu:
-            links.setdefault(url, translate_dish_cached(title, _lang(args)) if title else f"{label} {len(links) + 1}")
+            links.setdefault(url, translate_dish_cached(title, _lang(args),context="menu_link",item=extra) if title else f"{label} {len(links) + 1}")
     for index, url in enumerate(dict.fromkeys([*(info.get("menu_photos") or []),*(info.get("menu_board_urls") or [])]), start=1):
         if isinstance(url, str) and url.startswith("https://") and url != official_menu:
             links.setdefault(url, f'{_t(args, "menu_photo")} {index}')
@@ -588,7 +591,7 @@ def _unified_plan_menu(course, info, args, note_parts, time_note, r, provider_na
         blocks = []
         for title, rows in groups.items():
             body = "".join(_render_item(item["name"], _price_words(item, args, source_menu=True) or item.get("price_jpy"),
-                                        None, menu_description(item), item.get("meal"), rec=False)
+                                        None, menu_description(item), item.get("meal"), "menu_item",item,"menu",rec=False)
                            for item in rows)
             blocks.append(f'<div style="font-weight:750;padding:8px 16px">{_esc(title)}</div>{body}')
         full_html = (f'<details class="menuwrap"><summary>{icon("utensils")}<span>'
@@ -616,7 +619,7 @@ def _dish_name(dish, lang):
     """A named dish in the guest's language, or as the menu writes it when nobody translated it."""
     labels = dish.get("labels")
     if not labels:
-        return dish_line(translate_dish_cached(dish["name"], lang))
+        return dish_line(translate_dish_cached(dish["name"], lang,context="review_dish",item=dish,origin="review_mention"))
     if dish.get("written") and lang.startswith("zh") and to_simplified(dish["written"]) != to_simplified(labels.get("zh-TW") or ""):
         return to_simplified(dish["written"]) if lang == "zh-CN" else to_traditional(dish["written"]).translate(_DISH_FORMS)
     return labels.get(lang) or labels.get("en") or dish["name"]
@@ -765,7 +768,7 @@ def _sub_line(r, info, args):
     if kind:
         # An assistant that left a kind as it was must not hide the name the table has for it.
         genre = getattr(args, "genre", None)
-        said, ordered = lookup(kind, lang), asked_first(kind, genre)
+        said, ordered = lookup(kind, lang,"venue_cuisine"), asked_first(kind, genre)
         known = known_kinds(ordered, lang)
         kind = known if known is not None else (asked_first(kind, genre, said) if said and said != kind else None) or kinds_text(
             ordered, lang, lambda word: _translate_text(word, lang))
@@ -819,7 +822,8 @@ def _meta_and_honours(r, info, args, _walk_min, price):
     honour_html = f'<div class="honours-row">{"".join(_honour_pill(args, h, _compare_pill) for h in honours)}</div>' if honours else ""
     intro = translate_description_cached(
         str(info.get("description") or r.get("description") or "").strip(), _lang(args))
-    intro_html = f'<details class="intro"><summary><span>{_esc(intro)}</span>{CHEVRON}</summary></details>' if intro else ""
+    intro_id=text_ref(info.get("description") or r.get("description"),"description",origin="venue").key(_lang(args))[:32]
+    intro_html = f'<details class="intro"><summary><span data-translation-id="{intro_id}">{_esc(intro)}</span>{CHEVRON}</summary></details>' if intro else ""
     return meta_html, honour_html + intro_html
 
 
@@ -1043,6 +1047,12 @@ def _hero_section(photos, rank, rated, r, args):
 
 
 def _render_card(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None, show_booking=False):
+    with card_scope(r,info):
+        return _render_card_scoped(rank,r,info,course,args,reason,review_summary,availability_7d,
+                                   provider_names=provider_names,show_booking=show_booking)
+
+
+def _render_card_scoped(rank, r, info, course, args, reason, review_summary=None, availability_7d=None, *, provider_names=None, show_booking=False):
     # A recommendation card shows the place, not the booking: no seat calendar, time chips or booking rows.
     # Those belong to the booking flow after a pick (the sellers card).
     provider_names = provider_names or {}

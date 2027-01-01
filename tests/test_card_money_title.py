@@ -87,8 +87,11 @@ class TitleTest(TestCase):
             cache = os.path.join(tmp, "translations.json")
             with patch.dict(os.environ, {"TABETAI_TRANSLATION_CACHE": cache}):
                 translate.reload_local()
-                translate.save_translations({"Sample House": "樣本屋"}, "zh-TW")
-                self.assertEqual(venue_title(ARGS, "Sample House"), ("樣本屋", "Sample House"))
+                from tabetai.localization.card_text import ref, card_scope
+                row={"name":"Sample House","url":"https://shop.example/","provider":"tripadvisor"}
+                translate.save_translations({ref("Sample House","venue_name",row=row): "樣本屋"}, "zh-TW")
+                with card_scope(row):
+                    self.assertEqual(venue_title(ARGS, "Sample House"), ("樣本屋", "Sample House"))
                 card = _render_card(1, {"name": "Sample House", "url": "https://shop.example/",
                                         "provider": "tripadvisor", "price_text": "≤S$40"},
                                     {}, None, ARGS, "", None, [])
