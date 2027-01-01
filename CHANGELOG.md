@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.0.1] - 2027-01-01
+
 Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。
 Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。
 Summary (en): Fix the food-asset transaction tests failing under a group-writable umask.
