@@ -860,23 +860,42 @@ def _localized_menu_url(url: str | None, locale: str | None, *, alias: str | Non
     return urlunsplit(("https", host, parts.path, "", ""))
 
 
-def _offer_price(offers: Any) -> tuple[str | None, str | None]:
-    rows = offers if isinstance(offers, list) else [offers]
-    for offer in rows:
-        if not isinstance(offer, dict):
-            continue
-        price = offer.get("price")
-        currency = offer.get("priceCurrency")
-        if price in (None, ""):
-            continue
-        text = str(price).strip()
-        code = currency.strip() if isinstance(currency, str) and currency.strip() else None
-        if code == "USD" and not text.startswith("$"):
-            text = f"${text}"
-        elif code and code not in text:
-            text = f"{text} {code}"
-        return text, code
-    return None, None
+def _offer_fields(offer):
+    from tabetai.domain.menu_fields import _is, _price_fields, _words
+    if not _is(offer, None, "Offer", "AggregateOffer"):
+        return {}
+    detail = _price_fields(offer.get("price"), offer.get("priceCurrency"))
+    if not detail and _is(offer, "AggregateOffer"):
+        # A schema AggregateOffer expressly provides bounds, not one exact
+        # price. Never flatten the lower end into an exact amount.
+        from decimal import Decimal
+        def number(value):
+            text = str(value).strip()
+            return text if len(text) <= 150 and not isinstance(value, bool) and re.fullmatch(r"\d+(?:\.\d+)?", text) else None
+        low, high = number(offer.get("lowPrice")), number(offer.get("highPrice"))
+        if low and high and Decimal(low) <= Decimal(high):
+            detail = {**_price_fields(f"{low}–{high}", offer.get("priceCurrency")),
+                      "price_min": low, "price_max": high}
+        elif (low is None) != (high is None):
+            bound = low or high
+            detail = _price_fields(bound, offer.get("priceCurrency"))
+            if detail:
+                detail["price_text"] = ("From " if low else "Up to ") + detail["price_text"]
+                detail["price_min" if low else "price_max"] = bound
+                detail["price_qualifier"] = "minimum" if low else "maximum"
+    if name := _words(offer.get("name")):
+        detail["name"] = name
+    return detail
+
+
+def _offer_display(fields):
+    raw = fields.get("price_original")
+    # Preserve Yelp's historical USD exact-amount display, without adding a
+    # dollar sign to ranges, bounds, market price or arbitrary qualifiers.
+    if fields.get("currency") == "USD" and raw and not fields.get("price_min") and not fields.get("price_max"):
+        if re.fullmatch(r"\$?\d[\d,.]*", raw):
+            return raw if raw.startswith("$") else "$" + raw
+    return fields.get("price_text")
 
 
 def _menu_item(
@@ -904,7 +923,7 @@ def _menu_item(
 
 
 def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str], by_id=None, seen=None) -> list[dict[str, Any]]:
-    from tabetai.domain.menu_fields import _is, _price_fields, _source_notes
+    from tabetai.domain.menu_fields import _is, _source_notes
     items: list[dict[str, Any]] = []
     by_id = by_id or {}
     seen = set() if seen is None else seen
@@ -929,18 +948,14 @@ def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str], by_id=
                 continue
             offers = entry.get("offers")
             variants = []
-            resolved_offers = []
             for offer in offers if isinstance(offers, list) else [offers]:
                 if not isinstance(offer, dict):
                     continue
                 offer = by_id.get(offer.get("@id"), offer)
-                resolved_offers.append(offer)
-                detail = _price_fields(offer.get("price"), offer.get("priceCurrency"))
-                if detail:
-                    if isinstance(offer.get("name"), str):
-                        detail["name"] = offer["name"]
+                if detail := _offer_fields(offer):
                     variants.append(detail)
-            price, currency = _offer_price(resolved_offers) if len(variants) <= 1 else (None, None)
+            single = variants[0] if len(variants) == 1 and not variants[0].get("name") else {}
+            price, currency = _offer_display(single), single.get("currency")
             href = entry.get("url") if isinstance(entry.get("url"), str) else None
             row = _menu_item(
                 dish.strip(),
@@ -951,12 +966,10 @@ def _walk_menu_sections(sections: Any, *, base_url: str, path: list[str], by_id=
                 url=urljoin(base_url, href) if href else None,
             )
             row["source_url"] = base_url
-            if len(variants) > 1 or variants and variants[0].get("name"):
+            if variants and not single:
                 row["variations"] = variants
-            elif variants:
-                row["price_original"] = variants[0]["price_original"]
-                if variants[0].get("price_currency_status"):
-                    row["price_currency_status"] = variants[0]["price_currency_status"]
+            elif single:
+                row.update({key: value for key, value in single.items() if key not in ("price_text", "currency")})
             if notes := _source_notes(entry):
                 row["notes"] = notes
             if isinstance(section.get("description"), str) and section["description"].strip():
@@ -985,7 +998,7 @@ def parse_menu_html(html: str, *, base_url: str = ORIGIN) -> list[dict[str, Any]
             graph = node.get("@graph")
             parts = [node, *(graph if isinstance(graph, list) else [])]
             by_id = {item["@id"]: item for item in parts if isinstance(item, dict) and isinstance(item.get("@id"), str)}
-            from tabetai.domain.menu_fields import _is
+            from tabetai.domain.menu_fields import _is, source_row_key
             for book in parts:
                 if not isinstance(book, dict) or not _is(book, "Menu"):
                     continue
@@ -995,9 +1008,7 @@ def parse_menu_html(html: str, *, base_url: str = ORIGIN) -> list[dict[str, Any]
                 for item in _walk_menu_sections(root, base_url=base_url, path=[], by_id=by_id):
                     if isinstance(name, str) and name:
                         item["menu"] = name
-                    key = (item["name"], item.get("section"), item.get("price"), item.get("url"), item.get("menu"),
-                           json.dumps(item.get("variations"), sort_keys=True, ensure_ascii=False), item.get("desc"),
-                           item.get("section_note"), json.dumps(item.get("notes"), sort_keys=True, ensure_ascii=False))
+                    key = source_row_key(item)
                     if key not in seen:
                         seen.add(key)
                         items.append(item)

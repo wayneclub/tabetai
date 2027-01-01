@@ -324,8 +324,10 @@ def menu_record(item):
                 variants.append(value.strip()[:300])
             elif isinstance(value, dict):
                 entry = {k: v.strip()[:250] if isinstance(v, str) else v for k, v in value.items()
-                         if k in ("name", "price", "price_original", "price_text", "currency", "price_jpy", "price_currency_status", "description", "group")
-                         and isinstance(v, (str, int, float)) and not isinstance(v, bool)}
+                         if k in ("name", "price", "price_original", "price_text", "currency", "price_jpy", "price_currency_status",
+                                  "price_min", "price_max", "price_qualifier", "price_qualifier_original", "description", "group")
+                         and isinstance(v, (str, int, float)) and not isinstance(v, bool)
+                         and (not isinstance(v, float) or math.isfinite(v))}
                 if entry:
                     variants.append(entry)
         if variants:

@@ -163,12 +163,20 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
     photos: list[str] = []
     dish_photos: list[str] = []
     seen: set[tuple] = set()
+    photo_channels: dict[str, list[tuple[str, str]]] = {}
+    summary = data.get("summary") if isinstance(data.get("summary"), dict) else {}
+    branch_url = client.restaurant_url(str(summary.get("confirm_id") or ""))
 
-    def add_photos(rows: Any) -> None:
+    def add_photos(rows: Any, channel: str, title: str) -> None:
         for item in rows or []:
             url = client.photo_url(item.get("url") if isinstance(item, dict) else item)
-            if url and url not in photos:
+            if not url:
+                continue
+            if url not in photos:
                 photos.append(url)
+            scopes = photo_channels.setdefault(url, [])
+            if (channel, title) not in scopes:
+                scopes.append((channel, title))
 
     def add_book(title: str, items: Any) -> None:
         rows = []
@@ -193,19 +201,26 @@ def parse_menus(panel: dict[str, Any] | None) -> dict[str, Any]:
 
     official = menu.get("menus") if isinstance(menu.get("menus"), dict) else {}
     add_book("Menu", official.get("items") if isinstance(official, dict) else official)
-    add_photos(official.get("photos") if isinstance(official, dict) else None)
+    add_photos(official.get("photos") if isinstance(official, dict) else None, "official_menu", "Menu")
     yogiyo = menu.get("yogiyo_menus") if isinstance(menu.get("yogiyo_menus"), dict) else {}
     add_book("Delivery", yogiyo.get("items") if isinstance(yogiyo, dict) else None)
-    add_photos(yogiyo.get("photos"))
+    add_photos(yogiyo.get("photos"), "delivery", "Delivery")
     pickup = menu.get("yogiyo_pickup_menus") if isinstance(menu.get("yogiyo_pickup_menus"), dict) else {}
     add_book("Pickup", pickup.get("items") if isinstance(pickup, dict) else None)
-    add_photos(pickup.get("photos"))
+    add_photos(pickup.get("photos"), "pickup", "Pickup")
     loaded = bool(flat or photos)
     return {
         "dishes": flat,
         "menu": flat,
         "menus": books,
         "menu_photos": photos,
+        # An identical URL can be published in multiple channels. Preserve
+        # that explicit scope once; distinct URLs in different channels must
+        # never reuse visual recognition solely because their bytes match.
+        **({"menu_asset_sources": {url: {"provider": "kakao", "branch_url": branch_url,
+                    "channel": " / ".join(channel for channel, _ in scopes),
+                    "menu_group": " / ".join(title for _, title in scopes)}
+                for url, scopes in photo_channels.items()}} if branch_url and photos else {}),
         "dish_photos": dish_photos,
         "menu_status": "loaded" if loaded else "unavailable",
         "menu_scope": "provider_menu" if flat else "menu_photos" if photos else "unavailable",
@@ -313,6 +328,7 @@ def _detail_row(panel: dict[str, Any]) -> dict[str, Any]:
         "menu": menus["menu"],
         "menus": menus["menus"],
         "menu_photos": menus["menu_photos"],
+        **({"menu_asset_sources": menus["menu_asset_sources"]} if menus.get("menu_asset_sources") else {}),
         "menu_status": menus["menu_status"],
         "menu_scope": menus["menu_scope"],
         "reviews_recent": [],
@@ -383,8 +399,16 @@ class KakaoCatalog:
             lists = [first, *(job.result() for job in more)]
         return list({item["id"]: item for rows in reversed(lists) for item in rows}.values())[::-1]
 
+    def _menu_panel(self, ident):
+        panel = client.panel(ident, opener=self._opener)
+        summary = panel.get("summary") if isinstance(panel.get("summary"), dict) else {}
+        reported = summary.get("confirm_id")
+        if reported is not None and str(reported) != str(ident):
+            raise ValueError("Kakao menu branch identity mismatch")
+        return panel
+
     def verify_search_menu(self, query, rows):
-        verify_shortlist(query, rows, "kakao", lambda ident: parse_menus(client.panel(ident, opener=self._opener)))
+        verify_shortlist(query, rows, "kakao", lambda ident: parse_menus(self._menu_panel(ident)))
 
     def listing(self, query: SearchQuery) -> list[dict[str, Any]]:
         """Restaurants for the asked food as a second list, wide enough to compare ratings in."""
@@ -418,7 +442,7 @@ class KakaoCatalog:
         ident = client.restaurant_id(url)
         if not ident:
             raise ValueError("Kakao Map detail needs a place URL or place id")
-        return _detail_row(client.panel(ident, opener=self._opener))
+        return _detail_row(self._menu_panel(ident))
 
     def enrich(
         self,
@@ -453,7 +477,7 @@ class KakaoCatalog:
             return {**known, "menu_scope": info.get("menu_scope") or ("provider_menu" if known["menu"] else "menu_photos" if known["menu_photos"] else "unavailable"),
                     **({"_menu_failed": True} if info.get("_menu_failed") else {})}
         try:
-            return parse_menus(client.panel(ident, opener=self._opener))
+            return parse_menus(self._menu_panel(ident))
         except (ValueError, OSError) as error:
             if refusal(error)[0]:
                 raise

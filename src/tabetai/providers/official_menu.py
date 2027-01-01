@@ -3,7 +3,7 @@ from html.parser import HTMLParser
 import json
 import re
 
-from tabetai.domain.menu_fields import _is, _words, _price_fields, _source_notes
+from tabetai.domain.menu_fields import _is, _words, _price_fields, _source_notes, source_row_key
 
 
 def _declared_locale(value):
@@ -87,7 +87,8 @@ class _MenuHTML(HTMLParser):
         self.field = self.tag = None
         self.depth = 0
         self.text = []
-        self.items = {}
+        self.items = []
+        self.by_content = {}
         self.blocks = []
         self.pending = None
         self.section = ""
@@ -191,12 +192,23 @@ class _MenuHTML(HTMLParser):
     def add(self, row):
         row = dict(row)
         name = _words(row.get("name"))
-        if 1 < len(name) <= 150 and len(self.items) < 500:
+        if 1 < len(name) <= 150:
             row["name"] = name
-            # Preserve the same title in different sections, books or prices.
-            key = (name.casefold(), row.get("menu"), row.get("section"), row.get("price_text"),
-                   json.dumps(row.get("variations"), sort_keys=True, ensure_ascii=False))
-            self.items.setdefault(key, row)
+            # Preserve every source field. An otherwise identical visible
+            # and structured row may omit language metadata on one side;
+            # retain the explicit language if present, never infer it from
+            # a different row or merge conflicting declared languages.
+            body = source_row_key({key: value for key, value in row.items() if key != "source_locale"})
+            same = self.by_content.get(body, [])
+            locale = row.get("source_locale")
+            if same and (not locale or any(prior.get("source_locale") == locale for prior in same)):
+                return
+            if locale and (prior := next((entry for entry in same if not entry.get("source_locale")), None)):
+                prior["source_locale"] = locale
+                return
+            if len(self.items) < 500:
+                self.items.append(row)
+                self.by_content.setdefault(body, []).append(row)
 
 
 def parse_items(html, layout="structured"):
@@ -211,11 +223,11 @@ def parse_items(html, layout="structured"):
     # declarations make the row-wide language unknown. JSON-LD content has
     # its own language metadata and is not inferred from the HTML document.
     if parser.document_locale and parser.declared_locales == {parser.document_locale.lower()}:
-        for row in parser.items.values():
+        for row in parser.items:
             row["source_locale"] = parser.document_locale
     for row in _structured(parser.blocks):
         parser.add(row)
-    return list(parser.items.values())
+    return parser.items
 
 
 class _Links(HTMLParser):
@@ -340,11 +352,11 @@ def read_site(row, fetch=None, *, market=None, selected=False):
 
     def add(page, url):
         for item in parse_items(page, "products"):
-            key = (url, item["name"], item.get("section"), item.get("menu"), item.get("price_text"),
-                   json.dumps(item.get("variations"), sort_keys=True, ensure_ascii=False))
+            row = {**item, "source_url": url}
+            key = source_row_key(row)
             if key not in seen:
                 seen.add(key)
-                rows.append({**item, "source_url": url})
+                rows.append(row)
 
     add(html, site)
     for link in links[:3]:

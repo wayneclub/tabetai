@@ -20,6 +20,7 @@ from tabetai.providers.adapters.course_terms import terms
 from tabetai.providers.geography.tabelog_areas import AREA_PATHS, LANDMARKS, area_path, landmark_info  # noqa: F401
 from tabetai.domain.seat_sale import unlisted_reason
 from tabetai.domain.seat_days import iso_days
+from tabetai.domain.menu_fields import source_row_key
 from tabetai.domain.values import _dedup_photos, budget_low, card_photos, filter_budget_range, phone_number, restaurant_photos, sort_by_low_price
 
 BASE = "https://tabelog.com"
@@ -567,6 +568,18 @@ def review_sentences(page, words, limit=5):
     return {"read": len(texts), "said": [line[:90] for line in found[:limit]]}
 
 
+_MENU_YEN_AMOUNT = r"(?:(?:JPY\s*|[¥￥]\s*)\d[\d,]*(?:\s*円)?|\d[\d,]*\s*円)"
+_MENU_YEN_END = r"(?:(?:JPY\s*|[¥￥]\s*)?\d[\d,]*(?:\s*円)?)"
+_MENU_PRICE_NOTE = r"(?:\s*[（(][^()（）]{1,60}[)）])?"
+_MENU_INLINE_PRICE = re.compile(
+    rf"(?:(?:from|starting at)\s+)?{_MENU_YEN_AMOUNT}"
+    rf"(?:\s*(?:[~〜～–−-]\s*{_MENU_YEN_END}|[~〜～]|より|から))?{_MENU_PRICE_NOTE}", re.I)
+_MENU_MINIMUM = (
+    re.compile(rf"(?P<qualifier>from|starting at)\s+(?P<amount>{_MENU_YEN_AMOUNT}){_MENU_PRICE_NOTE}", re.I),
+    re.compile(rf"(?P<amount>{_MENU_YEN_AMOUNT})\s*(?P<qualifier>[~〜～]|より|から){_MENU_PRICE_NOTE}", re.I),
+)
+
+
 class _MenuParser(HTMLParser):
     """Collect only the current menu item and explicit adjacent section headings."""
 
@@ -631,14 +644,20 @@ class _MenuParser(HTMLParser):
             if price_text is None:
                 # Some menu pages put the amount directly after the item title.
                 other = clean(" ".join(item["other"]))
-                m = re.fullmatch(r"(?:JPY\s*|[¥￥]\s*)\d[\d,]*(?:\s*[~〜～–-]\s*(?:(?:JPY|[¥￥])\s*)?\d[\d,]*)?(?:\s*[（(][^()（）]+[)）])?|\d[\d,]*円", other)
-                if m:
-                    price_text = m.group()
+                if _MENU_INLINE_PRICE.fullmatch(other):
+                    price_text = other
             scalar = re.fullmatch(r"(?:JPY\s*|[¥￥]\s*)(\d[\d,]*)|(\d[\d,]*)円", price_text or "")
             exact = int((scalar.group(1) or scalar.group(2)).replace(",", "")) if scalar else None
             row = {"name": name, "price_jpy": exact, "desc": description}
             if price_text:
                 row.update(price_text=price_text, currency="JPY")
+                for pattern in _MENU_MINIMUM:
+                    if lower := pattern.fullmatch(price_text):
+                        digits = re.search(r"\d[\d,]*", lower["amount"]).group().replace(",", "")
+                        row["price_qualifier_original"] = lower["qualifier"]
+                        if len(digits) <= 12:
+                            row["price_min"] = int(digits)
+                        break
             if self.section:
                 row["section"] = self.section
             if self.section_note:
@@ -679,10 +698,11 @@ def parse_official_menu(official_url, limit=None, *, row=None):
 
     def add(html, url):
         for item in parse_items(html, "products"):
-            key = (url, item.get("name"), item.get("section"), item.get("price_text"))
+            row = {**item, "source": "official_menu", "source_url": url}
+            key = source_row_key(row)
             if key not in seen:
                 seen.add(key)
-                items.append({**item, "source": "official_menu", "source_url": url})
+                items.append(row)
 
     add(page, official_url)
     for link in links[:3]:

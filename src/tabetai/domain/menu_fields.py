@@ -1,5 +1,11 @@
 """Shared source menu record primitives, independent of provider transport."""
 import re
+import json
+
+def source_row_key(row):
+    """Exact bounded source-row equality; retain different wording and variants."""
+    return json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
 
 def _is(node, *kinds):
     """Schema.org allows one type or a list of types."""
