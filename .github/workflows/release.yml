@@ -101,6 +101,8 @@ jobs:
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
         run: |
+          echo "The food authoring or generated projection preflight failed." > "$RUNNER_TEMP/reason.md"
+          python3 tools/food_knowledge.py check
           echo "The install bundle could not be built." > "$RUNNER_TEMP/reason.md"
           python3 tools/build_skill_bundle.py --host muse "$RUNNER_TEMP/tabetai-muse"
           tar -czf "$RUNNER_TEMP/tabetai-muse-v$VERSION.tar.gz" \

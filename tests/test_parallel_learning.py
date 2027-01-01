@@ -6,30 +6,32 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import sys
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 from parallel_learning import (OPTIONAL, SHARDS, baseline, digest, load_shards, merge_drafts, project_names, validate)
 from sync_food_names import compile_names
+from food_authoring_registry import load_authoring
 from tabetai.application.food.world import resolve
 from tabetai.domain.market_food import BUNDLED
 from tabetai.storage.food_catalog import lexical_matches
 from tabetai.storage.food_index import fold, normalize
 
 CLOCK = "2027-01-01T03:00:00Z"
-PROJECTION = ROOT / "editorial/parallel-learning/lexical-projection.json"
 
 
 class ParallelLearningTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.shards, cls.hashes = load_shards(ROOT)
-        cls.base = compile_names(ROOT, include_parallel=False)["entities"]
-        cls.records = baseline(ROOT, CLOCK)
-        cls.core = BUNDLED.entities
+        cls.inputs = load_authoring(ROOT)
+        cls.shards, cls.hashes = load_shards(ROOT, inputs=cls.inputs)
+        cls.base = compile_names(ROOT, include_parallel=False, inputs=cls.inputs)["entities"]
+        cls.records = baseline(ROOT, CLOCK, inputs=cls.inputs)
+        cls.core = cls.inputs.core["entities"]
         cls.report = validate(cls.shards, cls.records, cls.core, cls.base)
-        cls.selection = json.loads(PROJECTION.read_text(encoding="utf-8"))
+        cls.selection = json.loads(cls.inputs.projection_path.read_text(encoding="utf-8"))
 
     def test_exact_pinned_selection_and_old_vocabulary_preserved(self):
         self.assertEqual(set(self.hashes), SHARDS.keys() | OPTIONAL.keys())
@@ -46,7 +48,7 @@ class ParallelLearningTest(unittest.TestCase):
         self.assertEqual(self.selection["holds"], self.report["holds"])
         installed = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
         self.assertEqual(installed, project_names(ROOT, self.base, shards=self.shards, hashes=self.hashes,
-                                                  report=self.report))
+                                                  report=self.report, inputs=self.inputs))
         self.assertEqual(len(self.base), 3217)
         self.assertEqual(len(installed), 3251)
         self.assertEqual(len(set(installed) - set(self.base)), 34)
@@ -71,12 +73,8 @@ class ParallelLearningTest(unittest.TestCase):
     def test_tampered_projection_cannot_admit_held_name(self):
         with TemporaryDirectory() as path:
             checkout = Path(path)
-            folder = checkout / "editorial/parallel-learning"
-            folder.mkdir(parents=True)
-            target = folder / "lexical-projection.json"
-            knowledge = checkout / "src/tabetai/knowledge"
-            knowledge.mkdir(parents=True)
-            (knowledge / "food-v2.json").write_text(json.dumps({"entities": self.core}))
+            target = checkout / "selected.json"
+            inputs = SimpleNamespace(projection_path=target)
             for key, entity in (("us-west-midwest", "dish_variant:keweenaw_pasty"),
                                 ("tw-south-east-islands", "dish_variant:water_lily_stems")):
                 shard = next(s for s in self.shards if s["shard_id"] == key)
@@ -87,10 +85,24 @@ class ParallelLearningTest(unittest.TestCase):
                 target.write_text(json.dumps(manifest))
                 with patch("parallel_learning.baseline", return_value=self.records):
                     with self.assertRaisesRegex(ValueError, "ambiguous or held"):
-                        project_names(checkout, self.base, shards=self.shards, hashes=self.hashes)
+                        project_names(checkout, self.base, shards=self.shards, hashes=self.hashes,
+                                      core_entities=self.core, inputs=inputs)
             target.unlink()
             with self.assertRaisesRegex(ValueError, "Missing/invalid"):
-                project_names(checkout, self.base, shards=self.shards, hashes=self.hashes, report=self.report)
+                project_names(checkout, self.base, shards=self.shards, hashes=self.hashes,
+                              report=self.report, inputs=inputs)
+
+    def test_candidate_core_is_used_for_projection_validation(self):
+        # A proposed parent is checked against the incoming compiler core,
+        # never the old generated/installed assets. The authority's original
+        # core remains unchanged for the following clean projection.
+        parent = next(m["proposed_parent"] for shard in self.shards for m in shard["mapping_candidates"]
+                      if m["proposed_parent"] is not None)
+        candidate = {key: row for key, row in self.core.items() if key != parent}
+        with self.assertRaisesRegex(ValueError, "Invalid proposed mapping"):
+            compile_names(ROOT, core_entities=candidate, inputs=self.inputs)
+        self.assertEqual(compile_names(ROOT, core_entities=self.core, inputs=self.inputs)["entities"],
+                         json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"])
 
     def test_all_selected_names_actual_resolve_while_holds_remain_draft(self):
         rows = {(s["shard_id"], digest(r)): (s, r) for s in self.shards for r in s["ledger"]["lexical"]}
@@ -110,7 +122,7 @@ class ParallelLearningTest(unittest.TestCase):
 
     def test_quarantine_merge_deduplicates_sources_not_claims_or_review(self):
         records = deepcopy(self.records)
-        report = merge_drafts(ROOT, records, self.core, self.base)
+        report = merge_drafts(ROOT, records, self.core, self.base, inputs=self.inputs)
         self.assertEqual(len(records["source"]) - len(self.records["source"]), 98)
         self.assertEqual(len(records["entity"]) - len(self.records["entity"]), 76)
         self.assertEqual(len(records["claim"]) - len(self.records["claim"]), 165)

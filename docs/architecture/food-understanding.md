@@ -27,8 +27,9 @@ graph. Its status is `quarantine`. Claims remain unverified. Never use the impor
 to assure allergy safety. `--no-memory` isolates a retrieval, plan or evaluation
 from saved preferences. Use the same corpus through planning and evaluation.
 
-The drafts live in `editorial/`, which an installed skill does not carry. There
-only `resolve` answers, from the shipped names.
+The drafts live in `editorial/food-authoring/`, which an installed skill does not carry. In
+the installed copy only `resolve` answers, from the generated shipped names.
+The developer authoring entry is `tools/food_knowledge.py`.
 
 `commands/food.py` wires the optional workflow. In `application/food/`,
 `request.py` validates context, `retrieval.py` finds evidence, `planning.py`
@@ -128,8 +129,8 @@ Proposed source ownership (paths below do not yet exist):
 | `src/tabetai/storage/food_profile.py` | Opt-in local profile/event persistence with deletion and expiry |
 | `src/tabetai/knowledge/` | Redistributable JSONL and authored Markdown assets, schema and release manifest; no executable package logic |
 | `src/tabetai/cli.py` | Wire local knowledge, Catalog, flags and renderers |
-| `tools/build_food_knowledge.py` | Offline validate/build/report; no implicit fetching |
-| `tools/import_food_topology.py` | One-time quarantine import and reconciliation report |
+| `tools/food_knowledge.py` | Canonical developer inventory, check, explicit sync, draft/canary build; entirely offline |
+| `tools/build_food_knowledge.py`, `tools/import_food_topology.py` | Internal/specialized corpus build and import helpers |
 | `tests/fixtures/food/` | Synthetic offers, contexts, claims and adversarial examples |
 
 The existing architecture import rules permit application to use storage,

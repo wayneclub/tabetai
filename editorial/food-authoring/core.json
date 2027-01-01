@@ -1,0 +1,5154 @@
+{
+  "schema_version": 2,
+  "revision": 8,
+  "status": "search_only",
+  "entities": {
+    "hot_pot": {
+      "labels": {
+        "en": "hot pot",
+        "zh-TW": "火鍋",
+        "zh-HK": "火鍋",
+        "zh-CN": "火锅",
+        "ko": "훠궈",
+        "ja": "火鍋"
+      },
+      "aliases": [
+        "hotpot",
+        "麻辣火鍋",
+        "麻辣火锅",
+        "마라훠궈",
+        "麻辣鍋",
+        "麻辣锅"
+      ],
+      "parents": [],
+      "tags": [
+        "warming"
+      ]
+    },
+    "nabe": {
+      "labels": {
+        "en": "Japanese hot pot",
+        "zh-TW": "日式火鍋",
+        "ko": "나베",
+        "ja": "鍋",
+        "zh-CN": "日式火锅"
+      },
+      "aliases": [
+        "日式火锅"
+      ],
+      "parents": [
+        "hot_pot"
+      ],
+      "tags": []
+    },
+    "yakiniku": {
+      "labels": {
+        "en": "yakiniku",
+        "zh-TW": "日式燒肉",
+        "ko": "야키니쿠",
+        "ja": "焼肉",
+        "zh-CN": "日式烧肉"
+      },
+      "aliases": [
+        "日式烧肉"
+      ],
+      "parents": [
+        "grilled_meat"
+      ],
+      "tags": []
+    },
+    "korean_bbq": {
+      "labels": {
+        "en": "Korean BBQ",
+        "zh-TW": "韓式烤肉",
+        "ko": "고기구이",
+        "ja": "韓国焼肉",
+        "zh-CN": "韩式烤肉"
+      },
+      "aliases": [
+        "korean barbecue",
+        "韓式燒肉",
+        "韩式烤肉",
+        "韩式烧肉"
+      ],
+      "parents": [
+        "grilled_meat"
+      ],
+      "tags": []
+    },
+    "beef_noodle_soup": {
+      "labels": {
+        "en": "beef noodle soup",
+        "zh-TW": "牛肉麵",
+        "zh-CN": "牛肉面",
+        "ko": "우육면",
+        "ja": "牛肉麺"
+      },
+      "aliases": [
+        "beef noodle",
+        "beef noodles",
+        "beef noodle restaurant",
+        "牛肉ラーメン",
+        "우육탕면"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "warming",
+        "beef"
+      ]
+    },
+    "samgyeopsal": {
+      "labels": {
+        "en": "samgyeopsal",
+        "zh-TW": "韓式烤五花肉",
+        "ko": "삼겹살",
+        "ja": "サムギョプサル",
+        "zh-CN": "韩式烤五花肉"
+      },
+      "aliases": [
+        "烤五花肉",
+        "五花肉",
+        "韓式五花肉",
+        "korean pork belly",
+        "韩式五花肉"
+      ],
+      "parents": [
+        "korean_bbq"
+      ],
+      "tags": [
+        "rich",
+        "pork"
+      ]
+    },
+    "samgyetang": {
+      "labels": {
+        "en": "samgyetang",
+        "zh-TW": "蔘雞湯",
+        "ko": "삼계탕",
+        "ja": "サムゲタン",
+        "zh-CN": "参鸡汤"
+      },
+      "aliases": [
+        "参鸡汤",
+        "人蔘雞湯",
+        "參雞湯",
+        "人参鸡汤",
+        "人參雞湯",
+        "参鶏湯",
+        "ginseng chicken soup",
+        "蔘鷄湯",
+        "参鶏汤"
+      ],
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "chicken"
+      ]
+    },
+    "american_bbq": {
+      "labels": {
+        "en": "American BBQ",
+        "zh-TW": "美式燒烤",
+        "ko": "미국식 바비큐",
+        "zh-CN": "美式烧烤",
+        "ja": "アメリカンバーベキュー"
+      },
+      "aliases": [
+        "american barbecue"
+      ],
+      "parents": [
+        "grilled_meat"
+      ],
+      "tags": [
+        "rich"
+      ]
+    },
+    "washoku": {
+      "labels": {
+        "en": "Japanese",
+        "zh-TW": "日本料理",
+        "ko": "일식",
+        "ja": "和食",
+        "zh-CN": "日本料理",
+        "th": "อาหารญี่ปุ่น"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "grilled_meat": {
+      "labels": {
+        "en": "grilled meat",
+        "zh-TW": "燒肉",
+        "zh-CN": "烧肉",
+        "ja": "焼き肉料理"
+      },
+      "aliases": [
+        "烤肉",
+        "烧肉"
+      ],
+      "parents": [],
+      "tags": [
+        "grilled"
+      ]
+    },
+    "soup": {
+      "labels": {
+        "en": "soup",
+        "zh-TW": "湯品",
+        "zh-CN": "汤品",
+        "ja": "スープ"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": [
+        "warming"
+      ]
+    },
+    "noodles": {
+      "labels": {
+        "en": "noodles",
+        "zh-TW": "麵食",
+        "zh-CN": "面食",
+        "ko": "국수",
+        "ja": "麺料理"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "rice_dish": {
+      "labels": {
+        "en": "rice dish",
+        "zh-TW": "飯類",
+        "zh-CN": "饭类",
+        "ja": "ご飯もの"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "braised_pork_rice": {
+      "labels": {
+        "en": "braised pork rice",
+        "zh-TW": "滷肉飯",
+        "zh-CN": "卤肉饭",
+        "ja": "ルーローハン"
+      },
+      "aliases": [
+        "lu rou fan",
+        "魯肉飯",
+        "鲁肉饭",
+        "ルーロー飯",
+        "魯肉飯丼",
+        "루러우판",
+        "루로우판",
+        "鲁肉饭丼"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "pork"
+      ]
+    },
+    "xiaolongbao": {
+      "labels": {
+        "en": "xiao long bao",
+        "zh-TW": "小籠包",
+        "zh-CN": "小笼包",
+        "ja": "小籠包"
+      },
+      "aliases": [
+        "soup dumplings",
+        "soup dumpling",
+        "샤오롱바오",
+        "ショウロンポウ"
+      ],
+      "parents": [
+        "dumplings"
+      ],
+      "tags": []
+    },
+    "taiwanese_stir_fry": {
+      "labels": {
+        "en": "Taiwanese stir fry",
+        "zh-TW": "熱炒",
+        "zh-CN": "热炒",
+        "ja": "台湾炒め料理"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "bibimbap": {
+      "labels": {
+        "en": "bibimbap",
+        "zh-TW": "拌飯",
+        "ko": "비빔밥",
+        "zh-CN": "拌饭",
+        "ja": "ビビンバ"
+      },
+      "aliases": [
+        "石鍋拌飯",
+        "石锅拌饭",
+        "ピビンパ",
+        "dolsot bibimbap"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": []
+    },
+    "juk": {
+      "labels": {
+        "en": "Korean porridge",
+        "zh-TW": "韓式粥",
+        "ko": "죽",
+        "zh-CN": "韩式粥",
+        "ja": "韓国粥"
+      },
+      "aliases": [
+        "韓式粥品",
+        "韩式粥品"
+      ],
+      "parents": [],
+      "tags": [
+        "light",
+        "warming"
+      ]
+    },
+    "gukbap": {
+      "labels": {
+        "en": "gukbap",
+        "zh-TW": "湯飯",
+        "ko": "국밥",
+        "zh-CN": "汤饭",
+        "ja": "クッパ"
+      },
+      "aliases": [
+        "韓式湯飯",
+        "韩式汤饭"
+      ],
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "warming"
+      ]
+    },
+    "steak": {
+      "labels": {
+        "en": "steak",
+        "zh-TW": "牛排",
+        "ko": "스테이크",
+        "zh-CN": "牛排",
+        "th": "สเต๊ก",
+        "ja": "ステーキ"
+      },
+      "aliases": [
+        "steakhouse"
+      ],
+      "parents": [
+        "grilled_meat"
+      ],
+      "tags": [
+        "beef"
+      ]
+    },
+    "clam_chowder": {
+      "labels": {
+        "en": "clam chowder",
+        "zh-TW": "蛤蜊濃湯",
+        "zh-CN": "蛤蜊浓汤",
+        "ja": "クラムチャウダー",
+        "ko": "클램차우더"
+      },
+      "aliases": [],
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "rich",
+        "seafood"
+      ]
+    },
+    "pizza": {
+      "labels": {
+        "en": "pizza",
+        "zh-TW": "披薩",
+        "it": "pizza",
+        "zh-CN": "披萨",
+        "ja": "ピザ",
+        "ko": "피자"
+      },
+      "aliases": [
+        "pizzeria"
+      ],
+      "parents": [],
+      "tags": []
+    },
+    "sushi": {
+      "labels": {
+        "en": "sushi",
+        "zh-TW": "壽司",
+        "ja": "寿司",
+        "ko": "초밥",
+        "zh-CN": "寿司",
+        "th": "ซูชิ"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": [
+        "raw"
+      ]
+    },
+    "ramen": {
+      "labels": {
+        "en": "ramen",
+        "zh-TW": "拉麵",
+        "ja": "ラーメン",
+        "ko": "라멘",
+        "zh-CN": "拉面",
+        "th": "ราเมน"
+      },
+      "aliases": [
+        "らーめん"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "warming"
+      ]
+    },
+    "soba": {
+      "labels": {
+        "en": "soba",
+        "zh-TW": "蕎麥麵",
+        "ja": "そば",
+        "ko": "소바",
+        "zh-CN": "荞麦面"
+      },
+      "aliases": [],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "light"
+      ]
+    },
+    "yakitori": {
+      "labels": {
+        "en": "yakitori",
+        "zh-TW": "燒鳥",
+        "ja": "焼鳥",
+        "ko": "야키토리",
+        "zh-CN": "烧鸟"
+      },
+      "aliases": [
+        "焼き鳥",
+        "やきとり"
+      ],
+      "parents": [
+        "grilled_meat"
+      ],
+      "tags": []
+    },
+    "dimsum": {
+      "labels": {
+        "en": "dim sum",
+        "zh-TW": "港式點心",
+        "zh-HK": "點心",
+        "zh-CN": "港式点心",
+        "ja": "点心",
+        "ko": "딤섬"
+      },
+      "aliases": [
+        "港式飲茶",
+        "dim sum restaurant",
+        "港式饮茶"
+      ],
+      "parents": [],
+      "tags": []
+    },
+    "roast_meat": {
+      "labels": {
+        "en": "Cantonese roast meats",
+        "zh-TW": "燒臘",
+        "zh-HK": "燒味",
+        "zh-CN": "烧腊",
+        "ja": "広東ロースト",
+        "ko": "광둥식구이"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "wonton_noodles": {
+      "labels": {
+        "en": "wonton noodles",
+        "zh-TW": "雲吞麵",
+        "zh-HK": "雲吞麵",
+        "zh-CN": "云吞面",
+        "ja": "ワンタン麺",
+        "ko": "완탕면"
+      },
+      "aliases": [],
+      "parents": [
+        "noodles"
+      ],
+      "tags": []
+    },
+    "chicken_rice": {
+      "labels": {
+        "en": "Hainanese chicken rice",
+        "zh-TW": "海南雞飯",
+        "zh-CN": "海南鸡饭",
+        "ja": "海南チキンライス",
+        "ko": "하이난치킨라이스"
+      },
+      "aliases": [
+        "chicken rice",
+        "カオマンガイ",
+        "khao man gai",
+        "海南雞",
+        "海南鸡",
+        "泰式雞飯",
+        "泰式鸡饭"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "chicken"
+      ]
+    },
+    "laksa": {
+      "labels": {
+        "en": "laksa",
+        "zh-TW": "叻沙",
+        "zh-CN": "叻沙",
+        "ja": "ラクサ",
+        "ko": "락사"
+      },
+      "aliases": [],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "rich",
+        "spicy"
+      ]
+    },
+    "bak_kut_teh": {
+      "labels": {
+        "en": "bak kut teh",
+        "zh-TW": "肉骨茶",
+        "zh-CN": "肉骨茶",
+        "ja": "バクテー",
+        "ko": "바쿠테"
+      },
+      "aliases": [],
+      "parents": [
+        "soup"
+      ],
+      "tags": []
+    },
+    "pad_thai": {
+      "labels": {
+        "en": "pad thai",
+        "zh-TW": "泰式炒河粉",
+        "th": "ผัดไทย",
+        "zh-CN": "泰式炒河粉",
+        "ja": "パッタイ",
+        "ko": "팟타이"
+      },
+      "aliases": [
+        "phad thai"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": []
+    },
+    "tom_yum": {
+      "labels": {
+        "en": "tom yum",
+        "zh-TW": "冬蔭功",
+        "th": "ต้มยำ",
+        "zh-CN": "冬荫功",
+        "ja": "トムヤム",
+        "ko": "똠얌꿍"
+      },
+      "aliases": [
+        "冬陰功",
+        "冬阴功",
+        "トムヤムクン",
+        "tom yum goong",
+        "tom yum kung"
+      ],
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "spicy"
+      ]
+    },
+    "green_curry": {
+      "labels": {
+        "en": "Thai green curry",
+        "zh-TW": "泰式綠咖哩",
+        "th": "แกงเขียวหวาน",
+        "zh-CN": "泰式绿咖哩",
+        "ja": "グリーンカレー",
+        "ko": "그린커리"
+      },
+      "aliases": [
+        "綠咖哩",
+        "绿咖喱",
+        "green curry",
+        "绿咖哩"
+      ],
+      "parents": [],
+      "tags": [
+        "spicy"
+      ]
+    },
+    "onion_soup": {
+      "labels": {
+        "en": "French onion soup",
+        "zh-TW": "法式洋蔥湯",
+        "fr": "soupe à l’oignon",
+        "zh-CN": "法式洋葱汤",
+        "ja": "オニオンスープ",
+        "ko": "어니언수프"
+      },
+      "aliases": [
+        "洋蔥湯",
+        "洋葱汤",
+        "オニオングラタンスープ",
+        "onion soup"
+      ],
+      "parents": [
+        "soup"
+      ],
+      "tags": []
+    },
+    "crepe": {
+      "labels": {
+        "en": "crepe",
+        "zh-TW": "可麗餅",
+        "fr": "crêpe",
+        "zh-CN": "可丽饼",
+        "ja": "クレープ",
+        "ko": "크레페"
+      },
+      "aliases": [
+        "crêperie",
+        "creperie"
+      ],
+      "parents": [],
+      "tags": []
+    },
+    "steak_frites": {
+      "labels": {
+        "en": "steak frites",
+        "zh-TW": "法式牛排薯條",
+        "fr": "steak frites",
+        "zh-CN": "法式牛排薯条",
+        "ja": "ステーキフリット",
+        "ko": "스테이크프리트"
+      },
+      "aliases": [],
+      "parents": [
+        "steak"
+      ],
+      "tags": []
+    },
+    "fish_chips": {
+      "labels": {
+        "en": "fish and chips",
+        "zh-TW": "炸魚薯條",
+        "zh-CN": "炸鱼薯条",
+        "ja": "フィッシュアンドチップス",
+        "ko": "피시앤칩스"
+      },
+      "aliases": [
+        "fish & chips"
+      ],
+      "parents": [],
+      "tags": [
+        "seafood"
+      ]
+    },
+    "sunday_roast": {
+      "labels": {
+        "en": "Sunday roast",
+        "zh-TW": "週日烤肉",
+        "zh-CN": "周日烤肉",
+        "ja": "サンデーロースト",
+        "ko": "선데이로스트"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "meat_pie": {
+      "labels": {
+        "en": "meat pie",
+        "zh-TW": "肉派",
+        "zh-CN": "肉派",
+        "ja": "ミートパイ",
+        "ko": "미트파이"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": [
+        "meat"
+      ]
+    },
+    "brunch": {
+      "labels": {
+        "en": "brunch",
+        "zh-TW": "早午餐",
+        "zh-CN": "早午餐",
+        "ja": "ブランチ",
+        "ko": "브런치"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "pasta": {
+      "labels": {
+        "en": "pasta",
+        "zh-TW": "義大利麵",
+        "it": "pasta",
+        "zh-CN": "义大利面",
+        "ja": "パスタ",
+        "ko": "파스타"
+      },
+      "aliases": [],
+      "parents": [
+        "noodles"
+      ],
+      "tags": []
+    },
+    "risotto": {
+      "labels": {
+        "en": "risotto",
+        "zh-TW": "義式燉飯",
+        "it": "risotto",
+        "zh-CN": "义式炖饭",
+        "ja": "リゾット",
+        "ko": "리소토"
+      },
+      "aliases": [],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": []
+    },
+    "paella": {
+      "labels": {
+        "en": "paella",
+        "zh-TW": "西班牙海鮮飯",
+        "es": "paella",
+        "zh-CN": "西班牙海鲜饭",
+        "ja": "パエリア",
+        "ko": "빠에야"
+      },
+      "aliases": [
+        "海鮮飯",
+        "海鲜饭"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": []
+    },
+    "tapas": {
+      "labels": {
+        "en": "tapas",
+        "zh-TW": "西班牙小吃",
+        "es": "tapas",
+        "zh-CN": "西班牙小吃",
+        "ja": "タパス",
+        "ko": "타파스"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "poutine": {
+      "labels": {
+        "en": "poutine",
+        "zh-TW": "肉汁起司薯條",
+        "zh-CN": "肉汁起司薯条",
+        "ja": "プーティン",
+        "ko": "푸틴"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": [
+        "rich"
+      ]
+    },
+    "dumplings": {
+      "labels": {
+        "en": "dumplings",
+        "zh-TW": "餃子",
+        "zh-CN": "饺子",
+        "ja": "餃子",
+        "ko": "만두"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": []
+    },
+    "peking_duck": {
+      "labels": {
+        "en": "Peking duck",
+        "zh-TW": "北京烤鴨",
+        "zh-CN": "北京烤鸭",
+        "ja": "北京ダック",
+        "ko": "베이징덕"
+      },
+      "aliases": [
+        "Beijing roast duck",
+        "北京烤鸭店"
+      ],
+      "parents": [],
+      "tags": []
+    },
+    "hamburger": {
+      "labels": {
+        "en": "burger",
+        "zh-TW": "漢堡",
+        "ko": "햄버거",
+        "zh-CN": "汉堡",
+        "ja": "ハンバーガー"
+      },
+      "aliases": [
+        "smash burger",
+        "버거",
+        "cheeseburger",
+        "hamburger"
+      ],
+      "parents": [],
+      "tags": []
+    },
+    "okonomiyaki": {
+      "labels": {
+        "en": "okonomiyaki",
+        "zh-TW": "大阪燒",
+        "ja": "お好み焼き",
+        "zh-CN": "大阪烧"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "takoyaki": {
+      "labels": {
+        "en": "takoyaki",
+        "zh-TW": "章魚燒",
+        "ja": "たこ焼き",
+        "zh-CN": "章鱼烧"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "unagi": {
+      "labels": {
+        "en": "grilled eel",
+        "zh-TW": "烤鰻魚",
+        "ja": "うなぎ",
+        "zh-CN": "烤鳗鱼"
+      },
+      "parents": [],
+      "tags": [
+        "grilled",
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "udon": {
+      "labels": {
+        "en": "udon",
+        "zh-TW": "烏龍麵",
+        "ja": "うどん",
+        "zh-CN": "乌龙面"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "tempura": {
+      "labels": {
+        "en": "tempura",
+        "zh-TW": "天婦羅",
+        "ja": "天ぷら",
+        "zh-CN": "天妇罗"
+      },
+      "parents": [],
+      "tags": [
+        "fried"
+      ],
+      "aliases": []
+    },
+    "oyster_omelette": {
+      "labels": {
+        "en": "oyster omelette",
+        "zh-TW": "蚵仔煎",
+        "zh-CN": "蚵仔煎",
+        "ja": "牡蠣オムレツ",
+        "ko": "굴전"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "turkey_rice": {
+      "labels": {
+        "en": "turkey rice",
+        "zh-TW": "火雞肉飯",
+        "zh-CN": "火鸡肉饭",
+        "ja": "七面鳥飯",
+        "ko": "칠면조덮밥"
+      },
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [],
+      "aliases": [
+        "雞肉飯",
+        "鸡肉饭",
+        "鶏肉飯",
+        "鶏肉饭"
+      ]
+    },
+    "milkfish": {
+      "labels": {
+        "en": "milkfish soup",
+        "zh-TW": "虱目魚湯",
+        "zh-CN": "虱目鱼汤",
+        "ja": "サバヒー",
+        "ko": "밀크피시"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "pepper_bun": {
+      "labels": {
+        "en": "pepper bun",
+        "zh-TW": "胡椒餅",
+        "zh-CN": "胡椒饼",
+        "ja": "胡椒餅",
+        "ko": "후추빵"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "danzi_noodles": {
+      "labels": {
+        "en": "danzi noodles",
+        "zh-TW": "擔仔麵",
+        "zh-CN": "担仔面",
+        "ja": "担仔麺",
+        "ko": "단짜이면"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "naengmyeon": {
+      "labels": {
+        "en": "naengmyeon",
+        "zh-TW": "韓式冷麵",
+        "ko": "냉면",
+        "zh-CN": "韩式冷面",
+        "ja": "韓国冷麺"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "light"
+      ],
+      "aliases": []
+    },
+    "galbi": {
+      "labels": {
+        "en": "galbi",
+        "zh-TW": "韓式烤排骨",
+        "ko": "갈비",
+        "zh-CN": "韩式烤排骨",
+        "ja": "カルビ"
+      },
+      "parents": [
+        "korean_bbq"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "dwaeji_gukbap": {
+      "labels": {
+        "en": "pork rice soup",
+        "zh-TW": "豬肉湯飯",
+        "ko": "돼지국밥",
+        "zh-CN": "猪肉汤饭",
+        "ja": "テジクッパ"
+      },
+      "parents": [
+        "gukbap"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": []
+    },
+    "sundubu": {
+      "labels": {
+        "en": "soft tofu stew",
+        "zh-TW": "韓式嫩豆腐鍋",
+        "ko": "순두부찌개",
+        "zh-CN": "韩式嫩豆腐锅",
+        "ja": "スンドゥブ"
+      },
+      "parents": [],
+      "tags": [
+        "warming",
+        "spicy"
+      ],
+      "aliases": [
+        "豆腐鍋",
+        "豆腐锅",
+        "嫩豆腐鍋",
+        "嫩豆腐锅",
+        "純豆腐",
+        "纯豆腐"
+      ]
+    },
+    "kalguksu": {
+      "labels": {
+        "en": "kalguksu",
+        "zh-TW": "韓式刀切麵",
+        "ko": "칼국수",
+        "zh-CN": "韩式刀切面",
+        "ja": "カルグクス"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "warming"
+      ],
+      "aliases": []
+    },
+    "lobster_roll": {
+      "labels": {
+        "en": "lobster roll",
+        "zh-TW": "龍蝦堡",
+        "zh-CN": "龙虾堡",
+        "ja": "ロブスターロール",
+        "ko": "랍스터롤"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": [
+        "龍蝦捲",
+        "龙虾卷",
+        "龍蝦三明治",
+        "龙虾三明治"
+      ]
+    },
+    "cheesesteak": {
+      "labels": {
+        "en": "cheesesteak",
+        "zh-TW": "費城牛肉堡",
+        "zh-CN": "费城牛肉堡",
+        "ja": "チーズステーキ",
+        "ko": "치즈스테이크"
+      },
+      "parents": [],
+      "tags": [
+        "beef"
+      ],
+      "aliases": []
+    },
+    "gumbo": {
+      "labels": {
+        "en": "gumbo",
+        "zh-TW": "路易斯安那濃湯",
+        "zh-CN": "路易斯安那浓汤",
+        "ja": "ガンボ",
+        "ko": "검보"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "deep_dish": {
+      "labels": {
+        "en": "deep dish pizza",
+        "zh-TW": "芝加哥深盤披薩",
+        "zh-CN": "芝加哥深盘披萨",
+        "ja": "シカゴピザ",
+        "ko": "시카고피자"
+      },
+      "parents": [
+        "pizza"
+      ],
+      "tags": [
+        "rich"
+      ],
+      "aliases": [
+        "深盤披薩",
+        "深盘披萨",
+        "シカゴ風ピザ",
+        "芝加哥披薩",
+        "芝加哥披萨"
+      ]
+    },
+    "bagel": {
+      "labels": {
+        "en": "bagel",
+        "zh-TW": "貝果",
+        "zh-CN": "贝果",
+        "ja": "ベーグル",
+        "ko": "베이글"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "char_siu": {
+      "labels": {
+        "en": "char siu",
+        "zh-TW": "叉燒",
+        "zh-HK": "叉燒",
+        "zh-CN": "叉烧",
+        "ja": "広東チャーシュー",
+        "ko": "차슈"
+      },
+      "parents": [
+        "roast_meat"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": []
+    },
+    "claypot_rice": {
+      "labels": {
+        "en": "clay pot rice",
+        "zh-TW": "煲仔飯",
+        "zh-HK": "煲仔飯",
+        "zh-CN": "煲仔饭",
+        "ja": "土鍋ご飯",
+        "ko": "뽀짜이판"
+      },
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "warming"
+      ],
+      "aliases": [
+        "claypot rice",
+        "臘味煲仔飯",
+        "腊味煲仔饭"
+      ]
+    },
+    "egg_tart": {
+      "labels": {
+        "en": "egg tart",
+        "zh-TW": "蛋撻",
+        "zh-HK": "蛋撻",
+        "zh-CN": "蛋挞",
+        "ja": "エッグタルト",
+        "ko": "에그타르트"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "cart_noodles": {
+      "labels": {
+        "en": "cart noodles",
+        "zh-TW": "車仔麵",
+        "zh-HK": "車仔麵",
+        "zh-CN": "车仔面",
+        "ja": "車仔麺",
+        "ko": "카트누들"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "pineapple_bun": {
+      "labels": {
+        "en": "pineapple bun",
+        "zh-TW": "菠蘿包",
+        "zh-HK": "菠蘿包",
+        "zh-CN": "菠萝包",
+        "ja": "パイナップルパン",
+        "ko": "파인애플번"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "chilli_crab": {
+      "labels": {
+        "en": "chilli crab",
+        "zh-TW": "辣椒螃蟹",
+        "zh-CN": "辣椒螃蟹",
+        "ja": "チリクラブ",
+        "ko": "칠리크랩"
+      },
+      "parents": [],
+      "tags": [
+        "seafood",
+        "spicy"
+      ],
+      "aliases": [
+        "chili crab",
+        "辣椒蟹"
+      ]
+    },
+    "kaya_toast": {
+      "labels": {
+        "en": "kaya toast",
+        "zh-TW": "咖椰吐司",
+        "zh-CN": "咖椰吐司",
+        "ja": "カヤトースト",
+        "ko": "카야토스트"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "char_kway_teow": {
+      "labels": {
+        "en": "char kway teow",
+        "zh-TW": "炒粿條",
+        "zh-CN": "炒粿条",
+        "ja": "チャークイティオ",
+        "ko": "차퀘이테오"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "satay": {
+      "labels": {
+        "en": "satay",
+        "zh-TW": "沙嗲",
+        "zh-CN": "沙嗲",
+        "ja": "サテ",
+        "ko": "사테"
+      },
+      "parents": [],
+      "tags": [
+        "grilled"
+      ],
+      "aliases": [
+        "サテー"
+      ]
+    },
+    "roti_prata": {
+      "labels": {
+        "en": "roti prata",
+        "zh-TW": "印度煎餅",
+        "zh-CN": "印度煎饼",
+        "ja": "ロティプラタ",
+        "ko": "로티프라타"
+      },
+      "parents": [],
+      "tags": [
+        "fried"
+      ],
+      "aliases": []
+    },
+    "khao_soi": {
+      "labels": {
+        "en": "khao soi",
+        "zh-TW": "泰北咖哩麵",
+        "th": "ข้าวซอย",
+        "zh-CN": "泰北咖哩面",
+        "ja": "カオソーイ",
+        "ko": "카오소이"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": []
+    },
+    "som_tam": {
+      "labels": {
+        "en": "som tam",
+        "zh-TW": "青木瓜沙拉",
+        "th": "ส้มตำ",
+        "zh-CN": "青木瓜沙拉",
+        "ja": "ソムタム",
+        "ko": "쏨땀"
+      },
+      "parents": [],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": []
+    },
+    "boat_noodles": {
+      "labels": {
+        "en": "boat noodles",
+        "zh-TW": "船麵",
+        "th": "ก๋วยเตี๋ยวเรือ",
+        "zh-CN": "船面",
+        "ja": "ボートヌードル",
+        "ko": "보트누들"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "mango_rice": {
+      "labels": {
+        "en": "mango sticky rice",
+        "zh-TW": "芒果糯米飯",
+        "th": "ข้าวเหนียวมะม่วง",
+        "zh-CN": "芒果糯米饭",
+        "ja": "カオニャオマムアン",
+        "ko": "망고찹쌀밥"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": [
+        "망고밥",
+        "芒果糯米"
+      ]
+    },
+    "pad_krapow": {
+      "labels": {
+        "en": "pad kra pao",
+        "zh-TW": "打拋飯",
+        "th": "ผัดกะเพรา",
+        "zh-CN": "打抛饭",
+        "ja": "ガパオ",
+        "ko": "팟끄라파오"
+      },
+      "parents": [],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": [
+        "打拋豬",
+        "打抛猪",
+        "ガパオライス"
+      ]
+    },
+    "duck_confit": {
+      "labels": {
+        "en": "duck confit",
+        "zh-TW": "油封鴨",
+        "fr": "confit de canard",
+        "zh-CN": "油封鸭",
+        "ja": "鴨のコンフィ",
+        "ko": "오리콩피"
+      },
+      "parents": [],
+      "tags": [
+        "rich"
+      ],
+      "aliases": []
+    },
+    "bouillabaisse": {
+      "labels": {
+        "en": "bouillabaisse",
+        "zh-TW": "馬賽魚湯",
+        "fr": "bouillabaisse",
+        "zh-CN": "马赛鱼汤",
+        "ja": "ブイヤベース",
+        "ko": "부야베스"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "beef_bourguignon": {
+      "labels": {
+        "en": "beef bourguignon",
+        "zh-TW": "勃根地燉牛肉",
+        "fr": "bœuf bourguignon",
+        "zh-CN": "勃根地炖牛肉",
+        "ja": "ブフ・ブルギニョン",
+        "ko": "뵈프부르기뇽"
+      },
+      "parents": [],
+      "tags": [
+        "beef",
+        "warming"
+      ],
+      "aliases": []
+    },
+    "croissant": {
+      "labels": {
+        "en": "croissant",
+        "zh-TW": "可頌",
+        "fr": "croissant",
+        "zh-CN": "可颂",
+        "ja": "クロワッサン",
+        "ko": "크루아상"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "galette": {
+      "labels": {
+        "en": "buckwheat galette",
+        "zh-TW": "蕎麥薄餅",
+        "fr": "galette bretonne",
+        "zh-CN": "荞麦薄饼",
+        "ja": "ガレット",
+        "ko": "갈레트"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "full_english": {
+      "labels": {
+        "en": "full English breakfast",
+        "zh-TW": "英式早餐",
+        "zh-CN": "英式早餐",
+        "ja": "イングリッシュブレックファスト",
+        "ko": "영국식아침식사"
+      },
+      "parents": [],
+      "tags": [
+        "rich"
+      ],
+      "aliases": []
+    },
+    "cornish_pasty": {
+      "labels": {
+        "en": "Cornish pasty",
+        "zh-TW": "康瓦爾餡餅",
+        "zh-CN": "康瓦尔馅饼",
+        "ja": "コーニッシュパスティ",
+        "ko": "코니시패스티"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "afternoon_tea": {
+      "labels": {
+        "en": "afternoon tea",
+        "zh-TW": "英式下午茶",
+        "zh-CN": "英式下午茶",
+        "ja": "アフタヌーンティー",
+        "ko": "애프터눈티"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "haggis": {
+      "labels": {
+        "en": "haggis",
+        "zh-TW": "蘇格蘭羊雜",
+        "zh-CN": "苏格兰羊杂",
+        "ja": "ハギス",
+        "ko": "해기스"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "shepherds_pie": {
+      "labels": {
+        "en": "shepherd's pie",
+        "zh-TW": "牧羊人派",
+        "zh-CN": "牧羊人派",
+        "ja": "シェパーズパイ",
+        "ko": "셰퍼드파이"
+      },
+      "parents": [],
+      "tags": [
+        "warming"
+      ],
+      "aliases": []
+    },
+    "barramundi": {
+      "labels": {
+        "en": "barramundi",
+        "zh-TW": "澳洲尖吻鱸",
+        "zh-CN": "澳洲尖吻鲈",
+        "ja": "バラマンディ",
+        "ko": "바라문디"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "chicken_parma": {
+      "labels": {
+        "en": "chicken parmigiana",
+        "zh-TW": "帕瑪森雞排",
+        "zh-CN": "帕玛森鸡排",
+        "ja": "チキンパルマ",
+        "ko": "치킨파르마"
+      },
+      "parents": [],
+      "tags": [
+        "chicken"
+      ],
+      "aliases": []
+    },
+    "lamington": {
+      "labels": {
+        "en": "lamington",
+        "zh-TW": "椰絲方糕",
+        "zh-CN": "椰丝方糕",
+        "ja": "ラミントン",
+        "ko": "래밍턴"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "pavlova": {
+      "labels": {
+        "en": "pavlova",
+        "zh-TW": "蛋白霜蛋糕",
+        "zh-CN": "蛋白霜蛋糕",
+        "ja": "パブロバ",
+        "ko": "파블로바"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "seafood_platter": {
+      "labels": {
+        "en": "seafood platter",
+        "zh-TW": "海鮮拼盤",
+        "zh-CN": "海鲜拼盘",
+        "ja": "シーフードプラッター",
+        "ko": "해산물플래터"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "carbonara": {
+      "labels": {
+        "en": "carbonara",
+        "zh-TW": "義式蛋汁培根麵",
+        "it": "carbonara",
+        "zh-CN": "义式蛋汁培根面",
+        "ja": "カルボナーラ",
+        "ko": "카르보나라"
+      },
+      "parents": [
+        "pasta"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": []
+    },
+    "cacio_pepe": {
+      "labels": {
+        "en": "cacio e pepe",
+        "zh-TW": "起司黑胡椒義大利麵",
+        "it": "cacio e pepe",
+        "zh-CN": "起司黑胡椒义大利面",
+        "ja": "カチョエペペ",
+        "ko": "카초에페페"
+      },
+      "parents": [
+        "pasta"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "ossobuco": {
+      "labels": {
+        "en": "ossobuco",
+        "zh-TW": "燉小牛膝",
+        "it": "ossobuco",
+        "zh-CN": "炖小牛膝",
+        "ja": "オッソブーコ",
+        "ko": "오소부코"
+      },
+      "parents": [],
+      "tags": [
+        "beef"
+      ],
+      "aliases": []
+    },
+    "neapolitan_pizza": {
+      "labels": {
+        "en": "Neapolitan pizza",
+        "zh-TW": "拿坡里披薩",
+        "it": "pizza napoletana",
+        "zh-CN": "拿坡里披萨",
+        "ja": "ナポリピッツァ",
+        "ko": "나폴리피자"
+      },
+      "parents": [
+        "pizza"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "gelato": {
+      "labels": {
+        "en": "gelato",
+        "zh-TW": "義式冰淇淋",
+        "it": "gelato",
+        "zh-CN": "义式冰淇淋",
+        "ja": "ジェラート",
+        "ko": "젤라토"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": [
+        "意式冰淇淋"
+      ]
+    },
+    "gazpacho": {
+      "labels": {
+        "en": "gazpacho",
+        "zh-TW": "西班牙冷湯",
+        "es": "gazpacho",
+        "zh-CN": "西班牙冷汤",
+        "ja": "ガスパチョ",
+        "ko": "가스파초"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "light"
+      ],
+      "aliases": []
+    },
+    "patatas_bravas": {
+      "labels": {
+        "en": "patatas bravas",
+        "zh-TW": "西班牙辣醬馬鈴薯",
+        "es": "patatas bravas",
+        "zh-CN": "西班牙辣酱马铃薯",
+        "ja": "パタタスブラバス",
+        "ko": "파타타스브라바스"
+      },
+      "parents": [
+        "tapas"
+      ],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": []
+    },
+    "tortilla_es": {
+      "labels": {
+        "en": "Spanish omelette",
+        "zh-TW": "西班牙烘蛋",
+        "es": "tortilla de patatas",
+        "zh-CN": "西班牙烘蛋",
+        "ja": "スペインオムレツ",
+        "ko": "스페인오믈렛"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "churros": {
+      "labels": {
+        "en": "churros",
+        "zh-TW": "西班牙油條",
+        "es": "churros",
+        "zh-CN": "西班牙油条",
+        "ja": "チュロス",
+        "ko": "츄러스"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": [
+        "吉拿棒",
+        "チュロ"
+      ]
+    },
+    "pintxos": {
+      "labels": {
+        "en": "pintxos",
+        "zh-TW": "巴斯克小點",
+        "es": "pintxos",
+        "zh-CN": "巴斯克小点",
+        "ja": "ピンチョス",
+        "ko": "핀초스"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "montreal_bagel": {
+      "labels": {
+        "en": "Montreal bagel",
+        "zh-TW": "蒙特婁貝果",
+        "zh-CN": "蒙特娄贝果",
+        "ja": "モントリオールベーグル",
+        "ko": "몬트리올베이글"
+      },
+      "parents": [
+        "bagel"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "smoked_meat": {
+      "labels": {
+        "en": "Montreal smoked meat",
+        "zh-TW": "蒙特婁煙燻肉",
+        "zh-CN": "蒙特娄烟熏肉",
+        "ja": "スモークミート",
+        "ko": "스모크드미트"
+      },
+      "parents": [],
+      "tags": [
+        "beef"
+      ],
+      "aliases": []
+    },
+    "butter_tart": {
+      "labels": {
+        "en": "butter tart",
+        "zh-TW": "奶油塔",
+        "zh-CN": "奶油塔",
+        "ja": "バタータルト",
+        "ko": "버터타르트"
+      },
+      "parents": [],
+      "tags": [
+        "sweet"
+      ],
+      "aliases": []
+    },
+    "peameal": {
+      "labels": {
+        "en": "peameal bacon sandwich",
+        "zh-TW": "豌豆培根三明治",
+        "zh-CN": "豌豆培根三明治",
+        "ja": "ピーミールベーコン",
+        "ko": "피밀베이컨"
+      },
+      "parents": [],
+      "tags": [
+        "pork"
+      ],
+      "aliases": []
+    },
+    "salmon": {
+      "labels": {
+        "en": "salmon",
+        "zh-TW": "鮭魚",
+        "zh-CN": "鲑鱼",
+        "ja": "サーモン",
+        "ko": "연어"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": []
+    },
+    "xiaomian": {
+      "labels": {
+        "en": "Chongqing noodles",
+        "zh-TW": "重慶小麵",
+        "zh-CN": "重庆小面",
+        "ja": "重慶小麺",
+        "ko": "충칭소면"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": []
+    },
+    "mapo_tofu": {
+      "labels": {
+        "en": "mapo tofu",
+        "zh-TW": "麻婆豆腐",
+        "zh-CN": "麻婆豆腐",
+        "ja": "麻婆豆腐",
+        "ko": "마파두부"
+      },
+      "parents": [],
+      "tags": [
+        "spicy"
+      ],
+      "aliases": []
+    },
+    "shengjian": {
+      "labels": {
+        "en": "pan fried buns",
+        "zh-TW": "生煎包",
+        "zh-CN": "生煎包",
+        "ja": "焼き小籠包",
+        "ko": "성젠바오"
+      },
+      "parents": [],
+      "tags": [
+        "fried"
+      ],
+      "aliases": []
+    },
+    "rice_rolls": {
+      "labels": {
+        "en": "rice noodle rolls",
+        "zh-TW": "腸粉",
+        "zh-CN": "肠粉",
+        "ja": "腸粉",
+        "ko": "창펀"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "lanzhou_noodles": {
+      "labels": {
+        "en": "Lanzhou beef noodles",
+        "zh-TW": "蘭州牛肉麵",
+        "zh-CN": "兰州牛肉面",
+        "ja": "蘭州ラーメン",
+        "ko": "란저우우육면"
+      },
+      "parents": [
+        "beef_noodle_soup"
+      ],
+      "tags": [],
+      "aliases": []
+    },
+    "dan_bing": {
+      "labels": {
+        "en": "Taiwanese egg crepe",
+        "zh-TW": "蛋餅",
+        "ko": "대만식 달걀 크레페",
+        "zh-CN": "蛋饼",
+        "ja": "ダンビン"
+      },
+      "aliases": [
+        "dan bing",
+        "蛋饼",
+        "Taiwanese egg pancake"
+      ],
+      "parents": [],
+      "tags": [
+        "breakfast",
+        "egg"
+      ]
+    },
+    "fan_tuan": {
+      "labels": {
+        "en": "Taiwanese rice roll",
+        "zh-TW": "飯糰",
+        "ko": "대만식 주먹밥",
+        "zh-CN": "饭团",
+        "ja": "台湾おにぎり"
+      },
+      "aliases": [
+        "fan tuan",
+        "台式飯糰",
+        "台式饭团"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "breakfast"
+      ]
+    },
+    "scallion_pancake": {
+      "labels": {
+        "en": "scallion pancake",
+        "zh-TW": "蔥油餅",
+        "ko": "대만식 파전",
+        "zh-CN": "葱油饼",
+        "ja": "ネギ餅"
+      },
+      "aliases": [
+        "葱油饼",
+        "cong you bing"
+      ],
+      "parents": [],
+      "tags": [
+        "snack"
+      ]
+    },
+    "gua_bao": {
+      "labels": {
+        "en": "gua bao",
+        "zh-TW": "刈包",
+        "ko": "과바오",
+        "zh-CN": "刈包",
+        "ja": "グアバオ"
+      },
+      "aliases": [
+        "割包",
+        "掛包",
+        "Taiwanese pork belly bun",
+        "挂包"
+      ],
+      "parents": [],
+      "tags": [
+        "snack",
+        "pork"
+      ]
+    },
+    "stinky_tofu": {
+      "labels": {
+        "en": "stinky tofu",
+        "zh-TW": "臭豆腐",
+        "ko": "취두부",
+        "zh-CN": "臭豆腐",
+        "ja": "臭豆腐"
+      },
+      "aliases": [
+        "chou dou fu"
+      ],
+      "parents": [],
+      "tags": [
+        "snack",
+        "tofu"
+      ]
+    },
+    "oyster_vermicelli": {
+      "labels": {
+        "en": "oyster vermicelli",
+        "zh-TW": "蚵仔麵線",
+        "ko": "굴 국수",
+        "zh-CN": "蚵仔面线",
+        "ja": "牡蠣麺線"
+      },
+      "aliases": [
+        "蚵仔面线",
+        "oyster mee sua"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "seafood"
+      ]
+    },
+    "popcorn_chicken": {
+      "labels": {
+        "en": "Taiwanese popcorn chicken",
+        "zh-TW": "鹽酥雞",
+        "ko": "대만식 팝콘 치킨",
+        "zh-CN": "盐酥鸡",
+        "ja": "台湾塩唐揚げ"
+      },
+      "aliases": [
+        "鹹酥雞",
+        "盐酥鸡",
+        "咸酥鸡",
+        "台湾唐揚げ",
+        "popcorn chicken"
+      ],
+      "parents": [],
+      "tags": [
+        "snack",
+        "chicken"
+      ]
+    },
+    "ji_pai": {
+      "labels": {
+        "en": "Taiwanese fried chicken cutlet",
+        "zh-TW": "雞排",
+        "ko": "지파이",
+        "zh-CN": "鸡排",
+        "ja": "ジーパイ"
+      },
+      "aliases": [
+        "炸雞排",
+        "鸡排",
+        "ji pai",
+        "炸鸡排"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken",
+        "snack"
+      ]
+    },
+    "ba_wan": {
+      "labels": {
+        "en": "Taiwanese meatball",
+        "zh-TW": "肉圓",
+        "ko": "바완",
+        "zh-CN": "肉圆",
+        "ja": "バーワン"
+      },
+      "aliases": [
+        "肉圆",
+        "ba wan"
+      ],
+      "parents": [],
+      "tags": [
+        "snack",
+        "pork"
+      ]
+    },
+    "pork_chop_rice": {
+      "labels": {
+        "en": "pork chop rice",
+        "zh-TW": "排骨飯",
+        "ko": "돼지갈비 덮밥",
+        "zh-CN": "排骨饭",
+        "ja": "排骨飯"
+      },
+      "aliases": [
+        "排骨饭"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "pork"
+      ]
+    },
+    "sesame_noodles": {
+      "labels": {
+        "en": "sesame noodles",
+        "zh-TW": "麻醬麵",
+        "ko": "참깨 비빔면",
+        "zh-CN": "麻酱面",
+        "ja": "ゴマだれ麺"
+      },
+      "aliases": [
+        "麻酱面"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "sesame"
+      ]
+    },
+    "three_cup_chicken": {
+      "labels": {
+        "en": "three cup chicken",
+        "zh-TW": "三杯雞",
+        "ko": "삼배계",
+        "zh-CN": "三杯鸡",
+        "ja": "三杯鶏"
+      },
+      "aliases": [
+        "三杯鸡",
+        "san bei ji"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken"
+      ]
+    },
+    "douhua": {
+      "labels": {
+        "en": "tofu pudding",
+        "zh-TW": "豆花",
+        "ko": "더우화",
+        "zh-CN": "豆花",
+        "ja": "豆花"
+      },
+      "aliases": [
+        "dou hua",
+        "豆腐花"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert",
+        "soy"
+      ]
+    },
+    "pineapple_cake": {
+      "labels": {
+        "en": "pineapple cake",
+        "zh-TW": "鳳梨酥",
+        "ko": "펑리수",
+        "zh-CN": "凤梨酥",
+        "ja": "パイナップルケーキ"
+      },
+      "aliases": [
+        "凤梨酥",
+        "feng li su"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert"
+      ]
+    },
+    "mango_ice": {
+      "labels": {
+        "en": "mango shaved ice",
+        "zh-TW": "芒果冰",
+        "ko": "망고 빙수",
+        "zh-CN": "芒果冰",
+        "ja": "マンゴーかき氷"
+      },
+      "aliases": [
+        "芒果剉冰",
+        "芒果刨冰",
+        "망고빙수"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert",
+        "cold"
+      ]
+    },
+    "taro_balls": {
+      "labels": {
+        "en": "taro balls",
+        "zh-TW": "芋圓",
+        "ko": "타로볼",
+        "zh-CN": "芋圆",
+        "ja": "タロイモ団子"
+      },
+      "aliases": [
+        "芋圆"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert"
+      ]
+    },
+    "bubble_tea": {
+      "labels": {
+        "en": "bubble tea",
+        "zh-TW": "珍珠奶茶",
+        "ko": "버블티",
+        "zh-CN": "珍珠奶茶",
+        "ja": "タピオカミルクティー"
+      },
+      "aliases": [
+        "珍奶",
+        "boba tea",
+        "boba milk tea",
+        "pearl milk tea",
+        "波霸奶茶",
+        "タピオカ",
+        "boba"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "papaya_milk": {
+      "labels": {
+        "en": "papaya milk",
+        "zh-TW": "木瓜牛奶",
+        "ko": "파파야 우유",
+        "zh-CN": "木瓜牛奶",
+        "ja": "パパイヤミルク"
+      },
+      "aliases": [
+        "木瓜奶"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "dairy"
+      ]
+    },
+    "winter_melon_tea": {
+      "labels": {
+        "en": "winter melon tea",
+        "zh-TW": "冬瓜茶",
+        "ko": "동과차",
+        "zh-CN": "冬瓜茶",
+        "ja": "冬瓜茶"
+      },
+      "aliases": [
+        "wintermelon tea"
+      ],
+      "parents": [],
+      "tags": [
+        "drink"
+      ]
+    },
+    "oolong_tea": {
+      "labels": {
+        "en": "oolong tea",
+        "zh-TW": "烏龍茶",
+        "ko": "우롱차",
+        "zh-CN": "乌龙茶",
+        "ja": "烏龍茶"
+      },
+      "aliases": [
+        "乌龙茶"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "soy_milk": {
+      "labels": {
+        "en": "soy milk",
+        "zh-TW": "豆漿",
+        "ko": "두유",
+        "zh-CN": "豆浆",
+        "ja": "豆乳"
+      },
+      "aliases": [
+        "豆浆",
+        "soymilk"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "breakfast",
+        "soy"
+      ]
+    },
+    "black_sugar_milk": {
+      "labels": {
+        "en": "brown sugar boba milk",
+        "zh-TW": "黑糖珍珠鮮奶",
+        "ko": "흑당 버블 밀크",
+        "zh-CN": "黑糖珍珠鲜奶",
+        "ja": "黒糖タピオカミルク"
+      },
+      "aliases": [
+        "黑糖鮮奶珍珠",
+        "黑糖珍珠鲜奶",
+        "黑糖鲜奶珍珠"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "dairy"
+      ]
+    },
+    "fruit_tea": {
+      "labels": {
+        "en": "fruit tea",
+        "zh-TW": "水果茶",
+        "ko": "과일차",
+        "zh-CN": "水果茶",
+        "ja": "フルーツティー"
+      },
+      "aliases": [
+        "鮮果茶",
+        "鲜果茶"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "taiwan_beer": {
+      "labels": {
+        "en": "Taiwan Beer",
+        "zh-TW": "台灣啤酒",
+        "ko": "타이완 맥주",
+        "zh-CN": "台湾啤酒",
+        "ja": "台湾ビール"
+      },
+      "aliases": [
+        "臺灣啤酒",
+        "台啤",
+        "台湾啤酒"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "alcohol"
+      ]
+    },
+    "ny_pizza": {
+      "labels": {
+        "en": "New York style pizza",
+        "zh-TW": "紐約式披薩",
+        "ko": "뉴욕 피자",
+        "zh-CN": "纽约式披萨",
+        "ja": "ニューヨークピザ"
+      },
+      "aliases": [
+        "NY style pizza",
+        "New York-style pizza",
+        "紐約披薩",
+        "纽约披萨"
+      ],
+      "parents": [
+        "pizza"
+      ],
+      "tags": []
+    },
+    "buffalo_wings": {
+      "labels": {
+        "en": "Buffalo wings",
+        "zh-TW": "水牛城雞翅",
+        "ko": "버팔로 윙",
+        "zh-CN": "水牛城鸡翅",
+        "ja": "バッファローウィング"
+      },
+      "aliases": [
+        "buffalo chicken wings",
+        "水牛城辣雞翅",
+        "水牛城辣鸡翅"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken",
+        "spicy"
+      ]
+    },
+    "hot_chicken": {
+      "labels": {
+        "en": "Nashville hot chicken",
+        "zh-TW": "納許維爾辣炸雞",
+        "ko": "내슈빌 핫치킨",
+        "zh-CN": "纳许维尔辣炸鸡",
+        "ja": "ホットチキン"
+      },
+      "aliases": [
+        "納什維爾辣雞",
+        "纳什维尔辣鸡"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken",
+        "spicy"
+      ]
+    },
+    "bbq_brisket": {
+      "labels": {
+        "en": "smoked brisket",
+        "zh-TW": "煙燻牛胸肉",
+        "ko": "훈제 소고기 양지",
+        "zh-CN": "烟熏牛胸肉",
+        "ja": "ブリスケット"
+      },
+      "aliases": [
+        "BBQ brisket",
+        "Texas brisket",
+        "燻牛胸肉",
+        "熏牛胸肉",
+        "brisket"
+      ],
+      "parents": [
+        "american_bbq"
+      ],
+      "tags": [
+        "beef"
+      ]
+    },
+    "pulled_pork": {
+      "labels": {
+        "en": "pulled pork",
+        "zh-TW": "手撕豬肉",
+        "ko": "풀드 포크",
+        "zh-CN": "手撕猪肉",
+        "ja": "プルドポーク"
+      },
+      "aliases": [
+        "手撕豬",
+        "pulled pork sandwich",
+        "手撕猪"
+      ],
+      "parents": [],
+      "tags": [
+        "pork"
+      ]
+    },
+    "bbq_ribs": {
+      "labels": {
+        "en": "BBQ ribs",
+        "zh-TW": "美式烤肋排",
+        "ko": "바비큐 립",
+        "zh-CN": "美式烤肋排",
+        "ja": "バーベキューリブ"
+      },
+      "aliases": [
+        "barbecue ribs",
+        "烤肋排",
+        "烤肋條",
+        "烤肋条"
+      ],
+      "parents": [
+        "american_bbq"
+      ],
+      "tags": [
+        "meat"
+      ]
+    },
+    "chicago_dog": {
+      "labels": {
+        "en": "Chicago style hot dog",
+        "zh-TW": "芝加哥熱狗",
+        "ko": "시카고 핫도그",
+        "zh-CN": "芝加哥热狗",
+        "ja": "シカゴドッグ"
+      },
+      "aliases": [
+        "Chicago-style hot dog"
+      ],
+      "parents": [],
+      "tags": [
+        "beef"
+      ]
+    },
+    "pastrami_rye": {
+      "labels": {
+        "en": "pastrami on rye",
+        "zh-TW": "黑麥麵包燻牛肉三明治",
+        "ko": "파스트라미 호밀 샌드위치",
+        "zh-CN": "黑麦面包熏牛肉三明治",
+        "ja": "パストラミサンド"
+      },
+      "aliases": [
+        "pastrami rye sandwich"
+      ],
+      "parents": [],
+      "tags": [
+        "beef"
+      ]
+    },
+    "po_boy": {
+      "labels": {
+        "en": "po' boy",
+        "zh-TW": "紐奧良法式長棍三明治",
+        "ko": "포보이",
+        "zh-CN": "纽奥良法式长棍三明治",
+        "ja": "ポーボーイ"
+      },
+      "aliases": [
+        "po boy",
+        "po-boy",
+        "poboy",
+        "po’ boy"
+      ],
+      "parents": [],
+      "tags": [
+        "sandwich"
+      ]
+    },
+    "mac_cheese": {
+      "labels": {
+        "en": "mac and cheese",
+        "zh-TW": "起司通心粉",
+        "ko": "맥앤치즈",
+        "zh-CN": "起司通心粉",
+        "ja": "マカロニチーズ"
+      },
+      "aliases": [
+        "mac & cheese",
+        "macaroni and cheese",
+        "芝士通心粉"
+      ],
+      "parents": [],
+      "tags": [
+        "dairy"
+      ]
+    },
+    "chicken_waffles": {
+      "labels": {
+        "en": "chicken and waffles",
+        "zh-TW": "炸雞鬆餅",
+        "ko": "치킨 앤 와플",
+        "zh-CN": "炸鸡松饼",
+        "ja": "チキンワッフル"
+      },
+      "aliases": [
+        "chicken & waffles"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken",
+        "brunch"
+      ]
+    },
+    "biscuits_gravy": {
+      "labels": {
+        "en": "biscuits and gravy",
+        "zh-TW": "美式比司吉佐肉汁",
+        "ko": "비스킷 앤 그레이비",
+        "zh-CN": "美式比司吉佐肉汁",
+        "ja": "ビスケットグレービー"
+      },
+      "aliases": [
+        "biscuits & gravy"
+      ],
+      "parents": [],
+      "tags": [
+        "breakfast",
+        "meat"
+      ]
+    },
+    "pancakes": {
+      "labels": {
+        "en": "pancakes",
+        "zh-TW": "美式鬆餅",
+        "ko": "팬케이크",
+        "zh-CN": "美式松饼",
+        "ja": "パンケーキ"
+      },
+      "aliases": [
+        "buttermilk pancakes"
+      ],
+      "parents": [],
+      "tags": [
+        "breakfast"
+      ]
+    },
+    "key_lime_pie": {
+      "labels": {
+        "en": "key lime pie",
+        "zh-TW": "萊姆派",
+        "ko": "키 라임 파이",
+        "zh-CN": "莱姆派",
+        "ja": "キーライムパイ"
+      },
+      "aliases": [
+        "青檸派",
+        "青柠派"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert"
+      ]
+    },
+    "ny_cheesecake": {
+      "labels": {
+        "en": "New York cheesecake",
+        "zh-TW": "紐約起司蛋糕",
+        "ko": "뉴욕 치즈케이크",
+        "zh-CN": "纽约起司蛋糕",
+        "ja": "ニューヨークチーズケーキ"
+      },
+      "aliases": [
+        "紐約芝士蛋糕",
+        "纽约芝士蛋糕",
+        "cheesecake"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert",
+        "dairy"
+      ]
+    },
+    "beignets": {
+      "labels": {
+        "en": "beignets",
+        "zh-TW": "紐奧良甜甜圈",
+        "ko": "베녜",
+        "zh-CN": "纽奥良甜甜圈",
+        "ja": "ベニエ"
+      },
+      "aliases": [
+        "beignet"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert"
+      ]
+    },
+    "sweet_tea": {
+      "labels": {
+        "en": "sweet tea",
+        "zh-TW": "美式甜茶",
+        "ko": "미국식 스위트 티",
+        "zh-CN": "美式甜茶",
+        "ja": "スイートティー"
+      },
+      "aliases": [
+        "Southern sweet tea",
+        "sweet iced tea"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "root_beer_float": {
+      "labels": {
+        "en": "root beer float",
+        "zh-TW": "漂浮沙士",
+        "ko": "루트비어 플로트",
+        "zh-CN": "漂浮沙士",
+        "ja": "ルートビアフロート"
+      },
+      "aliases": [
+        "沙士加冰淇淋"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "dessert",
+        "dairy"
+      ]
+    },
+    "milkshake": {
+      "labels": {
+        "en": "milkshake",
+        "zh-TW": "奶昔",
+        "ko": "밀크셰이크",
+        "zh-CN": "奶昔",
+        "ja": "ミルクシェイク"
+      },
+      "aliases": [
+        "milk shake",
+        "milkshakes",
+        "밀크쉐이크"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "dairy"
+      ]
+    },
+    "cold_brew": {
+      "labels": {
+        "en": "cold brew coffee",
+        "zh-TW": "冷萃咖啡",
+        "ko": "콜드브루",
+        "zh-CN": "冷萃咖啡",
+        "ja": "コールドブリュー"
+      },
+      "aliases": [
+        "cold brew",
+        "冷泡咖啡",
+        "콜드 브루",
+        "콜드브루 커피"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "lemonade": {
+      "labels": {
+        "en": "lemonade",
+        "zh-TW": "美式檸檬水",
+        "ko": "레모네이드",
+        "zh-CN": "美式柠檬水",
+        "ja": "レモネード"
+      },
+      "aliases": [
+        "檸檬飲",
+        "柠檬饮"
+      ],
+      "parents": [],
+      "tags": [
+        "drink"
+      ]
+    },
+    "egg_cream": {
+      "labels": {
+        "en": "egg cream",
+        "zh-TW": "紐約蛋乳汽水",
+        "ko": "에그 크림",
+        "zh-CN": "纽约蛋乳汽水",
+        "ja": "エッグクリーム"
+      },
+      "aliases": [
+        "New York egg cream"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "dairy"
+      ]
+    },
+    "old_fashioned": {
+      "labels": {
+        "en": "Old Fashioned cocktail",
+        "zh-TW": "古典雞尾酒",
+        "ko": "올드 패션드",
+        "zh-CN": "古典鸡尾酒",
+        "ja": "オールドファッションド"
+      },
+      "aliases": [
+        "老式雞尾酒",
+        "老式鸡尾酒"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "alcohol",
+        "cocktail"
+      ]
+    },
+    "sazerac": {
+      "labels": {
+        "en": "Sazerac",
+        "zh-TW": "薩澤拉克雞尾酒",
+        "ko": "사제락",
+        "zh-CN": "萨泽拉克鸡尾酒",
+        "ja": "サゼラック"
+      },
+      "aliases": [
+        "薩澤拉克",
+        "萨泽拉克"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "alcohol",
+        "cocktail"
+      ]
+    },
+    "tteokbokki": {
+      "labels": {
+        "en": "tteokbokki",
+        "zh-TW": "辣炒年糕",
+        "ko": "떡볶이",
+        "zh-CN": "辣炒年糕",
+        "ja": "トッポギ"
+      },
+      "aliases": [
+        "炒年糕",
+        "辣年糕",
+        "topokki",
+        "spicy rice cakes",
+        "トッポッキ"
+      ],
+      "parents": [],
+      "tags": [
+        "snack",
+        "spicy"
+      ]
+    },
+    "gimbap": {
+      "labels": {
+        "en": "gimbap",
+        "zh-TW": "韓式紫菜飯捲",
+        "ko": "김밥",
+        "zh-CN": "韩式紫菜饭卷",
+        "ja": "キンパ"
+      },
+      "aliases": [
+        "kimbap",
+        "紫菜包飯",
+        "韓式飯捲",
+        "韓式海苔飯捲",
+        "紫菜包饭",
+        "韩式饭卷",
+        "韩式海苔饭卷"
+      ],
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "snack"
+      ]
+    },
+    "korean_chicken": {
+      "labels": {
+        "en": "Korean fried chicken",
+        "zh-TW": "韓式炸雞",
+        "ko": "치킨",
+        "zh-CN": "韩式炸鸡",
+        "ja": "韓国チキン"
+      },
+      "aliases": [
+        "韩式炸鸡",
+        "韓國炸雞",
+        "한국식 치킨",
+        "韩国炸鸡"
+      ],
+      "parents": [],
+      "tags": [
+        "chicken"
+      ]
+    },
+    "kimchi_jjigae": {
+      "labels": {
+        "en": "kimchi stew",
+        "zh-TW": "泡菜鍋",
+        "ko": "김치찌개",
+        "zh-CN": "泡菜锅",
+        "ja": "キムチチゲ"
+      },
+      "aliases": [
+        "kimchi jjigae",
+        "韓式泡菜鍋",
+        "泡菜锅",
+        "韩式泡菜锅"
+      ],
+      "parents": [],
+      "tags": [
+        "spicy",
+        "warming"
+      ]
+    },
+    "doenjang_jjigae": {
+      "labels": {
+        "en": "soybean paste stew",
+        "zh-TW": "韓式大醬湯",
+        "ko": "된장찌개",
+        "zh-CN": "韩式大酱汤",
+        "ja": "テンジャンチゲ"
+      },
+      "aliases": [
+        "doenjang jjigae",
+        "大醬湯",
+        "大酱汤"
+      ],
+      "parents": [],
+      "tags": [
+        "warming",
+        "soy"
+      ]
+    },
+    "budae_jjigae": {
+      "labels": {
+        "en": "army stew",
+        "zh-TW": "部隊鍋",
+        "ko": "부대찌개",
+        "zh-CN": "部队锅",
+        "ja": "プデチゲ"
+      },
+      "aliases": [
+        "budae jjigae",
+        "部队锅"
+      ],
+      "parents": [],
+      "tags": [
+        "warming",
+        "spicy",
+        "meat"
+      ]
+    },
+    "bulgogi": {
+      "labels": {
+        "en": "bulgogi",
+        "zh-TW": "韓式醃烤肉",
+        "ko": "불고기",
+        "zh-CN": "韩式腌烤肉",
+        "ja": "プルコギ"
+      },
+      "aliases": [],
+      "parents": [],
+      "tags": [
+        "meat"
+      ]
+    },
+    "japchae": {
+      "labels": {
+        "en": "japchae",
+        "zh-TW": "韓式雜菜",
+        "ko": "잡채",
+        "zh-CN": "韩式杂菜",
+        "ja": "チャプチェ"
+      },
+      "aliases": [
+        "韓式炒冬粉",
+        "韩式炒冬粉"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": []
+    },
+    "haemul_pajeon": {
+      "labels": {
+        "en": "seafood scallion pancake",
+        "zh-TW": "海鮮蔥煎餅",
+        "ko": "해물파전",
+        "zh-CN": "海鲜葱煎饼",
+        "ja": "海鮮チヂミ"
+      },
+      "aliases": [
+        "haemul pajeon",
+        "韓式海鮮煎餅",
+        "해물 파전",
+        "韩式海鲜煎饼"
+      ],
+      "parents": [],
+      "tags": [
+        "seafood"
+      ]
+    },
+    "ganjang_gejang": {
+      "labels": {
+        "en": "soy marinated crab",
+        "zh-TW": "醬油蟹",
+        "ko": "간장게장",
+        "zh-CN": "酱油蟹",
+        "ja": "カンジャンケジャン"
+      },
+      "aliases": [
+        "ganjang gejang",
+        "酱油蟹",
+        "醬蟹",
+        "酱蟹",
+        "soy sauce crab",
+        "醬油螃蟹",
+        "酱油螃蟹"
+      ],
+      "parents": [],
+      "tags": [
+        "seafood",
+        "raw"
+      ]
+    },
+    "dakgalbi": {
+      "labels": {
+        "en": "dakgalbi",
+        "zh-TW": "春川辣炒雞",
+        "ko": "닭갈비",
+        "zh-CN": "春川辣炒鸡",
+        "ja": "タッカルビ"
+      },
+      "aliases": [
+        "dak galbi",
+        "辣炒雞排",
+        "韓式辣炒雞",
+        "辣炒鸡排",
+        "韩式辣炒鸡",
+        "チーズタッカルビ",
+        "cheese dakgalbi",
+        "起司辣炒雞",
+        "起司辣炒鸡"
+      ],
+      "parents": [],
+      "tags": [
+        "spicy",
+        "chicken"
+      ]
+    },
+    "milmyeon": {
+      "labels": {
+        "en": "milmyeon",
+        "zh-TW": "釜山小麥冷麵",
+        "ko": "밀면",
+        "zh-CN": "釜山小麦冷面",
+        "ja": "ミルミョン"
+      },
+      "aliases": [
+        "小麥冷麵",
+        "小麦冷面"
+      ],
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "cold"
+      ]
+    },
+    "seolleongtang": {
+      "labels": {
+        "en": "ox bone soup",
+        "zh-TW": "雪濃湯",
+        "ko": "설렁탕",
+        "zh-CN": "雪浓汤",
+        "ja": "ソルロンタン"
+      },
+      "aliases": [
+        "seolleongtang",
+        "雪浓汤"
+      ],
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "beef",
+        "warming"
+      ]
+    },
+    "hotteok": {
+      "labels": {
+        "en": "hotteok",
+        "zh-TW": "韓式糖餅",
+        "ko": "호떡",
+        "zh-CN": "韩式糖饼",
+        "ja": "ホットク"
+      },
+      "aliases": [
+        "韓國糖餅",
+        "韩国糖饼"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert",
+        "snack"
+      ]
+    },
+    "bingsu": {
+      "labels": {
+        "en": "bingsu",
+        "zh-TW": "韓式刨冰",
+        "ko": "빙수",
+        "zh-CN": "韩式刨冰",
+        "ja": "ピンス"
+      },
+      "aliases": [
+        "韓式雪花冰",
+        "bingsoo",
+        "韩式雪花冰"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert",
+        "cold"
+      ]
+    },
+    "yakgwa": {
+      "labels": {
+        "en": "yakgwa",
+        "zh-TW": "韓式藥菓",
+        "ko": "약과",
+        "zh-CN": "韩式药菓",
+        "ja": "ヤックァ"
+      },
+      "aliases": [
+        "藥菓",
+        "韓國藥果",
+        "药菓",
+        "韩国药果"
+      ],
+      "parents": [],
+      "tags": [
+        "dessert"
+      ]
+    },
+    "sikhye": {
+      "labels": {
+        "en": "sikhye",
+        "zh-TW": "韓式甜米露",
+        "ko": "식혜",
+        "zh-CN": "韩式甜米露",
+        "ja": "シッケ"
+      },
+      "aliases": [
+        "甜米露",
+        "韓國米露",
+        "韩国米露"
+      ],
+      "parents": [],
+      "tags": [
+        "drink"
+      ]
+    },
+    "sujeonggwa": {
+      "labels": {
+        "en": "sujeonggwa",
+        "zh-TW": "韓式肉桂甜茶",
+        "ko": "수정과",
+        "zh-CN": "韩式肉桂甜茶",
+        "ja": "スジョングァ"
+      },
+      "aliases": [
+        "水正果"
+      ],
+      "parents": [],
+      "tags": [
+        "drink"
+      ]
+    },
+    "yuja_tea": {
+      "labels": {
+        "en": "yuja tea",
+        "zh-TW": "韓式柚子茶",
+        "ko": "유자차",
+        "zh-CN": "韩式柚子茶",
+        "ja": "柚子茶"
+      },
+      "aliases": [
+        "yuzu tea",
+        "柚子茶",
+        "citron tea"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "omija_tea": {
+      "labels": {
+        "en": "omija tea",
+        "zh-TW": "五味子茶",
+        "ko": "오미자차",
+        "zh-CN": "五味子茶",
+        "ja": "五味子茶"
+      },
+      "aliases": [
+        "schisandra tea"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "barley_tea": {
+      "labels": {
+        "en": "barley tea",
+        "zh-TW": "大麥茶",
+        "ko": "보리차",
+        "zh-CN": "大麦茶",
+        "ja": "麦茶"
+      },
+      "aliases": [
+        "麥茶",
+        "麦茶"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "tea"
+      ]
+    },
+    "iced_americano": {
+      "labels": {
+        "en": "iced Americano",
+        "zh-TW": "冰美式咖啡",
+        "ko": "아이스 아메리카노",
+        "zh-CN": "冰美式咖啡",
+        "ja": "アイスアメリカーノ"
+      },
+      "aliases": [
+        "冰美式",
+        "아아",
+        "아이스아메리카노",
+        "아이스 카페 아메리카노",
+        "아이스카페아메리카노"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "makgeolli": {
+      "labels": {
+        "en": "makgeolli",
+        "zh-TW": "韓國米酒",
+        "ko": "막걸리",
+        "zh-CN": "韩国米酒",
+        "ja": "マッコリ"
+      },
+      "aliases": [
+        "馬格利酒",
+        "馬格利",
+        "韓式米酒",
+        "马格利酒",
+        "马格利",
+        "韩式米酒"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "alcohol"
+      ]
+    },
+    "soju": {
+      "labels": {
+        "en": "soju",
+        "zh-TW": "韓國燒酒",
+        "ko": "소주",
+        "zh-CN": "韩国烧酒",
+        "ja": "韓国焼酎"
+      },
+      "aliases": [
+        "韓式燒酒",
+        "韩国烧酒",
+        "韩式烧酒"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "alcohol"
+      ]
+    },
+    "americano": {
+      "labels": {
+        "en": "Americano",
+        "zh-TW": "美式咖啡",
+        "ko": "아메리카노",
+        "zh-CN": "美式咖啡",
+        "ja": "アメリカーノ"
+      },
+      "aliases": [
+        "카페 아메리카노",
+        "카페아메리카노",
+        "美式黑咖啡"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "caffe_latte": {
+      "labels": {
+        "en": "caffe latte",
+        "zh-TW": "拿鐵咖啡",
+        "ko": "카페라떼",
+        "zh-CN": "拿铁咖啡",
+        "ja": "カフェラテ"
+      },
+      "aliases": [
+        "카페 라떼",
+        "café latte",
+        "咖啡拿鐵",
+        "拿鐵",
+        "咖啡拿铁",
+        "拿铁"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "iced_latte": {
+      "labels": {
+        "en": "iced latte",
+        "zh-TW": "冰拿鐵",
+        "ko": "아이스 카페라떼",
+        "zh-CN": "冰拿铁",
+        "ja": "アイスラテ"
+      },
+      "aliases": [
+        "아이스라떼",
+        "아이스 라떼",
+        "아이스 카페 라떼",
+        "iced caffe latte",
+        "冰拿鐵咖啡",
+        "冰拿铁咖啡"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "vanilla_latte": {
+      "labels": {
+        "en": "vanilla latte",
+        "zh-TW": "香草拿鐵",
+        "ko": "바닐라 라떼",
+        "zh-CN": "香草拿铁",
+        "ja": "バニララテ"
+      },
+      "aliases": [
+        "바닐라라떼",
+        "바닐라 카페라떼",
+        "바닐라 빈 라떼",
+        "vanilla bean latte"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "caffe_mocha": {
+      "labels": {
+        "en": "caffe mocha",
+        "zh-TW": "摩卡咖啡",
+        "ko": "카페모카",
+        "zh-CN": "摩卡咖啡",
+        "ja": "カフェモカ"
+      },
+      "aliases": [
+        "카페 모카",
+        "café mocha",
+        "mocha coffee"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "einspanner": {
+      "labels": {
+        "en": "Einspänner",
+        "zh-TW": "維也納奶油咖啡",
+        "ko": "아인슈페너",
+        "zh-CN": "维也纳奶油咖啡",
+        "ja": "ウィンナーコーヒー"
+      },
+      "aliases": [
+        "einspanner",
+        "愛因斯佩納",
+        "韓式奶油咖啡",
+        "維也納咖啡",
+        "爱因斯佩纳",
+        "韩式奶油咖啡",
+        "维也纳咖啡"
+      ],
+      "parents": [],
+      "tags": [
+        "drink",
+        "coffee"
+      ]
+    },
+    "roast_goose": {
+      "labels": {
+        "en": "roast goose",
+        "zh-TW": "燒鵝",
+        "zh-CN": "烧鹅",
+        "ja": "ガチョウのロースト",
+        "ko": "거위구이",
+        "zh-HK": "燒鵝"
+      },
+      "parents": [
+        "roast_meat"
+      ],
+      "tags": [
+        "rich"
+      ],
+      "aliases": []
+    },
+    "har_gow": {
+      "labels": {
+        "en": "har gow",
+        "zh-TW": "蝦餃",
+        "zh-CN": "虾饺",
+        "ja": "海老蒸し餃子",
+        "ko": "하가우",
+        "zh-HK": "蝦餃"
+      },
+      "parents": [
+        "dimsum"
+      ],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": [
+        "shrimp dumpling",
+        "ハーガウ",
+        "하까우"
+      ]
+    },
+    "siu_mai": {
+      "labels": {
+        "en": "siu mai",
+        "zh-TW": "燒賣",
+        "zh-CN": "烧卖",
+        "ja": "焼売",
+        "ko": "사오마이",
+        "zh-HK": "燒賣"
+      },
+      "parents": [
+        "dimsum"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": [
+        "shumai",
+        "シュウマイ",
+        "シューマイ",
+        "슈마이"
+      ]
+    },
+    "congee": {
+      "labels": {
+        "en": "congee",
+        "zh-TW": "廣東粥",
+        "zh-CN": "广东粥",
+        "ja": "中華粥",
+        "ko": "콘지",
+        "zh-HK": "粥"
+      },
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "warming"
+      ],
+      "aliases": [
+        "粥品",
+        "お粥"
+      ]
+    },
+    "hk_milk_tea": {
+      "labels": {
+        "en": "Hong Kong milk tea",
+        "zh-TW": "港式奶茶",
+        "zh-CN": "丝袜奶茶",
+        "ja": "香港式ミルクティー",
+        "ko": "홍콩식밀크티",
+        "zh-HK": "港式奶茶"
+      },
+      "parents": [],
+      "tags": [
+        "drink"
+      ],
+      "aliases": [
+        "絲襪奶茶"
+      ]
+    },
+    "pho": {
+      "labels": {
+        "en": "pho",
+        "zh-TW": "越南河粉",
+        "zh-CN": "越南河粉",
+        "ja": "フォー",
+        "ko": "쌀국수",
+        "vi": "phở"
+      },
+      "parents": [
+        "noodles",
+        "soup"
+      ],
+      "tags": [
+        "beef",
+        "warming"
+      ],
+      "aliases": [
+        "pho bo",
+        "pho ga",
+        "베트남쌀국수",
+        "牛肉河粉"
+      ]
+    },
+    "banh_mi": {
+      "labels": {
+        "en": "banh mi",
+        "zh-TW": "越南法國麵包",
+        "zh-CN": "越南法棍",
+        "ja": "バインミー",
+        "ko": "반미",
+        "vi": "bánh mì"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "越南法包",
+        "越式法國麵包",
+        "越南三明治",
+        "越南法国面包",
+        "越式法国面包"
+      ]
+    },
+    "bun_cha": {
+      "labels": {
+        "en": "bun cha",
+        "zh-TW": "越南烤肉米線",
+        "zh-CN": "越南烤肉米粉",
+        "ja": "ブンチャー",
+        "ko": "분짜",
+        "vi": "bún chả"
+      },
+      "parents": [
+        "noodles"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": [
+        "越南烤肉米线"
+      ]
+    },
+    "spring_rolls": {
+      "labels": {
+        "en": "Vietnamese spring rolls",
+        "zh-TW": "越南春捲",
+        "zh-CN": "越南春卷",
+        "ja": "ベトナム春巻き",
+        "ko": "월남쌈",
+        "vi": "nem"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "summer rolls",
+        "生春巻き",
+        "spring rolls",
+        "spring roll"
+      ]
+    },
+    "egg_coffee": {
+      "labels": {
+        "en": "egg coffee",
+        "zh-TW": "越南雞蛋咖啡",
+        "zh-CN": "越南鸡蛋咖啡",
+        "ja": "エッグコーヒー",
+        "ko": "에그커피",
+        "vi": "cà phê trứng"
+      },
+      "parents": [],
+      "tags": [
+        "drink"
+      ],
+      "aliases": [
+        "雞蛋咖啡",
+        "鸡蛋咖啡"
+      ]
+    },
+    "crab_omelette": {
+      "labels": {
+        "en": "crab omelette",
+        "zh-TW": "泰式蟹肉蛋捲",
+        "zh-CN": "泰式蟹肉煎蛋",
+        "ja": "カニオムレツ",
+        "ko": "게살오믈렛",
+        "th": "ไข่เจียวปู"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": [
+        "蟹肉蛋捲",
+        "蟹肉煎蛋",
+        "泰式蟹肉蛋卷",
+        "蟹肉蛋卷"
+      ]
+    },
+    "crab_curry": {
+      "labels": {
+        "en": "crab curry",
+        "zh-TW": "咖哩螃蟹",
+        "zh-CN": "咖喱螃蟹",
+        "ja": "プーパッポンカリー",
+        "ko": "푸팟퐁커리",
+        "th": "ปูผัดผงกะหรี่"
+      },
+      "parents": [],
+      "tags": [
+        "seafood"
+      ],
+      "aliases": [
+        "poo pad pong curry",
+        "咖哩蟹",
+        "咖喱蟹"
+      ]
+    },
+    "gamjatang": {
+      "labels": {
+        "en": "pork bone stew",
+        "zh-TW": "馬鈴薯排骨湯",
+        "zh-CN": "土豆排骨汤",
+        "ja": "カムジャタン",
+        "ko": "감자탕"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "pork",
+        "warming",
+        "spicy"
+      ],
+      "aliases": [
+        "韓式馬鈴薯排骨湯",
+        "马铃薯排骨汤",
+        "韩式马铃薯排骨汤"
+      ]
+    },
+    "jokbal": {
+      "labels": {
+        "en": "jokbal",
+        "zh-TW": "韓式豬腳",
+        "zh-CN": "韩式猪脚",
+        "ja": "チョッパル",
+        "ko": "족발"
+      },
+      "parents": [],
+      "tags": [
+        "pork",
+        "rich"
+      ],
+      "aliases": []
+    },
+    "gopchang": {
+      "labels": {
+        "en": "grilled gopchang",
+        "zh-TW": "韓式烤腸",
+        "zh-CN": "韩式烤肠",
+        "ja": "コプチャン",
+        "ko": "곱창"
+      },
+      "parents": [
+        "korean_bbq"
+      ],
+      "tags": [
+        "rich"
+      ],
+      "aliases": [
+        "烤牛小腸",
+        "烤牛小肠"
+      ]
+    },
+    "dakhanmari": {
+      "labels": {
+        "en": "dakhanmari",
+        "zh-TW": "一隻雞",
+        "zh-CN": "一只鸡",
+        "ja": "タッカンマリ",
+        "ko": "닭한마리"
+      },
+      "parents": [
+        "soup"
+      ],
+      "tags": [
+        "chicken",
+        "warming"
+      ],
+      "aliases": [
+        "dak hanmari",
+        "整隻雞鍋",
+        "整只鸡锅"
+      ]
+    },
+    "tacos": {
+      "labels": {
+        "en": "tacos",
+        "zh-TW": "墨西哥塔可",
+        "zh-CN": "墨西哥塔可饼",
+        "ja": "タコス",
+        "ko": "타코"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "taco",
+        "塔可",
+        "墨西哥夾餅",
+        "墨西哥夹饼"
+      ]
+    },
+    "burrito": {
+      "labels": {
+        "en": "burrito",
+        "zh-TW": "墨西哥捲餅",
+        "zh-CN": "墨西哥卷饼",
+        "ja": "ブリトー",
+        "ko": "부리토"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "poke": {
+      "labels": {
+        "en": "poke",
+        "zh-TW": "夏威夷生魚飯",
+        "zh-CN": "夏威夷生鱼饭",
+        "ja": "ポケ",
+        "ko": "포케"
+      },
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "seafood",
+        "raw"
+      ],
+      "aliases": [
+        "poke bowl",
+        "ポキ"
+      ]
+    },
+    "fried_chicken": {
+      "labels": {
+        "en": "American fried chicken",
+        "zh-TW": "美式炸雞",
+        "zh-CN": "美式炸鸡",
+        "ja": "フライドチキン",
+        "ko": "프라이드치킨"
+      },
+      "parents": [],
+      "tags": [
+        "chicken"
+      ],
+      "aliases": [
+        "fried chicken",
+        "southern fried chicken"
+      ]
+    },
+    "escargot": {
+      "labels": {
+        "en": "escargot",
+        "zh-TW": "法式田螺",
+        "zh-CN": "法式田螺盅",
+        "ja": "エスカルゴ",
+        "ko": "에스카르고",
+        "fr": "escargots"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "macaron": {
+      "labels": {
+        "en": "macaron",
+        "zh-TW": "馬卡龍",
+        "zh-CN": "马卡龙",
+        "ja": "マカロン",
+        "ko": "마카롱",
+        "fr": "macaron"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "macarons"
+      ]
+    },
+    "tiramisu": {
+      "labels": {
+        "en": "tiramisu",
+        "zh-TW": "提拉米蘇",
+        "zh-CN": "提拉米苏",
+        "ja": "ティラミス",
+        "ko": "티라미수",
+        "it": "tiramisù"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": []
+    },
+    "bistecca": {
+      "labels": {
+        "en": "Florentine steak",
+        "zh-TW": "佛羅倫斯丁骨牛排",
+        "zh-CN": "佛罗伦萨丁骨牛排",
+        "ja": "フィレンツェ風ステーキ",
+        "ko": "피렌체식스테이크",
+        "it": "bistecca alla fiorentina"
+      },
+      "parents": [
+        "steak"
+      ],
+      "tags": [
+        "beef"
+      ],
+      "aliases": [
+        "佛羅倫斯牛排",
+        "佛罗伦斯丁骨牛排",
+        "佛罗伦斯牛排"
+      ]
+    },
+    "kong_rou_fan": {
+      "labels": {
+        "en": "braised pork belly rice",
+        "zh-TW": "控肉飯",
+        "zh-CN": "控肉饭",
+        "ja": "豚の角煮ご飯",
+        "ko": "콩러우판"
+      },
+      "parents": [
+        "rice_dish"
+      ],
+      "tags": [
+        "pork"
+      ],
+      "aliases": [
+        "爌肉飯",
+        "焢肉飯",
+        "爌肉饭",
+        "焢肉饭"
+      ]
+    },
+    "goose_tw": {
+      "labels": {
+        "en": "Taiwanese goose",
+        "zh-TW": "鵝肉",
+        "zh-CN": "鹅肉",
+        "ja": "台湾ガチョウ料理",
+        "ko": "대만거위요리"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "鵝肉店",
+        "鹅肉店"
+      ]
+    },
+    "shaved_ice": {
+      "labels": {
+        "en": "shaved ice",
+        "zh-TW": "刨冰",
+        "zh-CN": "刨冰",
+        "ja": "かき氷",
+        "ko": "셰이브드아이스"
+      },
+      "parents": [],
+      "tags": [],
+      "aliases": [
+        "剉冰"
+      ]
+    },
+    "donuts": {
+      "labels": {
+        "en": "donuts",
+        "zh-TW": "甜甜圈",
+        "zh-CN": "甜甜圈",
+        "ja": "ドーナツ",
+        "ko": "도넛"
+      },
+      "parents": [],
+      "tags": [
+        "sweet",
+        "dessert"
+      ],
+      "aliases": [
+        "donut",
+        "doughnut",
+        "doughnuts"
+      ]
+    }
+  },
+  "markets": {
+    "JP": {
+      "language": "ja",
+      "picks": [
+        "sushi",
+        "ramen",
+        "soba",
+        "yakitori",
+        "nabe",
+        "yakiniku",
+        "okonomiyaki",
+        "takoyaki",
+        "unagi",
+        "udon",
+        "tempura"
+      ],
+      "cities": {
+        "Tokyo": [
+          "sushi"
+        ],
+        "東京": [
+          "sushi"
+        ],
+        "Osaka": [
+          "okonomiyaki",
+          "takoyaki"
+        ],
+        "大阪": [
+          "okonomiyaki",
+          "takoyaki"
+        ],
+        "Nagoya": [
+          "unagi"
+        ],
+        "名古屋": [
+          "unagi"
+        ],
+        "Takamatsu": [
+          "udon"
+        ],
+        "高松": [
+          "udon"
+        ]
+      },
+      "defaults": {}
+    },
+    "TW": {
+      "language": "zh-TW",
+      "picks": [
+        "beef_noodle_soup",
+        "braised_pork_rice",
+        "xiaolongbao",
+        "taiwanese_stir_fry",
+        "hot_pot",
+        "oyster_omelette",
+        "turkey_rice",
+        "milkfish",
+        "pepper_bun",
+        "danzi_noodles",
+        "dan_bing",
+        "fan_tuan",
+        "scallion_pancake",
+        "gua_bao",
+        "stinky_tofu",
+        "oyster_vermicelli",
+        "popcorn_chicken",
+        "ji_pai",
+        "ba_wan",
+        "pork_chop_rice",
+        "sesame_noodles",
+        "three_cup_chicken",
+        "douhua",
+        "pineapple_cake",
+        "mango_ice",
+        "taro_balls",
+        "bubble_tea",
+        "papaya_milk",
+        "winter_melon_tea",
+        "oolong_tea",
+        "soy_milk",
+        "black_sugar_milk",
+        "fruit_tea",
+        "taiwan_beer",
+        "kong_rou_fan",
+        "goose_tw"
+      ],
+      "cities": {
+        "Taipei": [
+          "beef_noodle_soup",
+          "pepper_bun",
+          "bubble_tea",
+          "dan_bing"
+        ],
+        "台北": [
+          "beef_noodle_soup",
+          "pepper_bun",
+          "bubble_tea",
+          "dan_bing"
+        ],
+        "臺北": [
+          "beef_noodle_soup",
+          "pepper_bun",
+          "bubble_tea",
+          "dan_bing"
+        ],
+        "Tainan": [
+          "oyster_omelette",
+          "milkfish",
+          "danzi_noodles",
+          "winter_melon_tea"
+        ],
+        "台南": [
+          "oyster_omelette",
+          "milkfish",
+          "danzi_noodles",
+          "winter_melon_tea"
+        ],
+        "臺南": [
+          "oyster_omelette",
+          "milkfish",
+          "danzi_noodles",
+          "winter_melon_tea"
+        ],
+        "Chiayi": [
+          "turkey_rice",
+          "goose_tw"
+        ],
+        "嘉義": [
+          "turkey_rice",
+          "goose_tw"
+        ],
+        "Taichung": [
+          "bubble_tea",
+          "popcorn_chicken"
+        ],
+        "台中": [
+          "bubble_tea",
+          "popcorn_chicken"
+        ],
+        "臺中": [
+          "bubble_tea",
+          "popcorn_chicken"
+        ],
+        "Kaohsiung": [
+          "papaya_milk"
+        ],
+        "高雄": [
+          "papaya_milk"
+        ],
+        "Changhua": [
+          "ba_wan",
+          "kong_rou_fan"
+        ],
+        "彰化": [
+          "ba_wan",
+          "kong_rou_fan"
+        ],
+        "Jiufen": [
+          "taro_balls"
+        ],
+        "九份": [
+          "taro_balls"
+        ],
+        "Minxiong": [
+          "goose_tw"
+        ],
+        "民雄": [
+          "goose_tw"
+        ],
+        "Yunlin": [
+          "goose_tw"
+        ],
+        "雲林": [
+          "goose_tw"
+        ],
+        "云林": [
+          "goose_tw"
+        ],
+        "Dounan": [
+          "goose_tw"
+        ],
+        "斗南": [
+          "goose_tw"
+        ],
+        "Taoyuan": [
+          "goose_tw"
+        ],
+        "桃園": [
+          "goose_tw"
+        ],
+        "桃园": [
+          "goose_tw"
+        ],
+        "Xinwu": [
+          "goose_tw"
+        ],
+        "新屋": [
+          "goose_tw"
+        ]
+      },
+      "defaults": {
+        "燒肉": "grilled_meat",
+        "烧肉": "grilled_meat",
+        "冷麵": "sesame_noodles",
+        "冷面": "sesame_noodles",
+        "fried chicken": "ji_pai"
+      },
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "寿司",
+            "초밥"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉面",
+            "ラーメン",
+            "라면"
+          ]
+        },
+        "hot_pot": {
+          "aliases": [
+            "hot pot",
+            "hotpot",
+            "火锅"
+          ]
+        },
+        "grilled_meat": {
+          "aliases": [
+            "yakiniku",
+            "烧肉",
+            "焼肉"
+          ]
+        },
+        "izakaya": {
+          "word": "居酒屋"
+        },
+        "dumplings": {
+          "aliases": [
+            "dumpling",
+            "饺子"
+          ]
+        },
+        "beef_noodle_soup": {
+          "aliases": [
+            "beef noodle",
+            "牛肉面"
+          ]
+        },
+        "brunch": {},
+        "dessert": {
+          "word": "甜點",
+          "aliases": [
+            "甜点"
+          ]
+        },
+        "vegetarian": {
+          "word": "素食"
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日本菜"
+          ]
+        },
+        "italian": {
+          "word": "義式料理",
+          "aliases": [
+            "意大利"
+          ]
+        },
+        "korean": {
+          "word": "韓式",
+          "aliases": [
+            "韩式"
+          ]
+        },
+        "thai": {
+          "word": "泰式"
+        }
+      }
+    },
+    "KR": {
+      "language": "ko",
+      "picks": [
+        "korean_bbq",
+        "bibimbap",
+        "samgyetang",
+        "samgyeopsal",
+        "juk",
+        "gukbap",
+        "naengmyeon",
+        "galbi",
+        "dwaeji_gukbap",
+        "sundubu",
+        "kalguksu",
+        "tteokbokki",
+        "gimbap",
+        "korean_chicken",
+        "kimchi_jjigae",
+        "doenjang_jjigae",
+        "budae_jjigae",
+        "bulgogi",
+        "japchae",
+        "haemul_pajeon",
+        "ganjang_gejang",
+        "dakgalbi",
+        "milmyeon",
+        "seolleongtang",
+        "hotteok",
+        "bingsu",
+        "yakgwa",
+        "sikhye",
+        "sujeonggwa",
+        "yuja_tea",
+        "omija_tea",
+        "barley_tea",
+        "iced_americano",
+        "makgeolli",
+        "soju",
+        "americano",
+        "caffe_latte",
+        "iced_latte",
+        "vanilla_latte",
+        "caffe_mocha",
+        "einspanner",
+        "gamjatang",
+        "jokbal",
+        "dakhanmari"
+      ],
+      "cities": {
+        "Busan": [
+          "gukbap",
+          "dwaeji_gukbap",
+          "milmyeon",
+          "hotteok"
+        ],
+        "부산": [
+          "gukbap",
+          "dwaeji_gukbap",
+          "milmyeon",
+          "hotteok"
+        ],
+        "釜山": [
+          "gukbap",
+          "dwaeji_gukbap",
+          "milmyeon",
+          "hotteok"
+        ],
+        "Suwon": [
+          "galbi"
+        ],
+        "水原": [
+          "galbi"
+        ],
+        "수원": [
+          "galbi"
+        ],
+        "Seoul": [
+          "tteokbokki",
+          "gimbap",
+          "iced_americano",
+          "seolleongtang",
+          "iced_latte",
+          "vanilla_latte",
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
+        ],
+        "首爾": [
+          "tteokbokki",
+          "gimbap",
+          "iced_americano",
+          "seolleongtang",
+          "iced_latte",
+          "vanilla_latte",
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
+        ],
+        "首尔": [
+          "tteokbokki",
+          "gimbap",
+          "iced_americano",
+          "seolleongtang",
+          "iced_latte",
+          "vanilla_latte",
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
+        ],
+        "서울": [
+          "tteokbokki",
+          "gimbap",
+          "iced_americano",
+          "seolleongtang",
+          "iced_latte",
+          "vanilla_latte",
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
+        ],
+        "Chuncheon": [
+          "dakgalbi"
+        ],
+        "春川": [
+          "dakgalbi"
+        ],
+        "춘천": [
+          "dakgalbi"
+        ],
+        "Jeonju": [
+          "bibimbap",
+          "makgeolli"
+        ],
+        "全州": [
+          "bibimbap",
+          "makgeolli"
+        ],
+        "전주": [
+          "bibimbap",
+          "makgeolli"
+        ],
+        "Uijeongbu": [
+          "budae_jjigae"
+        ],
+        "議政府": [
+          "budae_jjigae"
+        ],
+        "의정부": [
+          "budae_jjigae"
+        ],
+        "Jangchung-dong": [
+          "jokbal"
+        ],
+        "장충동": [
+          "jokbal"
+        ],
+        "獎忠洞": [
+          "jokbal"
+        ],
+        "奖忠洞": [
+          "jokbal"
+        ],
+        "Dongdaemun": [
+          "dakhanmari"
+        ],
+        "동대문": [
+          "dakhanmari"
+        ],
+        "東大門": [
+          "dakhanmari"
+        ],
+        "东大门": [
+          "dakhanmari"
+        ]
+      },
+      "defaults": {
+        "燒肉": "korean_bbq",
+        "烧肉": "korean_bbq",
+        "冷麵": "naengmyeon",
+        "冷面": "naengmyeon",
+        "冷麺": "naengmyeon",
+        "cold noodles": "naengmyeon",
+        "豬腳": "jokbal",
+        "猪脚": "jokbal",
+        "豬蹄": "jokbal",
+        "炸雞": "korean_chicken",
+        "炸鸡": "korean_chicken",
+        "fried chicken": "korean_chicken",
+        "雞湯": "samgyetang",
+        "鸡汤": "samgyetang",
+        "雞湯飯": "gukbap",
+        "烤腸": "gopchang",
+        "烤肠": "gopchang",
+        "湯飯": "gukbap",
+        "汤饭": "gukbap",
+        "拌飯": "bibimbap",
+        "拌饭": "bibimbap",
+        "shaved ice": "bingsu",
+        "刨冰": "bingsu",
+        "かき氷": "bingsu",
+        "カルビ": "galbi"
+      },
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "스시",
+            "壽司",
+            "寿司",
+            "寿司屋"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉麵",
+            "拉面",
+            "ラーメン"
+          ]
+        },
+        "ramyeon": {
+          "word": "라면"
+        },
+        "korean_bbq": {
+          "aliases": [
+            "korean bbq",
+            "korean barbecue",
+            "烤肉",
+            "焼肉",
+            "barbecue",
+            "bbq",
+            "구이"
+          ]
+        },
+        "cafe": {
+          "word": "카페",
+          "aliases": [
+            "咖啡",
+            "咖啡廳",
+            "カフェ"
+          ]
+        },
+        "dessert": {
+          "word": "디저트",
+          "aliases": [
+            "甜點",
+            "デザート"
+          ]
+        },
+        "korean_chicken": {
+          "aliases": [
+            "chicken",
+            "炸雞"
+          ]
+        },
+        "noodles": {
+          "aliases": [
+            "noodle",
+            "麵"
+          ]
+        },
+        "korean": {
+          "word": "한식",
+          "aliases": [
+            "韓式",
+            "韩式",
+            "韓国料理"
+          ]
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日式"
+          ]
+        },
+        "chinese": {
+          "word": "중식",
+          "aliases": [
+            "中式"
+          ]
+        },
+        "western": {
+          "word": "양식",
+          "aliases": [
+            "西式"
+          ]
+        },
+        "restaurant": {
+          "word": "맛집",
+          "aliases": [
+            "美食",
+            "餐廳",
+            "餐厅"
+          ]
+        }
+      }
+    },
+    "US": {
+      "language": "en",
+      "picks": [
+        "american_bbq",
+        "hamburger",
+        "steak",
+        "pizza",
+        "clam_chowder",
+        "lobster_roll",
+        "cheesesteak",
+        "gumbo",
+        "deep_dish",
+        "bagel",
+        "ny_pizza",
+        "buffalo_wings",
+        "hot_chicken",
+        "bbq_brisket",
+        "pulled_pork",
+        "bbq_ribs",
+        "chicago_dog",
+        "pastrami_rye",
+        "po_boy",
+        "mac_cheese",
+        "chicken_waffles",
+        "biscuits_gravy",
+        "pancakes",
+        "key_lime_pie",
+        "ny_cheesecake",
+        "beignets",
+        "sweet_tea",
+        "root_beer_float",
+        "milkshake",
+        "cold_brew",
+        "lemonade",
+        "egg_cream",
+        "old_fashioned",
+        "sazerac",
+        "tacos",
+        "burrito",
+        "fried_chicken",
+        "donuts"
+      ],
+      "cities": {
+        "Boston": [
+          "clam_chowder",
+          "lobster_roll"
+        ],
+        "波士頓": [
+          "clam_chowder",
+          "lobster_roll"
+        ],
+        "波士顿": [
+          "clam_chowder",
+          "lobster_roll"
+        ],
+        "Austin": [
+          "american_bbq",
+          "bbq_brisket"
+        ],
+        "奧斯汀": [
+          "american_bbq",
+          "bbq_brisket"
+        ],
+        "Philadelphia": [
+          "cheesesteak"
+        ],
+        "費城": [
+          "cheesesteak"
+        ],
+        "New Orleans": [
+          "gumbo",
+          "beignets",
+          "po_boy",
+          "sazerac"
+        ],
+        "紐奧良": [
+          "gumbo",
+          "beignets",
+          "po_boy",
+          "sazerac"
+        ],
+        "Chicago": [
+          "deep_dish",
+          "chicago_dog"
+        ],
+        "芝加哥": [
+          "deep_dish",
+          "chicago_dog"
+        ],
+        "New York": [
+          "bagel",
+          "ny_pizza",
+          "egg_cream",
+          "pastrami_rye",
+          "ny_cheesecake"
+        ],
+        "紐約": [
+          "bagel",
+          "ny_pizza",
+          "egg_cream",
+          "pastrami_rye",
+          "ny_cheesecake"
+        ],
+        "纽约": [
+          "bagel",
+          "ny_pizza",
+          "egg_cream",
+          "pastrami_rye",
+          "ny_cheesecake"
+        ],
+        "Nashville": [
+          "hot_chicken"
+        ],
+        "納許維爾": [
+          "hot_chicken"
+        ],
+        "Buffalo": [
+          "buffalo_wings"
+        ],
+        "水牛城": [
+          "buffalo_wings"
+        ],
+        "Atlanta": [
+          "sweet_tea"
+        ],
+        "亞特蘭大": [
+          "sweet_tea"
+        ],
+        "Los Angeles": [
+          "tacos"
+        ],
+        "洛杉磯": [
+          "tacos"
+        ],
+        "洛杉矶": [
+          "tacos"
+        ],
+        "San Francisco": [
+          "burrito"
+        ],
+        "舊金山": [
+          "burrito"
+        ],
+        "旧金山": [
+          "burrito"
+        ],
+        "三藩市": [
+          "burrito"
+        ],
+        "San Diego": [
+          "tacos",
+          "burrito"
+        ],
+        "聖地牙哥": [
+          "tacos",
+          "burrito"
+        ],
+        "圣地亚哥": [
+          "tacos",
+          "burrito"
+        ]
+      },
+      "defaults": {}
+    },
+    "HK": {
+      "language": "zh-HK",
+      "picks": [
+        "dimsum",
+        "roast_meat",
+        "wonton_noodles",
+        "hot_pot",
+        "char_siu",
+        "claypot_rice",
+        "egg_tart",
+        "cart_noodles",
+        "pineapple_bun"
+      ],
+      "cities": {},
+      "defaults": {
+        "粥": "congee",
+        "奶茶": "hk_milk_tea",
+        "milk tea": "hk_milk_tea",
+        "お粥": "congee"
+      },
+      "queries": {
+        "sushi": {
+          "word": "壽司",
+          "aliases": [
+            "寿司"
+          ]
+        },
+        "ramen": {
+          "word": "拉麵",
+          "aliases": [
+            "拉面"
+          ]
+        },
+        "dimsum": {
+          "aliases": [
+            "点心"
+          ]
+        },
+        "hot_pot": {
+          "aliases": [
+            "火锅"
+          ]
+        },
+        "yum_cha": {
+          "word": "飲茶",
+          "aliases": [
+            "饮茶"
+          ]
+        },
+        "cha_chaan_teng": {
+          "word": "茶餐廳",
+          "aliases": [
+            "茶餐厅"
+          ]
+        },
+        "wonton": {
+          "word": "雲吞",
+          "aliases": [
+            "云吞"
+          ]
+        },
+        "roast_goose": {
+          "word": "燒鵝",
+          "aliases": [
+            "烧鹅"
+          ]
+        },
+        "claypot_rice": {},
+        "dessert": {
+          "word": "甜品",
+          "aliases": [
+            "甜點"
+          ]
+        },
+        "vegetarian": {
+          "word": "素食"
+        },
+        "washoku": {
+          "word": "日本菜",
+          "aliases": [
+            "日本料理"
+          ]
+        },
+        "cantonese": {
+          "word": "粵菜",
+          "aliases": [
+            "粤菜"
+          ]
+        },
+        "sichuan": {
+          "word": "川菜"
+        },
+        "korean": {
+          "word": "韓國菜",
+          "aliases": [
+            "韓式"
+          ]
+        },
+        "italian": {
+          "word": "意大利菜",
+          "aliases": [
+            "義式"
+          ]
+        },
+        "thai": {
+          "word": "泰國菜",
+          "aliases": [
+            "泰式"
+          ]
+        },
+        "steak": {
+          "word": "扒房",
+          "aliases": [
+            "牛排"
+          ]
+        },
+        "cafe": {
+          "word": "咖啡店",
+          "aliases": [
+            "咖啡"
+          ]
+        }
+      }
+    },
+    "SG": {
+      "language": "en",
+      "picks": [
+        "chicken_rice",
+        "laksa",
+        "bak_kut_teh",
+        "chilli_crab",
+        "kaya_toast",
+        "char_kway_teow",
+        "satay",
+        "roti_prata"
+      ],
+      "cities": {},
+      "defaults": {
+        "チキンライス": "chicken_rice",
+        "치킨라이스": "chicken_rice"
+      }
+    },
+    "TH": {
+      "language": "th",
+      "picks": [
+        "pad_thai",
+        "tom_yum",
+        "green_curry",
+        "khao_soi",
+        "som_tam",
+        "boat_noodles",
+        "mango_rice",
+        "pad_krapow"
+      ],
+      "cities": {
+        "Chiang Mai": [
+          "khao_soi"
+        ],
+        "清邁": [
+          "khao_soi"
+        ],
+        "Bangkok": [
+          "boat_noodles"
+        ],
+        "曼谷": [
+          "boat_noodles"
+        ]
+      },
+      "defaults": {
+        "船麵": "boat_noodles",
+        "船面": "boat_noodles"
+      },
+      "queries": {
+        "sushi": {
+          "aliases": [
+            "壽司",
+            "寿司",
+            "초밥"
+          ]
+        },
+        "ramen": {
+          "aliases": [
+            "拉麵",
+            "拉面",
+            "ラーメン",
+            "라면"
+          ]
+        },
+        "som_tam": {
+          "aliases": [
+            "som tam",
+            "somtum",
+            "青木瓜沙拉"
+          ]
+        },
+        "pad_thai": {
+          "aliases": [
+            "pad thai",
+            "泰式炒河粉"
+          ]
+        },
+        "boat_noodles": {
+          "aliases": [
+            "boat noodles"
+          ]
+        },
+        "khao_soi": {
+          "aliases": [
+            "khao soi",
+            "泰北咖哩麵"
+          ]
+        },
+        "mango_rice": {
+          "aliases": [
+            "mango sticky rice"
+          ]
+        },
+        "seafood": {
+          "word": "อาหารทะเล",
+          "aliases": [
+            "海鮮"
+          ]
+        },
+        "steak": {
+          "aliases": [
+            "牛排"
+          ]
+        },
+        "cafe": {
+          "word": "คาเฟ่",
+          "aliases": [
+            "咖啡"
+          ]
+        },
+        "washoku": {
+          "aliases": [
+            "japanese",
+            "日本料理"
+          ]
+        },
+        "thai": {
+          "word": "อาหารไทย",
+          "aliases": [
+            "泰式"
+          ]
+        },
+        "korean": {
+          "word": "อาหารเกาหลี",
+          "aliases": [
+            "韓式"
+          ]
+        },
+        "italian": {
+          "word": "อาหารอิตาเลียน",
+          "aliases": [
+            "義式"
+          ]
+        },
+        "vegetarian": {
+          "word": "อาหารมังสวิรัติ",
+          "aliases": [
+            "素食"
+          ]
+        },
+        "dessert": {
+          "word": "ของหวาน",
+          "aliases": [
+            "甜點"
+          ]
+        },
+        "hot_pot": {
+          "word": "ชาบู",
+          "aliases": [
+            "hot pot",
+            "hotpot",
+            "火鍋"
+          ]
+        },
+        "izakaya": {
+          "word": "อิซากายะ",
+          "aliases": [
+            "居酒屋"
+          ]
+        }
+      }
+    },
+    "FR": {
+      "language": "fr",
+      "picks": [
+        "steak_frites",
+        "onion_soup",
+        "crepe",
+        "duck_confit",
+        "bouillabaisse",
+        "beef_bourguignon",
+        "croissant",
+        "galette"
+      ],
+      "cities": {
+        "Marseille": [
+          "bouillabaisse"
+        ],
+        "馬賽": [
+          "bouillabaisse"
+        ],
+        "Paris": [
+          "croissant"
+        ],
+        "巴黎": [
+          "croissant"
+        ]
+      },
+      "defaults": {
+        "蝸牛": "escargot",
+        "蜗牛": "escargot"
+      }
+    },
+    "GB": {
+      "language": "en",
+      "picks": [
+        "fish_chips",
+        "sunday_roast",
+        "meat_pie",
+        "full_english",
+        "cornish_pasty",
+        "afternoon_tea",
+        "haggis",
+        "shepherds_pie"
+      ],
+      "cities": {
+        "London": [
+          "afternoon_tea"
+        ],
+        "倫敦": [
+          "afternoon_tea"
+        ],
+        "Edinburgh": [
+          "haggis"
+        ],
+        "愛丁堡": [
+          "haggis"
+        ]
+      },
+      "defaults": {
+        "下午茶": "afternoon_tea",
+        "high tea": "afternoon_tea"
+      }
+    },
+    "AU": {
+      "language": "en",
+      "picks": [
+        "brunch",
+        "meat_pie",
+        "fish_chips",
+        "barramundi",
+        "chicken_parma",
+        "lamington",
+        "pavlova",
+        "seafood_platter"
+      ],
+      "cities": {
+        "Melbourne": [
+          "chicken_parma"
+        ],
+        "墨爾本": [
+          "chicken_parma"
+        ],
+        "Sydney": [
+          "seafood_platter"
+        ],
+        "雪梨": [
+          "seafood_platter"
+        ]
+      },
+      "defaults": {}
+    },
+    "IT": {
+      "language": "it",
+      "picks": [
+        "pizza",
+        "pasta",
+        "risotto",
+        "carbonara",
+        "cacio_pepe",
+        "ossobuco",
+        "neapolitan_pizza",
+        "gelato"
+      ],
+      "cities": {
+        "Rome": [
+          "carbonara",
+          "cacio_pepe"
+        ],
+        "羅馬": [
+          "carbonara",
+          "cacio_pepe"
+        ],
+        "Milan": [
+          "ossobuco"
+        ],
+        "米蘭": [
+          "ossobuco"
+        ],
+        "Naples": [
+          "neapolitan_pizza"
+        ],
+        "拿坡里": [
+          "neapolitan_pizza"
+        ]
+      },
+      "defaults": {
+        "冰淇淋": "gelato",
+        "ice cream": "gelato"
+      }
+    },
+    "ES": {
+      "language": "es",
+      "picks": [
+        "tapas",
+        "paella",
+        "gazpacho",
+        "patatas_bravas",
+        "tortilla_es",
+        "churros",
+        "pintxos"
+      ],
+      "cities": {
+        "Madrid": [
+          "churros"
+        ],
+        "馬德里": [
+          "churros"
+        ],
+        "Bilbao": [
+          "pintxos"
+        ],
+        "畢爾包": [
+          "pintxos"
+        ]
+      },
+      "defaults": {}
+    },
+    "CA": {
+      "language": "en",
+      "picks": [
+        "poutine",
+        "brunch",
+        "montreal_bagel",
+        "smoked_meat",
+        "butter_tart",
+        "peameal",
+        "salmon"
+      ],
+      "cities": {
+        "Montreal": [
+          "montreal_bagel",
+          "smoked_meat"
+        ],
+        "蒙特婁": [
+          "montreal_bagel",
+          "smoked_meat"
+        ],
+        "Toronto": [
+          "peameal"
+        ],
+        "多倫多": [
+          "peameal"
+        ],
+        "Vancouver": [
+          "salmon"
+        ],
+        "溫哥華": [
+          "salmon"
+        ]
+      },
+      "defaults": {}
+    },
+    "CN": {
+      "language": "zh-CN",
+      "picks": [
+        "hot_pot",
+        "dumplings",
+        "peking_duck",
+        "xiaomian",
+        "mapo_tofu",
+        "shengjian",
+        "rice_rolls",
+        "lanzhou_noodles"
+      ],
+      "cities": {
+        "Beijing": [
+          "peking_duck"
+        ],
+        "北京": [
+          "peking_duck"
+        ],
+        "Chongqing": [
+          "xiaomian"
+        ],
+        "重慶": [
+          "xiaomian"
+        ],
+        "重庆": [
+          "xiaomian"
+        ],
+        "Chengdu": [
+          "mapo_tofu"
+        ],
+        "成都": [
+          "mapo_tofu"
+        ],
+        "Shanghai": [
+          "shengjian"
+        ],
+        "上海": [
+          "shengjian"
+        ],
+        "Guangzhou": [
+          "rice_rolls"
+        ],
+        "廣州": [
+          "rice_rolls"
+        ],
+        "广州": [
+          "rice_rolls"
+        ],
+        "Lanzhou": [
+          "lanzhou_noodles"
+        ],
+        "蘭州": [
+          "lanzhou_noodles"
+        ],
+        "兰州": [
+          "lanzhou_noodles"
+        ]
+      },
+      "defaults": {}
+    }
+  }
+}

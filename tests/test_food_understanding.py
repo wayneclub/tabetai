@@ -404,13 +404,16 @@ class DraftTopicsTest(unittest.TestCase):
     def setUpClass(cls):
         tmp = TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
-        knowledge = fx.ROOT / "editorial"
-        files = sorted((knowledge / "drafts").glob("*.json"))
-        cls.topics = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in files}
+        import sys
+        sys.path.insert(0, str(fx.ROOT / "tools"))
+        from food_authoring_registry import load_authoring
+
+        cls.authoring = load_authoring(fx.ROOT)
+        cls.topics = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in cls.authoring.draft_paths}
         cls.topic = cls.topics["cafe-sweets-liqueurs"]
-        cls.report = import_topology(fx.ROOT / "integrations/muse/FOOD-TOPOLOGY.json", [], Path(tmp.name) / "c", as_of=fx.NOW,
-                                     labels_path=knowledge / "labels/food-labels-draft.json",
-                                     draft_paths=[knowledge / "drafts"])
+        cls.report = import_topology(cls.authoring.topology_path, [], Path(tmp.name) / "c", as_of=fx.NOW,
+                                     labels_path=cls.authoring.labels_path,
+                                     draft_paths=cls.authoring.draft_paths)
         cls.index = FoodIndex.open(Path(tmp.name) / "c", as_of=fx.NOW, allow_draft=True)
 
     def find(self, **changes):
@@ -508,7 +511,7 @@ class DraftTopicsTest(unittest.TestCase):
 
     def test_every_drink_marked_as_alcohol_is_caught_by_its_name(self):
         unclear = {"黒龍", "マルガリータ"}  # also a place name and a common spelling of the pizza
-        drafts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((fx.ROOT / "editorial/drafts").glob("*.json"))]
+        drafts = list(self.topics.values())
         names = {key: item["labels"] for draft in drafts for key, item in draft["entities"].items() if key.startswith("beverage:")}
         alcoholic = {claim["subject"] for draft in drafts for claim in draft["claims"]
                      if claim["predicate"] == "uses_ingredient" and claim.get("object") == "ingredient:alcohol"}
@@ -530,7 +533,7 @@ class DraftTopicsTest(unittest.TestCase):
             path.write_text(json.dumps({"schema_version": 1, "status": "draft", "title": "x", "claims": [],
                                         "entities": {"dish_family:oden": self.topic["entities"]["beverage:umeshu"]}}))
             with self.assertRaises(ValueError):
-                import_topology(fx.ROOT / "integrations/muse/FOOD-TOPOLOGY.json", [], Path(tmp) / "c", as_of=fx.NOW,
+                import_topology(self.authoring.topology_path, [], Path(tmp) / "c", as_of=fx.NOW,
                                 draft_paths=[path])
 
 

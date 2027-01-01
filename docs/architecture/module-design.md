@@ -59,7 +59,8 @@ how often a user meets the gap is not measured.
   rules food out, `retrieval.py` finds foods and evidence, `planning.py` makes provider searches,
   `offers.py` judges one menu item and `evaluation.py` ranks the offers. `cards.py` hands them to the renderer.
 - **Drafts stay out of the installed copy.** An install copies `src/tabetai` as it is, so unreviewed topics
-  and labels live in `editorial/`. `food resolve --allow-draft` reads the shipped names there.
+  and labels live in `editorial/food-authoring/`, registered by one manifest. An installed
+  `food resolve --allow-draft` reads only the generated shipped names.
   `retrieve`, `plan` and `evaluate` need a corpus and otherwise answer `corpus_missing`.
 
 ### Recommendation

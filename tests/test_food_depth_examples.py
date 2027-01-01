@@ -1,6 +1,5 @@
 """Source-backed regional examples are discovery, never verified exclusion coverage."""
 from copy import deepcopy
-import json
 from pathlib import Path
 import sys
 import unittest
@@ -8,7 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
-from build_regional_candidate_corpus import MARKETS, validate_profile_evidence
+from build_regional_candidate_corpus import load_regional_ledgers, validate_profile_evidence
+from food_authoring_registry import load_authoring
 from tabetai.application.food.world import resolve, suggestions
 from tabetai.domain.market_food import BUNDLED
 from tabetai.domain.regional_profiles import _profiles, MarketProfileView, restriction_eligible
@@ -100,8 +100,7 @@ class FoodDepthTest(unittest.TestCase):
         self.assertNotIn("poke", BUNDLED.markets["US"]["picks"])
 
     def test_profile_provenance_digest_scope_and_source_fail_closed(self):
-        ledgers = [json.loads((ROOT / "editorial/regional-candidates" / (m.lower() + ".json")).read_text())
-                   for m in MARKETS]
+        ledgers = load_regional_ledgers(load_authoring(ROOT))
         profiles = deepcopy(_profiles())
         validate_profile_evidence(ledgers, profiles)
         profiles["gamjatang"]["method"] += " changed"

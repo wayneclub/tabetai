@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "authoring",
+  "core": "core.json",
+  "profiles": "profiles.json",
+  "crosswalk": "crosswalk.json",
+  "categories": "categories.json",
+  "legacy": {
+    "topology": "legacy/FOOD-TOPOLOGY.json",
+    "fragments": [
+      "legacy/FOOD-KNOWLEDGE.md",
+      "legacy/FOOD-TOPOLOGY.md"
+    ],
+    "labels": "legacy/labels/food-labels-draft.json",
+    "drafts": [
+      "legacy/drafts/bakery-sweets.json",
+      "legacy/drafts/beverages.json",
+      "legacy/drafts/cafe-sweets-liqueurs.json",
+      "legacy/drafts/drinks.json",
+      "legacy/drafts/ingredients.json",
+      "legacy/drafts/legacy-composition.json",
+      "legacy/drafts/noodles-rice.json",
+      "legacy/drafts/platform-menus.json",
+      "legacy/drafts/regional-expansion-au.json",
+      "legacy/drafts/regional-expansion-ca.json",
+      "legacy/drafts/regional-expansion-cn.json",
+      "legacy/drafts/regional-expansion-es.json",
+      "legacy/drafts/regional-expansion-fr.json",
+      "legacy/drafts/regional-expansion-gb.json",
+      "legacy/drafts/regional-expansion-hk.json",
+      "legacy/drafts/regional-expansion-it.json",
+      "legacy/drafts/regional-expansion-jp.json",
+      "legacy/drafts/regional-expansion-kr.json",
+      "legacy/drafts/regional-expansion-sg.json",
+      "legacy/drafts/regional-expansion-th.json",
+      "legacy/drafts/regional-expansion-tw.json",
+      "legacy/drafts/regional-expansion-us.json",
+      "legacy/drafts/regional.json",
+      "legacy/drafts/seafood-fried-meat.json",
+      "legacy/drafts/venues.json",
+      "legacy/drafts/washoku.json",
+      "legacy/drafts/western-asian.json"
+    ]
+  },
+  "regional_candidates": [
+    "regional-candidates/jp.json",
+    "regional-candidates/us.json",
+    "regional-candidates/kr.json",
+    "regional-candidates/tw.json",
+    "regional-candidates/hk.json",
+    "regional-candidates/sg.json",
+    "regional-candidates/th.json",
+    "regional-candidates/cn.json",
+    "regional-candidates/fr.json",
+    "regional-candidates/gb.json",
+    "regional-candidates/it.json",
+    "regional-candidates/es.json",
+    "regional-candidates/ca.json",
+    "regional-candidates/au.json"
+  ],
+  "parallel_learning": {
+    "shards": [
+      "parallel-learning/us-east-south.json",
+      "parallel-learning/us-west-midwest.json",
+      "parallel-learning/kr-north-central.json",
+      "parallel-learning/kr-south-jeju.json",
+      "parallel-learning/tw-north-central.json",
+      "parallel-learning/tw-south-east-islands.json",
+      "parallel-learning/kr-menu-800-labels.json"
+    ],
+    "projection": "parallel-learning/lexical-projection.json"
+  },
+  "references": [
+    "references/kr-menu-800.json"
+  ]
+}

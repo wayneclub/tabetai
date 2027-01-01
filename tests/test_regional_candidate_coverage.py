@@ -1,5 +1,6 @@
 """Scoped regional lexical projections and source-backed draft authoring."""
 from copy import deepcopy
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
 from build_regional_candidate_corpus import MARKETS, build, merge
+from food_authoring_registry import load_authoring
 from tabetai.application.food import world
 from tabetai.domain.market_food import BUNDLED
 from tabetai.storage.food_catalog import lexical_matches
@@ -25,8 +27,14 @@ SECONDARY_LABELS = {"dish_variant:pissaladiere": ("fr", "pissaladière"),
                     "beverage:yuenyeung": ("zh-HK", "鴛鴦")}
 
 
+@lru_cache(maxsize=1)
+def authority():
+    return load_authoring(ROOT)
+
+
 def ledger(market):
-    return json.loads((ROOT / "editorial/regional-candidates" / (market.lower() + ".json")).read_text())
+    path = next(p for p in authority().regional_paths if p.stem.upper() == market)
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def names_before_secondary():

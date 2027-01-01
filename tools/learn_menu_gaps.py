@@ -24,14 +24,20 @@ LIMIT = 40
 
 def graph_index():
     from tabetai.domain.knowledge_graph import KnowledgeGraph
-    folder = ROOT / "src/tabetai/knowledge"
-    graph = json.loads((ROOT / "integrations/muse/FOOD-TOPOLOGY.json").read_text())
-    names = json.loads((folder / "food_names.json").read_text())["entities"]
-    recipes = json.loads((folder / "regional-profiles.json").read_text())
-    crosswalk = json.loads((ROOT / "docs/development/food-id-map.json").read_text())
-    if crosswalk["status"] != "approved":
+    from food_authoring_registry import load_authoring
+    from sync_food_names import compile_names
+
+    inputs = load_authoring(ROOT)
+    graph = json.loads(inputs.topology_path.read_text(encoding="utf-8"))
+    names = compile_names(ROOT, inputs=inputs)["entities"]
+    if inputs.crosswalk["status"] != "approved":
         raise ValueError("Food ID crosswalk is not approved")
-    return KnowledgeGraph(BUNDLED, names, graph, recipes, crosswalk["foods"])
+    # Learning still uses the packaged search vocabulary for subsequent
+    # ranking, so refuse to run any live scan with stale generated identities.
+    if (inputs.core["revision"] != BUNDLED.revision or inputs.core["entities"] != BUNDLED.entities
+            or inputs.core["markets"] != BUNDLED.markets):
+        raise ValueError("Generated core is stale; run food_knowledge.py sync --write")
+    return KnowledgeGraph(BUNDLED, names, graph, inputs.profiles, inputs.crosswalk["foods"])
 
 
 def priorities(today):

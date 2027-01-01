@@ -323,24 +323,43 @@ def _index(options, as_of):
         return FoodIndex.open(directory, as_of=as_of, allow_draft=options.allow_draft)
 
     # Only an explicit draft run may read the editorial sources. An installed copy holds the names alone.
-    editorial = Path(__file__).resolve().parents[3] / "editorial"
-    if not (editorial / "drafts").is_dir():
+    checkout = Path(__file__).resolve().parents[3]
+    if not (checkout / "editorial/food-authoring").is_dir():
         if options.food_cmd == "resolve":
             return names_index()
         raise CorpusError("corpus_missing", "This copy holds food names only. Draft knowledge stays in the repository")
+    # The explicit developer-only fallback uses the same manifest/path checks
+    # as the authoring command. Installed bundles do not ship editorial/tools.
+    import importlib.util
+    import sys
     from tempfile import TemporaryDirectory
     from tabetai.storage.food_import import import_topology
 
+    registry = checkout / "tools/food_authoring_registry.py"
+    spec = importlib.util.spec_from_file_location("_tabetai_local_authoring_registry", registry)
+    if spec is None or spec.loader is None:
+        raise CorpusError("corpus_missing", "Run the food knowledge draft builder in the repository")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.modules.get(spec.name)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+        inputs = module.load_authoring(checkout)
+    finally:
+        if previous is None:
+            sys.modules.pop(spec.name, None)
+        else:
+            sys.modules[spec.name] = previous
     with TemporaryDirectory(prefix="tabetai-food-") as temp:
         path = Path(temp) / "draft"
         # Pin the source snapshot clock so a later evaluation can verify the plan hash.
         import_topology(
-            _assets() / "FOOD-TOPOLOGY.json",
+            inputs.topology_path,
             [],
             path,
             as_of="2026-12-22T13:40:53Z",
-            labels_path=editorial / "labels/food-labels-draft.json",
-            draft_paths=[editorial / "drafts"],
+            labels_path=inputs.labels_path,
+            draft_paths=inputs.draft_paths,
         )
         return FoodIndex.open(path, as_of=as_of, allow_draft=True)
 

@@ -117,28 +117,36 @@ def validate_profile_evidence(ledgers, profiles):
         raise ValueError("Missing typical example provenance")
 
 
-def build(out, *, as_of, checkout=ROOT):
-    checkout, out = Path(checkout), Path(out)
-    if out.exists() or out.is_symlink():
-        raise FileExistsError("Output must be a new directory")
-    muse, editorial = checkout / "integrations/muse", checkout / "editorial"
+def load_regional_ledgers(inputs):
+    """Read exactly the registered regional scope, in established market order."""
+    paths = {path.stem.upper(): path for path in inputs.regional_paths}
+    if len(paths) != len(inputs.regional_paths) or set(paths) != set(MARKETS):
+        raise ValueError("Regional ledger inventory mismatch")
     ledgers = []
     for market in MARKETS:
-        path = editorial / "regional-candidates" / (market.lower() + ".json")
-        ledger = decode(path.read_text(encoding="utf-8"))
+        ledger = decode(paths[market].read_text(encoding="utf-8"))
         if ledger.get("market") != market:
             raise ValueError("Regional ledger filename and scope mismatch")
         ledgers.append(ledger)
-    profiles = decode((checkout / "src/tabetai/knowledge/regional-profiles.json").read_text(encoding="utf-8"))
-    validate_profile_evidence(ledgers, profiles)
+    return ledgers
+
+
+def build(out, *, as_of, checkout=ROOT, inputs=None, core_entities=None):
+    checkout, out = Path(checkout), Path(out)
+    if out.exists() or out.is_symlink():
+        raise FileExistsError("Output must be a new directory")
+    if inputs is None:
+        from food_authoring_registry import load_authoring
+        inputs = load_authoring(checkout)
+    ledgers = load_regional_ledgers(inputs)
+    validate_profile_evidence(ledgers, inputs.profiles)
+    core = inputs.core["entities"] if core_entities is None else core_entities
     with TemporaryDirectory(prefix="tabetai-regional-") as tmp:
         imported, staged = Path(tmp) / "imported", Path(tmp) / "staged"
-        import_topology(muse / "FOOD-TOPOLOGY.json", [muse / "FOOD-KNOWLEDGE.md", muse / "FOOD-TOPOLOGY.md"],
-                        imported, as_of=as_of, labels_path=editorial / "labels/food-labels-draft.json",
-                        draft_paths=[editorial / "drafts"])
+        import_topology(inputs.topology_path, inputs.fragment_paths, imported, as_of=as_of,
+                        labels_path=inputs.labels_path, draft_paths=inputs.draft_paths)
         _, records = load_corpus(imported)
-        parallel = editorial / "parallel-learning"
-        have_parallel = any(parallel.glob("*.json"))
+        have_parallel = bool(inputs.shard_paths)
         if have_parallel:
             from sync_food_names import names_from_records
             from parallel_learning import merge_drafts
@@ -146,8 +154,7 @@ def build(out, *, as_of, checkout=ROOT):
             base_names = names_from_records(records["entity"])
         merge(records, ledgers)
         if have_parallel:
-            core = decode((checkout / "src/tabetai/knowledge/food-v2.json").read_text(encoding="utf-8"))["entities"]
-            merge_drafts(checkout, records, core, base_names)
+            merge_drafts(checkout, records, core, base_names, inputs=inputs)
         write_corpus(staged, records, release="regional-candidates-v1", status="quarantine",
                      changelog=["Source-backed candidate records; no human review or public factual release."])
         report = validate_corpus(staged, as_of=as_of)
@@ -158,11 +165,12 @@ def build(out, *, as_of, checkout=ROOT):
 
 def main():
     parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--checkout", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--as-of", required=True)
     options = parser.parse_args()
     try:
-        report = build(options.out, as_of=options.as_of)
+        report = build(options.out, as_of=options.as_of, checkout=options.checkout)
         print(json.dumps(report, ensure_ascii=False))
         return 0 if report["valid"] else 1
     except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:

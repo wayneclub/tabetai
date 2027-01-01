@@ -59,7 +59,7 @@ different purposes:
   Editorial records already use namespaced IDs such as
   `dish_family:hot_pot_chinese`. Do not rename either namespace or rewrite
   saved preferences in place. Keep the approved
-  `docs/development/food-id-map.json` as the crosswalk for the initial
+  `editorial/food-authoring/crosswalk.json` as the authority for the initial
   migration; the baseline tests cover all 226 public IDs. Round 2 uses the approved
   same-identity mapping in the local knowledge graph tooling; the P2
   compiler projects the approved crosswalk without duplicating an editable list.
@@ -137,12 +137,13 @@ service, inventory and price.
 
 ## 4. One authoring and publication pipeline
 
-Extend the existing offline importer, validator and deterministic builder:
-`tools/import_food_topology.py`, `tools/validate_food_knowledge.py`,
-`tools/build_food_knowledge.py` and the name compiler
-`tools/sync_food_names.py`. Reuse the approved ID crosswalk and preserve
-upstream source hashes. Do not add a separate editable culinary database
-or a second independent name list.
+Use `editorial/food-authoring/manifest.json` as the only editable authority
+and `python3 tools/food_knowledge.py` for inventory, read-only check,
+explicit `sync --write`, `build-draft` and `build-canary`. The existing
+importer, validators and name/corpus compilers are internal or specialized
+helpers. Reuse the approved ID crosswalk and preserve upstream source
+hashes. Generated runtime and host projections are never independent
+editable databases or name lists.
 
     Candidate term/evidence -> private authoring -> reviewer attestation
         -> validate reviewed records and scope -> deterministic projections
@@ -366,7 +367,7 @@ sequence, exact artifact descriptors and hash-level withdrawals. It is not a
 publication receipt or reviewer attestation.
 
 ```sh
-python3 tools/build_food_market_release.py --out /tmp/tabetai-market-canary --sequence 1 --as-of 2026-12-31T00:00:00Z
+python3 tools/food_knowledge.py build-canary --out /tmp/tabetai-market-canary --sequence 1 --as-of 2026-12-31T00:00:00Z
 python3 tools/tabetai_cli.py food resolve --market JP --language zh-TW --term ramen --market-pack-dir /tmp/tabetai-market-canary --market-pack-cache /tmp/tabetai-market-cache
 python3 tools/tabetai_cli.py food guide --market TW --language en --no-memory --topic 'ingredients:beef' --market-pack-dir /tmp/tabetai-market-canary --market-pack-cache /tmp/tabetai-market-cache
 node infra/learn/check_food_market_artifacts.mjs /tmp/tabetai-market-canary

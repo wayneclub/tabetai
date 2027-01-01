@@ -222,9 +222,11 @@ groups original choices before alternatives, then ranks within each group.
 
 ### Knowledge provenance
 
-Run `python3 tools/sync_food_names.py` after any change to a draft topic. It
-compiles `food_names.json` and `category_names.json`, so a run never indexes
-every name. Both hold draft names and aliases only.
+Edit only the source files listed by `editorial/food-authoring/manifest.json`.
+Run `python3 tools/food_knowledge.py check` after authoring changes and then
+`sync --write` to regenerate every fixed projection. `food_names.json` and
+`category_names.json` contain search names and aliases, not factual evidence.
+See [the authoring contract](../development/food-knowledge-authoring.md).
 For search, recommend and prewarm, resolve the destination before interpreting
 food aliases. Outside Japan, `domain/market_food.py` keeps explicit styles
 distinct from local defaults. For example, 火鍋 maps to hot_pot in Taiwan,

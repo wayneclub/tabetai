@@ -15,24 +15,26 @@ from tabetai.storage.food_index import normalize  # noqa: E402
 FOOD_NODES = {"dish", "ingredient"}  # places, seasons and moods in the graph are no food
 
 
-def compile_names(checkout, *, include_parallel=True):
-    editorial, muse = checkout / "editorial", checkout / "integrations/muse"
+def compile_names(checkout, *, include_parallel=True, core_entities=None, inputs=None):
+    """Compile a lexical projection from the selected authority, never installed assets."""
+    if inputs is None:
+        from food_authoring_registry import load_authoring
+        inputs = load_authoring(Path(checkout))
+    if core_entities is None:
+        core_entities = inputs.core["entities"]
     with TemporaryDirectory() as folder:
         out = Path(folder) / "corpus"
         # The importer owns IDs and joins extra names. The time only stamps records dropped here.
-        import_topology(muse / "FOOD-TOPOLOGY.json", [], out, as_of="2026-01-01T00:00:00Z",
-                        labels_path=editorial / "labels/food-labels-draft.json", draft_paths=[editorial / "drafts"])
+        import_topology(inputs.topology_path, [], out, as_of="2026-01-01T00:00:00Z",
+                        labels_path=inputs.labels_path, draft_paths=inputs.draft_paths)
         rows = [json.loads(line) for line in (out / "entities.jsonl").read_text(encoding="utf-8").splitlines() if line]
     entities = names_from_records(rows)
-    parallel = editorial / "parallel-learning"
-    if include_parallel and any(parallel.glob("*.json")):
+    if include_parallel and inputs.shard_paths:
         from parallel_learning import project_names
 
-        # With staged shards present, a missing or stale selection is
-        # an error, not a silent regression to the earlier vocabulary.
-        entities = project_names(checkout, entities)
+        # A staged selection must be present and valid; never silently omit it.
+        entities = project_names(checkout, entities, core_entities=core_entities, inputs=inputs)
     return {"schema_version": 2, "status": "names_only", "entities": entities}
-
 
 def names_from_records(rows):
     """The pre-parallel projection, derived from the established authoring topics."""
@@ -48,12 +50,14 @@ def names_from_records(rows):
     return entities
 
 
-def compile_category_names(checkout, names):
+def compile_category_names(checkout, names, *, inputs=None):
     """Every name that means one category. Compiled here because indexing all names took 160 ms per run."""
     index = names_index(names["entities"])
     aliases, categories = {}, {}
-    source = checkout / "src/tabetai/knowledge/categories.json"
-    for key, (labels, _) in json.loads(source.read_text(encoding="utf-8")).items():
+    if inputs is None:
+        from food_authoring_registry import load_authoring
+        inputs = load_authoring(Path(checkout))
+    for key, (labels, _) in inputs.categories.items():
         for label in labels:
             if aliases.setdefault(normalize(label), key) != key:
                 raise ValueError("Ambiguous category label")
@@ -68,15 +72,8 @@ def compile_category_names(checkout, names):
     return aliases
 
 
-def write(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path, nargs="?", default=ROOT)
-    args = parser.parse_args()
-    names = compile_names(args.checkout)
-    write(ROOT / "src/tabetai/knowledge/food_names.json", names)
-    write(ROOT / "src/tabetai/knowledge/category_names.json", compile_category_names(args.checkout, names))
-    print(len(names["entities"]))
+    parser.parse_args()
+    parser.error("Partial runtime writes are disabled. Use python3 tools/food_knowledge.py sync --write to compile the complete authority.")

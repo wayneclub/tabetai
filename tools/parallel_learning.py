@@ -62,9 +62,18 @@ def _fields(value, fields):
     return isinstance(value, dict) and set(value) == fields
 
 
-def load_shards(checkout=ROOT, *, allow_partial=False):
-    folder = Path(checkout) / "editorial/parallel-learning"
-    paths = {p.stem: p for p in folder.glob("*.json") if p.name != "lexical-projection.json"}
+def _authority(checkout, inputs):
+    if inputs is None:
+        from food_authoring_registry import load_authoring
+
+        return load_authoring(Path(checkout))
+    return inputs
+
+
+def load_shards(checkout=ROOT, *, allow_partial=False, inputs=None):
+    inputs = _authority(checkout, inputs)
+    paths = {p.stem: p for p in inputs.shard_paths}
+    require(len(paths) == len(inputs.shard_paths), "Repeated shard filenames")
     supported = SHARDS | OPTIONAL
     require(set(paths) <= supported.keys(), "Unexpected shard filenames")
     require(paths and (allow_partial or SHARDS.keys() <= paths.keys()), "Missing parallel shard")
@@ -92,21 +101,17 @@ def load_shards(checkout=ROOT, *, allow_partial=False):
     return shards, hashes
 
 
-def baseline(checkout, as_of):
+def baseline(checkout, as_of, *, inputs=None):
     """Read the existing imported quarantine corpus, excluding parallel shards."""
-    from build_regional_candidate_corpus import MARKETS, merge
+    from build_regional_candidate_corpus import load_regional_ledgers, merge
 
-    checkout = Path(checkout)
-    muse, editorial = checkout / "integrations/muse", checkout / "editorial"
+    inputs = _authority(checkout, inputs)
     with TemporaryDirectory(prefix="tabetai-parallel-base-") as tmp:
         path = Path(tmp) / "base"
-        import_topology(muse / "FOOD-TOPOLOGY.json",
-                        [muse / "FOOD-KNOWLEDGE.md", muse / "FOOD-TOPOLOGY.md"], path, as_of=as_of,
-                        labels_path=editorial / "labels/food-labels-draft.json", draft_paths=[editorial / "drafts"])
+        import_topology(inputs.topology_path, inputs.fragment_paths, path, as_of=as_of,
+                        labels_path=inputs.labels_path, draft_paths=inputs.draft_paths)
         _, records = load_corpus(path)
-        ledgers = [decode((editorial / "regional-candidates" / (m.lower() + ".json")).read_text(encoding="utf-8"))
-                   for m in MARKETS]
-        return merge(records, ledgers)
+        return merge(records, load_regional_ledgers(inputs))
 
 
 def _names(row):
@@ -280,8 +285,8 @@ def projection_manifest(checkout, base_names, shards, hashes, report):
             "holds": report["holds"]}
 
 
-def _selection(checkout, base_names, shards, hashes):
-    path = Path(checkout) / "editorial/parallel-learning/lexical-projection.json"
+def _selection(checkout, base_names, shards, hashes, *, inputs=None):
+    path = _authority(checkout, inputs).projection_path
     require(path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_SHARD_BYTES,
             "Missing/invalid names-only projection manifest")
     data = decode(path.read_text(encoding="utf-8"))
@@ -299,17 +304,18 @@ def _selection(checkout, base_names, shards, hashes):
     return selected
 
 
-def project_names(checkout, base_names, *, shards=None, hashes=None, report=None):
+def project_names(checkout, base_names, *, shards=None, hashes=None, report=None, core_entities=None, inputs=None):
     """Project only selected exact labels and aliases; never copy claims or sources."""
     checkout = Path(checkout)
+    inputs = _authority(checkout, inputs)
     if shards is None:
-        shards, hashes = load_shards(checkout)
-    selected = _selection(checkout, base_names, shards, hashes)
+        shards, hashes = load_shards(checkout, inputs=inputs)
+    selected = _selection(checkout, base_names, shards, hashes, inputs=inputs)
     if report is None:
         # A hand-edited selection cannot bypass source/identity validation
         # merely because the immutable shard hashes still match.
-        records = baseline(checkout, "2026-01-01T00:00:00Z")
-        core = decode((checkout / "src/tabetai/knowledge/food-v2.json").read_text(encoding="utf-8"))["entities"]
+        records = baseline(checkout, "2026-01-01T00:00:00Z", inputs=inputs)
+        core = inputs.core["entities"] if core_entities is None else core_entities
         report = validate(shards, records, core, base_names)
     safe = {(row["shard_id"], row["row_sha256"]) for row in report["safe_projection_candidates"]}
     require(selected <= safe, "Projection includes an ambiguous or held row")
@@ -352,14 +358,16 @@ def project_names(checkout, base_names, *, shards=None, hashes=None, report=None
     return published
 
 
-def merge_drafts(checkout, records, core, base_names):
+def merge_drafts(checkout, records, core, base_names, *, inputs=None):
     """Merge source-bound draft evidence; public lexical selection is separate."""
-    shards, hashes = load_shards(checkout)
+    inputs = _authority(checkout, inputs)
+    shards, hashes = load_shards(checkout, inputs=inputs)
     report = validate(shards, records, core, base_names)
-    selected = _selection(checkout, base_names, shards, hashes)
+    selected = _selection(checkout, base_names, shards, hashes, inputs=inputs)
     safe = {(row["shard_id"], row["row_sha256"]) for row in report["safe_projection_candidates"]}
     require(selected <= safe, "Projection includes an ambiguous or held row")
-    require(project_names(checkout, base_names, shards=shards, hashes=hashes, report=report), "Empty names-only projection")
+    require(project_names(checkout, base_names, shards=shards, hashes=hashes, report=report,
+                          core_entities=core, inputs=inputs), "Empty names-only projection")
     aliases = {}
     source_rows = {r["id"]: r for r in records["source"]}
 
@@ -440,18 +448,17 @@ def merge_drafts(checkout, records, core, base_names):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--as-of", required=True)
-    parser.add_argument("--allow-partial", action="store_true", help="Validate only the currently completed named shards")
     parser.add_argument("--checkout", type=Path, default=ROOT)
     options = parser.parse_args()
     checkout = options.checkout
     try:
-        shards, hashes = load_shards(checkout, allow_partial=options.allow_partial)
-        records = baseline(checkout, options.as_of)
-        knowledge = checkout / "src/tabetai/knowledge"
-        core = decode((knowledge / "food-v2.json").read_text(encoding="utf-8"))["entities"]
+        inputs = _authority(checkout, None)
+        shards, hashes = load_shards(checkout, inputs=inputs)
+        records = baseline(checkout, options.as_of, inputs=inputs)
+        core = inputs.core["entities"]
         from sync_food_names import compile_names
 
-        public = compile_names(checkout, include_parallel=False)["entities"]
+        public = compile_names(checkout, include_parallel=False, core_entities=core, inputs=inputs)["entities"]
         report = validate(shards, records, core, public)
         print(json.dumps({"valid": True, "shard_sha256": hashes, **report}, ensure_ascii=False))
         return 0

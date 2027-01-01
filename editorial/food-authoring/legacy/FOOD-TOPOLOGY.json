@@ -1,0 +1,7295 @@
+{
+ "meta": {
+  "name": "Tabi food topology",
+  "version": 2,
+  "purpose": "Graph of Japanese food knowledge so Tabi recommends by traversing place/date/weather(hot/cold/dry/humid)/season/meal-time(早上/中午/下午/晚上/宵夜)/mood/context/service-reality, not by reciting lists. Companion to FOOD-KNOWLEDGE.md (prose detail).",
+  "node_types": {
+   "region": 9,
+   "city": 26,
+   "season": 4,
+   "weather": 7,
+   "taste": 3,
+   "context": 14,
+   "festival": 14,
+   "theme_park": 10,
+   "dish": 74,
+   "ingredient": 30,
+   "meal_time": 6,
+   "service": 5
+  },
+  "edge_types": [
+   "avoid_when",
+   "book_early",
+   "booking_rule",
+   "festival_food",
+   "from_region",
+   "has_taste",
+   "in_region",
+   "in_season",
+   "leads_to",
+   "lighter_alternative",
+   "made_with",
+   "near_city",
+   "nearby_food",
+   "not_available_at",
+   "occurs_in",
+   "reserve_next_day",
+   "similar_to",
+   "specialty_of",
+   "suits",
+   "suits_context",
+   "suits_meal_time",
+   "suits_weather"
+  ],
+  "rules": [
+   "Never invent temperature, festival dates, hours, or availability; verify live.",
+   "Prune by rejection/allergy first (avoid_when), then score.",
+   "Explain with the path in one human sentence; never mention the graph/topology to the user.",
+   "Check business hours + last order before recommending (see FOOD-KNOWLEDGE.md).",
+   "Seed humidity too: dry winter air -> steamy soupy food; humid/muggy (tsuyu/summer) -> cold, sour, spicy, refreshing; heavy oily feels worse when muggy, lead light.",
+   "Seed meal time in Japan time: breakfast light/warm, lunch best value sets, afternoon many shops in midday break (cafe/sweets), dinner main counter seating, 宵夜 late-night izakaya/ramen/yakitori/oden/yatai/gyudon.",
+   "Counter omakase / kaiseki have NO late-night (宵夜) seating: never recommend them for 宵夜/after-midnight; instead offer to book tomorrow lunch (cheaper) or dinner, and suggest a real late-night option for tonight.",
+   "Walk-in-only / queue shops: NEVER promise a seat, entry, or wait time. Say it is queue-only, sell-out/early-close risk, suggest early/off-peak arrival and a bookable backup. Only a confirmed online booking can be promised.",
+   "Verify per-shop hours, last order, closed days and booking policy; graph patterns are typical, not a guarantee for a specific shop."
+  ]
+ },
+ "nodes": [
+  {
+   "id": "region:hokkaido",
+   "type": "region",
+   "label": {
+    "en": "Hokkaido",
+    "zh-TW": "北海道",
+    "ja": "北海道"
+   }
+  },
+  {
+   "id": "region:tohoku",
+   "type": "region",
+   "label": {
+    "en": "Tohoku",
+    "zh-TW": "東北",
+    "ja": "東北"
+   }
+  },
+  {
+   "id": "region:kanto",
+   "type": "region",
+   "label": {
+    "en": "Kanto",
+    "zh-TW": "關東",
+    "ja": "関東"
+   }
+  },
+  {
+   "id": "region:chubu",
+   "type": "region",
+   "label": {
+    "en": "Chubu",
+    "zh-TW": "中部",
+    "ja": "中部"
+   }
+  },
+  {
+   "id": "region:kansai",
+   "type": "region",
+   "label": {
+    "en": "Kansai",
+    "zh-TW": "關西",
+    "ja": "関西"
+   }
+  },
+  {
+   "id": "region:chugoku",
+   "type": "region",
+   "label": {
+    "en": "Chugoku",
+    "zh-TW": "中國",
+    "ja": "中国"
+   }
+  },
+  {
+   "id": "region:shikoku",
+   "type": "region",
+   "label": {
+    "en": "Shikoku",
+    "zh-TW": "四國",
+    "ja": "四国"
+   }
+  },
+  {
+   "id": "region:kyushu",
+   "type": "region",
+   "label": {
+    "en": "Kyushu",
+    "zh-TW": "九州",
+    "ja": "九州"
+   }
+  },
+  {
+   "id": "region:okinawa",
+   "type": "region",
+   "label": {
+    "en": "Okinawa",
+    "zh-TW": "沖繩",
+    "ja": "沖縄"
+   }
+  },
+  {
+   "id": "city:sapporo",
+   "type": "city",
+   "label": {
+    "en": "Sapporo",
+    "zh-TW": "札幌",
+    "ja": "札幌"
+   }
+  },
+  {
+   "id": "city:hakodate",
+   "type": "city",
+   "label": {
+    "en": "Hakodate",
+    "zh-TW": "函館",
+    "ja": "函館"
+   }
+  },
+  {
+   "id": "city:sendai",
+   "type": "city",
+   "label": {
+    "en": "Sendai",
+    "zh-TW": "仙台",
+    "ja": "仙台"
+   }
+  },
+  {
+   "id": "city:tokyo",
+   "type": "city",
+   "label": {
+    "en": "Tokyo",
+    "zh-TW": "東京",
+    "ja": "東京"
+   }
+  },
+  {
+   "id": "city:yokohama",
+   "type": "city",
+   "label": {
+    "en": "Yokohama",
+    "zh-TW": "橫濱",
+    "ja": "横浜"
+   }
+  },
+  {
+   "id": "city:kamakura",
+   "type": "city",
+   "label": {
+    "en": "Kamakura",
+    "zh-TW": "鎌倉",
+    "ja": "鎌倉"
+   }
+  },
+  {
+   "id": "city:nagoya",
+   "type": "city",
+   "label": {
+    "en": "Nagoya",
+    "zh-TW": "名古屋",
+    "ja": "名古屋"
+   }
+  },
+  {
+   "id": "city:kanazawa",
+   "type": "city",
+   "label": {
+    "en": "Kanazawa",
+    "zh-TW": "金澤",
+    "ja": "金沢"
+   }
+  },
+  {
+   "id": "city:nagano",
+   "type": "city",
+   "label": {
+    "en": "Nagano",
+    "zh-TW": "長野",
+    "ja": "長野"
+   }
+  },
+  {
+   "id": "city:shizuoka",
+   "type": "city",
+   "label": {
+    "en": "Shizuoka",
+    "zh-TW": "靜岡",
+    "ja": "静岡"
+   }
+  },
+  {
+   "id": "city:osaka",
+   "type": "city",
+   "label": {
+    "en": "Osaka",
+    "zh-TW": "大阪",
+    "ja": "大阪"
+   }
+  },
+  {
+   "id": "city:kyoto",
+   "type": "city",
+   "label": {
+    "en": "Kyoto",
+    "zh-TW": "京都",
+    "ja": "京都"
+   }
+  },
+  {
+   "id": "city:kobe",
+   "type": "city",
+   "label": {
+    "en": "Kobe",
+    "zh-TW": "神戶",
+    "ja": "神戸"
+   }
+  },
+  {
+   "id": "city:nara",
+   "type": "city",
+   "label": {
+    "en": "Nara",
+    "zh-TW": "奈良",
+    "ja": "奈良"
+   }
+  },
+  {
+   "id": "city:hiroshima",
+   "type": "city",
+   "label": {
+    "en": "Hiroshima",
+    "zh-TW": "廣島",
+    "ja": "広島"
+   }
+  },
+  {
+   "id": "city:shimonoseki",
+   "type": "city",
+   "label": {
+    "en": "Shimonoseki",
+    "zh-TW": "下關",
+    "ja": "下関"
+   }
+  },
+  {
+   "id": "city:tottori",
+   "type": "city",
+   "label": {
+    "en": "Tottori",
+    "zh-TW": "鳥取",
+    "ja": "鳥取"
+   }
+  },
+  {
+   "id": "city:takamatsu",
+   "type": "city",
+   "label": {
+    "en": "Takamatsu",
+    "zh-TW": "高松",
+    "ja": "高松"
+   }
+  },
+  {
+   "id": "city:matsuyama",
+   "type": "city",
+   "label": {
+    "en": "Matsuyama",
+    "zh-TW": "松山",
+    "ja": "松山"
+   }
+  },
+  {
+   "id": "city:kochi",
+   "type": "city",
+   "label": {
+    "en": "Kochi",
+    "zh-TW": "高知",
+    "ja": "高知"
+   }
+  },
+  {
+   "id": "city:fukuoka",
+   "type": "city",
+   "label": {
+    "en": "Fukuoka/Hakata",
+    "zh-TW": "福岡／博多",
+    "ja": "福岡・博多"
+   }
+  },
+  {
+   "id": "city:nagasaki",
+   "type": "city",
+   "label": {
+    "en": "Nagasaki",
+    "zh-TW": "長崎",
+    "ja": "長崎"
+   }
+  },
+  {
+   "id": "city:kumamoto",
+   "type": "city",
+   "label": {
+    "en": "Kumamoto",
+    "zh-TW": "熊本",
+    "ja": "熊本"
+   }
+  },
+  {
+   "id": "city:kagoshima",
+   "type": "city",
+   "label": {
+    "en": "Kagoshima",
+    "zh-TW": "鹿兒島",
+    "ja": "鹿児島"
+   }
+  },
+  {
+   "id": "city:miyazaki",
+   "type": "city",
+   "label": {
+    "en": "Miyazaki",
+    "zh-TW": "宮崎",
+    "ja": "宮崎"
+   }
+  },
+  {
+   "id": "city:naha",
+   "type": "city",
+   "label": {
+    "en": "Naha",
+    "zh-TW": "那霸",
+    "ja": "那覇"
+   }
+  },
+  {
+   "id": "season:spring",
+   "type": "season",
+   "label": {
+    "en": "Spring",
+    "zh-TW": "春",
+    "ja": "春"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  {
+   "id": "season:summer",
+   "type": "season",
+   "label": {
+    "en": "Summer",
+    "zh-TW": "夏",
+    "ja": "夏"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  {
+   "id": "season:autumn",
+   "type": "season",
+   "label": {
+    "en": "Autumn",
+    "zh-TW": "秋",
+    "ja": "秋"
+   },
+   "attrs": {
+    "months": [
+     9,
+     10,
+     11
+    ]
+   }
+  },
+  {
+   "id": "season:winter",
+   "type": "season",
+   "label": {
+    "en": "Winter",
+    "zh-TW": "冬",
+    "ja": "冬"
+   },
+   "attrs": {
+    "months": [
+     12,
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "id": "weather:cold",
+   "type": "weather",
+   "label": {
+    "en": "Cold (<10C)",
+    "zh-TW": "天冷",
+    "ja": "寒い"
+   }
+  },
+  {
+   "id": "weather:mild",
+   "type": "weather",
+   "label": {
+    "en": "Mild (10-20C)",
+    "zh-TW": "舒適",
+    "ja": "穏やか"
+   }
+  },
+  {
+   "id": "weather:hot",
+   "type": "weather",
+   "label": {
+    "en": "Hot (>25C)",
+    "zh-TW": "天熱",
+    "ja": "暑い"
+   }
+  },
+  {
+   "id": "weather:rain",
+   "type": "weather",
+   "label": {
+    "en": "Rain",
+    "zh-TW": "下雨",
+    "ja": "雨"
+   }
+  },
+  {
+   "id": "weather:snow",
+   "type": "weather",
+   "label": {
+    "en": "Snow",
+    "zh-TW": "下雪",
+    "ja": "雪"
+   }
+  },
+  {
+   "id": "taste:light",
+   "type": "taste",
+   "label": {
+    "en": "Light",
+    "zh-TW": "清淡",
+    "ja": "あっさり"
+   }
+  },
+  {
+   "id": "taste:medium",
+   "type": "taste",
+   "label": {
+    "en": "Medium",
+    "zh-TW": "中等",
+    "ja": "普通"
+   }
+  },
+  {
+   "id": "taste:rich",
+   "type": "taste",
+   "label": {
+    "en": "Rich/oily",
+    "zh-TW": "油膩濃厚",
+    "ja": "こってり"
+   }
+  },
+  {
+   "id": "context:solo",
+   "type": "context",
+   "label": {
+    "en": "Solo",
+    "zh-TW": "一個人",
+    "ja": "一人"
+   }
+  },
+  {
+   "id": "context:date",
+   "type": "context",
+   "label": {
+    "en": "Date",
+    "zh-TW": "約會",
+    "ja": "デート"
+   }
+  },
+  {
+   "id": "context:family_kids",
+   "type": "context",
+   "label": {
+    "en": "Family/kids",
+    "zh-TW": "家庭小孩",
+    "ja": "家族・子供"
+   }
+  },
+  {
+   "id": "context:celebration",
+   "type": "context",
+   "label": {
+    "en": "Celebration",
+    "zh-TW": "慶祝紀念日",
+    "ja": "お祝い"
+   }
+  },
+  {
+   "id": "context:business",
+   "type": "context",
+   "label": {
+    "en": "Business",
+    "zh-TW": "商務客人",
+    "ja": "接待"
+   }
+  },
+  {
+   "id": "context:late_night",
+   "type": "context",
+   "label": {
+    "en": "Late night",
+    "zh-TW": "深夜",
+    "ja": "深夜"
+   }
+  },
+  {
+   "id": "context:hangover",
+   "type": "context",
+   "label": {
+    "en": "Hangover/tired stomach",
+    "zh-TW": "宿醉疲累",
+    "ja": "二日酔い"
+   }
+  },
+  {
+   "id": "context:budget",
+   "type": "context",
+   "label": {
+    "en": "Budget",
+    "zh-TW": "省錢",
+    "ja": "節約"
+   }
+  },
+  {
+   "id": "context:after_onsen",
+   "type": "context",
+   "label": {
+    "en": "After onsen",
+    "zh-TW": "泡湯後",
+    "ja": "温泉後"
+   }
+  },
+  {
+   "id": "context:big_appetite",
+   "type": "context",
+   "label": {
+    "en": "Big appetite",
+    "zh-TW": "大胃口",
+    "ja": "大食い"
+   }
+  },
+  {
+   "id": "context:spicy",
+   "type": "context",
+   "label": {
+    "en": "Likes spicy",
+    "zh-TW": "愛吃辣",
+    "ja": "辛いもの好き"
+   }
+  },
+  {
+   "id": "context:no_raw",
+   "type": "context",
+   "label": {
+    "en": "No raw food",
+    "zh-TW": "不吃生食",
+    "ja": "生ものNG"
+   }
+  },
+  {
+   "id": "context:vegetarian",
+   "type": "context",
+   "label": {
+    "en": "Vegetarian",
+    "zh-TW": "素食",
+    "ja": "ベジタリアン"
+   }
+  },
+  {
+   "id": "context:after_theme_park",
+   "type": "context",
+   "label": {
+    "en": "After theme park",
+    "zh-TW": "遊樂園玩完",
+    "ja": "テーマパーク後"
+   }
+  },
+  {
+   "id": "festival:new_year",
+   "type": "festival",
+   "label": {
+    "en": "New Year",
+    "zh-TW": "新年",
+    "ja": "お正月"
+   },
+   "attrs": {
+    "months": [
+     12,
+     1
+    ],
+    "note": "many shops close Jan 1-3; book osechi/hotel early"
+   }
+  },
+  {
+   "id": "festival:setsbun",
+   "type": "festival",
+   "label": {
+    "en": "Setsubun",
+    "zh-TW": "節分",
+    "ja": "節分"
+   },
+   "attrs": {
+    "months": [
+     2
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "festival:valentine",
+   "type": "festival",
+   "label": {
+    "en": "Valentine/White Day",
+    "zh-TW": "情人節",
+    "ja": "バレンタイン"
+   },
+   "attrs": {
+    "months": [
+     2,
+     3
+    ],
+    "note": "couples courses book out"
+   }
+  },
+  {
+   "id": "festival:hinamatsuri",
+   "type": "festival",
+   "label": {
+    "en": "Hinamatsuri",
+    "zh-TW": "女兒節",
+    "ja": "ひな祭り"
+   },
+   "attrs": {
+    "months": [
+     3
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "festival:cherry_blossom",
+   "type": "festival",
+   "label": {
+    "en": "Cherry blossom",
+    "zh-TW": "櫻花季",
+    "ja": "桜"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4
+    ],
+    "note": "peak ~1 week; view seats weeks ahead; Hokkaido late Apr-May"
+   }
+  },
+  {
+   "id": "festival:golden_week",
+   "type": "festival",
+   "label": {
+    "en": "Golden Week",
+    "zh-TW": "黃金週",
+    "ja": "ゴールデンウィーク"
+   },
+   "attrs": {
+    "months": [
+     4,
+     5
+    ],
+    "note": "nationwide peak; book everything early"
+   }
+  },
+  {
+   "id": "festival:rainy_season",
+   "type": "festival",
+   "label": {
+    "en": "Rainy season",
+    "zh-TW": "梅雨",
+    "ja": "梅雨"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "festival:gion",
+   "type": "festival",
+   "label": {
+    "en": "Gion Matsuri",
+    "zh-TW": "祇園祭",
+    "ja": "祇園祭"
+   },
+   "attrs": {
+    "months": [
+     7
+    ],
+    "note": "Kyoto packed; book early"
+   }
+  },
+  {
+   "id": "festival:summer_festivals",
+   "type": "festival",
+   "label": {
+    "en": "Summer festivals",
+    "zh-TW": "夏祭",
+    "ja": "夏祭り"
+   },
+   "attrs": {
+    "months": [
+     7,
+     8
+    ],
+    "note": "Tenjin/Nebuta/Awa Odori etc; verify year dates"
+   }
+  },
+  {
+   "id": "festival:fireworks",
+   "type": "festival",
+   "label": {
+    "en": "Fireworks",
+    "zh-TW": "花火節",
+    "ja": "花火大会"
+   },
+   "attrs": {
+    "months": [
+     7,
+     8
+    ],
+    "note": "Sumida/Nagaoka/Omagari/Biwa/Atami; view seats sell out; plan return train"
+   }
+  },
+  {
+   "id": "festival:obon",
+   "type": "festival",
+   "label": {
+    "en": "Obon",
+    "zh-TW": "盂蘭盆",
+    "ja": "お盆"
+   },
+   "attrs": {
+    "months": [
+     8
+    ],
+    "note": "travel peak; some closures"
+   }
+  },
+  {
+   "id": "festival:autumn_foliage",
+   "type": "festival",
+   "label": {
+    "en": "Autumn foliage",
+    "zh-TW": "楓葉季",
+    "ja": "紅葉"
+   },
+   "attrs": {
+    "months": [
+     10,
+     11,
+     12
+    ],
+    "note": "Kyoto/Nikko/Hakone; book weeks ahead"
+   }
+  },
+  {
+   "id": "festival:christmas",
+   "type": "festival",
+   "label": {
+    "en": "Christmas/illuminations",
+    "zh-TW": "聖誕燈飾",
+    "ja": "クリスマス"
+   },
+   "attrs": {
+    "months": [
+     12
+    ],
+    "note": "Christmas Eve couples dinner book out"
+   }
+  },
+  {
+   "id": "festival:snow_festival",
+   "type": "festival",
+   "label": {
+    "en": "Sapporo Snow Festival",
+    "zh-TW": "札幌雪祭",
+    "ja": "さっぽろ雪まつり"
+   },
+   "attrs": {
+    "months": [
+     2
+    ],
+    "note": "hotels/restaurants book out"
+   }
+  },
+  {
+   "id": "park:tokyo_disney",
+   "type": "theme_park",
+   "label": {
+    "en": "Tokyo Disney Resort",
+    "zh-TW": "東京迪士尼",
+    "ja": "東京ディズニーリゾート"
+   },
+   "attrs": {
+    "note": "Maihama, Chiba (not Tokyo proper); Disneyland + DisneySea; Ikspiari dining/shopping at Maihama station; partner hotels in Shin-Urayasu"
+   }
+  },
+  {
+   "id": "park:usj",
+   "type": "theme_park",
+   "label": {
+    "en": "Universal Studios Japan",
+    "zh-TW": "大阪環球影城",
+    "ja": "ユニバーサル・スタジオ・ジャパン"
+   },
+   "attrs": {
+    "note": "Konohana, Osaka; Universal CityWalk dining at station; hotels at Universal City"
+   }
+  },
+  {
+   "id": "park:fuji_q",
+   "type": "theme_park",
+   "label": {
+    "en": "Fuji-Q Highland",
+    "zh-TW": "富士急樂園",
+    "ja": "富士急ハイランド"
+   },
+   "attrs": {
+    "note": "Fujiyoshida, Yamanashi, Mt Fuji views; houtou noodles nearby; day trip from Tokyo"
+   }
+  },
+  {
+   "id": "park:nagashima",
+   "type": "theme_park",
+   "label": {
+    "en": "Nagashima Spa Land",
+    "zh-TW": "長島溫泉樂園",
+    "ja": "ナガシマスパーランド"
+   },
+   "attrs": {
+    "note": "Kuwana, Mie; onsen + outlet; Nagoya food day trip"
+   }
+  },
+  {
+   "id": "park:huis_ten_bosch",
+   "type": "theme_park",
+   "label": {
+    "en": "Huis Ten Bosch",
+    "zh-TW": "豪斯登堡",
+    "ja": "ハウステンボス"
+   },
+   "attrs": {
+    "note": "Sasebo, Nagasaki; Dutch theme, illuminations; champon/Sasebo burger"
+   }
+  },
+  {
+   "id": "park:legoland",
+   "type": "theme_park",
+   "label": {
+    "en": "Legoland Japan",
+    "zh-TW": "樂高樂園",
+    "ja": "レゴランド・ジャパン"
+   },
+   "attrs": {
+    "note": "Nagoya port area; family/kids"
+   }
+  },
+  {
+   "id": "park:sanrio_puroland",
+   "type": "theme_park",
+   "label": {
+    "en": "Sanrio Puroland",
+    "zh-TW": "三麗鷗樂園",
+    "ja": "サンリオピューロランド"
+   },
+   "attrs": {
+    "note": "Tama, Tokyo; indoor, good rainy day"
+   }
+  },
+  {
+   "id": "park:yomiuriland",
+   "type": "theme_park",
+   "label": {
+    "en": "Yomiuriland",
+    "zh-TW": "讀賣樂園",
+    "ja": "よみうりランド"
+   },
+   "attrs": {
+    "note": "Inagi, Tokyo; illuminations in winter"
+   }
+  },
+  {
+   "id": "park:seibuen",
+   "type": "theme_park",
+   "label": {
+    "en": "Seibuen",
+    "zh-TW": "西武園遊園地",
+    "ja": "西武園ゆうえんち"
+   },
+   "attrs": {
+    "note": "Tokorozawa, Saitama; Showa retro street food"
+   }
+  },
+  {
+   "id": "park:toshimaen_harry_potter",
+   "type": "theme_park",
+   "label": {
+    "en": "Warner Bros Studio Tour Tokyo",
+    "zh-TW": "哈利波特影城",
+    "ja": "ワーナー ブラザース スタジオツアー東京"
+   },
+   "attrs": {
+    "note": "Nerima (former Toshimaen); timed entry, book ahead"
+   }
+  },
+  {
+   "id": "dish:oden",
+   "type": "dish",
+   "label": {
+    "en": "Oden",
+    "zh-TW": "關東煮",
+    "ja": "おでん"
+   },
+   "attrs": {
+    "tabelog_genre": "おでん"
+   }
+  },
+  {
+   "id": "dish:shabu",
+   "type": "dish",
+   "label": {
+    "en": "Shabu-shabu",
+    "zh-TW": "涮涮鍋",
+    "ja": "しゃぶしゃぶ"
+   },
+   "attrs": {
+    "tabelog_genre": "しゃぶしゃぶ"
+   }
+  },
+  {
+   "id": "dish:sukiyaki",
+   "type": "dish",
+   "label": {
+    "en": "Sukiyaki",
+    "zh-TW": "壽喜燒",
+    "ja": "すき焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "すき焼き"
+   }
+  },
+  {
+   "id": "dish:yakiniku",
+   "type": "dish",
+   "label": {
+    "en": "Yakiniku",
+    "zh-TW": "燒肉",
+    "ja": "焼肉"
+   },
+   "attrs": {
+    "tabelog_genre": "焼肉"
+   }
+  },
+  {
+   "id": "dish:sushi",
+   "type": "dish",
+   "label": {
+    "en": "Sushi (Edomae)",
+    "zh-TW": "壽司",
+    "ja": "寿司"
+   },
+   "attrs": {
+    "tabelog_genre": "寿司"
+   }
+  },
+  {
+   "id": "dish:sashimi",
+   "type": "dish",
+   "label": {
+    "en": "Sashimi",
+    "zh-TW": "生魚片",
+    "ja": "刺身"
+   },
+   "attrs": {
+    "tabelog_genre": "刺身"
+   }
+  },
+  {
+   "id": "dish:soba_cold",
+   "type": "dish",
+   "label": {
+    "en": "Cold soba",
+    "zh-TW": "冷蕎麥麵",
+    "ja": "蕎麦"
+   },
+   "attrs": {
+    "tabelog_genre": "蕎麦"
+   }
+  },
+  {
+   "id": "dish:udon",
+   "type": "dish",
+   "label": {
+    "en": "Udon",
+    "zh-TW": "烏龍麵",
+    "ja": "うどん"
+   },
+   "attrs": {
+    "tabelog_genre": "うどん"
+   }
+  },
+  {
+   "id": "dish:kaiseki",
+   "type": "dish",
+   "label": {
+    "en": "Kaiseki",
+    "zh-TW": "懷石料理",
+    "ja": "懐石"
+   },
+   "attrs": {
+    "tabelog_genre": "懐石"
+   }
+  },
+  {
+   "id": "dish:yudofu",
+   "type": "dish",
+   "label": {
+    "en": "Yudofu",
+    "zh-TW": "湯豆腐",
+    "ja": "湯豆腐"
+   },
+   "attrs": {
+    "tabelog_genre": "湯豆腐"
+   }
+  },
+  {
+   "id": "dish:tempura",
+   "type": "dish",
+   "label": {
+    "en": "Tempura",
+    "zh-TW": "天婦羅",
+    "ja": "天ぷら"
+   },
+   "attrs": {
+    "tabelog_genre": "天ぷら"
+   }
+  },
+  {
+   "id": "dish:unagi",
+   "type": "dish",
+   "label": {
+    "en": "Unagi",
+    "zh-TW": "鰻魚飯",
+    "ja": "うなぎ"
+   },
+   "attrs": {
+    "tabelog_genre": "うなぎ"
+   }
+  },
+  {
+   "id": "dish:hitsumabushi",
+   "type": "dish",
+   "label": {
+    "en": "Hitsumabushi",
+    "zh-TW": "鰻魚三吃",
+    "ja": "ひつまぶし"
+   },
+   "attrs": {
+    "tabelog_genre": "ひつまぶし"
+   }
+  },
+  {
+   "id": "dish:chanko",
+   "type": "dish",
+   "label": {
+    "en": "Chanko nabe",
+    "zh-TW": "相撲火鍋",
+    "ja": "ちゃんこ鍋"
+   },
+   "attrs": {
+    "tabelog_genre": "ちゃんこ鍋"
+   }
+  },
+  {
+   "id": "dish:monjayaki",
+   "type": "dish",
+   "label": {
+    "en": "Monjayaki",
+    "zh-TW": "文字燒",
+    "ja": "もんじゃ焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "もんじゃ焼き"
+   }
+  },
+  {
+   "id": "dish:okonomiyaki_osaka",
+   "type": "dish",
+   "label": {
+    "en": "Osaka okonomiyaki",
+    "zh-TW": "大阪燒",
+    "ja": "お好み焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "お好み焼き"
+   }
+  },
+  {
+   "id": "dish:okonomiyaki_hiroshima",
+   "type": "dish",
+   "label": {
+    "en": "Hiroshima okonomiyaki",
+    "zh-TW": "廣島燒",
+    "ja": "広島風お好み焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "お好み焼き"
+   }
+  },
+  {
+   "id": "dish:takoyaki",
+   "type": "dish",
+   "label": {
+    "en": "Takoyaki",
+    "zh-TW": "章魚燒",
+    "ja": "たこ焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "たこ焼き"
+   }
+  },
+  {
+   "id": "dish:kushikatsu",
+   "type": "dish",
+   "label": {
+    "en": "Kushikatsu",
+    "zh-TW": "炸串",
+    "ja": "串カツ"
+   },
+   "attrs": {
+    "tabelog_genre": "串カツ"
+   }
+  },
+  {
+   "id": "dish:yakitori",
+   "type": "dish",
+   "label": {
+    "en": "Yakitori",
+    "zh-TW": "燒鳥",
+    "ja": "焼き鳥"
+   },
+   "attrs": {
+    "tabelog_genre": "焼き鳥"
+   }
+  },
+  {
+   "id": "dish:izakaya",
+   "type": "dish",
+   "label": {
+    "en": "Izakaya",
+    "zh-TW": "居酒屋",
+    "ja": "居酒屋"
+   },
+   "attrs": {
+    "tabelog_genre": "居酒屋"
+   }
+  },
+  {
+   "id": "dish:ramen_tonkotsu",
+   "type": "dish",
+   "label": {
+    "en": "Tonkotsu ramen",
+    "zh-TW": "豚骨拉麵",
+    "ja": "豚骨ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "ラーメン 豚骨"
+   }
+  },
+  {
+   "id": "dish:ramen_shoyu",
+   "type": "dish",
+   "label": {
+    "en": "Shoyu ramen",
+    "zh-TW": "醬油拉麵",
+    "ja": "醤油ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "ラーメン 醤油"
+   }
+  },
+  {
+   "id": "dish:ramen_miso",
+   "type": "dish",
+   "label": {
+    "en": "Miso ramen",
+    "zh-TW": "味噌拉麵",
+    "ja": "味噌ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "ラーメン 味噌"
+   }
+  },
+  {
+   "id": "dish:ramen_shio",
+   "type": "dish",
+   "label": {
+    "en": "Shio ramen",
+    "zh-TW": "鹽味拉麵",
+    "ja": "塩ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "ラーメン 塩"
+   }
+  },
+  {
+   "id": "dish:ramen_iekei",
+   "type": "dish",
+   "label": {
+    "en": "Iekei ramen",
+    "zh-TW": "家系拉麵",
+    "ja": "家系ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "家系ラーメン"
+   }
+  },
+  {
+   "id": "dish:ramen_jiro",
+   "type": "dish",
+   "label": {
+    "en": "Jiro-kei ramen",
+    "zh-TW": "二郎系拉麵",
+    "ja": "二郎系ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "二郎系ラーメン"
+   }
+  },
+  {
+   "id": "dish:tsukemen",
+   "type": "dish",
+   "label": {
+    "en": "Tsukemen",
+    "zh-TW": "沾麵",
+    "ja": "つけ麺"
+   },
+   "attrs": {
+    "tabelog_genre": "つけ麺"
+   }
+  },
+  {
+   "id": "dish:tantanmen",
+   "type": "dish",
+   "label": {
+    "en": "Tantanmen",
+    "zh-TW": "坦坦麵",
+    "ja": "担々麺"
+   },
+   "attrs": {
+    "tabelog_genre": "担々麺"
+   }
+  },
+  {
+   "id": "dish:tori_paitan",
+   "type": "dish",
+   "label": {
+    "en": "Tori paitan ramen",
+    "zh-TW": "雞白湯拉麵",
+    "ja": "鶏白湯ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "鶏白湯ラーメン"
+   }
+  },
+  {
+   "id": "dish:gyokai_ramen",
+   "type": "dish",
+   "label": {
+    "en": "Gyokai ramen",
+    "zh-TW": "魚介拉麵",
+    "ja": "魚介ラーメン"
+   },
+   "attrs": {
+    "tabelog_genre": "魚介ラーメン"
+   }
+  },
+  {
+   "id": "dish:soup_curry",
+   "type": "dish",
+   "label": {
+    "en": "Soup curry",
+    "zh-TW": "湯咖哩",
+    "ja": "スープカレー"
+   },
+   "attrs": {
+    "tabelog_genre": "スープカレー"
+   }
+  },
+  {
+   "id": "dish:jingisukan",
+   "type": "dish",
+   "label": {
+    "en": "Jingisukan",
+    "zh-TW": "成吉思汗烤羊肉",
+    "ja": "ジンギスカン"
+   },
+   "attrs": {
+    "tabelog_genre": "ジンギスカン"
+   }
+  },
+  {
+   "id": "dish:kaisendon",
+   "type": "dish",
+   "label": {
+    "en": "Kaisendon",
+    "zh-TW": "海鮮丼",
+    "ja": "海鮮丼"
+   },
+   "attrs": {
+    "tabelog_genre": "海鮮丼"
+   }
+  },
+  {
+   "id": "dish:gyutan",
+   "type": "dish",
+   "label": {
+    "en": "Gyutan",
+    "zh-TW": "牛舌",
+    "ja": "牛タン"
+   },
+   "attrs": {
+    "tabelog_genre": "牛タン"
+   }
+  },
+  {
+   "id": "dish:kiritanpo",
+   "type": "dish",
+   "label": {
+    "en": "Kiritanpo nabe",
+    "zh-TW": "米棒火鍋",
+    "ja": "きりたんぽ鍋"
+   },
+   "attrs": {
+    "tabelog_genre": "きりたんぽ鍋"
+   }
+  },
+  {
+   "id": "dish:wanko_soba",
+   "type": "dish",
+   "label": {
+    "en": "Wanko soba",
+    "zh-TW": "碗子蕎麥麵",
+    "ja": "わんこそば"
+   },
+   "attrs": {
+    "tabelog_genre": "わんこそば"
+   }
+  },
+  {
+   "id": "dish:miso_katsu",
+   "type": "dish",
+   "label": {
+    "en": "Miso katsu",
+    "zh-TW": "味噌豬排",
+    "ja": "味噌カツ"
+   },
+   "attrs": {
+    "tabelog_genre": "味噌カツ"
+   }
+  },
+  {
+   "id": "dish:tebasaki",
+   "type": "dish",
+   "label": {
+    "en": "Tebasaki",
+    "zh-TW": "名古屋雞翅",
+    "ja": "手羽先"
+   },
+   "attrs": {
+    "tabelog_genre": "手羽先"
+   }
+  },
+  {
+   "id": "dish:houtou",
+   "type": "dish",
+   "label": {
+    "en": "Houtou",
+    "zh-TW": "餺飥麵",
+    "ja": "ほうとう"
+   },
+   "attrs": {
+    "tabelog_genre": "ほうとう"
+   }
+  },
+  {
+   "id": "dish:kobe_beef",
+   "type": "dish",
+   "label": {
+    "en": "Kobe beef",
+    "zh-TW": "神戶牛",
+    "ja": "神戸牛"
+   },
+   "attrs": {
+    "tabelog_genre": "神戸牛 ステーキ"
+   }
+  },
+  {
+   "id": "dish:motsunabe",
+   "type": "dish",
+   "label": {
+    "en": "Motsunabe",
+    "zh-TW": "內臟鍋",
+    "ja": "もつ鍋"
+   },
+   "attrs": {
+    "tabelog_genre": "もつ鍋"
+   }
+  },
+  {
+   "id": "dish:champon",
+   "type": "dish",
+   "label": {
+    "en": "Champon",
+    "zh-TW": "強棒麵",
+    "ja": "ちゃんぽん"
+   },
+   "attrs": {
+    "tabelog_genre": "ちゃんぽん"
+   }
+  },
+  {
+   "id": "dish:basashi",
+   "type": "dish",
+   "label": {
+    "en": "Basashi",
+    "zh-TW": "馬肉刺身",
+    "ja": "馬刺し"
+   },
+   "attrs": {
+    "tabelog_genre": "馬刺し"
+   }
+  },
+  {
+   "id": "dish:kurobuta_shabu",
+   "type": "dish",
+   "label": {
+    "en": "Kurobuta shabu",
+    "zh-TW": "黑豬涮涮鍋",
+    "ja": "黒豚しゃぶしゃぶ"
+   },
+   "attrs": {
+    "tabelog_genre": "黒豚しゃぶしゃぶ"
+   }
+  },
+  {
+   "id": "dish:chicken_nanban",
+   "type": "dish",
+   "label": {
+    "en": "Chicken nanban",
+    "zh-TW": "南蠻雞",
+    "ja": "チキン南蛮"
+   },
+   "attrs": {
+    "tabelog_genre": "チキン南蛮"
+   }
+  },
+  {
+   "id": "dish:okinawa_soba",
+   "type": "dish",
+   "label": {
+    "en": "Okinawa soba",
+    "zh-TW": "沖繩麵",
+    "ja": "沖縄そば"
+   },
+   "attrs": {
+    "tabelog_genre": "沖縄そば"
+   }
+  },
+  {
+   "id": "dish:goya_champuru",
+   "type": "dish",
+   "label": {
+    "en": "Goya champuru",
+    "zh-TW": "苦瓜炒",
+    "ja": "ゴーヤーチャンプルー"
+   },
+   "attrs": {
+    "tabelog_genre": "ゴーヤーチャンプルー"
+   }
+  },
+  {
+   "id": "dish:rafute",
+   "type": "dish",
+   "label": {
+    "en": "Rafute",
+    "zh-TW": "沖繩燉豬肉",
+    "ja": "ラフテー"
+   },
+   "attrs": {
+    "tabelog_genre": "ラフテー"
+   }
+  },
+  {
+   "id": "dish:tai_meshi",
+   "type": "dish",
+   "label": {
+    "en": "Tai-meshi",
+    "zh-TW": "鯛魚飯",
+    "ja": "鯛めし"
+   },
+   "attrs": {
+    "tabelog_genre": "鯛めし"
+   }
+  },
+  {
+   "id": "dish:katsuo_tataki",
+   "type": "dish",
+   "label": {
+    "en": "Katsuo tataki",
+    "zh-TW": "炙燒鰹魚",
+    "ja": "鰹のたたき"
+   },
+   "attrs": {
+    "tabelog_genre": "鰹のたたき"
+   }
+  },
+  {
+   "id": "dish:ochazuke",
+   "type": "dish",
+   "label": {
+    "en": "Ochazuke",
+    "zh-TW": "茶泡飯",
+    "ja": "お茶漬け"
+   },
+   "attrs": {
+    "tabelog_genre": "お茶漬け"
+   }
+  },
+  {
+   "id": "dish:shojin",
+   "type": "dish",
+   "label": {
+    "en": "Shojin ryori",
+    "zh-TW": "精進料理",
+    "ja": "精進料理"
+   },
+   "attrs": {
+    "tabelog_genre": "精進料理"
+   }
+  },
+  {
+   "id": "dish:conveyor_sushi",
+   "type": "dish",
+   "label": {
+    "en": "Conveyor sushi",
+    "zh-TW": "迴轉壽司",
+    "ja": "回転寿司"
+   },
+   "attrs": {
+    "tabelog_genre": "回転寿司"
+   }
+  },
+  {
+   "id": "dish:family_restaurant",
+   "type": "dish",
+   "label": {
+    "en": "Family restaurant",
+    "zh-TW": "家庭餐廳",
+    "ja": "ファミリーレストラン"
+   },
+   "attrs": {
+    "tabelog_genre": "ファミリーレストラン"
+   }
+  },
+  {
+   "id": "dish:gyudon",
+   "type": "dish",
+   "label": {
+    "en": "Gyudon",
+    "zh-TW": "牛丼",
+    "ja": "牛丼"
+   },
+   "attrs": {
+    "tabelog_genre": "牛丼"
+   }
+  },
+  {
+   "id": "dish:curry_rice",
+   "type": "dish",
+   "label": {
+    "en": "Curry rice",
+    "zh-TW": "咖哩飯",
+    "ja": "カレーライス"
+   },
+   "attrs": {
+    "tabelog_genre": "カレーライス"
+   }
+  },
+  {
+   "id": "dish:kakigori",
+   "type": "dish",
+   "label": {
+    "en": "Kakigori",
+    "zh-TW": "刨冰",
+    "ja": "かき氷"
+   },
+   "attrs": {
+    "tabelog_genre": "かき氷"
+   }
+  },
+  {
+   "id": "dish:somen",
+   "type": "dish",
+   "label": {
+    "en": "Cold somen",
+    "zh-TW": "冷素麵",
+    "ja": "そうめん"
+   },
+   "attrs": {
+    "tabelog_genre": "そうめん"
+   }
+  },
+  {
+   "id": "dish:hiyashi_chuka",
+   "type": "dish",
+   "label": {
+    "en": "Hiyashi chuka",
+    "zh-TW": "冷中華麵",
+    "ja": "冷やし中華"
+   },
+   "attrs": {
+    "tabelog_genre": "冷やし中華"
+   }
+  },
+  {
+   "id": "dish:teppanyaki",
+   "type": "dish",
+   "label": {
+    "en": "Teppanyaki",
+    "zh-TW": "鐵板燒",
+    "ja": "鉄板焼き"
+   },
+   "attrs": {
+    "tabelog_genre": "鉄板焼き"
+   }
+  },
+  {
+   "id": "dish:omakase",
+   "type": "dish",
+   "label": {
+    "en": "Omakase sushi",
+    "zh-TW": "無菜單壽司",
+    "ja": "おまかせ寿司"
+   },
+   "attrs": {
+    "tabelog_genre": "寿司 おまかせ"
+   }
+  },
+  {
+   "id": "dish:yatai",
+   "type": "dish",
+   "label": {
+    "en": "Yatai stalls",
+    "zh-TW": "屋台",
+    "ja": "屋台"
+   },
+   "attrs": {
+    "tabelog_genre": "屋台"
+   }
+  },
+  {
+   "id": "dish:sasebo_burger",
+   "type": "dish",
+   "label": {
+    "en": "Sasebo burger",
+    "zh-TW": "佐世保漢堡",
+    "ja": "佐世保バーガー"
+   },
+   "attrs": {
+    "tabelog_genre": "佐世保バーガー"
+   }
+  },
+  {
+   "id": "ingredient:snow_crab",
+   "type": "ingredient",
+   "label": {
+    "en": "Snow crab (matsuba)",
+    "zh-TW": "松葉蟹",
+    "ja": "松葉蟹"
+   },
+   "attrs": {
+    "months": [
+     11,
+     12,
+     1,
+     2,
+     3
+    ],
+    "note": "female seiko Nov-Dec only; brand: Echizen/Taiza/Tajima"
+   }
+  },
+  {
+   "id": "ingredient:hairy_crab",
+   "type": "ingredient",
+   "label": {
+    "en": "Hairy crab",
+    "zh-TW": "毛蟹",
+    "ja": "毛蟹"
+   },
+   "attrs": {
+    "months": [
+     12,
+     1,
+     2,
+     3,
+     4
+    ],
+    "note": "rich miso"
+   }
+  },
+  {
+   "id": "ingredient:king_crab",
+   "type": "ingredient",
+   "label": {
+    "en": "King crab",
+    "zh-TW": "鱈場蟹",
+    "ja": "鱈場蟹"
+   },
+   "attrs": {
+    "months": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "note": "check fresh vs frozen"
+   }
+  },
+  {
+   "id": "ingredient:hanasaki_crab",
+   "type": "ingredient",
+   "label": {
+    "en": "Hanasaki crab",
+    "zh-TW": "花咲蟹",
+    "ja": "花咲蟹"
+   },
+   "attrs": {
+    "months": [
+     7,
+     8,
+     9
+    ],
+    "note": "Nemuro"
+   }
+  },
+  {
+   "id": "ingredient:uni",
+   "type": "ingredient",
+   "label": {
+    "en": "Sea urchin",
+    "zh-TW": "海膽",
+    "ja": "雲丹"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7,
+     8
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:oyster",
+   "type": "ingredient",
+   "label": {
+    "en": "Oysters",
+    "zh-TW": "牡蠣",
+    "ja": "牡蠣"
+   },
+   "attrs": {
+    "months": [
+     11,
+     12,
+     1,
+     2,
+     3
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:fugu",
+   "type": "ingredient",
+   "label": {
+    "en": "Fugu",
+    "zh-TW": "河豚",
+    "ja": "ふぐ"
+   },
+   "attrs": {
+    "months": [
+     11,
+     12,
+     1,
+     2
+    ],
+    "note": "licensed shops only"
+   }
+  },
+  {
+   "id": "ingredient:buri",
+   "type": "ingredient",
+   "label": {
+    "en": "Buri yellowtail",
+    "zh-TW": "鰤魚",
+    "ja": "鰤"
+   },
+   "attrs": {
+    "months": [
+     12,
+     1,
+     2
+    ],
+    "note": "Toyama/Himi"
+   }
+  },
+  {
+   "id": "ingredient:nodoguro",
+   "type": "ingredient",
+   "label": {
+    "en": "Nodoguro",
+    "zh-TW": "喉黑魚",
+    "ja": "のどぐろ"
+   },
+   "attrs": {
+    "months": [
+     11,
+     12,
+     1,
+     2
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:sanma",
+   "type": "ingredient",
+   "label": {
+    "en": "Sanma",
+    "zh-TW": "秋刀魚",
+    "ja": "秋刀魚"
+   },
+   "attrs": {
+    "months": [
+     9,
+     10
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:matsutake",
+   "type": "ingredient",
+   "label": {
+    "en": "Matsutake",
+    "zh-TW": "松茸",
+    "ja": "松茸"
+   },
+   "attrs": {
+    "months": [
+     9,
+     10,
+     11
+    ],
+    "note": "expensive"
+   }
+  },
+  {
+   "id": "ingredient:hamo",
+   "type": "ingredient",
+   "label": {
+    "en": "Hamo",
+    "zh-TW": "鱧魚",
+    "ja": "鱧"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7,
+     8
+    ],
+    "note": "Gion festival season"
+   }
+  },
+  {
+   "id": "ingredient:ayu",
+   "type": "ingredient",
+   "label": {
+    "en": "Ayu sweetfish",
+    "zh-TW": "香魚",
+    "ja": "鮎"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7,
+     8
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:takenoko",
+   "type": "ingredient",
+   "label": {
+    "en": "Bamboo shoots",
+    "zh-TW": "竹筍",
+    "ja": "筍"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4,
+     5
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:hotaru_ika",
+   "type": "ingredient",
+   "label": {
+    "en": "Firefly squid",
+    "zh-TW": "螢烏賊",
+    "ja": "ホタルイカ"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4,
+     5
+    ],
+    "note": "Toyama"
+   }
+  },
+  {
+   "id": "ingredient:shirasu",
+   "type": "ingredient",
+   "label": {
+    "en": "Shirasu",
+    "zh-TW": "吻仔魚",
+    "ja": "しらす"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:tai",
+   "type": "ingredient",
+   "label": {
+    "en": "Sea bream",
+    "zh-TW": "鯛魚",
+    "ja": "鯛"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:strawberry",
+   "type": "ingredient",
+   "label": {
+    "en": "Strawberry (Amaou etc)",
+    "zh-TW": "草莓",
+    "ja": "いちご"
+   },
+   "attrs": {
+    "months": [
+     12,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "note": "Amaou Fukuoka; white strawberry rare"
+   }
+  },
+  {
+   "id": "ingredient:melon",
+   "type": "ingredient",
+   "label": {
+    "en": "Melon (Yubari/Crown)",
+    "zh-TW": "蜜瓜",
+    "ja": "メロン"
+   },
+   "attrs": {
+    "months": [
+     6,
+     7,
+     8
+    ],
+    "note": "premium gift fruit"
+   }
+  },
+  {
+   "id": "ingredient:grapes",
+   "type": "ingredient",
+   "label": {
+    "en": "Grapes (Shine Muscat)",
+    "zh-TW": "葡萄",
+    "ja": "ぶどう"
+   },
+   "attrs": {
+    "months": [
+     8,
+     9,
+     10
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:peach",
+   "type": "ingredient",
+   "label": {
+    "en": "Peach",
+    "zh-TW": "水蜜桃",
+    "ja": "桃"
+   },
+   "attrs": {
+    "months": [
+     7,
+     8
+    ],
+    "note": "Okayama white peach"
+   }
+  },
+  {
+   "id": "ingredient:persimmon",
+   "type": "ingredient",
+   "label": {
+    "en": "Persimmon",
+    "zh-TW": "柿子",
+    "ja": "柿"
+   },
+   "attrs": {
+    "months": [
+     10,
+     11
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:mikan",
+   "type": "ingredient",
+   "label": {
+    "en": "Mikan",
+    "zh-TW": "蜜柑",
+    "ja": "みかん"
+   },
+   "attrs": {
+    "months": [
+     11,
+     12,
+     1
+    ],
+    "note": "Beni Madonna Ehime Dec"
+   }
+  },
+  {
+   "id": "ingredient:cherry",
+   "type": "ingredient",
+   "label": {
+    "en": "Cherries",
+    "zh-TW": "櫻桃",
+    "ja": "さくらんぼ"
+   },
+   "attrs": {
+    "months": [
+     6
+    ],
+    "note": "Yamagata Sato Nishiki, short season"
+   }
+  },
+  {
+   "id": "ingredient:apple",
+   "type": "ingredient",
+   "label": {
+    "en": "Apples",
+    "zh-TW": "蘋果",
+    "ja": "りんご"
+   },
+   "attrs": {
+    "months": [
+     10,
+     11,
+     12
+    ],
+    "note": "Aomori"
+   }
+  },
+  {
+   "id": "ingredient:mango",
+   "type": "ingredient",
+   "label": {
+    "en": "Mango",
+    "zh-TW": "芒果",
+    "ja": "マンゴー"
+   },
+   "attrs": {
+    "months": [
+     5,
+     6,
+     7
+    ],
+    "note": "luxury"
+   }
+  },
+  {
+   "id": "ingredient:chestnut",
+   "type": "ingredient",
+   "label": {
+    "en": "Chestnut",
+    "zh-TW": "栗子",
+    "ja": "栗"
+   },
+   "attrs": {
+    "months": [
+     9,
+     10,
+     11
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:sakura_sweets",
+   "type": "ingredient",
+   "label": {
+    "en": "Sakura sweets",
+    "zh-TW": "櫻花甜點",
+    "ja": "桜スイーツ"
+   },
+   "attrs": {
+    "months": [
+     3,
+     4
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "ingredient:wagyu",
+   "type": "ingredient",
+   "label": {
+    "en": "Wagyu",
+    "zh-TW": "和牛",
+    "ja": "和牛"
+   },
+   "attrs": {
+    "months": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "note": "rich; not a light alternative"
+   }
+  },
+  {
+   "id": "ingredient:matcha",
+   "type": "ingredient",
+   "label": {
+    "en": "Matcha sweets",
+    "zh-TW": "抹茶甜點",
+    "ja": "抹茶スイーツ"
+   },
+   "attrs": {
+    "months": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12
+    ],
+    "note": null
+   }
+  },
+  {
+   "id": "weather:dry",
+   "type": "weather",
+   "label": {
+    "en": "Dry air",
+    "zh-TW": "乾燥",
+    "ja": "乾燥"
+   },
+   "attrs": {
+    "note": "Winter Pacific side / heated indoor air; throat dry, soupy and steamy food appeals"
+   }
+  },
+  {
+   "id": "weather:humid",
+   "type": "weather",
+   "label": {
+    "en": "Humid / muggy",
+    "zh-TW": "潮濕悶熱",
+    "ja": "蒸し暑い"
+   },
+   "attrs": {
+    "note": "Tsuyu rainy season and summer; appetite drops, cold/sour/spicy refreshing food appeals"
+   }
+  },
+  {
+   "id": "meal_time:breakfast",
+   "type": "meal_time",
+   "label": {
+    "en": "Breakfast (morning)",
+    "zh-TW": "早上",
+    "ja": "朝"
+   },
+   "attrs": {
+    "hours_jst": "05:00-10:30",
+    "note": "Light, warm, quick; market/hotel/ryokan breakfast, onigiri, teishoku"
+   }
+  },
+  {
+   "id": "meal_time:lunch",
+   "type": "meal_time",
+   "label": {
+    "en": "Lunch (midday)",
+    "zh-TW": "中午",
+    "ja": "昼"
+   },
+   "attrs": {
+    "hours_jst": "11:00-14:00",
+    "note": "Best value: lunch sets, sushi/kaiseki lunch courses far cheaper than dinner"
+   }
+  },
+  {
+   "id": "meal_time:afternoon",
+   "type": "meal_time",
+   "label": {
+    "en": "Afternoon snack/cafe",
+    "zh-TW": "下午茶",
+    "ja": "午後"
+   },
+   "attrs": {
+    "hours_jst": "14:00-17:00",
+    "note": "Many restaurants in midday break (中休み); cafe, sweets, kakigori, street snacks"
+   }
+  },
+  {
+   "id": "meal_time:dinner",
+   "type": "meal_time",
+   "label": {
+    "en": "Dinner (evening)",
+    "zh-TW": "晚上",
+    "ja": "夜"
+   },
+   "attrs": {
+    "hours_jst": "17:00-21:00",
+    "note": "Main seating for counter omakase/kaiseki/teppanyaki; book ahead"
+   }
+  },
+  {
+   "id": "meal_time:late_night",
+   "type": "meal_time",
+   "label": {
+    "en": "Late-night meal (宵夜)",
+    "zh-TW": "宵夜",
+    "ja": "夜食"
+   },
+   "attrs": {
+    "hours_jst": "21:00-24:00",
+    "note": "Izakaya, ramen, yakitori, oden, yatai, gyudon; counter omakase/kaiseki generally have NO late seating"
+   }
+  },
+  {
+   "id": "meal_time:after_midnight",
+   "type": "meal_time",
+   "label": {
+    "en": "After midnight",
+    "zh-TW": "深夜",
+    "ja": "深夜"
+   },
+   "attrs": {
+    "hours_jst": "00:00-05:00",
+    "note": "Station ramen, gyudon chains, izakaya chains, convenience onigiri; check last train"
+   }
+  },
+  {
+   "id": "service:counter_omakase",
+   "type": "service",
+   "label": {
+    "en": "Counter omakase seating",
+    "zh-TW": "板前料理",
+    "ja": "カウンターおまかせ"
+   },
+   "attrs": {
+    "note": "Fixed seatings, usually lunch and/or dinner only; no late-night (宵夜) seating - offer next-day lunch/dinner booking instead"
+   }
+  },
+  {
+   "id": "service:reservation_only",
+   "type": "service",
+   "label": {
+    "en": "Reservation required / course only",
+    "zh-TW": "需預約",
+    "ja": "予約必須"
+   },
+   "attrs": {
+    "note": "Do not send user as walk-in; book or offer bookable alternative"
+   }
+  },
+  {
+   "id": "service:walk_in_only",
+   "type": "service",
+   "label": {
+    "en": "Walk-in only, no reservations",
+    "zh-TW": "只能現場排",
+    "ja": "予約不可・並ぶのみ"
+   },
+   "attrs": {
+    "note": "NEVER promise a seat, wait time, or that they will get in; explain queue/sell-out risk, suggest arriving early/off-peak, give bookable backup"
+   }
+  },
+  {
+   "id": "service:queue_ticket",
+   "type": "service",
+   "label": {
+    "en": "Number ticket / queue system",
+    "zh-TW": "整理券排隊",
+    "ja": "整理券"
+   },
+   "attrs": {
+    "note": "Ticket or app queue; wait estimate is not a guarantee"
+   }
+  },
+  {
+   "id": "service:online_bookable",
+   "type": "service",
+   "label": {
+    "en": "Online bookable",
+    "zh-TW": "可網路訂位",
+    "ja": "ネット予約可"
+   },
+   "attrs": {
+    "note": "Only these can be promised after confirmed booking"
+   }
+  },
+  {
+   "id": "dish:teishoku",
+   "type": "dish",
+   "label": {
+    "en": "Teishoku set meal",
+    "zh-TW": "定食",
+    "ja": "定食"
+   }
+  },
+  {
+   "id": "dish:onigiri",
+   "type": "dish",
+   "label": {
+    "en": "Onigiri",
+    "zh-TW": "飯糰",
+    "ja": "おにぎり"
+   }
+  },
+  {
+   "id": "dish:grilled_fish",
+   "type": "dish",
+   "label": {
+    "en": "Grilled fish (shioyaki)",
+    "zh-TW": "烤魚",
+    "ja": "焼き魚"
+   }
+  },
+  {
+   "id": "dish:hiyayakko",
+   "type": "dish",
+   "label": {
+    "en": "Hiyayakko cold tofu",
+    "zh-TW": "涼拌豆腐",
+    "ja": "冷奴"
+   }
+  },
+  {
+   "id": "dish:cafe_sweets",
+   "type": "dish",
+   "label": {
+    "en": "Cafe sweets / parfait",
+    "zh-TW": "咖啡甜點",
+    "ja": "カフェスイーツ"
+   }
+  },
+  {
+   "id": "dish:bento",
+   "type": "dish",
+   "label": {
+    "en": "Bento / depachika takeout",
+    "zh-TW": "便當",
+    "ja": "弁当"
+   }
+  },
+  {
+   "id": "dish:cold_beer",
+   "type": "dish",
+   "label": {
+    "en": "Cold beer",
+    "zh-TW": "冰啤酒",
+    "ja": "冷たいビール"
+   }
+  },
+  {
+   "id": "dish:hot_sake",
+   "type": "dish",
+   "label": {
+    "en": "Hot sake",
+    "zh-TW": "熱清酒",
+    "ja": "熱燗"
+   }
+  },
+  {
+   "id": "dish:edamame",
+   "type": "dish",
+   "label": {
+    "en": "Edamame",
+    "zh-TW": "毛豆",
+    "ja": "枝豆"
+   }
+  },
+  {
+   "id": "dish:shime_ochazuke",
+   "type": "dish",
+   "label": {
+    "en": "Shime ochazuke (finishing tea rice)",
+    "zh-TW": "收尾茶泡飯",
+    "ja": "〆のお茶漬け"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "city:sapporo",
+   "to": "region:hokkaido",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:hakodate",
+   "to": "region:hokkaido",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:sendai",
+   "to": "region:tohoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:tokyo",
+   "to": "region:kanto",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:yokohama",
+   "to": "region:kanto",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kamakura",
+   "to": "region:kanto",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:nagoya",
+   "to": "region:chubu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kanazawa",
+   "to": "region:chubu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:nagano",
+   "to": "region:chubu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:shizuoka",
+   "to": "region:chubu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:osaka",
+   "to": "region:kansai",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kyoto",
+   "to": "region:kansai",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kobe",
+   "to": "region:kansai",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:nara",
+   "to": "region:kansai",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:hiroshima",
+   "to": "region:chugoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:shimonoseki",
+   "to": "region:chugoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:tottori",
+   "to": "region:chugoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:takamatsu",
+   "to": "region:shikoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:matsuyama",
+   "to": "region:shikoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kochi",
+   "to": "region:shikoku",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:fukuoka",
+   "to": "region:kyushu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:nagasaki",
+   "to": "region:kyushu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kumamoto",
+   "to": "region:kyushu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:kagoshima",
+   "to": "region:kyushu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:miyazaki",
+   "to": "region:kyushu",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "city:naha",
+   "to": "region:okinawa",
+   "rel": "in_region",
+   "weight": 1.0
+  },
+  {
+   "from": "festival:new_year",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:new_year",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:setsbun",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:valentine",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:valentine",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:hinamatsuri",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:cherry_blossom",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:cherry_blossom",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:golden_week",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:golden_week",
+   "to": "season:spring",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:rainy_season",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:rainy_season",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:gion",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:summer_festivals",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:summer_festivals",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:fireworks",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:fireworks",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:obon",
+   "to": "season:summer",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "season:autumn",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "season:autumn",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:christmas",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "festival:snow_festival",
+   "to": "season:winter",
+   "rel": "occurs_in",
+   "weight": 0.9
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:usj",
+   "to": "city:osaka",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:usj",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:usj",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:fuji_q",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:fuji_q",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:fuji_q",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:nagashima",
+   "to": "city:nagoya",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:nagashima",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:nagashima",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:huis_ten_bosch",
+   "to": "city:nagasaki",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:huis_ten_bosch",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:huis_ten_bosch",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:legoland",
+   "to": "city:nagoya",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:legoland",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:legoland",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:sanrio_puroland",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:sanrio_puroland",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:sanrio_puroland",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:yomiuriland",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:yomiuriland",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:yomiuriland",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:seibuen",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:seibuen",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:seibuen",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "park:toshimaen_harry_potter",
+   "to": "city:tokyo",
+   "rel": "near_city",
+   "weight": 1.0
+  },
+  {
+   "from": "park:toshimaen_harry_potter",
+   "to": "context:after_theme_park",
+   "rel": "leads_to",
+   "weight": 0.9,
+   "note": "tired feet, hungry, often late; nearby easy food beats far famous shop"
+  },
+  {
+   "from": "park:toshimaen_harry_potter",
+   "to": "context:family_kids",
+   "rel": "suits",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:oden",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:oden",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:oden",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:oden",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:oden",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:oden",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:oden",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:shabu",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:shabu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:shabu",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:shabu",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:shabu",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sushi",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:sushi",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:sushi",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:sushi",
+   "to": "weather:mild",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:sushi",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sushi",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sushi",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sushi",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sashimi",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:sashimi",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:sashimi",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "city:nagano",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:udon",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:udon",
+   "to": "city:takamatsu",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:udon",
+   "to": "city:osaka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:udon",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:udon",
+   "to": "context:hangover",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:udon",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:udon",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "city:kyoto",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "weather:mild",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "city:kyoto",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "context:vegetarian",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "context:after_onsen",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tempura",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tempura",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tempura",
+   "to": "weather:mild",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tempura",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tempura",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:unagi",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:unagi",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:unagi",
+   "to": "city:nagoya",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:unagi",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:unagi",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:hitsumabushi",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hitsumabushi",
+   "to": "city:nagoya",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:hitsumabushi",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chanko",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:chanko",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:chanko",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chanko",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chanko",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:chanko",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:monjayaki",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:monjayaki",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:monjayaki",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:monjayaki",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "city:osaka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okonomiyaki_hiroshima",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:okonomiyaki_hiroshima",
+   "to": "city:hiroshima",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:okonomiyaki_hiroshima",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "city:osaka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kushikatsu",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kushikatsu",
+   "to": "city:osaka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kushikatsu",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "city:fukuoka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "context:hangover",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "city:sapporo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "weather:snow",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_shio",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_shio",
+   "to": "city:hakodate",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_shio",
+   "to": "context:hangover",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_shio",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "city:yokohama",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tsukemen",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tantanmen",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tantanmen",
+   "to": "context:spicy",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tantanmen",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "city:osaka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tori_paitan",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyokai_ramen",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:gyokai_ramen",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:gyokai_ramen",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:soup_curry",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:soup_curry",
+   "to": "city:sapporo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:soup_curry",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:soup_curry",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:soup_curry",
+   "to": "weather:snow",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:jingisukan",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:jingisukan",
+   "to": "city:sapporo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:jingisukan",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:jingisukan",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "city:hakodate",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "city:sapporo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyutan",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:gyutan",
+   "to": "city:sendai",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:gyutan",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kiritanpo",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kiritanpo",
+   "to": "region:tohoku",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kiritanpo",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kiritanpo",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kiritanpo",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:wanko_soba",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:wanko_soba",
+   "to": "region:tohoku",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:wanko_soba",
+   "to": "context:big_appetite",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:wanko_soba",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:miso_katsu",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:miso_katsu",
+   "to": "city:nagoya",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:miso_katsu",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tebasaki",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tebasaki",
+   "to": "city:nagoya",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tebasaki",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:houtou",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:houtou",
+   "to": "region:chubu",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:houtou",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:houtou",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "city:kobe",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "city:fukuoka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:champon",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:champon",
+   "to": "city:nagasaki",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:champon",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:champon",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:basashi",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:basashi",
+   "to": "city:kumamoto",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kurobuta_shabu",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kurobuta_shabu",
+   "to": "city:kagoshima",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:kurobuta_shabu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kurobuta_shabu",
+   "to": "weather:cold",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chicken_nanban",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:chicken_nanban",
+   "to": "city:miyazaki",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:chicken_nanban",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okinawa_soba",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:okinawa_soba",
+   "to": "city:naha",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:okinawa_soba",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:okinawa_soba",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okinawa_soba",
+   "to": "context:hangover",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:goya_champuru",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:goya_champuru",
+   "to": "city:naha",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:goya_champuru",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:goya_champuru",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:rafute",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:rafute",
+   "to": "city:naha",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:tai_meshi",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tai_meshi",
+   "to": "city:matsuyama",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:katsuo_tataki",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:katsuo_tataki",
+   "to": "city:kochi",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:katsuo_tataki",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:katsuo_tataki",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "context:hangover",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:shojin",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:shojin",
+   "to": "city:kyoto",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:shojin",
+   "to": "context:vegetarian",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "context:after_theme_park",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "context:after_theme_park",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "context:solo",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "context:after_theme_park",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "weather:rain",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "context:budget",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "context:after_theme_park",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:somen",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:somen",
+   "to": "city:nara",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:somen",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:somen",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:hiyashi_chuka",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hiyashi_chuka",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:hiyashi_chuka",
+   "to": "weather:hot",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:omakase",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:omakase",
+   "to": "city:tokyo",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:omakase",
+   "to": "context:celebration",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:omakase",
+   "to": "context:date",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:omakase",
+   "to": "context:business",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yatai",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:yatai",
+   "to": "city:fukuoka",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:yatai",
+   "to": "context:late_night",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sasebo_burger",
+   "to": "taste:rich",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:sasebo_burger",
+   "to": "city:nagasaki",
+   "rel": "specialty_of",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:sasebo_burger",
+   "to": "context:family_kids",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:sasebo_burger",
+   "to": "context:after_theme_park",
+   "rel": "suits_context",
+   "weight": 0.8
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "dish:conveyor_sushi",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "dish:gyudon",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "dish:izakaya",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:tokyo_disney",
+   "to": "dish:ramen_shoyu",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:usj",
+   "to": "dish:takoyaki",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:usj",
+   "to": "dish:okonomiyaki_osaka",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:usj",
+   "to": "dish:kushikatsu",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:usj",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:usj",
+   "to": "dish:conveyor_sushi",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:fuji_q",
+   "to": "dish:houtou",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:fuji_q",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:nagashima",
+   "to": "dish:hitsumabushi",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:nagashima",
+   "to": "dish:miso_katsu",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:nagashima",
+   "to": "dish:tebasaki",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:huis_ten_bosch",
+   "to": "dish:champon",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:huis_ten_bosch",
+   "to": "dish:sasebo_burger",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:legoland",
+   "to": "dish:hitsumabushi",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:legoland",
+   "to": "dish:miso_katsu",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:legoland",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:sanrio_puroland",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:sanrio_puroland",
+   "to": "dish:curry_rice",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:yomiuriland",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:yomiuriland",
+   "to": "dish:soba_cold",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:seibuen",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:seibuen",
+   "to": "dish:gyudon",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:toshimaen_harry_potter",
+   "to": "dish:family_restaurant",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "park:toshimaen_harry_potter",
+   "to": "dish:ramen_shoyu",
+   "rel": "nearby_food",
+   "weight": 0.85,
+   "note": "near station/hotel area; check last order after park close"
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "region:kansai",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:snow_crab",
+   "to": "region:chugoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hairy_crab",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:king_crab",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hanasaki_crab",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hanasaki_crab",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hanasaki_crab",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hanasaki_crab",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:uni",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:uni",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:uni",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:uni",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "city:hiroshima",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:oyster",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "city:shimonoseki",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:fugu",
+   "to": "city:osaka",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:buri",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:buri",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:buri",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:buri",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:nodoguro",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:nodoguro",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:nodoguro",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:nodoguro",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:nodoguro",
+   "to": "city:kanazawa",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sanma",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sanma",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sanma",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sanma",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matsutake",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matsutake",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matsutake",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matsutake",
+   "to": "city:nagano",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matsutake",
+   "to": "city:kyoto",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hamo",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hamo",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hamo",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hamo",
+   "to": "city:kyoto",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:ayu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:ayu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:ayu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:ayu",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:takenoko",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:takenoko",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:takenoko",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:takenoko",
+   "to": "city:kyoto",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hotaru_ika",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hotaru_ika",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hotaru_ika",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:hotaru_ika",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "city:kamakura",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:shirasu",
+   "to": "city:shizuoka",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:tai",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:tai",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:tai",
+   "to": "region:kansai",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:tai",
+   "to": "region:shikoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "city:fukuoka",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:strawberry",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:melon",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:melon",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:melon",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:melon",
+   "to": "region:hokkaido",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:melon",
+   "to": "city:shizuoka",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:grapes",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:grapes",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:grapes",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:grapes",
+   "to": "city:nagano",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:grapes",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:peach",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:peach",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:peach",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:peach",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:persimmon",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:persimmon",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:persimmon",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:persimmon",
+   "to": "city:nara",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mikan",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mikan",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mikan",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mikan",
+   "to": "city:matsuyama",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mikan",
+   "to": "region:kansai",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:cherry",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:cherry",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:apple",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:apple",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:apple",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:apple",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:apple",
+   "to": "city:nagano",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mango",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mango",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mango",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mango",
+   "to": "city:miyazaki",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:mango",
+   "to": "region:okinawa",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:chestnut",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:chestnut",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:chestnut",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:chestnut",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sakura_sweets",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sakura_sweets",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sakura_sweets",
+   "to": "city:tokyo",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:sakura_sweets",
+   "to": "city:kyoto",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "city:kobe",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "region:chubu",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:wagyu",
+   "to": "region:tohoku",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:spring",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.9
+  },
+  {
+   "from": "ingredient:matcha",
+   "to": "city:kyoto",
+   "rel": "from_region",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sushi",
+   "to": "ingredient:uni",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "ingredient:uni",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "ingredient:matsutake",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "ingredient:matsutake",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "ingredient:hamo",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "ingredient:wagyu",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "ingredient:wagyu",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:shabu",
+   "to": "ingredient:wagyu",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "ingredient:wagyu",
+   "rel": "made_with",
+   "weight": 0.7
+  },
+  {
+   "from": "festival:new_year",
+   "to": "dish:soba_cold",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:new_year",
+   "to": "dish:oden",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:cherry_blossom",
+   "to": "ingredient:sakura_sweets",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:gion",
+   "to": "ingredient:hamo",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:fireworks",
+   "to": "dish:takoyaki",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:fireworks",
+   "to": "dish:kakigori",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "dish:yudofu",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "ingredient:matsutake",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:snow_festival",
+   "to": "dish:ramen_miso",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:snow_festival",
+   "to": "dish:soup_curry",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:christmas",
+   "to": "ingredient:strawberry",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:hinamatsuri",
+   "to": "ingredient:sakura_sweets",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:setsbun",
+   "to": "dish:sushi",
+   "rel": "festival_food",
+   "weight": 0.85
+  },
+  {
+   "from": "festival:cherry_blossom",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:golden_week",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:fireworks",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:autumn_foliage",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:new_year",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:snow_festival",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:christmas",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:gion",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "festival:obon",
+   "to": "context:celebration",
+   "rel": "book_early",
+   "weight": 0.9,
+   "note": "crowds; famous/view shops weeks ahead; verify year dates"
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:sushi",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:soba_cold",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:shabu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:kaiseki",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:yudofu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "dish:oden",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "dish:shabu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "dish:oden",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "dish:yudofu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "dish:ramen_shio",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "dish:ramen_shoyu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "dish:tori_paitan",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "dish:ramen_shoyu",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "dish:soba_cold",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kushikatsu",
+   "to": "dish:yakitori",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kushikatsu",
+   "to": "dish:oden",
+   "rel": "lighter_alternative",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:rafute",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "taste:light",
+   "rel": "avoid_when",
+   "weight": 1.0,
+   "note": "user said too oily/heavy -> prune, do not re-offer as light"
+  },
+  {
+   "from": "dish:oden",
+   "to": "dish:yudofu",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "dish:oden",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:shabu",
+   "to": "dish:sukiyaki",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "dish:shabu",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "dish:udon",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:udon",
+   "to": "dish:soba_cold",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "dish:ramen_shio",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:ramen_shio",
+   "to": "dish:ramen_shoyu",
+   "rel": "similar_to",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:cafe_sweets",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:bento",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "taste:medium",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:edamame",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:shime_ochazuke",
+   "to": "taste:light",
+   "rel": "has_taste",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.95,
+   "note": "cold noodles cut muggy appetite loss"
+  },
+  {
+   "from": "dish:somen",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:hiyashi_chuka",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sushi",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.8,
+   "note": "vinegared rice feels refreshing in humidity"
+  },
+  {
+   "from": "dish:tantanmen",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.75,
+   "note": "spicy/sour wakes appetite, sweat it out"
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.7,
+   "note": "spice in tsuyu/summer"
+  },
+  {
+   "from": "dish:unagi",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.8,
+   "note": "summer stamina (Doyo no Ushi)"
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:edamame",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.85,
+   "note": "classic summer beer pairing"
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "cold bukkake udon"
+  },
+  {
+   "from": "dish:shabu",
+   "to": "weather:humid",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "cold shabu salad"
+  },
+  {
+   "from": "dish:oden",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.95,
+   "note": "steamy broth for dry cold air"
+  },
+  {
+   "from": "dish:yudofu",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:shabu",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:udon",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9,
+   "note": "hot dashi soothes dry throat"
+  },
+  {
+   "from": "dish:ramen_miso",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:chanko",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.9,
+   "note": "winter dry cold"
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.75
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "weather:dry",
+   "rel": "suits_weather",
+   "weight": 0.6,
+   "note": "miso soup set"
+  },
+  {
+   "from": "dish:hiyayakko",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:edamame",
+   "to": "season:summer",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "season:winter",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "season:autumn",
+   "rel": "in_season",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "grilled fish + miso soup + rice"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:grilled_fish",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.75,
+   "note": "market morning"
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.6
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.55,
+   "note": "Kitakata morning ramen"
+  },
+  {
+   "from": "dish:bento",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "station ekiben"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:breakfast",
+   "rel": "suits_meal_time",
+   "weight": 0.5,
+   "note": "market shops from ~5-6am"
+  },
+  {
+   "from": "dish:teishoku",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "lunch set value"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "lunch course much cheaper"
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:ramen_shoyu",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:curry_rice",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8,
+   "note": "tendon lunch"
+  },
+  {
+   "from": "dish:unagi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:okonomiyaki_osaka",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.75
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:family_restaurant",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "lunch kaiseki cheaper, book"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "some counters do lunch seating, book"
+  },
+  {
+   "from": "dish:hitsumabushi",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:gyutan",
+   "to": "meal_time:lunch",
+   "rel": "suits_meal_time",
+   "weight": 0.8,
+   "note": "Sendai lunch set"
+  },
+  {
+   "from": "dish:cafe_sweets",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "many restaurants closed midday break"
+  },
+  {
+   "from": "dish:kakigori",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "summer"
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.65,
+   "note": "street snack"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.55
+  },
+  {
+   "from": "dish:bento",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "depachika picnic"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:afternoon",
+   "rel": "suits_meal_time",
+   "weight": 0.45,
+   "note": "all-day shops only"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "main counter seating"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:shabu",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:sukiyaki",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:oden",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "counter tempura dinner"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:motsunabe",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:hot_sake",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "winter"
+  },
+  {
+   "from": "dish:cold_beer",
+   "to": "meal_time:dinner",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "summer first drink とりあえず生"
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.95,
+   "note": "shime ramen after drinking"
+  },
+  {
+   "from": "dish:ramen_iekei",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.9
+  },
+  {
+   "from": "dish:gyokai_ramen",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.95
+  },
+  {
+   "from": "dish:yakitori",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:oden",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85
+  },
+  {
+   "from": "dish:yatai",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "Fukuoka stalls"
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "chains late"
+  },
+  {
+   "from": "dish:udon",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:shime_ochazuke",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "light finish"
+  },
+  {
+   "from": "dish:ochazuke",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.8
+  },
+  {
+   "from": "dish:yakiniku",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.6,
+   "note": "some late shops, verify"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "meal_time:late_night",
+   "rel": "suits_meal_time",
+   "weight": 0.5,
+   "note": "late branches only, verify"
+  },
+  {
+   "from": "dish:gyudon",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.9,
+   "note": "24h chains"
+  },
+  {
+   "from": "dish:ramen_tonkotsu",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.85,
+   "note": "station-area late shops"
+  },
+  {
+   "from": "dish:izakaya",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "chains only, verify"
+  },
+  {
+   "from": "dish:onigiri",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "convenience store"
+  },
+  {
+   "from": "dish:yatai",
+   "to": "meal_time:after_midnight",
+   "rel": "suits_meal_time",
+   "weight": 0.7,
+   "note": "Fukuoka, verify hours"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "counter omakase has no 宵夜 seating; fixed lunch/dinner seatings only - offer next-day booking"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "no after-midnight counter seating"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:breakfast",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "no breakfast seating (market sushi is different)"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:afternoon",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "midday break / prep time"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "kaiseki courses end by ~21:00 last seating; no 宵夜 course"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:afternoon",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "lunch/dinner courses only"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "high-end tempura counter lunch/dinner only"
+  },
+  {
+   "from": "dish:sushi",
+   "to": "meal_time:after_midnight",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "counter sushi closed; conveyor/chain exception must be verified per shop"
+  },
+  {
+   "from": "dish:kobe_beef",
+   "to": "meal_time:late_night",
+   "rel": "not_available_at",
+   "weight": 1.0,
+   "note": "steakhouse dinner seating, verify per shop"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:lunch",
+   "rel": "reserve_next_day",
+   "weight": 0.85,
+   "note": "if asked at 宵夜, offer booking tomorrow lunch (cheaper) or dinner"
+  },
+  {
+   "from": "dish:tempura",
+   "to": "meal_time:dinner",
+   "rel": "reserve_next_day",
+   "weight": 0.95,
+   "note": "if asked at 宵夜, offer booking tomorrow dinner seating"
+  },
+  {
+   "from": "dish:omakase",
+   "to": "service:counter_omakase",
+   "rel": "booking_rule",
+   "weight": 1.0
+  },
+  {
+   "from": "dish:omakase",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.95,
+   "note": "famous counters book weeks ahead"
+  },
+  {
+   "from": "dish:kaiseki",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "course, usually reservation"
+  },
+  {
+   "from": "dish:teppanyaki",
+   "to": "service:reservation_only",
+   "rel": "booking_rule",
+   "weight": 0.7,
+   "note": "often reservation, verify"
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "queue, ticket machine; never promise"
+  },
+  {
+   "from": "dish:ramen_jiro",
+   "to": "service:queue_ticket",
+   "rel": "booking_rule",
+   "weight": 0.7
+  },
+  {
+   "from": "dish:yatai",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.95,
+   "note": "stall seats first-come"
+  },
+  {
+   "from": "dish:conveyor_sushi",
+   "to": "service:queue_ticket",
+   "rel": "booking_rule",
+   "weight": 0.8,
+   "note": "number ticket / app queue at peak"
+  },
+  {
+   "from": "dish:soba_cold",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.6,
+   "note": "many soba shops walk-in lunch queue, verify per shop"
+  },
+  {
+   "from": "dish:udon",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.55,
+   "note": "Sanuki udon often self-service queue, verify"
+  },
+  {
+   "from": "dish:takoyaki",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.9,
+   "note": "street stall queue"
+  },
+  {
+   "from": "dish:kaisendon",
+   "to": "service:walk_in_only",
+   "rel": "booking_rule",
+   "weight": 0.65,
+   "note": "market shops queue/sell out, verify"
+  }
+ ],
+ "inference": {
+  "steps": [
+   "1 Seed: extract nodes from user words - city/region/park, date->season+festival, live weather->weather node incl. dry/humid, Japan-time meal_time （早上/中午/下午/晚上/宵夜/深夜）, party/context, taste words, rejections.",
+   "2 Expand: follow edges 1-2 hops from seeds (specialty_of, in_season, suits_weather, suits_context, nearby_food, festival_food, made_with).",
+   "3 Prune: drop avoid_when matches (too oily -> rich), allergy/no-raw/vegetarian conflicts, closed/past last-order, wrong meal service, not_available_at for that meal_time (omakase/kaiseki at 宵夜), and never promise walk-in-only/queue shops.",
+   "3b Service reality: if the wanted dish is not_available_at this meal_time (counter omakase/kaiseki at 宵夜), traverse reserve_next_day and offer booking tomorrow lunch/dinner + a real late-night alternative tonight. If booking_rule is walk_in_only/queue_ticket, state queue/sell-out risk plainly, no promise, offer early arrival + bookable backup.",
+   "4 Score: sum edge weights x seed relevance; bonus when a dish is reached by 2+ independent paths (e.g. cold + January + solo all point to oden).",
+   "5 Diversify: pick 3-4 from different branches (one light, one local specialty, one seasonal) unless user narrowed it; options widget.",
+   "6 Humanize: turn the winning path into one warm sentence with a sensory detail + one question; do not list facts or temperatures like a report."
+  ],
+  "examples": [
+   {
+    "input": "Tabi 我一月去東京住銀座，1人，不要太油",
+    "seeds": [
+     "city:tokyo",
+     "season:winter",
+     "weather:cold",
+     "context:solo",
+     "taste:light"
+    ],
+    "path": "tokyo+winter+cold+solo -> dish:oden (also yudofu/shabu); yakiniku/sukiyaki pruned by avoid_when",
+    "reply_style": "一月東京晚上冷到手凍僵那種，銀座一個人鑽進關東煮店，熱湯喝下去整個人暖了。你想吃這種暖身的，還是清淡一點的壽司？"
+   },
+   {
+    "input": "12/25 去迪士尼，玩完吃什麼",
+    "seeds": [
+     "park:tokyo_disney",
+     "festival:christmas",
+     "context:after_theme_park",
+     "weather:cold"
+    ],
+    "path": "park -> nearby_food (Ikspiari/Maihama) + christmas book_early + after_theme_park tired/late -> conveyor_sushi/family_restaurant/izakaya near station; check last order vs park close",
+    "reply_style": "聖誕節迪士尼人超多，玩完應該又累又餓。先在舞濱附近吃熱的比較實在，不用再跑遠；我幫你找還開著、不用等太久的，好嗎？"
+   },
+   {
+    "input": "8月去大阪環球影城，帶小孩",
+    "seeds": [
+     "park:usj",
+     "season:summer",
+     "weather:hot",
+     "context:family_kids",
+     "festival:fireworks"
+    ],
+    "path": "usj -> nearby_food takoyaki/okonomiyaki + hot -> kakigori/cold noodles; family -> conveyor/family restaurant; CityWalk last order",
+    "reply_style": "八月大阪熱到爆，環球玩一天小孩應該累壞了。出來先吃點涼的，再去 CityWalk 慢慢吃大阪燒，還是想直接回飯店附近？"
+   },
+   {
+    "input": "京都11月看楓葉",
+    "seeds": [
+     "city:kyoto",
+     "season:autumn",
+     "festival:autumn_foliage"
+    ],
+    "path": "kyoto+foliage -> yudofu/matsutake/kaiseki + book_early",
+    "reply_style": "十一月京都楓葉正紅，晚上有點涼，湯豆腐熱熱的剛好。不過那段時間人很多，想吃名店要提早訂，我先幫你看看？"
+   },
+   {
+    "input": "晚上11點想吃板前壽司宵夜",
+    "seeds": [
+     "meal_time:late_night",
+     "dish:omakase",
+     "service:counter_omakase"
+    ],
+    "path": "omakase not_available_at late_night -> reserve_next_day lunch/dinner + tonight suits_meal_time late_night ramen/izakaya/oden",
+    "reply_style": "板前這個時間已經收了，他們只有午餐和晚餐場次，沒有宵夜場。我先幫你訂明天的午餐場（還比較便宜），今晚先吃一碗熱拉麵收尾，好嗎？"
+   },
+   {
+    "input": "這間拉麵幫我訂位，保證吃得到嗎",
+    "seeds": [
+     "dish:ramen_jiro",
+     "service:walk_in_only"
+    ],
+    "path": "booking_rule walk_in_only -> cannot promise seat/wait; queue + sell-out risk; early/off-peak + bookable backup",
+    "reply_style": "這間不能訂位，只能現場排，我沒辦法保證一定吃得到喔。熱門時段可能排很久、賣完就關。想去的話建議開店前到，我同時幫你留一間可訂位的備案，排不到就換那間。"
+   },
+   {
+    "input": "六月大阪梅雨，中午好悶想吃點什麼",
+    "seeds": [
+     "city:osaka",
+     "season:summer",
+     "weather:humid",
+     "meal_time:lunch"
+    ],
+    "path": "humid+lunch -> cold soba/udon, sushi, hiyayakko; heavy oily deprioritized; lunch set value",
+    "reply_style": "梅雨天悶到沒胃口很正常。這種中午吃冰涼的蕎麥麵或壽司最舒服，不會油膩膩的，你想吃麵還是壽司？"
+   },
+   {
+    "input": "冬天早上在市場附近",
+    "seeds": [
+     "season:winter",
+     "weather:dry",
+     "meal_time:breakfast"
+    ],
+    "path": "dry cold + breakfast -> teishoku grilled fish/miso soup, kaisendon market, onigiri",
+    "reply_style": "冬天早上乾冷，喝碗熱味噌湯配烤魚定食，整個人都醒了。市場旁邊還有海鮮丼，你想吃熱的定食還是海鮮？"
+   }
+  ]
+ }
+}
