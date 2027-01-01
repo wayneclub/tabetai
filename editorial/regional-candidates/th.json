@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "TH",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:th:sai-ua",
+      "kind": "official",
+      "publisher": "Chiang Mai University Library",
+      "title": "Sai-ua",
+      "url": "https://lannainfo.library.cmu.ac.th/en_lannafood/detail_lannafood.php?id_food=188",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Chiang Mai University Library, consulted 2027-01-01. Third-party reference and recipe content excluded; identity only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:th:sai-ua"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:th:regional-th",
+      "kind": "official",
+      "publisher": "Government of Thailand",
+      "title": "Regional Thai foods",
+      "url": "https://www.thailand.go.th/public/issue-focus-detail/009-013?hl=th",
+      "language": "th",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.thailand.go.th/terms",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Government of Thailand, consulted 2027-01-01. Reference-only dish names and regional scope; no copied descriptions or recipes. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:th:regional-th"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:th:regional-en",
+      "kind": "official",
+      "publisher": "Government of Thailand",
+      "title": "Regional Thai foods",
+      "url": "https://www.thailand.go.th/public/issue-focus-detail/009-013?hl=en",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.thailand.go.th/terms",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Government of Thailand, consulted 2027-01-01. Reference-only conventional dish names; no copied descriptions or recipes. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:th:regional-en"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:th:massaman",
+      "kind": "official",
+      "publisher": "Government of Thailand",
+      "title": "Thai food guide",
+      "url": "https://thailand.go.th/issue-focus-detail/002_013?hl=th",
+      "language": "th",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.thailand.go.th/terms",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Government of Thailand, consulted 2027-01-01. Named chicken preparation only, not generic Massaman. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:th:massaman"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:th-north",
+      "kind": "place",
+      "labels": {
+        "en": "Northern Thailand"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:th:sai-ua",
+        "source:regional:th:regional-th"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:th-isan",
+      "kind": "place",
+      "labels": {
+        "en": "Northeastern Thailand"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:th-south",
+      "kind": "place",
+      "labels": {
+        "en": "Southern Thailand"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:th-thailand",
+      "kind": "place",
+      "labels": {
+        "en": "Thailand"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:th:massaman"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:sai_ua",
+      "locale": "th",
+      "name": "ไส้อั่ว",
+      "action": "new",
+      "source_id": "source:regional:th:sai-ua",
+      "locator": "food identity heading"
+    },
+    {
+      "entity_id": "dish_variant:sai_ua",
+      "locale": "en",
+      "name": "Sai-ua",
+      "action": "label",
+      "source_id": "source:regional:th:sai-ua",
+      "locator": "food identity heading"
+    },
+    {
+      "entity_id": "dish_variant:nam_prik_num",
+      "locale": "th",
+      "name": "น้ำพริกหนุ่ม",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named north regional dish"
+    },
+    {
+      "entity_id": "dish_variant:nam_prik_num",
+      "locale": "en",
+      "name": "Nam Prik Num",
+      "action": "label",
+      "source_id": "source:regional:th:regional-en",
+      "locator": "paired regional food name"
+    },
+    {
+      "entity_id": "dish_variant:kaeng_hang_lay",
+      "locale": "th",
+      "name": "แกงฮังเล",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named north regional dish"
+    },
+    {
+      "entity_id": "dish_variant:kaeng_hang_lay",
+      "locale": "en",
+      "name": "Kaeng Hang Lay",
+      "action": "label",
+      "source_id": "source:regional:th:regional-en",
+      "locator": "paired regional food name"
+    },
+    {
+      "entity_id": "dish_variant:khanom_chin_nam_ngiao",
+      "locale": "th",
+      "name": "ขนมจีนน้ำเงี้ยว",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named north regional dish"
+    },
+    {
+      "entity_id": "dish_variant:kaeng_om",
+      "locale": "th",
+      "name": "แกงอ่อม",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named isan regional dish"
+    },
+    {
+      "entity_id": "dish_variant:kaeng_tai_pla",
+      "locale": "th",
+      "name": "แกงไตปลา",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named south regional dish"
+    },
+    {
+      "entity_id": "dish_variant:kai_kolae",
+      "locale": "th",
+      "name": "ไก่กอและ",
+      "action": "new",
+      "source_id": "source:regional:th:regional-th",
+      "locator": "named south regional dish"
+    },
+    {
+      "entity_id": "dish_variant:kai_kolae",
+      "locale": "en",
+      "name": "Kor Lae Chicken",
+      "action": "label",
+      "source_id": "source:regional:th:regional-en",
+      "locator": "paired regional food name"
+    },
+    {
+      "entity_id": "dish_variant:massaman_chicken",
+      "locale": "th",
+      "name": "แกงมัสมั่นไก่",
+      "action": "new",
+      "source_id": "source:regional:th:massaman",
+      "locator": "named chicken preparation"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:sai_ua:associated_with_place:place-th-north",
+      "subject": "dish_variant:sai_ua",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-north"
+      },
+      "source_ids": [
+        "source:regional:th:sai-ua"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:sai-ua",
+          "locator": "food identity heading"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-north"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:sai-ua",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:nam_prik_num:associated_with_place:place-th-north",
+      "subject": "dish_variant:nam_prik_num",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-north"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named north regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-north"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:kaeng_hang_lay:associated_with_place:place-th-north",
+      "subject": "dish_variant:kaeng_hang_lay",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-north"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named north regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-north"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:khanom_chin_nam_ngiao:associated_with_place:place-th-north",
+      "subject": "dish_variant:khanom_chin_nam_ngiao",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-north"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named north regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-north"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:kaeng_om:associated_with_place:place-th-isan",
+      "subject": "dish_variant:kaeng_om",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-isan"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named isan regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-isan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:kaeng_tai_pla:associated_with_place:place-th-south",
+      "subject": "dish_variant:kaeng_tai_pla",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-south"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named south regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-south"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:kai_kolae:associated_with_place:place-th-south",
+      "subject": "dish_variant:kai_kolae",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-south"
+      },
+      "source_ids": [
+        "source:regional:th:regional-th"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:regional-th",
+          "locator": "named south regional dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-south"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:regional-th",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:th:massaman_chicken:associated_with_place:place-th-thailand",
+      "subject": "dish_variant:massaman_chicken",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:th-thailand"
+      },
+      "source_ids": [
+        "source:regional:th:massaman"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:th:massaman",
+          "locator": "named chicken preparation"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:th-thailand"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Chicken-specific named variant, not synonym for all Massaman curry."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:th:massaman",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

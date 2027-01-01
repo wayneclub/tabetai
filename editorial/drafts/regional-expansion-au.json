@@ -1,0 +1,137 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "AU regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/au.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:damper": {
+      "labels": {
+        "en": "damper",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:pie_floater": {
+      "labels": {
+        "en": "pie floater",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:moreton_bay_bug": {
+      "labels": {
+        "en": "Moreton Bay bug",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:balmain_bug": {
+      "labels": {
+        "en": "Balmain bug",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:finger_lime": {
+      "labels": {
+        "en": "finger lime",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:wattleseed": {
+      "labels": {
+        "en": "wattleseed",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:lemon_myrtle": {
+      "labels": {
+        "en": "lemon myrtle",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:kakadu_plum": {
+      "labels": {
+        "en": "Kakadu plum",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

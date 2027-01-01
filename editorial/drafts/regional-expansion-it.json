@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "IT regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/it.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:orecchiette_cime_di_rapa": {
+      "labels": {
+        "it": "orecchiette con cime di rapa",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:trofie_al_pesto": {
+      "labels": {
+        "it": "trofie al pesto",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:focaccia_recco_formaggio": {
+      "labels": {
+        "it": "Focaccia di Recco col formaggio",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:panelle": {
+      "labels": {
+        "it": "panelle",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:baccala_vicentina": {
+      "labels": {
+        "it": "baccalà alla Vicentina",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:sarde_in_saor": {
+      "labels": {
+        "it": "sarde in saor",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:lasagne_bolognese": {
+      "labels": {
+        "it": "lasagne alla bolognese",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "it": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

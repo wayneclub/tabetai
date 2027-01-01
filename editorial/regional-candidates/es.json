@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "ES",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:asturias",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Cocina de Asturias",
+      "url": "https://www.spain.info/es/gastronomia/cocina-asturias/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:asturias"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:cocido",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Cocido madrileño",
+      "url": "https://www.spain.info/es/receta/cocido-madrileno/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:cocido"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:andalucia",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Gastronomía andaluza",
+      "url": "https://www.spain.info/es/top/ferring-andalucia-gastronomia-espanola/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:andalucia"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:fideua",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Fideuá",
+      "url": "https://www.spain.info/es/receta/fideua/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:fideua"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:canarias",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Cocina de las Islas Canarias",
+      "url": "https://www.spain.info/es/gastronomia/cocina-islas-canarias/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:canarias"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:ajoblanco",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Ajoblanco",
+      "url": "https://www.spain.info/es/receta/ajoblanco/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:ajoblanco"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:tarta-santiago",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Tarta de Santiago",
+      "url": "https://www.spain.info/es/receta/tarta-santiago/",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Personal-use terms; no recipe or source prose redistribution. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:tarta-santiago"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:es:galicia",
+      "kind": "official",
+      "publisher": "Turespaña",
+      "title": "Ciudades Patrimonio de la Humanidad",
+      "url": "https://www.spain.info/export/sites/segtur/.content/Folletos/folletos/Ciudades_Patrimonio_ES.pdf#page=41",
+      "language": "es",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.spain.info/es/aviso-legal/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Turespaña, consulted 2027-01-01. Official regional reference only; source-specific reproduction rights not asserted. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:es:galicia"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:es-asturias",
+      "kind": "place",
+      "labels": {
+        "en": "Asturias"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:asturias"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:es-madrid",
+      "kind": "place",
+      "labels": {
+        "en": "Madrid"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:cocido"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:es-andalucia",
+      "kind": "place",
+      "labels": {
+        "en": "Andalusia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:andalucia",
+        "source:regional:es:ajoblanco"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:es-valencia",
+      "kind": "place",
+      "labels": {
+        "en": "Valencia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:fideua"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:es-galicia",
+      "kind": "place",
+      "labels": {
+        "en": "Galicia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:galicia",
+        "source:regional:es:tarta-santiago"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:es-canarias",
+      "kind": "place",
+      "labels": {
+        "en": "Canary Islands"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:es:canarias"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:fabada_asturiana",
+      "locale": "es",
+      "name": "fabada asturiana",
+      "action": "new",
+      "source_id": "source:regional:es:asturias",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:cocido_madrileno",
+      "locale": "es",
+      "name": "cocido madrileño",
+      "action": "new",
+      "source_id": "source:regional:es:cocido",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:salmorejo_cordobes",
+      "locale": "es",
+      "name": "salmorejo cordobés",
+      "action": "new",
+      "source_id": "source:regional:es:andalucia",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:fideua",
+      "locale": "es",
+      "name": "Fideuá",
+      "action": "new",
+      "source_id": "source:regional:es:fideua",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:pulpo_a_feira",
+      "locale": "gl",
+      "name": "pulpo á feira",
+      "action": "new",
+      "source_id": "source:regional:es:galicia",
+      "locator": "p. 41 local dish name"
+    },
+    {
+      "entity_id": "dish_variant:papas_arrugadas",
+      "locale": "es",
+      "name": "papas arrugadas",
+      "action": "new",
+      "source_id": "source:regional:es:canarias",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:ajoblanco",
+      "locale": "es",
+      "name": "ajoblanco",
+      "action": "new",
+      "source_id": "source:regional:es:ajoblanco",
+      "locator": "named dish / culinary association"
+    },
+    {
+      "entity_id": "dish_variant:tarta_santiago",
+      "locale": "es",
+      "name": "Tarta de Santiago",
+      "action": "new",
+      "source_id": "source:regional:es:tarta-santiago",
+      "locator": "named dish / culinary association"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:fabada_asturiana:associated_with_place:place-es-asturias",
+      "subject": "dish_variant:fabada_asturiana",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-asturias"
+      },
+      "source_ids": [
+        "source:regional:es:asturias"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:asturias",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-asturias"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:asturias",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:cocido_madrileno:associated_with_place:place-es-madrid",
+      "subject": "dish_variant:cocido_madrileno",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-madrid"
+      },
+      "source_ids": [
+        "source:regional:es:cocido"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:cocido",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-madrid"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:cocido",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:salmorejo_cordobes:associated_with_place:place-es-andalucia",
+      "subject": "dish_variant:salmorejo_cordobes",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-andalucia"
+      },
+      "source_ids": [
+        "source:regional:es:andalucia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:andalucia",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-andalucia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:andalucia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:fideua:associated_with_place:place-es-valencia",
+      "subject": "dish_variant:fideua",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-valencia"
+      },
+      "source_ids": [
+        "source:regional:es:fideua"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:fideua",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-valencia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:fideua",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:pulpo_a_feira:associated_with_place:place-es-galicia",
+      "subject": "dish_variant:pulpo_a_feira",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-galicia"
+      },
+      "source_ids": [
+        "source:regional:es:galicia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:galicia",
+          "locator": "p. 41 local dish name"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-galicia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:galicia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:papas_arrugadas:associated_with_place:place-es-canarias",
+      "subject": "dish_variant:papas_arrugadas",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-canarias"
+      },
+      "source_ids": [
+        "source:regional:es:canarias"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:canarias",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-canarias"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:canarias",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:ajoblanco:associated_with_place:place-es-andalucia",
+      "subject": "dish_variant:ajoblanco",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-andalucia"
+      },
+      "source_ids": [
+        "source:regional:es:ajoblanco"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:ajoblanco",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-andalucia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:ajoblanco",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:es:tarta_santiago:associated_with_place:place-es-galicia",
+      "subject": "dish_variant:tarta_santiago",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:es-galicia"
+      },
+      "source_ids": [
+        "source:regional:es:tarta-santiago"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:es:tarta-santiago",
+          "locator": "named dish / culinary association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:es-galicia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named local preparation; no certified product claim or inferred equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:es:tarta-santiago",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

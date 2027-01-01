@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "GB regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/gb.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:cawl": {
+      "labels": {
+        "cy": "cawl",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "cy": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:welsh_rarebit": {
+      "labels": {
+        "en": "Welsh rarebit",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:cullen_skink": {
+      "labels": {
+        "en": "Cullen skink",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:bangers_and_mash": {
+      "labels": {
+        "en": "bangers and mash",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:welsh_laverbread": {
+      "labels": {
+        "en": "Welsh Laverbread",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:arbroath_smokies": {
+      "labels": {
+        "en": "Arbroath Smokies",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:melton_mowbray_pork_pie": {
+      "labels": {
+        "en": "Melton Mowbray Pork Pie",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:stornoway_black_pudding": {
+      "labels": {
+        "en": "Stornoway Black Pudding",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

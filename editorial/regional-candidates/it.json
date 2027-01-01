@@ -1,0 +1,584 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "IT",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:puglia",
+      "kind": "official",
+      "publisher": "Italian Ministry of Tourism",
+      "title": "Orecchiette con cime di rapa",
+      "url": "https://www.italia.it/it/puglia/cosa-fare/videoricetta-viaggio-italiano-puglia",
+      "language": "it",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.italia.it/it/termini-e-condizioni",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Italian Ministry of Tourism, consulted 2027-01-01. Personal-use terms; conventional named food and regional association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:puglia"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:liguria",
+      "kind": "official",
+      "publisher": "Italian Ministry of Tourism",
+      "title": "Sentiero Azzurro",
+      "url": "https://www.italia.it/it/liguria/la-spezia/sentiero-azzurro",
+      "language": "it",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.italia.it/it/termini-e-condizioni",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Italian Ministry of Tourism, consulted 2027-01-01. Personal-use terms; conventional named food and regional association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:liguria"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:sicilia",
+      "kind": "official",
+      "publisher": "Italian Ministry of Tourism",
+      "title": "Prodotti e piatti tipici siciliani",
+      "url": "https://www.italia.it/it/sicilia/cosa-fare/prodotti-piatti-tipici-siciliani",
+      "language": "it",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.italia.it/it/termini-e-condizioni",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Italian Ministry of Tourism, consulted 2027-01-01. Personal-use terms; conventional named food and regional association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:sicilia"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:veneto",
+      "kind": "official",
+      "publisher": "Italian Ministry of Tourism",
+      "title": "Prodotti e piatti tipici veneti",
+      "url": "https://www.italia.it/it/veneto/cosa-fare/prodotti-piatti-tipici-veneti",
+      "language": "it",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.italia.it/it/termini-e-condizioni",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Italian Ministry of Tourism, consulted 2027-01-01. Personal-use terms; conventional named food and regional association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:veneto"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:pasta",
+      "kind": "official",
+      "publisher": "Italian Ministry of Tourism",
+      "title": "Tipi di pasta italiana",
+      "url": "https://www.italia.it/it/italia/cosa-fare/tipi-di-pasta-italiana-formati-e-ricette",
+      "language": "it",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.italia.it/it/termini-e-condizioni",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Italian Ministry of Tourism, consulted 2027-01-01. Personal-use terms; conventional named food and regional association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:pasta"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:it:focaccia-recco",
+      "kind": "official",
+      "publisher": "European Union",
+      "title": "Commission Implementing Regulation (EU) 2015/39",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32015R0039",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html?locale=en",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "European Union, consulted 2027-01-01. Legal designation reference only; no certification or product specification reuse. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:it:focaccia-recco"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:it-puglia",
+      "kind": "place",
+      "labels": {
+        "en": "Puglia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:it:puglia"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:it-liguria",
+      "kind": "place",
+      "labels": {
+        "en": "Liguria"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:it:liguria",
+        "source:regional:it:focaccia-recco"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:it-sicilia",
+      "kind": "place",
+      "labels": {
+        "en": "Sicily"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:it:sicilia"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:it-veneto",
+      "kind": "place",
+      "labels": {
+        "en": "Veneto"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:it:veneto"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:it-emilia-romagna",
+      "kind": "place",
+      "labels": {
+        "en": "Emilia-Romagna"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:it:pasta"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:orecchiette_cime_di_rapa",
+      "locale": "it",
+      "name": "orecchiette con cime di rapa",
+      "action": "new",
+      "source_id": "source:regional:it:puglia",
+      "locator": "named dish"
+    },
+    {
+      "entity_id": "dish_variant:trofie_al_pesto",
+      "locale": "it",
+      "name": "trofie al pesto",
+      "action": "new",
+      "source_id": "source:regional:it:liguria",
+      "locator": "named local dish"
+    },
+    {
+      "entity_id": "dish_variant:focaccia_recco_formaggio",
+      "locale": "it",
+      "name": "Focaccia di Recco col formaggio",
+      "action": "new",
+      "source_id": "source:regional:it:focaccia-recco",
+      "locator": "registered designation in annex"
+    },
+    {
+      "entity_id": "dish_variant:panelle",
+      "locale": "it",
+      "name": "panelle",
+      "action": "new",
+      "source_id": "source:regional:it:sicilia",
+      "locator": "named dish"
+    },
+    {
+      "entity_id": "dish_variant:baccala_vicentina",
+      "locale": "it",
+      "name": "baccalà alla Vicentina",
+      "action": "new",
+      "source_id": "source:regional:it:veneto",
+      "locator": "named dish"
+    },
+    {
+      "entity_id": "dish_variant:sarde_in_saor",
+      "locale": "it",
+      "name": "sarde in saor",
+      "action": "new",
+      "source_id": "source:regional:it:veneto",
+      "locator": "named dish"
+    },
+    {
+      "entity_id": "dish_variant:lasagne_bolognese",
+      "locale": "it",
+      "name": "lasagne alla bolognese",
+      "action": "new",
+      "source_id": "source:regional:it:pasta",
+      "locator": "named pasta preparation"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:orecchiette_cime_di_rapa:associated_with_place:place-it-puglia",
+      "subject": "dish_variant:orecchiette_cime_di_rapa",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-puglia"
+      },
+      "source_ids": [
+        "source:regional:it:puglia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:puglia",
+          "locator": "named dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-puglia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:puglia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:trofie_al_pesto:associated_with_place:place-it-liguria",
+      "subject": "dish_variant:trofie_al_pesto",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-liguria"
+      },
+      "source_ids": [
+        "source:regional:it:liguria"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:liguria",
+          "locator": "named local dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-liguria"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:liguria",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:focaccia_recco_formaggio:associated_with_place:place-it-liguria",
+      "subject": "dish_variant:focaccia_recco_formaggio",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-liguria"
+      },
+      "source_ids": [
+        "source:regional:it:focaccia-recco"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:focaccia-recco",
+          "locator": "registered designation in annex"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-liguria"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:focaccia-recco",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:panelle:associated_with_place:place-it-sicilia",
+      "subject": "dish_variant:panelle",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-sicilia"
+      },
+      "source_ids": [
+        "source:regional:it:sicilia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:sicilia",
+          "locator": "named dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-sicilia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:sicilia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:baccala_vicentina:associated_with_place:place-it-veneto",
+      "subject": "dish_variant:baccala_vicentina",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-veneto"
+      },
+      "source_ids": [
+        "source:regional:it:veneto"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:veneto",
+          "locator": "named dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-veneto"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:veneto",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:sarde_in_saor:associated_with_place:place-it-veneto",
+      "subject": "dish_variant:sarde_in_saor",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-veneto"
+      },
+      "source_ids": [
+        "source:regional:it:veneto"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:veneto",
+          "locator": "named dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-veneto"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:veneto",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:it:lasagne_bolognese:associated_with_place:place-it-emilia-romagna",
+      "subject": "dish_variant:lasagne_bolognese",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:it-emilia-romagna"
+      },
+      "source_ids": [
+        "source:regional:it:pasta"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:it:pasta",
+          "locator": "named pasta preparation"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:it-emilia-romagna"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named preparation, not a certified product or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:it:pasta",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

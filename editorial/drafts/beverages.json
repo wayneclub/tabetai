@@ -612,6 +612,7 @@
   },
   "beverage:yuenyeung": {
    "labels": {
+    "zh-HK": "鴛鴦",
     "ja": "鴛鴦茶",
     "en": "Yuenyeung coffee milk tea",
     "zh-TW": "鴛鴦奶茶",

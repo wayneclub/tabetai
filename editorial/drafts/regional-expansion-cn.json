@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "CN regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/cn.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:liuzhou_luosifen": {
+      "labels": {
+        "zh-CN": "柳州螺蛳粉",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-CN": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "ko": []
+      }
+    },
+    "dish_variant:xiaoyao_hulatang": {
+      "labels": {
+        "zh-CN": "逍遥胡辣汤",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-CN": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "ko": []
+      }
+    },
+    "ingredient:shahefen": {
+      "labels": {
+        "zh-CN": "沙河粉",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-CN": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "ko": []
+      }
+    },
+    "dish_variant:shawan_dapanji": {
+      "labels": {
+        "zh-CN": "沙湾大盘鸡",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-CN": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "ko": []
+      }
+    },
+    "dish_variant:guobaorou": {
+      "labels": {
+        "zh-CN": "锅包肉",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-CN": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

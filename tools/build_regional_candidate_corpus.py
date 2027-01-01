@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from tabetai.storage.food_import import import_topology, write_corpus
 from tabetai.storage.food_knowledge import decode, load_corpus, validate_corpus, validate_record
 
-MARKETS = ("JP", "US", "KR", "TW")
+MARKETS = ("JP", "US", "KR", "TW", "HK", "SG", "TH", "CN", "FR", "GB", "IT", "ES", "CA", "AU")
 
 
 def _rows(ledger, kind):

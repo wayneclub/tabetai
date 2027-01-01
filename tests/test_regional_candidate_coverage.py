@@ -10,26 +10,60 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
 
-from build_regional_candidate_corpus import build, merge
+from build_regional_candidate_corpus import MARKETS, build, merge
 from tabetai.application.food import world
 from tabetai.domain.market_food import BUNDLED
 from tabetai.storage.food_catalog import lexical_matches
 from tabetai.storage.food_knowledge import load_corpus, validate_corpus
 
 CLOCK = "2027-01-01T03:00:00Z"
+PRIORITY = ("JP", "US", "KR", "TW")
+SECONDARY = ("HK", "SG", "TH", "CN", "FR", "GB", "IT", "ES", "CA", "AU")
+SECONDARY_COUNTS = {"HK": 3, "SG": 6, "TH": 8, "CN": 5,
+                    "FR": 5, "GB": 8, "IT": 7, "ES": 8, "CA": 8, "AU": 8}
+SECONDARY_LABELS = {"dish_variant:pissaladiere": ("fr", "pissaladière"),
+                    "beverage:yuenyeung": ("zh-HK", "鴛鴦")}
 
 
 def ledger(market):
     return json.loads((ROOT / "editorial/regional-candidates" / (market.lower() + ".json")).read_text())
 
 
+def names_before_secondary():
+    names = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+    ids = {market: {row["entity_id"] for row in ledger(market)["lexical"] if row["action"] == "new"}
+           for market in SECONDARY}
+    admitted = set().union(*ids.values())
+    previous = {key: row for key, row in names.items() if key not in admitted}
+    for key, (locale, label) in SECONDARY_LABELS.items():
+        if previous[key]["labels"].pop(locale) != label:
+            raise AssertionError("Missing exact source-backed additive label: " + key)
+    return previous, ids
+
+
 class RegionalCandidateTest(unittest.TestCase):
+    def test_secondary_wave_preserves_priority_and_existing_records(self):
+        previous, ids = names_before_secondary()
+        self.assertEqual(tuple(MARKETS), PRIORITY + SECONDARY)
+        self.assertEqual({m: len(rows) for m, rows in ids.items()}, SECONDARY_COUNTS)
+        self.assertEqual(sum(map(len, ids.values())), 66)
+        self.assertEqual(len(set().union(*ids.values())), 66)
+        self.assertEqual(len(previous), 3151)
+        payload = json.dumps(previous, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
+        self.assertEqual(sha256(payload).hexdigest(),
+                         "71acc745c8f8d1f2cef37750e35ae70105e5eacfdbe2c38c2b888f63536a8128")
+        for market in SECONDARY:
+            data = ledger(market)
+            self.assertTrue(data["claims"])
+            self.assertTrue(all(row["rights"]["status"] == "reference_only" and row["content_hash"] is None
+                                for row in data["sources"]))
+
     def test_pre_wave_lexical_records_are_preserved(self):
         # Fingerprint the 3,108 untouched records at d30bdd44. The three
         # explicitly reviewed lexical corrections are tested separately.
         # Exclude only new IDs enumerated in source-backed regional ledgers.
-        names = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
-        admitted = {row["entity_id"] for market in ("JP", "US", "KR", "TW")
+        names, _ = names_before_secondary()
+        admitted = {row["entity_id"] for market in PRIORITY
                     for row in ledger(market)["lexical"] if row["action"] == "new"}
         corrected = {"dish_family:karaage", "dish_family:miso_soup", "dish_variant:chan_chan_yaki"}
         untouched = {key: row for key, row in names.items() if key not in admitted | corrected}
@@ -44,7 +78,7 @@ class RegionalCandidateTest(unittest.TestCase):
             self.assertTrue(set(names[key]) == {"labels", "aliases"})
 
     def test_every_admitted_name_has_one_identity_and_a_source(self):
-        for market in ("JP", "US", "KR", "TW"):
+        for market in MARKETS:
             data = ledger(market)
             source_ids = {r["id"] for r in data["sources"]}
             for row in data["lexical"]:
@@ -75,6 +109,49 @@ class RegionalCandidateTest(unittest.TestCase):
                     self.assertEqual(candidate["fallback_name"], name)
                     self.assertEqual(candidate["fallback_language"], source_locale)
 
+    def test_secondary_native_labels_and_locale_fallback(self):
+        names = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+        for market in SECONDARY:
+            term = next(row for row in ledger(market)["lexical"] if row["action"] == "new")
+            id = term["entity_id"]
+            for language in ("en", "ja", "ko", "zh-TW", "zh-CN"):
+                match, = world.resolve(BUNDLED, market, [term["name"]], language)["matches"]
+                self.assertIsNone(match["entity"])
+                self.assertEqual(match["legacy_ids"], [id])
+                candidate, = match["lexical_candidates"]
+                self.assertEqual(candidate["evidence"], "names_only")
+                label = names[id]["labels"].get(language)
+                self.assertEqual(candidate["name"], label)
+                self.assertEqual(candidate["language"], language if label else None)
+                if not label:
+                    self.assertEqual(candidate["fallback_name"], term["name"])
+                    self.assertEqual(candidate["fallback_language"], term["locale"])
+                else:
+                    self.assertNotIn("fallback_language", candidate)
+
+    def test_secondary_specific_names_do_not_replace_broad_foods_or_certify(self):
+        cases = {
+            "蝦肉燒賣": "dish_variant:shrimp_shumai_hk", "燒賣": "dish_variant:shumai",
+            "雞蛋仔": "dish_variant:hk_egg_waffle", "雞蛋糕": "dish_variant:egg_waffle_tw",
+            "鴛鴦": "beverage:yuenyeung", "柳州螺蛳粉": "dish_variant:liuzhou_luosifen",
+            "螺蛳粉": "dish_variant:luosifen", "沙湾大盘鸡": "dish_variant:shawan_dapanji",
+            "大盘鸡": "dish_variant:dapanji", "แกงมัสมั่นไก่": "dish_variant:massaman_chicken",
+            "Massaman curry": "dish_variant:massaman", "pissaladière": "dish_variant:pissaladiere",
+            "Pissaladiere": "dish_variant:pissaladiere", "Hokkien Mee": "dish_family:hokkien_mee",
+            "Rojak": "dish_family:rojak", "Moreton Bay bug": "ingredient:moreton_bay_bug",
+            "Balmain bug": "ingredient:balmain_bug", "Donair": "dish_variant:donair"}
+        self.assertEqual(lexical_matches(cases), {term: [id] for term, id in cases.items()})
+        for term in ("鴛鴦鍋", "鸳鸯锅", "Mandarin duck"):
+            self.assertNotIn("beverage:yuenyeung", lexical_matches([term])[term])
+        for market in ("HK", "TW", "CN"):
+            match, = world.resolve(BUNDLED, market, ["鴛鴦"], "zh-HK")["matches"]
+            self.assertIsNone(match["entity"])
+            self.assertEqual(match["lexical_candidates"][0]["evidence"], "names_only")
+        for term in ("Welsh Laverbread", "Focaccia di Recco col formaggio", "Tarta de Santiago"):
+            match, = world.resolve(BUNDLED, "GB", [term], "en")["matches"]
+            self.assertIsNone(match["entity"])
+            self.assertEqual(match["lexical_candidates"][0]["evidence"], "names_only")
+
     def test_scoped_alias_repairs_do_not_reclassify_broad_concepts(self):
         names = lexical_matches(["fried chicken", "唐揚げ", "豚汁", "Tonjiru", "味噌汁"])
         self.assertNotIn("dish_family:karaage", names["fried chicken"])
@@ -94,7 +171,7 @@ class RegionalCandidateTest(unittest.TestCase):
             self.assertEqual(manifest["status"], "quarantine")
             claims = {c["id"]: c for c in records["claim"]}
             entities = {e["id"]: e for e in records["entity"]}
-            for market in ("JP", "US", "KR", "TW"):
+            for market in MARKETS:
                 data = ledger(market)
                 for row in data["claims"]:
                     self.assertEqual(claims[row["id"]], row)

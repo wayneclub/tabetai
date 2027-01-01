@@ -103,7 +103,7 @@ only with `--allow-draft`, and label every claim from it `unverified`.
 
 ## Regional candidates
 
-The four priority regional evidence ledgers under
+The fourteen market evidence ledgers under
 `editorial/regional-candidates/` retain source records, exact name locators,
 scoped draft claims and any additional editorial place identities. The matching
 `editorial/drafts/regional-expansion-*.json` files project only short observed
@@ -131,6 +131,51 @@ image, recipe, private data, review attestation or fabricated content hash
 is shipped. The output remains quarantine: running validation with
 `--publish` must reject it. This adds no reviewed corpus, restaurant
 ingredient evidence or new v2 search identity.
+
+The following coverage snapshot distinguishes packaged v2 search picks and
+typical recipe examples from newly admitted names-only IDs and draft factual
+claims. The first two columns are unchanged by both regional candidate waves.
+Some existing IDs gained source locators or exact source-language labels, but
+are not counted as new IDs. The shared Taiwan/US dolphinfish identity is counted
+once under Taiwan.
+
+| Market | Existing v2 picks | Typical profiles | New names-only IDs | New draft claims |
+| --- | ---: | ---: | ---: | ---: |
+| JP | 11 | 11 | 6 | 32 |
+| US | 34 | 34 | 8 | 10 |
+| KR | 41 | 41 | 14 | 20 |
+| TW | 34 | 34 | 12 | 17 |
+| HK | 9 | 8 | 3 | 9 |
+| SG | 8 | 8 | 6 | 8 |
+| TH | 8 | 8 | 8 | 8 |
+| CN | 8 | 7 | 5 | 8 |
+| FR | 8 | 8 | 5 | 6 |
+| GB | 8 | 8 | 8 | 8 |
+| IT | 8 | 7 | 7 | 7 |
+| ES | 7 | 7 | 8 | 8 |
+| CA | 7 | 6 | 8 | 8 |
+| AU | 8 | 6 | 8 | 8 |
+
+This is incremental coverage, not a complete cuisine catalogue. All fourteen
+markets still need reviewed regional identities, ingredient and technique
+decomposition, variant boundaries, alternate local names, translations,
+seasonal/freshness evidence and claim rights verification. Market picks and
+typical profiles remain the existing small search/examples layer. In
+particular, missing profiles for existing picks and additional city/regional
+coverage require independent authoring rather than automatic promotion from
+these ledgers.
+
+To move an individual candidate into a factual release, an authorized editor
+must inspect the cited source and locator, acquire exact content through a
+permitted source, confirm redistribution scope and attribution, resolve
+semantic conflicts and variants, validate each translated label independently,
+and record the actual verification/review timestamps, reviewer and freshness
+deadline. Keep uncertain or reference-only material in quarantine, do not
+promote a market association into a venue fact or infer dietary safety, and
+run the publish validator against a separately reviewed corpus. Publication
+then follows the compatible immutable release/manifest contract in
+[Food knowledge releases](../architecture/food-knowledge-releases.md), not the
+local canary compiler or the draft merge tool.
 
 ## Migrating earlier records
 

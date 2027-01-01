@@ -1,0 +1,687 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "CN",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:gazette",
+      "kind": "official",
+      "publisher": "State Council of the People’s Republic of China",
+      "title": "2021 State Council Gazette: national intangible cultural heritage list",
+      "url": "https://www.gov.cn/gbgl/92e7fad3d97742f1b1b2beb1fda9c049/files/8525ced0638e4480a1368790d9433924.pdf#page=31",
+      "language": "zh-CN",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "State Council of the People’s Republic of China, consulted 2027-01-01. Copyright Law Article 5 excludes relevant official administrative documents; scope here is the named list entry only, no recipe or commentary. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:gazette"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:roujiamo",
+      "kind": "official",
+      "publisher": "Shanghai Municipal Government",
+      "title": "Roujiamo",
+      "url": "https://english.shanghai.gov.cn/en-TravelAcrossChina/20250509/06fd7be281da4991980fbdce51d9fcde.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://english.shanghai.gov.cn/en/20231231/16a6fe52826b4da592dc66cbdc09b87d.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Shanghai Municipal Government, consulted 2027-01-01. Reference only; portal content rights not assumed. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:roujiamo"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:hot-dry-noodles",
+      "kind": "official",
+      "publisher": "Wuhan Municipal Government",
+      "title": "Wuhan hot-dry noodles",
+      "url": "https://sw.wuhan.gov.cn/xwdt/gzdt/202204/t20220418_1957174.shtml",
+      "language": "zh-CN",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Wuhan Municipal Government, consulted 2027-01-01. Official bilingual naming reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:hot-dry-noodles"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:crossing-noodles",
+      "kind": "official",
+      "publisher": "Kunming Municipal Government",
+      "title": "Crossing-the-bridge noodles",
+      "url": "https://en.www.km.gov.cn/2021-06/02/c_629371.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Kunming Municipal Government, consulted 2027-01-01. Official naming and local association reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:crossing-noodles"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:shawan",
+      "kind": "official",
+      "publisher": "Shawan Municipal Government",
+      "title": "Shawan local food",
+      "url": "https://www.xjsw.gov.cn/jxswmsmc/lysw/czsw/content_22374",
+      "language": "zh-CN",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Shawan Municipal Government, consulted 2027-01-01. Regional named variant only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:shawan"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:cn:guobaorou",
+      "kind": "official",
+      "publisher": "Heilongjiang Provincial Government",
+      "title": "2025 local standards revision plan notice",
+      "url": "https://zfcxjst.hlj.gov.cn/zfcxjst/c114765/202601/31909010/files/%E9%BB%91%E9%BE%99%E6%B1%9F%E7%9C%81%E5%B8%82%E5%9C%BA%E7%9B%91%E7%9D%A3%E7%AE%A1%E7%90%86%E5%B1%80%E5%85%B3%E4%BA%8E%E5%8D%B0%E5%8F%912025%E9%BB%91%E9%BE%99%E6%B1%9F%E7%9C%81%E5%9C%B0%E6%96%B9%E6%A0%87%E5%87%86%E5%88%B6%E4%BF%AE%E8%AE%A2%E9%A1%B9%E7%9B%AE%E8%AE%A1%E5%88%92%E7%9A%84%E9%80%9A%E7%9F%A5.pdf#page=9",
+      "language": "zh-CN",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Heilongjiang Provincial Government, consulted 2027-01-01. Draft planning notice confirms name, not an enacted standard. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:cn:guobaorou"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:cn-liuzhou",
+      "kind": "place",
+      "labels": {
+        "en": "Liuzhou"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-henan",
+      "kind": "place",
+      "labels": {
+        "en": "Henan"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-guangdong",
+      "kind": "place",
+      "labels": {
+        "en": "Guangdong"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-xinjiang",
+      "kind": "place",
+      "labels": {
+        "en": "Xinjiang"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:shawan"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-heilongjiang",
+      "kind": "place",
+      "labels": {
+        "en": "Heilongjiang"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:guobaorou"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-shaanxi",
+      "kind": "place",
+      "labels": {
+        "en": "Shaanxi"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:roujiamo"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-wuhan",
+      "kind": "place",
+      "labels": {
+        "en": "Wuhan"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:hot-dry-noodles"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:cn-yunnan",
+      "kind": "place",
+      "labels": {
+        "en": "Yunnan"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:cn:crossing-noodles"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:liuzhou_luosifen",
+      "locale": "zh-CN",
+      "name": "柳州螺蛳粉",
+      "action": "new",
+      "source_id": "source:regional:cn:gazette",
+      "locator": "p. 31 named Liuzhou heritage entry"
+    },
+    {
+      "entity_id": "dish_variant:xiaoyao_hulatang",
+      "locale": "zh-CN",
+      "name": "逍遥胡辣汤",
+      "action": "new",
+      "source_id": "source:regional:cn:gazette",
+      "locator": "p. 31 named Xiaoyao heritage entry"
+    },
+    {
+      "entity_id": "ingredient:shahefen",
+      "locale": "zh-CN",
+      "name": "沙河粉",
+      "action": "new",
+      "source_id": "source:regional:cn:gazette",
+      "locator": "p. 31 named Shahe rice noodle heritage entry"
+    },
+    {
+      "entity_id": "dish_variant:shawan_dapanji",
+      "locale": "zh-CN",
+      "name": "沙湾大盘鸡",
+      "action": "new",
+      "source_id": "source:regional:cn:shawan",
+      "locator": "named local dish"
+    },
+    {
+      "entity_id": "dish_variant:guobaorou",
+      "locale": "zh-CN",
+      "name": "锅包肉",
+      "action": "new",
+      "source_id": "source:regional:cn:guobaorou",
+      "locator": "p. 9 planned standards item"
+    },
+    {
+      "entity_id": "dish_variant:roujiamo",
+      "locale": "zh-CN",
+      "name": "肉夹馍",
+      "action": "existing",
+      "source_id": "source:regional:cn:roujiamo",
+      "locator": "official dish title and regional context"
+    },
+    {
+      "entity_id": "dish_variant:reganmian",
+      "locale": "zh-CN",
+      "name": "热干面",
+      "action": "existing",
+      "source_id": "source:regional:cn:hot-dry-noodles",
+      "locator": "named Wuhan noodle dish"
+    },
+    {
+      "entity_id": "dish_variant:guoqiao_mixian",
+      "locale": "en",
+      "name": "Crossing-the-bridge noodles",
+      "action": "existing",
+      "source_id": "source:regional:cn:crossing-noodles",
+      "locator": "named Yunnan noodle dish"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:liuzhou_luosifen:associated_with_place:place-cn-liuzhou",
+      "subject": "dish_variant:liuzhou_luosifen",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-liuzhou"
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:gazette",
+          "locator": "p. 31 named Liuzhou heritage entry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-liuzhou"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Specific regional designation, not replacement of generic 螺蛳粉 identity."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:gazette",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:xiaoyao_hulatang:associated_with_place:place-cn-henan",
+      "subject": "dish_variant:xiaoyao_hulatang",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-henan"
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:gazette",
+          "locator": "p. 31 named Xiaoyao heritage entry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-henan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named regional preparation, no generic 胡辣汤 equivalence."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:gazette",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:shahefen:associated_with_place:place-cn-guangdong",
+      "subject": "ingredient:shahefen",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-guangdong"
+      },
+      "source_ids": [
+        "source:regional:cn:gazette"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:gazette",
+          "locator": "p. 31 named Shahe rice noodle heritage entry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-guangdong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Noodle ingredient identity, not any dish made with it."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:gazette",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:shawan_dapanji:associated_with_place:place-cn-xinjiang",
+      "subject": "dish_variant:shawan_dapanji",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-xinjiang"
+      },
+      "source_ids": [
+        "source:regional:cn:shawan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:shawan",
+          "locator": "named local dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-xinjiang"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Specific regional variant, not generic 大盘鸡 synonym."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:shawan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:guobaorou:associated_with_place:place-cn-heilongjiang",
+      "subject": "dish_variant:guobaorou",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-heilongjiang"
+      },
+      "source_ids": [
+        "source:regional:cn:guobaorou"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:guobaorou",
+          "locator": "p. 9 planned standards item"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-heilongjiang"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named dish in standards work plan; not an enacted standard, ingredient or preparation guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:guobaorou",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:roujiamo:associated_with_place:place-cn-shaanxi",
+      "subject": "dish_variant:roujiamo",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-shaanxi"
+      },
+      "source_ids": [
+        "source:regional:cn:roujiamo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:roujiamo",
+          "locator": "official dish title and regional context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-shaanxi"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Distinct food concept, not an exact hamburger alias."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:roujiamo",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:reganmian:associated_with_place:place-cn-wuhan",
+      "subject": "dish_variant:reganmian",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-wuhan"
+      },
+      "source_ids": [
+        "source:regional:cn:hot-dry-noodles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:hot-dry-noodles",
+          "locator": "named Wuhan noodle dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-wuhan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:hot-dry-noodles",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:cn:guoqiao_mixian:associated_with_place:place-cn-yunnan",
+      "subject": "dish_variant:guoqiao_mixian",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:cn-yunnan"
+      },
+      "source_ids": [
+        "source:regional:cn:crossing-noodles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:cn:crossing-noodles",
+          "locator": "named Yunnan noodle dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:cn-yunnan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:cn:crossing-noodles",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

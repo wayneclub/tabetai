@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "HK regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/hk.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:shrimp_shumai_hk": {
+      "labels": {
+        "zh-HK": "蝦肉燒賣",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-HK": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:pearl_chicken_rice": {
+      "labels": {
+        "zh-HK": "珍珠雞",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-HK": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:hk_egg_waffle": {
+      "labels": {
+        "zh-HK": "雞蛋仔",
+        "ja": null,
+        "en": "Egg waffle",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "zh-HK": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

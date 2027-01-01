@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "GB",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:welsh-dishes",
+      "kind": "official",
+      "publisher": "UK Government",
+      "title": "From cawl to rarebit",
+      "url": "https://www.gov.uk/government/news/from-cawl-to-rarebit-a-greek-food-bloggers-guide-to-welsh-traditions",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.uk/help/terms-conditions",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "UK Government, consulted 2027-01-01. Crown OGL where eligible; third-party blogger material excluded. Only food identifiers referenced. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:welsh-dishes"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:scotland-food",
+      "kind": "official",
+      "publisher": "Scottish Government",
+      "title": "Food promotion and placement: implementation guidance",
+      "url": "https://www.gov.scot/binaries/content/documents/govscot/publications/advice-and-guidance/2026/03/food-promotion-placement-scotland-regulations-2025-implementation-guidance/documents/implementation-guidance-food-promotion-placement-scotland-regulations-2025/implementation-guidance-food-promotion-placement-scotland-regulations-2025/govscot%3Adocument/implementation-guidance-food-promotion-placement-scotland-regulations-2025.pdf#page=21",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.scot/crown-copyright/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Scottish Government, consulted 2027-01-01. Crown OGL where eligible; named guidance example only, no regulatory or recipe inference. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:scotland-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:britain-food",
+      "kind": "official",
+      "publisher": "British Tourist Authority",
+      "title": "Eat local food map",
+      "url": "https://www.visitbritain.com/en/things-to-do/eat-local-foodie-map-britain",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.visitbritain.com/en/terms-use",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "British Tourist Authority, consulted 2027-01-01. Personal-use terms; bibliographic reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:britain-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:welsh_laverbread",
+      "kind": "official",
+      "publisher": "UK Department for Environment, Food & Rural Affairs",
+      "title": "Welsh Laverbread",
+      "url": "https://www.gov.uk/protected-food-drink-names/welsh-laverbread",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.uk/help/terms-conditions",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "UK Department for Environment, Food & Rural Affairs, consulted 2027-01-01. OGL applies to eligible Crown registry text; third-party specifications and protected names separate. Identifier only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:welsh_laverbread"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:arbroath_smokies",
+      "kind": "official",
+      "publisher": "UK Department for Environment, Food & Rural Affairs",
+      "title": "Arbroath Smokies",
+      "url": "https://www.gov.uk/protected-food-drink-names/arbroath-smokies",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.uk/help/terms-conditions",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "UK Department for Environment, Food & Rural Affairs, consulted 2027-01-01. OGL applies to eligible Crown registry text; third-party specifications and protected names separate. Identifier only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:arbroath_smokies"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:melton_mowbray_pork_pie",
+      "kind": "official",
+      "publisher": "UK Department for Environment, Food & Rural Affairs",
+      "title": "Melton Mowbray Pork Pie",
+      "url": "https://www.gov.uk/protected-food-drink-names/melton-mowbray-pork-pie",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.uk/help/terms-conditions",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "UK Department for Environment, Food & Rural Affairs, consulted 2027-01-01. OGL applies to eligible Crown registry text; third-party specifications and protected names separate. Identifier only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:melton_mowbray_pork_pie"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:gb:stornoway_black_pudding",
+      "kind": "official",
+      "publisher": "UK Department for Environment, Food & Rural Affairs",
+      "title": "Stornoway Black Pudding",
+      "url": "https://www.gov.uk/protected-food-drink-names/stornoway-black-pudding",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.gov.uk/help/terms-conditions",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "UK Department for Environment, Food & Rural Affairs, consulted 2027-01-01. OGL applies to eligible Crown registry text; third-party specifications and protected names separate. Identifier only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:gb:stornoway_black_pudding"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:gb-wales",
+      "kind": "place",
+      "labels": {
+        "en": "Wales"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:gb:welsh-dishes",
+        "source:regional:gb:welsh_laverbread"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:gb-scotland",
+      "kind": "place",
+      "labels": {
+        "en": "Scotland"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:gb:scotland-food",
+        "source:regional:gb:arbroath_smokies",
+        "source:regional:gb:stornoway_black_pudding"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:gb-britain",
+      "kind": "place",
+      "labels": {
+        "en": "Great Britain"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:gb:britain-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:gb-leicestershire",
+      "kind": "place",
+      "labels": {
+        "en": "Leicestershire"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:gb:melton_mowbray_pork_pie"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:cawl",
+      "locale": "cy",
+      "name": "cawl",
+      "action": "new",
+      "source_id": "source:regional:gb:welsh-dishes",
+      "locator": "headline / dish identifier"
+    },
+    {
+      "entity_id": "dish_variant:welsh_rarebit",
+      "locale": "en",
+      "name": "Welsh rarebit",
+      "action": "new",
+      "source_id": "source:regional:gb:welsh-dishes",
+      "locator": "headline / named dish"
+    },
+    {
+      "entity_id": "dish_variant:cullen_skink",
+      "locale": "en",
+      "name": "Cullen skink",
+      "action": "new",
+      "source_id": "source:regional:gb:scotland-food",
+      "locator": "p. 21 named food example"
+    },
+    {
+      "entity_id": "dish_variant:bangers_and_mash",
+      "locale": "en",
+      "name": "bangers and mash",
+      "action": "new",
+      "source_id": "source:regional:gb:britain-food",
+      "locator": "named dish in food map"
+    },
+    {
+      "entity_id": "dish_variant:welsh_laverbread",
+      "locale": "en",
+      "name": "Welsh Laverbread",
+      "action": "new",
+      "source_id": "source:regional:gb:welsh_laverbread",
+      "locator": "registered name and location"
+    },
+    {
+      "entity_id": "dish_variant:arbroath_smokies",
+      "locale": "en",
+      "name": "Arbroath Smokies",
+      "action": "new",
+      "source_id": "source:regional:gb:arbroath_smokies",
+      "locator": "registered name and location"
+    },
+    {
+      "entity_id": "dish_variant:melton_mowbray_pork_pie",
+      "locale": "en",
+      "name": "Melton Mowbray Pork Pie",
+      "action": "new",
+      "source_id": "source:regional:gb:melton_mowbray_pork_pie",
+      "locator": "registered name and location"
+    },
+    {
+      "entity_id": "dish_variant:stornoway_black_pudding",
+      "locale": "en",
+      "name": "Stornoway Black Pudding",
+      "action": "new",
+      "source_id": "source:regional:gb:stornoway_black_pudding",
+      "locator": "registered name and location"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:cawl:associated_with_place:place-gb-wales",
+      "subject": "dish_variant:cawl",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-wales"
+      },
+      "source_ids": [
+        "source:regional:gb:welsh-dishes"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:welsh-dishes",
+          "locator": "headline / dish identifier"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-wales"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:welsh-dishes",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:welsh_rarebit:associated_with_place:place-gb-wales",
+      "subject": "dish_variant:welsh_rarebit",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-wales"
+      },
+      "source_ids": [
+        "source:regional:gb:welsh-dishes"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:welsh-dishes",
+          "locator": "headline / named dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-wales"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:welsh-dishes",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:cullen_skink:associated_with_place:place-gb-scotland",
+      "subject": "dish_variant:cullen_skink",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-scotland"
+      },
+      "source_ids": [
+        "source:regional:gb:scotland-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:scotland-food",
+          "locator": "p. 21 named food example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-scotland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:scotland-food",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:bangers_and_mash:associated_with_place:place-gb-britain",
+      "subject": "dish_variant:bangers_and_mash",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-britain"
+      },
+      "source_ids": [
+        "source:regional:gb:britain-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:britain-food",
+          "locator": "named dish in food map"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-britain"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:britain-food",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:welsh_laverbread:associated_with_place:place-gb-wales",
+      "subject": "dish_variant:welsh_laverbread",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-wales"
+      },
+      "source_ids": [
+        "source:regional:gb:welsh_laverbread"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:welsh_laverbread",
+          "locator": "registered name and location"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-wales"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Registry name only; no product certification or origin guarantee on a menu item."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:welsh_laverbread",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:arbroath_smokies:associated_with_place:place-gb-scotland",
+      "subject": "dish_variant:arbroath_smokies",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-scotland"
+      },
+      "source_ids": [
+        "source:regional:gb:arbroath_smokies"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:arbroath_smokies",
+          "locator": "registered name and location"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-scotland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Registry name only; no product certification or origin guarantee on a menu item."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:arbroath_smokies",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:melton_mowbray_pork_pie:associated_with_place:place-gb-leicestershire",
+      "subject": "dish_variant:melton_mowbray_pork_pie",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-leicestershire"
+      },
+      "source_ids": [
+        "source:regional:gb:melton_mowbray_pork_pie"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:melton_mowbray_pork_pie",
+          "locator": "registered name and location"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-leicestershire"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Registry name only; no product certification or origin guarantee on a menu item."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:melton_mowbray_pork_pie",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:gb:stornoway_black_pudding:associated_with_place:place-gb-scotland",
+      "subject": "dish_variant:stornoway_black_pudding",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:gb-scotland"
+      },
+      "source_ids": [
+        "source:regional:gb:stornoway_black_pudding"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:gb:stornoway_black_pudding",
+          "locator": "registered name and location"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:gb-scotland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Registry name only; no product certification or origin guarantee on a menu item."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:gb:stornoway_black_pudding",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

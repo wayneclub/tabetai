@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "CA regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/ca.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:nanaimo_bar": {
+      "labels": {
+        "en": "Nanaimo bar",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:tourtiere": {
+      "labels": {
+        "fr": "tourtière",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "fr": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:donair": {
+      "labels": {
+        "en": "Donair",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:rappie_pie": {
+      "labels": {
+        "en": "Rappie Pie",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:blueberry_grunt": {
+      "labels": {
+        "en": "Blueberry Grunt",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:toutons": {
+      "labels": {
+        "en": "Toutons",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:jiggs_dinner": {
+      "labels": {
+        "en": "Jiggs’ Dinner",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "ingredient:saskatoon_berry": {
+      "labels": {
+        "en": "Saskatoon berry",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

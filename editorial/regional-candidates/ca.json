@@ -1,0 +1,617 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "CA",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:ca:nanaimo",
+      "kind": "official",
+      "publisher": "City of Nanaimo",
+      "title": "Nanaimo Bar stamp presentation",
+      "url": "https://www.nanaimo.ca/NewsReleases/NR190730SweetNanaimoBarStampOfficiallyPresentedToTheCityAndMayor.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nanaimo.ca/legal-disclaimer",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "City of Nanaimo, consulted 2027-01-01. Official regional reference only; source-specific reproduction rights not asserted. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:ca:nanaimo"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:ca:tourtiere",
+      "kind": "official",
+      "publisher": "Parks Canada",
+      "title": "Tourtière",
+      "url": "https://parks.canada.ca/culture/gourmand-gourmet/recette-recipe08",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://parks.canada.ca/termes-terms",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Parks Canada, consulted 2027-01-01. Crown commercial reproduction conditions apply; credited cookbook content excluded. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:ca:tourtiere"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:ca:nova-scotia",
+      "kind": "official",
+      "publisher": "Tourism Nova Scotia",
+      "title": "To dine for",
+      "url": "https://novascotia.com/blog/to-dine-for/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://novascotia.com/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Tourism Nova Scotia, consulted 2027-01-01. Official regional reference only; source-specific reproduction rights not asserted. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:ca:nova-scotia"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:ca:newfoundland",
+      "kind": "official",
+      "publisher": "Newfoundland and Labrador Tourism",
+      "title": "Five foods to experience",
+      "url": "https://www.newfoundlandlabrador.com/trip-ideas/travel-stories/5-foods-you-must-experience-in-nl",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.newfoundlandlabrador.com/legal",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Newfoundland and Labrador Tourism, consulted 2027-01-01. Reference only; Crown ownership and third-party exceptions not presumed. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:ca:newfoundland"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:ca:saskatoon",
+      "kind": "official",
+      "publisher": "Canadian Heritage",
+      "title": "Provincial and territorial symbols: Saskatchewan",
+      "url": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/saskatchewan.html",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.canada.ca/en/canadian-heritage/services/crown-copyright-request.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Canadian Heritage, consulted 2027-01-01. Crown use restrictions; provincial fruit name and association only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:ca:saskatoon"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:ca-british-columbia",
+      "kind": "place",
+      "labels": {
+        "en": "British Columbia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:ca:nanaimo"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:ca-canada",
+      "kind": "place",
+      "labels": {
+        "en": "Canada"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:ca:tourtiere"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:ca-nova-scotia",
+      "kind": "place",
+      "labels": {
+        "en": "Nova Scotia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:ca:nova-scotia"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:ca-newfoundland",
+      "kind": "place",
+      "labels": {
+        "en": "Newfoundland and Labrador"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:ca:newfoundland"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:ca-saskatchewan",
+      "kind": "place",
+      "labels": {
+        "en": "Saskatchewan"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:ca:saskatoon"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:nanaimo_bar",
+      "locale": "en",
+      "name": "Nanaimo bar",
+      "action": "new",
+      "source_id": "source:regional:ca:nanaimo",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:tourtiere",
+      "locale": "fr",
+      "name": "tourtière",
+      "action": "new",
+      "source_id": "source:regional:ca:tourtiere",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:donair",
+      "locale": "en",
+      "name": "Donair",
+      "action": "new",
+      "source_id": "source:regional:ca:nova-scotia",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:rappie_pie",
+      "locale": "en",
+      "name": "Rappie Pie",
+      "action": "new",
+      "source_id": "source:regional:ca:nova-scotia",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:blueberry_grunt",
+      "locale": "en",
+      "name": "Blueberry Grunt",
+      "action": "new",
+      "source_id": "source:regional:ca:nova-scotia",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:toutons",
+      "locale": "en",
+      "name": "Toutons",
+      "action": "new",
+      "source_id": "source:regional:ca:newfoundland",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "dish_variant:jiggs_dinner",
+      "locale": "en",
+      "name": "Jiggs’ Dinner",
+      "action": "new",
+      "source_id": "source:regional:ca:newfoundland",
+      "locator": "named food / local association"
+    },
+    {
+      "entity_id": "ingredient:saskatoon_berry",
+      "locale": "en",
+      "name": "Saskatoon berry",
+      "action": "new",
+      "source_id": "source:regional:ca:saskatoon",
+      "locator": "provincial fruit emblem"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:nanaimo_bar:associated_with_place:place-ca-british-columbia",
+      "subject": "dish_variant:nanaimo_bar",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-british-columbia"
+      },
+      "source_ids": [
+        "source:regional:ca:nanaimo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:nanaimo",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-british-columbia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Associated local name; disputed origin not asserted."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:nanaimo",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:tourtiere:associated_with_place:place-ca-canada",
+      "subject": "dish_variant:tourtiere",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-canada"
+      },
+      "source_ids": [
+        "source:regional:ca:tourtiere"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:tourtiere",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-canada"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "French-Canadian named dish; cited Fort Langley recipe is one variant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:tourtiere",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:donair:associated_with_place:place-ca-nova-scotia",
+      "subject": "dish_variant:donair",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-nova-scotia"
+      },
+      "source_ids": [
+        "source:regional:ca:nova-scotia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:nova-scotia",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-nova-scotia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional named dish, not an exact alias for döner or shawarma."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:nova-scotia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:rappie_pie:associated_with_place:place-ca-nova-scotia",
+      "subject": "dish_variant:rappie_pie",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-nova-scotia"
+      },
+      "source_ids": [
+        "source:regional:ca:nova-scotia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:nova-scotia",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-nova-scotia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:nova-scotia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:blueberry_grunt:associated_with_place:place-ca-nova-scotia",
+      "subject": "dish_variant:blueberry_grunt",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-nova-scotia"
+      },
+      "source_ids": [
+        "source:regional:ca:nova-scotia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:nova-scotia",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-nova-scotia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:nova-scotia",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:toutons:associated_with_place:place-ca-newfoundland",
+      "subject": "dish_variant:toutons",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-newfoundland"
+      },
+      "source_ids": [
+        "source:regional:ca:newfoundland"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:newfoundland",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-newfoundland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:newfoundland",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:jiggs_dinner:associated_with_place:place-ca-newfoundland",
+      "subject": "dish_variant:jiggs_dinner",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-newfoundland"
+      },
+      "source_ids": [
+        "source:regional:ca:newfoundland"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:newfoundland",
+          "locator": "named food / local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-newfoundland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:newfoundland",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:ca:saskatoon_berry:associated_with_place:place-ca-saskatchewan",
+      "subject": "ingredient:saskatoon_berry",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:ca-saskatchewan"
+      },
+      "source_ids": [
+        "source:regional:ca:saskatoon"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:ca:saskatoon",
+          "locator": "provincial fruit emblem"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:ca-saskatchewan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Fruit identity and emblem only; no commercial availability or nutrition claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:ca:saskatoon",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

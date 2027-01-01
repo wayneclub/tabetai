@@ -1,0 +1,644 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "HK",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:dim-sum",
+      "kind": "official",
+      "publisher": "Hong Kong Centre for Food Safety",
+      "title": "Sodium content in dim sum presentation",
+      "url": "https://www.cfs.gov.hk/english/programme/programme_rafs/images/programme_rafs_n_01_31/programme_rafs_n_01_31_Sodium_content_in_dim_sum_presentation.pdf#page=21",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Hong Kong Centre for Food Safety, consulted 2027-01-01. Bilingual sample identifiers only; no sodium values or health claims. Hong Kong open data portal license not assumed to cover this presentation. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:hk:dim-sum"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:street-food",
+      "kind": "official",
+      "publisher": "Hong Kong Home Affairs Department",
+      "title": "Street food tour map",
+      "url": "https://www.had.gov.hk/rru/tc_chi/programmes/files/streetfoodtour_map.pdf#page=2",
+      "language": "zh-HK",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Hong Kong Home Affairs Department, consulted 2027-01-01. Reference only; conventional names, not map artwork or descriptions. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:hk:street-food"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:milk-tea",
+      "kind": "official",
+      "publisher": "Hong Kong Intangible Cultural Heritage Office",
+      "title": "Intangible cultural heritage inventory (Chinese edition)",
+      "url": "https://www.hkichdb.gov.hk/download/6b614fd1-b768-47f2-909d-d2fab9b764dd#page=52",
+      "language": "zh-HK",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.hkichdb.gov.hk/en/important_notes.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Hong Kong Intangible Cultural Heritage Office, consulted 2027-01-01. Strict reproduction/adaptation conditions; source reference and conventional name only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:hk:milk-tea"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:yuenyeung",
+      "kind": "official",
+      "publisher": "Hong Kong Intangible Cultural Heritage Office",
+      "title": "Intangible cultural heritage inventory (English edition)",
+      "url": "https://www.hkichdb.gov.hk/download/837d4c3c-0d08-4b08-883d-9cd1c67fe4ae#page=93",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.hkichdb.gov.hk/en/important_notes.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Hong Kong Intangible Cultural Heritage Office, consulted 2027-01-01. Strict reproduction/adaptation conditions; source reference and conventional name only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:hk:milk-tea"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:food-list",
+      "kind": "official",
+      "publisher": "Hong Kong Centre for Food Safety",
+      "title": "List of 150 foods in the first Hong Kong Total Diet Study",
+      "url": "https://www.cfs.gov.hk/tc_chi/programme/programme_firm/programme_tds_popup.html",
+      "language": "zh-HK",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Hong Kong Centre for Food Safety, consulted 2027-01-01. Food-list identifier only, no nutritional measurements or health claims; data portal grant not assumed."
+      },
+      "evidence_group": "source:regional:hk:food-list"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:hk:dim-sum-names",
+      "kind": "official",
+      "publisher": "Hong Kong Tourism Board",
+      "title": "Six named dim sum dishes",
+      "url": "https://www.discoverhongkong.com/tc/food-and-drink/a-beginner-s-guide-to-dim-sum-must-order-dishes.html",
+      "language": "zh-HK",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.discoverhongkong.com/eng/terms-of-use.html",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Hong Kong Tourism Board, consulted 2027-01-01. Restrictive content terms; reference-only conventional short food names, no website wording, imagery or recipes."
+      },
+      "evidence_group": "source:regional:hk:dim-sum-names"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:hk-hong-kong",
+      "kind": "place",
+      "labels": {
+        "en": "Hong Kong"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum",
+        "source:regional:hk:milk-tea",
+        "source:regional:hk:yuenyeung",
+        "source:regional:hk:dim-sum-names",
+        "source:regional:hk:food-list",
+        "source:regional:hk:street-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:har_gow",
+      "locale": "zh-TW",
+      "name": "蝦餃",
+      "action": "existing",
+      "source_id": "source:regional:hk:dim-sum",
+      "locator": "p. 21 bilingual sample name"
+    },
+    {
+      "entity_id": "beverage:hk_milk_tea",
+      "locale": "zh-TW",
+      "name": "港式奶茶",
+      "action": "existing",
+      "source_id": "source:regional:hk:milk-tea",
+      "locator": "inventory codes 5.36–5.37; local beverage name"
+    },
+    {
+      "entity_id": "dish_variant:chashao_bao",
+      "locale": "zh-TW",
+      "name": "叉燒包",
+      "action": "existing",
+      "source_id": "source:regional:hk:dim-sum-names",
+      "locator": "named 叉燒包 subsection"
+    },
+    {
+      "entity_id": "dish_variant:daikon_mochi",
+      "locale": "zh-TW",
+      "name": "蘿蔔糕",
+      "action": "existing",
+      "source_id": "source:regional:hk:food-list",
+      "locator": "dim sum food-list entry 蘿蔔糕"
+    },
+    {
+      "entity_id": "dish_variant:shrimp_shumai_hk",
+      "locale": "zh-HK",
+      "name": "蝦肉燒賣",
+      "action": "new",
+      "source_id": "source:regional:hk:dim-sum",
+      "locator": "p. 21 exact narrower sample title"
+    },
+    {
+      "entity_id": "dish_variant:pearl_chicken_rice",
+      "locale": "zh-HK",
+      "name": "珍珠雞",
+      "action": "new",
+      "source_id": "source:regional:hk:dim-sum",
+      "locator": "p. 21 exact dim sum sample"
+    },
+    {
+      "entity_id": "dish_variant:hk_egg_waffle",
+      "locale": "zh-HK",
+      "name": "雞蛋仔",
+      "action": "new",
+      "source_id": "source:regional:hk:street-food",
+      "locator": "p. 2 named street food"
+    },
+    {
+      "entity_id": "dish_variant:hk_egg_waffle",
+      "locale": "en",
+      "name": "Egg waffle",
+      "action": "label",
+      "source_id": "source:regional:hk:street-food",
+      "locator": "p. 2 bilingual named street food"
+    },
+    {
+      "entity_id": "beverage:yuenyeung",
+      "locale": "zh-HK",
+      "name": "鴛鴦",
+      "action": "label",
+      "source_id": "source:regional:hk:milk-tea",
+      "locator": "p. 52 code 5.37"
+    },
+    {
+      "entity_id": "dish_variant:shumai",
+      "locale": "zh-TW",
+      "name": "燒賣",
+      "action": "existing",
+      "source_id": "source:regional:hk:dim-sum-names",
+      "locator": "named 燒賣 subsection"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:har_gow:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:har_gow",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:dim-sum",
+          "locator": "p. 21 bilingual sample name"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:dim-sum",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:hk_milk_tea:associated_with_place:place-hk-hong-kong",
+      "subject": "beverage:hk_milk_tea",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:milk-tea",
+        "source:regional:hk:yuenyeung"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:milk-tea",
+          "locator": "inventory codes 5.36–5.37; local beverage name"
+        },
+        {
+          "source_id": "source:regional:hk:yuenyeung",
+          "locator": "p. 93 inventory codes 5.36–5.37"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:milk-tea",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:chashao_bao:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:chashao_bao",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum-names"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:dim-sum-names",
+          "locator": "named 叉燒包 subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:dim-sum-names",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:daikon_mochi:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:daikon_mochi",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:food-list"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:food-list",
+          "locator": "dim sum food-list entry 蘿蔔糕"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local usage; no universal recipe, ingredient, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:food-list",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:shrimp_shumai_hk:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:shrimp_shumai_hk",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:dim-sum",
+          "locator": "p. 21 exact narrower sample title"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Shrimp-named variant, not a synonym for all siu mai."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:dim-sum",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:pearl_chicken_rice:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:pearl_chicken_rice",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:dim-sum",
+          "locator": "p. 21 exact dim sum sample"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Hong Kong dim sum name in source; not a general poultry ingredient."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:dim-sum",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:hk_egg_waffle:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:hk_egg_waffle",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:street-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:street-food",
+          "locator": "p. 2 named street food"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Distinct local waffle preparation, not Taiwanese 雞蛋糕."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:street-food",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:yuenyeung:associated_with_place:place-hk-hong-kong",
+      "subject": "beverage:yuenyeung",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:milk-tea",
+        "source:regional:hk:yuenyeung"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:milk-tea",
+          "locator": "p. 52 code 5.37"
+        },
+        {
+          "source_id": "source:regional:hk:yuenyeung",
+          "locator": "p. 93 inventory codes 5.36–5.37"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local mixed tea/coffee beverage; not hot pot or non-food homonyms."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:milk-tea",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:hk:shumai:associated_with_place:place-hk-hong-kong",
+      "subject": "dish_variant:shumai",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:hk-hong-kong"
+      },
+      "source_ids": [
+        "source:regional:hk:dim-sum-names"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:hk:dim-sum-names",
+          "locator": "named 燒賣 subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:hk-hong-kong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Generic dish name, not identical to the separately named shrimp variant."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:hk:dim-sum-names",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

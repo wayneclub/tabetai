@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "AU",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:damper",
+      "kind": "official",
+      "publisher": "NSW National Parks and Wildlife Service",
+      "title": "Camp meals",
+      "url": "https://www.nationalparks.nsw.gov.au/get-inspired/stories/the-10-best-camp-meals-youll-ever-eat",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nationalparks.nsw.gov.au/copyright-disclaimer",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "NSW National Parks and Wildlife Service, consulted 2027-01-01. Eligible agency text CC BY 4.0; exclusions and cultural/third-party material not presumed licensed. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:damper"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:pie-floater",
+      "kind": "official",
+      "publisher": "City of Norwood Payneham & St Peters",
+      "title": "Warming soups on the Parade",
+      "url": "https://www.npsp.sa.gov.au/blog/2022/05/27/hale_and_hearty_where_to_find_the_best_warming_soups_on_the_parade",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "City of Norwood Payneham & St Peters, consulted 2027-01-01. Council page reference; no rights clearance for copied text. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:pie-floater"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:moreton-bay-bug",
+      "kind": "official",
+      "publisher": "Fisheries Research and Development Corporation",
+      "title": "Moreton Bay bug",
+      "url": "https://fish.gov.au/reports/species/moreton-bay-bug",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://fish.gov.au/copyright",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Fisheries Research and Development Corporation, consulted 2027-01-01. Eligible FRDC text CC BY 3.0 AU; name and species-group identity only; no fishery status or availability claim. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:moreton-bay-bug"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:balmain-bug",
+      "kind": "official",
+      "publisher": "Fisheries Research and Development Corporation",
+      "title": "Balmain bug",
+      "url": "https://fish.gov.au/reports/species/balmain-bug",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://fish.gov.au/copyright",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Fisheries Research and Development Corporation, consulted 2027-01-01. Eligible FRDC text CC BY 3.0 AU; name and species-group identity only; no fishery status or availability claim. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:balmain-bug"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:finger-lime",
+      "kind": "official",
+      "publisher": "NSW Department of Primary Industries",
+      "title": "Growing Australian native finger limes",
+      "url": "https://www.dpi.nsw.gov.au/__data/assets/pdf_file/0016/320272/growing-australian-native-finger-limes.pdf",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "NSW Department of Primary Industries, consulted 2027-01-01. Agency Primefact, reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:finger-lime"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:wattleseed",
+      "kind": "official",
+      "publisher": "Australian Department of Agriculture, Fisheries and Forestry",
+      "title": "Acacia environmental risk mitigation plan",
+      "url": "https://www.agriculture.gov.au/sites/default/files/documents/environmental-risk-mitigation-plan-acacia.pdf#page=11",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.agriculture.gov.au/about/copyright",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Australian Department of Agriculture, Fisheries and Forestry, consulted 2027-01-01. Eligible agency text CC BY 4.0; no foraging or safety guidance. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:wattleseed"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:lemon-myrtle",
+      "kind": "official",
+      "publisher": "AgriFutures Australia",
+      "title": "Focus on lemon myrtle",
+      "url": "https://agrifutures.com.au/product/focus-on-lemon-myrtle/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://agrifutures.com.au/legal",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "AgriFutures Australia, consulted 2027-01-01. Reference only; noncommercial and third-party restrictions not presumed cleared. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:lemon-myrtle"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:au:kakadu-plum",
+      "kind": "official",
+      "publisher": "Northern Territory Government",
+      "title": "Kakadu plum management program",
+      "url": "https://environment.nt.gov.au/careers-programs-publications/kakadu-plum-management-program",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://nt.gov.au/page/copyright-disclaimer-and-privacy",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Northern Territory Government, consulted 2027-01-01. Reference only; no ethnobotanical, harvesting or nutritional guidance. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:au:kakadu-plum"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:au-australia",
+      "kind": "place",
+      "labels": {
+        "en": "Australia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:au:damper",
+        "source:regional:au:moreton-bay-bug",
+        "source:regional:au:balmain-bug",
+        "source:regional:au:wattleseed"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:au-south-australia",
+      "kind": "place",
+      "labels": {
+        "en": "South Australia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:au:pie-floater"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:au-eastern-australia",
+      "kind": "place",
+      "labels": {
+        "en": "Eastern Australia"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:au:finger-lime"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:au-queensland",
+      "kind": "place",
+      "labels": {
+        "en": "Queensland"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:au:lemon-myrtle"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:au-northern-territory",
+      "kind": "place",
+      "labels": {
+        "en": "Northern Territory"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:au:kakadu-plum"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:damper",
+      "locale": "en",
+      "name": "damper",
+      "action": "new",
+      "source_id": "source:regional:au:damper",
+      "locator": "named camp food"
+    },
+    {
+      "entity_id": "dish_variant:pie_floater",
+      "locale": "en",
+      "name": "pie floater",
+      "action": "new",
+      "source_id": "source:regional:au:pie-floater",
+      "locator": "Enjoy Cafe Bakery example"
+    },
+    {
+      "entity_id": "ingredient:moreton_bay_bug",
+      "locale": "en",
+      "name": "Moreton Bay bug",
+      "action": "new",
+      "source_id": "source:regional:au:moreton-bay-bug",
+      "locator": "species-group identification"
+    },
+    {
+      "entity_id": "ingredient:balmain_bug",
+      "locale": "en",
+      "name": "Balmain bug",
+      "action": "new",
+      "source_id": "source:regional:au:balmain-bug",
+      "locator": "species-group identification"
+    },
+    {
+      "entity_id": "ingredient:finger_lime",
+      "locale": "en",
+      "name": "finger lime",
+      "action": "new",
+      "source_id": "source:regional:au:finger-lime",
+      "locator": "crop identity and native distribution"
+    },
+    {
+      "entity_id": "ingredient:wattleseed",
+      "locale": "en",
+      "name": "wattleseed",
+      "action": "new",
+      "source_id": "source:regional:au:wattleseed",
+      "locator": "food-use discussion p. 11"
+    },
+    {
+      "entity_id": "ingredient:lemon_myrtle",
+      "locale": "en",
+      "name": "lemon myrtle",
+      "action": "new",
+      "source_id": "source:regional:au:lemon-myrtle",
+      "locator": "named plant and culinary industry"
+    },
+    {
+      "entity_id": "ingredient:kakadu_plum",
+      "locale": "en",
+      "name": "Kakadu plum",
+      "action": "new",
+      "source_id": "source:regional:au:kakadu-plum",
+      "locator": "named species and management region"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:damper:associated_with_place:place-au-australia",
+      "subject": "dish_variant:damper",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-australia"
+      },
+      "source_ids": [
+        "source:regional:au:damper"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:damper",
+          "locator": "named camp food"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:damper",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:pie_floater:associated_with_place:place-au-south-australia",
+      "subject": "dish_variant:pie_floater",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-south-australia"
+      },
+      "source_ids": [
+        "source:regional:au:pie-floater"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:pie-floater",
+          "locator": "Enjoy Cafe Bakery example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-south-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named Adelaide example, not all meat pies or soups."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:pie-floater",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:moreton_bay_bug:associated_with_place:place-au-australia",
+      "subject": "ingredient:moreton_bay_bug",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-australia"
+      },
+      "source_ids": [
+        "source:regional:au:moreton-bay-bug"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:moreton-bay-bug",
+          "locator": "species-group identification"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Thenus common-name grouping, distinct from Balmain bug; no stock status."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:moreton-bay-bug",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:balmain_bug:associated_with_place:place-au-australia",
+      "subject": "ingredient:balmain_bug",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-australia"
+      },
+      "source_ids": [
+        "source:regional:au:balmain-bug"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:balmain-bug",
+          "locator": "species-group identification"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ibacus common-name grouping, distinct from Moreton Bay bug; no stock status."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:balmain-bug",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:finger_lime:associated_with_place:place-au-eastern-australia",
+      "subject": "ingredient:finger_lime",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-eastern-australia"
+      },
+      "source_ids": [
+        "source:regional:au:finger-lime"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:finger-lime",
+          "locator": "crop identity and native distribution"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-eastern-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Crop identity only."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:finger-lime",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:wattleseed:associated_with_place:place-au-australia",
+      "subject": "ingredient:wattleseed",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-australia"
+      },
+      "source_ids": [
+        "source:regional:au:wattleseed"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:wattleseed",
+          "locator": "food-use discussion p. 11"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-australia"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Commercial ingredient name only; no foraging or edibility guidance."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:wattleseed",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:lemon_myrtle:associated_with_place:place-au-queensland",
+      "subject": "ingredient:lemon_myrtle",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-queensland"
+      },
+      "source_ids": [
+        "source:regional:au:lemon-myrtle"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:lemon-myrtle",
+          "locator": "named plant and culinary industry"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-queensland"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ingredient identity only."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:lemon-myrtle",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:au:kakadu_plum:associated_with_place:place-au-northern-territory",
+      "subject": "ingredient:kakadu_plum",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:au-northern-territory"
+      },
+      "source_ids": [
+        "source:regional:au:kakadu-plum"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:au:kakadu-plum",
+          "locator": "named species and management region"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:au-northern-territory"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ingredient identity only."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:au:kakadu-plum",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

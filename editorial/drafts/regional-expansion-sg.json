@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "SG regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/sg.json. No newly reviewed content.",
+  "entities": {
+    "dish_family:hokkien_mee": {
+      "labels": {
+        "en": "Hokkien Mee",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_family:rojak": {
+      "labels": {
+        "en": "Rojak",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:fish_head_curry": {
+      "labels": {
+        "en": "Fish Head Curry",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:mee_rebus": {
+      "labels": {
+        "en": "Mee Rebus",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:mee_soto": {
+      "labels": {
+        "en": "Mee Soto",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:ban_mian": {
+      "labels": {
+        "en": "Ban Mian",
+        "ja": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "en": [],
+        "ja": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

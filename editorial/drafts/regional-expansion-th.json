@@ -1,0 +1,153 @@
+{
+  "schema_version": 2,
+  "status": "draft",
+  "title": "TH regional lexical candidates",
+  "note": "Short factual names only; source-backed facts remain draft in editorial/regional-candidates/th.json. No newly reviewed content.",
+  "entities": {
+    "dish_variant:sai_ua": {
+      "labels": {
+        "th": "ไส้อั่ว",
+        "ja": null,
+        "en": "Sai-ua",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:nam_prik_num": {
+      "labels": {
+        "th": "น้ำพริกหนุ่ม",
+        "ja": null,
+        "en": "Nam Prik Num",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:kaeng_hang_lay": {
+      "labels": {
+        "th": "แกงฮังเล",
+        "ja": null,
+        "en": "Kaeng Hang Lay",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:khanom_chin_nam_ngiao": {
+      "labels": {
+        "th": "ขนมจีนน้ำเงี้ยว",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:kaeng_om": {
+      "labels": {
+        "th": "แกงอ่อม",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:kaeng_tai_pla": {
+      "labels": {
+        "th": "แกงไตปลา",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:kai_kolae": {
+      "labels": {
+        "th": "ไก่กอและ",
+        "ja": null,
+        "en": "Kor Lae Chicken",
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    },
+    "dish_variant:massaman_chicken": {
+      "labels": {
+        "th": "แกงมัสมั่นไก่",
+        "ja": null,
+        "en": null,
+        "zh-TW": null,
+        "zh-CN": null,
+        "ko": null
+      },
+      "aliases": {
+        "th": [],
+        "ja": [],
+        "en": [],
+        "zh-TW": [],
+        "zh-CN": [],
+        "ko": []
+      }
+    }
+  },
+  "claims": []
+}

@@ -1,0 +1,475 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "FR",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:fr:alsace",
+      "kind": "official",
+      "publisher": "Atout France",
+      "title": "Choucroute",
+      "url": "https://www.france.fr/fr/article/5-minutes-pour-tout-savoir-sur-la-choucroute/",
+      "language": "fr",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.france.fr/fr/page/legal-informations-fr/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Atout France, consulted 2027-01-01. Personal-use/reproduction restrictions; bibliographic reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:fr:alsace"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:fr:cote-azur",
+      "kind": "official",
+      "publisher": "Atout France",
+      "title": "Spécialités de la Côte d’Azur",
+      "url": "https://www.france.fr/fr/article/specialites-cote-azur/",
+      "language": "fr",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.france.fr/fr/page/legal-informations-fr/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Atout France, consulted 2027-01-01. Personal-use/reproduction restrictions; bibliographic reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:fr:cote-azur"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:fr:lyon",
+      "kind": "official",
+      "publisher": "Atout France",
+      "title": "Spécialités culinaires de Lyon",
+      "url": "https://www.france.fr/fr/article/specialites-culinaires-lyon/",
+      "language": "fr",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.france.fr/fr/page/legal-informations-fr/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Atout France, consulted 2027-01-01. Personal-use/reproduction restrictions; bibliographic reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:fr:lyon"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:fr:occitanie",
+      "kind": "official",
+      "publisher": "Atout France",
+      "title": "Spécialités d’Occitanie",
+      "url": "https://www.france.fr/fr/article/specialites-occitanie/",
+      "language": "fr",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.france.fr/fr/page/legal-informations-fr/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Atout France, consulted 2027-01-01. Personal-use/reproduction restrictions; bibliographic reference only. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:fr:occitanie"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:fr-alsace",
+      "kind": "place",
+      "labels": {
+        "en": "Alsace"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:fr:alsace"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:fr-cote-azur",
+      "kind": "place",
+      "labels": {
+        "en": "Côte d’Azur"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:fr:cote-azur"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:fr-lyon",
+      "kind": "place",
+      "labels": {
+        "en": "Lyon"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:fr:lyon"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:fr-occitanie",
+      "kind": "place",
+      "labels": {
+        "en": "Occitanie"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:fr:occitanie"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:choucroute_garnie",
+      "locale": "fr",
+      "name": "choucroute garnie",
+      "action": "new",
+      "source_id": "source:regional:fr:alsace",
+      "locator": "choucroute garnie distinction"
+    },
+    {
+      "entity_id": "dish_variant:socca",
+      "locale": "fr",
+      "name": "socca",
+      "action": "new",
+      "source_id": "source:regional:fr:cote-azur",
+      "locator": "socca subsection"
+    },
+    {
+      "entity_id": "dish_variant:salade_nicoise",
+      "locale": "fr",
+      "name": "salade niçoise",
+      "action": "new",
+      "source_id": "source:regional:fr:cote-azur",
+      "locator": "salade niçoise subsection"
+    },
+    {
+      "entity_id": "dish_variant:pissaladiere",
+      "locale": "fr",
+      "name": "pissaladière",
+      "action": "label",
+      "source_id": "source:regional:fr:cote-azur",
+      "locator": "pissaladière subsection"
+    },
+    {
+      "entity_id": "dish_variant:quenelles_au_brochet",
+      "locale": "fr",
+      "name": "quenelles au brochet",
+      "action": "new",
+      "source_id": "source:regional:fr:lyon",
+      "locator": "named pike quenelle preparation"
+    },
+    {
+      "entity_id": "dish_variant:aligot",
+      "locale": "fr",
+      "name": "aligot",
+      "action": "new",
+      "source_id": "source:regional:fr:occitanie",
+      "locator": "aligot subsection"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:choucroute_garnie:associated_with_place:place-fr-alsace",
+      "subject": "dish_variant:choucroute_garnie",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-alsace"
+      },
+      "source_ids": [
+        "source:regional:fr:alsace"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:alsace",
+          "locator": "choucroute garnie distinction"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-alsace"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Complete dish, not plain fermented cabbage; no invariant accompaniments."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:alsace",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:socca:associated_with_place:place-fr-cote-azur",
+      "subject": "dish_variant:socca",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-cote-azur"
+      },
+      "source_ids": [
+        "source:regional:fr:cote-azur"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:cote-azur",
+          "locator": "socca subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-cote-azur"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:cote-azur",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:salade_nicoise:associated_with_place:place-fr-cote-azur",
+      "subject": "dish_variant:salade_nicoise",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-cote-azur"
+      },
+      "source_ids": [
+        "source:regional:fr:cote-azur"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:cote-azur",
+          "locator": "salade niçoise subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-cote-azur"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:cote-azur",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:pissaladiere:associated_with_place:place-fr-cote-azur",
+      "subject": "dish_variant:pissaladiere",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-cote-azur"
+      },
+      "source_ids": [
+        "source:regional:fr:cote-azur"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:cote-azur",
+          "locator": "pissaladière subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-cote-azur"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:cote-azur",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:quenelles_au_brochet:associated_with_place:place-fr-lyon",
+      "subject": "dish_variant:quenelles_au_brochet",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-lyon"
+      },
+      "source_ids": [
+        "source:regional:fr:lyon"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:lyon",
+          "locator": "named pike quenelle preparation"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-lyon"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Named pike preparation, not all quenelles."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:lyon",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:fr:aligot:associated_with_place:place-fr-occitanie",
+      "subject": "dish_variant:aligot",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:fr-occitanie"
+      },
+      "source_ids": [
+        "source:regional:fr:occitanie"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:fr:occitanie",
+          "locator": "aligot subsection"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:fr-occitanie"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:fr:occitanie",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}

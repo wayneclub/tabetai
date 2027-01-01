@@ -1,0 +1,573 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "market": "SG",
+  "sources": [
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:nasi-lemak",
+      "kind": "official",
+      "publisher": "Singapore Government / SG101",
+      "title": "Nasi Lemak",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-nasi-lemak-in-singapore/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Singapore Government / SG101, consulted 2027-01-01. Personal/private-use conditions; bibliographic reference only, no copied text or runtime links. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:nasi-lemak"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:hokkien-mee",
+      "kind": "official",
+      "publisher": "Singapore Government / SG101",
+      "title": "Hokkien Mee",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-hokkien-mee/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Singapore Government / SG101, consulted 2027-01-01. Personal/private-use conditions; bibliographic reference only, no copied text or runtime links. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:hokkien-mee"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:rojak",
+      "kind": "official",
+      "publisher": "Singapore Government / SG101",
+      "title": "Rojak",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-rojak-in-singapore/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Singapore Government / SG101, consulted 2027-01-01. Personal/private-use conditions; bibliographic reference only, no copied text or runtime links. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:rojak"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:curry-fish-head",
+      "kind": "official",
+      "publisher": "Singapore Government / SG101",
+      "title": "Fish Head Curry",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-curry-fish-head/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Singapore Government / SG101, consulted 2027-01-01. Personal/private-use conditions; bibliographic reference only, no copied text or runtime links. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:curry-fish-head"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:mee-rebus",
+      "kind": "official",
+      "publisher": "Singapore Government / SG101",
+      "title": "Mee Rebus",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-mee-rebus/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "Singapore Government / SG101, consulted 2027-01-01. Personal/private-use conditions; bibliographic reference only, no copied text or runtime links. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:mee-rebus"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:sg:hawker-heritage",
+      "kind": "official",
+      "publisher": "National Library Board Singapore",
+      "title": "Documenting hawker culture and heritage",
+      "url": "https://curiocity.nlb.gov.sg/digital-stories/our-hawkers-through-time/documenting-our-hawker-culture-and-heritage/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T01:38:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://curiocity.nlb.gov.sg/terms-of-use/",
+        "checked_at": "2027-01-01T01:38:00Z",
+        "attribution": "National Library Board Singapore, consulted 2027-01-01. Internal editorial source reference only; NLB reproduction and hyperlink restrictions. No source text, links or media in the runtime data. Short factual food identifiers and independent scoped statements only; no source prose, recipes, imagery, logo, third-party material or certification claims."
+      },
+      "evidence_group": "source:regional:sg:hawker-heritage"
+    }
+  ],
+  "entities": [
+    {
+      "schema_version": 2,
+      "id": "place:sg-singapore",
+      "kind": "place",
+      "labels": {
+        "en": "Singapore"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:sg:nasi-lemak",
+        "source:regional:sg:hawker-heritage",
+        "source:regional:sg:hokkien-mee",
+        "source:regional:sg:rojak",
+        "source:regional:sg:curry-fish-head",
+        "source:regional:sg:mee-rebus"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    }
+  ],
+  "lexical": [
+    {
+      "entity_id": "dish_variant:w_nasi_lemak",
+      "locale": "en",
+      "name": "Nasi lemak",
+      "action": "existing",
+      "source_id": "source:regional:sg:nasi-lemak",
+      "locator": "heading and local usage"
+    },
+    {
+      "entity_id": "dish_variant:rendang",
+      "locale": "en",
+      "name": "Rendang",
+      "action": "existing",
+      "source_id": "source:regional:sg:hawker-heritage",
+      "locator": "named hawker dish"
+    },
+    {
+      "entity_id": "dish_family:hokkien_mee",
+      "locale": "en",
+      "name": "Hokkien Mee",
+      "action": "new",
+      "source_id": "source:regional:sg:hokkien-mee",
+      "locator": "named dish in Singapore food context"
+    },
+    {
+      "entity_id": "dish_family:rojak",
+      "locale": "en",
+      "name": "Rojak",
+      "action": "new",
+      "source_id": "source:regional:sg:rojak",
+      "locator": "named dish in Singapore food context"
+    },
+    {
+      "entity_id": "dish_variant:fish_head_curry",
+      "locale": "en",
+      "name": "Fish Head Curry",
+      "action": "new",
+      "source_id": "source:regional:sg:curry-fish-head",
+      "locator": "named dish in Singapore food context"
+    },
+    {
+      "entity_id": "dish_variant:mee_rebus",
+      "locale": "en",
+      "name": "Mee Rebus",
+      "action": "new",
+      "source_id": "source:regional:sg:mee-rebus",
+      "locator": "named dish in Singapore food context"
+    },
+    {
+      "entity_id": "dish_variant:mee_soto",
+      "locale": "en",
+      "name": "Mee Soto",
+      "action": "new",
+      "source_id": "source:regional:sg:hawker-heritage",
+      "locator": "named dish in Singapore food context"
+    },
+    {
+      "entity_id": "dish_variant:ban_mian",
+      "locale": "en",
+      "name": "Ban Mian",
+      "action": "new",
+      "source_id": "source:regional:sg:hawker-heritage",
+      "locator": "named dish in Singapore food context"
+    }
+  ],
+  "claims": [
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:w_nasi_lemak:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:w_nasi_lemak",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:nasi-lemak"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:nasi-lemak",
+          "locator": "heading and local usage"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Shared Malay dish with local Singapore usage; no exclusive origin."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:nasi-lemak",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:rendang:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:rendang",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:hawker-heritage"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:hawker-heritage",
+          "locator": "named hawker dish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Shared regional dish; no invariant meat or certification."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:hawker-heritage",
+      "review_status": "draft",
+      "reviewer": null,
+      "reviewed_at": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:hokkien_mee:associated_with_place:place-sg-singapore",
+      "subject": "dish_family:hokkien_mee",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:hokkien-mee"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:hokkien-mee",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Broad dish name; Singapore prawn-noodle example, not equivalence to other regional preparations."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:hokkien-mee",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:rojak:associated_with_place:place-sg-singapore",
+      "subject": "dish_family:rojak",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:rojak"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:rojak",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Broad dish name; fruit-rojak example in this source, not exact synonym for Indian Rojak."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:rojak",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:fish_head_curry:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:fish_head_curry",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:curry-fish-head"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:curry-fish-head",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:curry-fish-head",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:mee_rebus:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:mee_rebus",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:mee-rebus"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:mee-rebus",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:mee-rebus",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:mee_soto:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:mee_soto",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:hawker-heritage"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:hawker-heritage",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:hawker-heritage",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:sg:ban_mian:associated_with_place:place-sg-singapore",
+      "subject": "dish_variant:ban_mian",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:sg-singapore"
+      },
+      "source_ids": [
+        "source:regional:sg:hawker-heritage"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:sg:hawker-heritage",
+          "locator": "named dish in Singapore food context"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:sg-singapore"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; no universal ingredients, recipe, dietary status or venue availability implied."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:sg:hawker-heritage",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ]
+}
