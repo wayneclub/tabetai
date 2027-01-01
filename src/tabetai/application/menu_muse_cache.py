@@ -202,7 +202,7 @@ class MenuMuseItem:
     name_original: str
     name_translation: str | None
     category_original: str | None
-    price_status: Literal["amount","range","market_price","included","not_shown","uncertain"]
+    price_status: Literal["amount","range","starting_price","up_to_price","market_price","included","not_shown","uncertain"]
     amount_display: str | None
     currency_display: str | None
     price_display: str | None
@@ -288,6 +288,42 @@ def _strings(value, label, max_count=30):
     return tuple(dict.fromkeys(_text(x,label) for x in value))
 
 
+# Bounds preserve the printed price but never assert one exact amount.
+# Match recognized source wording only; do not guess a bound from unknown text.
+_START_BOUND = re.compile(r"\b(?:from|starting at|starting from|and up|at least|minimum|desde|a partir de|à partir de)\b|起價|起价|起|から|より|以上|부터|이상|最低|최저", re.I)
+_UPPER_BOUND = re.compile(r"\b(?:up to|maximum|at most|hasta|jusqu['’]à)\b|最高|まで|以下|以内|以內|까지|이하|최고", re.I)
+_PRICE_RANGE = re.compile(r"\d[^\n]*(?:[-–—−~〜至到]|\bto\b)\s*[^\d\n]*\d", re.I)
+
+
+def _bound_kind(text):
+    value=unicodedata.normalize("NFKC",text or "").casefold().strip(" :")
+    if _START_BOUND.fullmatch(value) or value in ("~","〜","+"):
+        return "starting_price"
+    if _UPPER_BOUND.fullmatch(value):
+        return "up_to_price"
+    return None
+
+
+def _qualifies_amount(display,amount,currency):
+    # Detect a bound attached to the claimed amount, not a quantity qualifier
+    # elsewhere, e.g. "minimum 2 orders, $8" is not a starting price.
+    value=unicodedata.normalize("NFKC",display or "").casefold()
+    number=re.escape(unicodedata.normalize("NFKC",amount or ""))
+    unit=(re.escape(unicodedata.normalize("NFKC",currency).casefold()) if currency else
+          r"(?:us\$|nt\$|hk\$|[$¥₩€£]|usd|twd|jpy|krw|円|元|원)")
+    monetary=r"(?:"+unit+r"\s*)?"+number+r"(?:\s*"+unit+r")?"
+    for marker in (_START_BOUND,_UPPER_BOUND):
+        for found in marker.finditer(value):
+            if (re.match(r"\s*:?\s*"+monetary+r"(?![\d.,])",value[found.end():])
+                    or re.search(r"(?<![\d.,])"+monetary+r"\s*$",value[:found.start()])):
+                return True
+    return bool(re.search(r"(?<![\d.,])"+monetary+r"\s*[~〜+]\s*$",value))
+
+
+def _price_range(text):
+    return bool(_PRICE_RANGE.search(unicodedata.normalize("NFKC",text or "")))
+
+
 def _item(raw, assets, inspected):
     keys = ("name_original","name_translation","category_original","price_status",
             "amount_display","currency_display","price_display","variant_original","notes_original",
@@ -305,19 +341,29 @@ def _item(raw, assets, inspected):
              "price_qualifier_original","availability_original","channel_original","category_translation",
              "variant_translation","price_qualifier_translation","availability_translation","channel_translation")}
     price_status=raw["price_status"]
-    if price_status not in ("amount","range","market_price","included","not_shown","uncertain"):
+    if price_status not in ("amount","range","starting_price","up_to_price","market_price","included","not_shown","uncertain"):
         raise ValueError("invalid price status")
     amount,currency,display=(values[k] for k in ("amount_display","currency_display","price_display"))
+    qualifier=values["price_qualifier_original"]
     if price_status=="amount":
+        if _bound_kind(qualifier) or (amount and _qualifies_amount(display,amount,currency)):
+            raise ValueError("qualified price cannot assert an exact amount")
         if not amount or not display or not re.fullmatch(r"[0-9０-９]+(?:[,，.．\u00a0 ]+[0-9０-９]+)*",amount) or amount not in display:
             raise ValueError("invalid displayed amount")
         if currency is not None and (len(currency)>12 or currency not in display):
             raise ValueError("currency must be shown in original price")
     elif price_status=="range":
-        if amount is not None or not display or not re.search(r"\d[^\n]*[-–~〜至]\s*[^\d\n]*\d",display):
+        if amount is not None or not display or not _price_range(display):
             raise ValueError("range needs exact display and no single amount")
         if currency is not None and (len(currency)>12 or currency not in display):
             raise ValueError("currency must be shown in original range")
+    elif price_status in ("starting_price","up_to_price"):
+        if (amount is not None or not display or not re.search(r"\d",display)
+                or not qualifier or qualifier not in display or _bound_kind(qualifier)!=price_status
+                or _price_range(display)):
+            raise ValueError("bound needs printed qualifier and display, not an exact amount")
+        if currency is not None and (len(currency)>12 or currency not in display):
+            raise ValueError("currency must be shown in original bound")
     elif amount is not None or currency is not None:
         raise ValueError("non-numeric status cannot assert numeric amount or currency")
     if price_status=="market_price" and display is None:

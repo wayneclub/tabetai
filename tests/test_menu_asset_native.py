@@ -115,7 +115,11 @@ class NativeReviewTest(unittest.TestCase):
             ('精選葡萄酒組$1,290起',110,100,360,120),('Wine Pairing from $1, 290',110,121,360,139),
             ('紅茶／杏仁咖啡$150／奶酒咖啡$150',110,150,650,166),('Tea / Amaretto Coffee $ 150 / Bailey Coffee $ 150',110,167,680,185)))
         assert {(i['name_original'],i['amount_display']) for i in result['items']}=={
-            ('精選葡萄酒組 / Wine Pairing','1,290'),('杏仁咖啡 / Amaretto Coffee','150'),('奶酒咖啡 / Bailey Coffee','150')}
+            ('精選葡萄酒組 / Wine Pairing',None),('杏仁咖啡 / Amaretto Coffee','150'),('奶酒咖啡 / Bailey Coffee','150')}
+        wine=next(i for i in result['items'] if i['name_original']=='精選葡萄酒組 / Wine Pairing')
+        assert wine['price_status']=='starting_price' and wine['bound_amount_display']=='1,290'
+        assert wine['price_display']=='$1,290起' and wine['price_qualifier_original']=='起'
+        assert 'Wine Pairing from $1, 290' in wine['raw_text']
 
     def test_optical_packed_side_list_never_pairs_to_last_price(self):
         result=parse_native_review(xml(('Fries 14 • Potato 10 • Spinach',100,100,600,125),('16',650,100,690,125)))

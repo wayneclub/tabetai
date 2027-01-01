@@ -114,6 +114,8 @@ class MenuMuseAssetsTest(unittest.TestCase):
                 calls.append(args[0])
                 if args[0] == "pdftotext":
                     return xml
+                if args[0] == "pdfinfo":
+                    return b"Pages: 1\n"
                 if args[0] == "pdftoppm":
                     Image.new("RGB", (500,800), "white").save(Path(args[-1]).with_suffix(".png"))
                     return b""
@@ -121,7 +123,7 @@ class MenuMuseAssetsTest(unittest.TestCase):
             with patch("tabetai.application.menu_muse_assets.shutil.which", return_value="/opt/local/bin/poppler"), patch(
                     "tabetai.application.menu_muse_assets._command", side_effect=command):
                 result = prepare_menu_muse_assets([source(pdf)], base/"run")
-            self.assertEqual(calls, ["pdftotext", "pdftoppm"])
+            self.assertEqual(calls, ["pdftotext", "pdfinfo", "pdftoppm"])
             self.assertEqual(result["source_groups"][0]["native_text"]["items"][0]["name_original"], "Soup")
             self.assertEqual(result["total_assets"], 1)
             self.assertEqual(result["assets"][0]["evidence"][0]["page"], 1)

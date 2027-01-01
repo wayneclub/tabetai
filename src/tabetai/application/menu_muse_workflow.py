@@ -27,7 +27,7 @@ from tabetai.storage.private_file import save
 MAX_JSON = 4 * 1024 * 1024
 MAX_SOURCES = 16
 MAX_BYTES = 12 * 1024 * 1024
-CONTRACT = "muse-menu-v1"
+CONTRACT = "muse-menu-v2"
 TRANSLATION_POLICY = "menu-text-v5"
 MAX_TRANSLATION_FIELDS = 100
 MAX_TRANSLATION_CHARS = 12_000
@@ -346,6 +346,11 @@ def _cache_notice(state):
     return {"cache_policy":"source_no_store"} if state.get("cache_policy")=="source_no_store" else {}
 
 
+def _coverage_notice(state):
+    return {key:state[key] for key in ("unprepared_pages","source_limitations","native_document_status")
+            if state.get(key)}
+
+
 def _task(run,state,batch,*,cache):
     request=_request(state["request"])
     known=state.get("known_pages",[])
@@ -370,9 +375,9 @@ def _task(run,state,batch,*,cache):
             "assets":assets,"continuation":json.dumps(token,separators=(",",":")) if token else None,
             "native_items":state["native_items"] if batch.get("batch_offset")==0 else [],"native_document_rows":state.get("native_document_rows",[]) if batch.get("batch_offset")==0 else [],
             "known_pages":[{"asset_id":x["asset_id"],"page":x["page"],"items":len(x["items"])} for x in known],"source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],
-            "task":"Read only uncached source pages. Preserve original name/price/notes; leave localized fields null for the separate compact translation cache. Do not copy known pages; the program merges them. After all batches submit inspected pages, unresolved reasons and original readings only. Continue when requested. Never infer safety.",
-            "response_schema":{"schema_version":1,"request":request.to_dict(),"status":"partial | complete","inspected_pages":[{"asset_id":"s1","page":1}],"unresolved":[],"items":[{"name_original":"printed text","name_translation":None,"category_original":None,"price_status":"amount | range | market_price | included | not_shown | uncertain","amount_display":None,"currency_display":None,"price_display":None,"variant_original":None,"notes_original":[],"dietary":[],"sources":[{"asset_id":"s1","page":1}],"description_original":None,"description_translation":None,"price_qualifier_original":None,"availability_original":None,"channel_original":None,"category_order":None,"row_order":None,"source_locale":None}]},
-            "complete":False,"menu_inventory_complete":False,"auto_publish":False,**_cache_notice(state)}
+            "task":"Read only uncached visual regions. Preserve original name/price/notes; leave localized fields null. For starting/up-to prices keep the printed qualifier in price_display and leave amount_display null. Native PDF text is a review hint, not a confirmed row. Do not copy known pages. For unprepared pages with visible regions, report partial with unresolved reasons and each item's delivered tile_id and tile_order; do not claim an unavailable page inspected. After all batches submit original readings only. Never infer safety.",
+            "response_schema":{"schema_version":1,"request":request.to_dict(),"status":"partial | complete","inspected_pages":[{"asset_id":"s1","page":1}],"unresolved":[],"items":[{"name_original":"printed text","name_translation":None,"category_original":None,"price_status":"amount | range | starting_price | up_to_price | market_price | included | not_shown | uncertain","amount_display":None,"currency_display":None,"price_display":None,"variant_original":None,"notes_original":[],"dietary":[],"sources":[{"asset_id":"s1","page":1}],"description_original":None,"description_translation":None,"price_qualifier_original":None,"availability_original":None,"channel_original":None,"category_order":None,"row_order":None,"source_locale":None}]},
+            "complete":False,"menu_inventory_complete":False,"auto_publish":False,**_coverage_notice(state),**_cache_notice(state)}
 
 
 def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache=None,fetch_response=None):
@@ -467,7 +472,7 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
     cache=_run_cache(cache,{"cache_policy":cache_policy})
     if batch is None:
         return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution,cache_policy=cache_policy)
-    request_assets=[]; doc_rows=[]
+    request_assets=[]; doc_rows=[]; unprepared_pages=[]; source_limitations=[]
     for group in batch["source_groups"]:
         pages=group.get("page_count")
         if not isinstance(pages,int) or not 1<=pages<=30:
@@ -482,7 +487,8 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
             asset=MenuAsset(ref["source_id"],ref["source_url"],group["content_sha256"],pages,page_hashes,scope)
             request_assets.append(asset)
             for item in (group.get("native_text") or {}).get("items",[]):
-                doc_rows.append({"asset_id":ref["source_id"],**{k:item.get(k) for k in ("page","name_original","category_original","amount_display","currency_display","price_display","variant_original","notes_original")}})
+                doc_rows.append({"asset_id":ref["source_id"],**{k:item.get(k) for k in ("page","name_original","category_original","amount_display","currency_display","price_display","variant_original","notes_original","price_status","price_qualifier_original","bound_amount_display")},
+                                 "raw_text":_text(item.get("raw_text"))})
         refresh.observe(group,asset,sources)
         if group.get("limitations") or group.get("unprepared_pages"):
             warnings.append("source has unprepared pages or visual limitations")
@@ -494,11 +500,30 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
     request_assets=bounded
     accepted_ids={a.asset_id for a in request_assets}
     doc_rows=[item for item in doc_rows if item["asset_id"] in accepted_ids]
+    # Associate coverage with the actual accepted identity, including when a
+    # prior conditional alias wins over an identical freshly prepared source.
+    groups_by_hash={group["content_sha256"]:group for group in batch["source_groups"]}
+    for asset in request_assets:
+        if (group:=groups_by_hash.get(asset.sha256)) is None: continue
+        hashes={entry["page"] for entry in batch.get("page_hashes",{}).get(asset.sha256,[])}
+        unprepared_pages.extend({"asset_id":asset.asset_id,"page":page} for page in range(1,asset.page_count+1)
+                                if page not in hashes)
+        if group.get("limitations"):
+            source_limitations.append({"asset_id":asset.asset_id,"source_url":asset.source_url,"reasons":group["limitations"]})
+    coverage={"unprepared_pages":unprepared_pages,"source_limitations":source_limitations}
+    if doc_rows:
+        coverage["native_document_status"]="review_hints_only"
     if not request_assets:
         # No completed review exists; preserve the protected generated run.
         return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution,cache_policy=cache_policy)
     request=MenuMuseRequest(_identity(row),row["provider"],lang,CONTRACT,tuple(request_assets))
-    state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale")),"cache_policy":cache_policy}
+    state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale")),"cache_policy":cache_policy,**coverage}
+    if cache._on() and not warnings and (prior:=cache.get(request)) is not None and prior.complete:
+        save(run/"request.json",state)
+        if owner:
+            owner.capture_assets()
+            owner.review(source_complete,no_visual=True)
+        return _localized(run,state,prior.to_dict(),cache,status="cache_hit",owner=owner)
     for asset in request.assets:
         if not asset.page_sha256: continue
         revalidated=refresh.known_pages(asset)
@@ -510,13 +535,33 @@ def _prepare_run(run,parent,row,lang,native,links,urls,warnings,source_complete,
                 state["known_pages"].append({"asset_id":asset.asset_id,"page":page,"items":prior["items"]})
     save(run/"request.json",state)
     if owner:owner.capture_assets()
-    if cache._on() and not warnings and (prior:=cache.get(request)) is not None and prior.complete:
-        if owner:owner.review(source_complete,no_visual=True)
-        return _localized(run,state,prior.to_dict(),cache,status="cache_hit",owner=owner)
+    # No visual review can be submitted if no accepted region was prepared.
+    # PDF text candidates remain explicitly unconfirmed.
+    manifest=_read_asset_manifest(run/"assets"/"manifest.json") if unprepared_pages else None
+    visible_hashes={(e["source_sha256"],e["page"]) for item in manifest["assets"] for e in item["evidence"]} if manifest else set()
+    has_visual=any((asset.sha256,page) in visible_hashes for asset in request.assets
+                   for page in range(1,asset.page_count+1)) if manifest else bool(batch["total_assets"])
+    if not has_visual and not state["known_pages"]:
+        if doc_rows:
+            coverage["native_document_status"]="review_unavailable"
+            state["native_document_status"]="review_unavailable"
+            save(run/"request.json",state)
+        return _native_fallback(parent,row,lang,native,links,warnings,cache,attribution,
+                                cache_policy=cache_policy,coverage=coverage)
     if len(state["known_pages"])==sum(a.page_count for a in request.assets):
         if owner:owner.delivery(None)
         payload={"schema_version":1,"request":request.to_dict(),"status":"complete","inspected_pages":[],"unresolved":[],"items":[]}
         return _finish_locked(run,payload,cache=cache,owner=owner)
+    # If every available region was already recognized and remaining pages have
+    # no visual assets, return the known subset rather than an empty host task.
+    if manifest is not None and state["known_pages"]:
+        known_refs={(entry["asset_id"],entry["page"]) for entry in state["known_pages"]}
+        if not any((asset.sha256,page) in visible_hashes and (asset.asset_id,page) not in known_refs
+                   for asset in request.assets for page in range(1,asset.page_count+1)):
+            if owner:owner.delivery(None)
+            payload={"schema_version":1,"request":request.to_dict(),"status":"partial","inspected_pages":[],
+                     "unresolved":["unprepared source pages"],"items":[]}
+            return _finish_locked(run,payload,cache=cache,owner=owner)
     return _next_useful_batch(run,state,batch,cache,owner=owner)
 
 
@@ -829,16 +874,16 @@ def _native_rows(items,locale,warnings):
     return rows
 
 
-def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution,*,cache_policy="local"):
+def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution,*,cache_policy="local",coverage=None):
     if items:
         return _native_response(parent,{**row,"menu_status":"partial"},locale,items,links,warnings,cache,
-                                attribution=attribution,final_status="native_partial",cache_policy=cache_policy)
+                                attribution=attribution,final_status="native_partial",cache_policy=cache_policy,coverage=coverage)
     return {"status":"link_only","restaurant":row["name"],"items":[],"source_links":links,
             "source_attribution":attribution,"warnings":warnings,"complete":False,"auto_publish":False,
-            **_cache_notice({"cache_policy":cache_policy})}
+            **_coverage_notice(coverage or {}),**_cache_notice({"cache_policy":cache_policy})}
 
 
-def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native",cache_policy="local"):
+def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native",cache_policy="local",coverage=None):
     # Native source rows never need image model reading. Their textual fields
     # share the same translation key contract as visually read menu rows.
     root=create_owned_run(parent)
@@ -849,7 +894,7 @@ def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=
         state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],
                "source_locale":canonical_locale(row.get("menu_source_locale")),"links":links,"warnings":warnings,
                "source_attribution":attribution or {},"final_status":final_status,"cache_policy":cache_policy,
-               "complete":row.get("menu_status")=="complete" and not warnings}
+               "complete":row.get("menu_status")=="complete" and not warnings,**(coverage or {})}
         save(root/"request.json",state)
         if owner:owner.review(state["complete"],no_visual=True)
         return _native_localized(root,state,rows,cache,typed_source=True,owner=owner)
@@ -868,7 +913,7 @@ def _native_localized(root,state,items,cache,*,typed_source=False,owner=None,pre
     return {"status":"translation_required" if pending else state.get("final_status","native"), "run":str(root),"restaurant":state["restaurant"],
             "items":[] if pending else items,"translation_pending":pending,"translation_unresolved":unresolved,
             "localization_complete":not pending and not unresolved,"target_locale":request.locale,
-            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False,**_cache_notice(state)}
+            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False,**_coverage_notice(state),**_cache_notice(state)}
 
 
 def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None,owner=None,prepared_slots=None):
@@ -902,7 +947,7 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
             "target_locale":request.locale,"restaurant":state["restaurant"],"native_items":[] if pending else native_items,
             "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],
             "complete":valid.complete,"menu_inventory_complete":bool(state.get("inventory_complete") and valid.complete and not state["warnings"]),
-            "coverage_scope":"prepared_sources_only","auto_publish":False,**_cache_notice(state)}
+            "coverage_scope":"prepared_sources_only","auto_publish":False,**_coverage_notice(state),**_cache_notice(state)}
 
 
 def _review_fragment(request,payload,known_pages):
@@ -940,12 +985,23 @@ def _finish_locked(run,payload,*,cache=None,owner=None):
     for entry in request.assets:
         original_ids.setdefault(entry.sha256,[]).append(entry)
     required_tiles={}
+    tile_orders={}
+    prepared_hashes={source_hash:{entry["page"] for entry in pages}
+                     for source_hash,pages in manifest["page_hashes"].items()}
+    incomplete={(asset.asset_id,page) for asset in request.assets if asset.sha256 in prepared_hashes
+                for page in range(1,asset.page_count+1) if page not in prepared_hashes[asset.sha256]
+                and (asset.asset_id,page) not in known}
+    if incomplete and reviewed.complete:
+        raise ValueError("unprepared source pages require partial status and unresolved reasons")
     for asset in manifest["assets"]:
         for evidence in asset["evidence"]:
             for entry in original_ids.get(evidence["source_sha256"],[]):
                 if not 1<=evidence["page"]<=entry.page_count: continue
                 ref=(entry.asset_id,evidence["page"])
                 required_tiles.setdefault(ref,set()).add(asset["content_sha256"])
+                region=evidence["region"]
+                tile_orders.setdefault((ref,asset["content_sha256"]),set()).add(
+                    (region["row"]-1)*region["columns"]+region["column"])
     delivered=set(state.get("delivered_tiles",[]))
     for ref in inspected:
         if ref not in required_tiles or not required_tiles[ref]<=delivered:
@@ -955,6 +1011,13 @@ def _finish_locked(run,payload,*,cache=None,owner=None):
             key=(ref["asset_id"],ref["page"])
             if key not in inspected or (ref.get("tile_id") and ref["tile_id"] not in required_tiles.get(key,set())):
                 raise ValueError("new item must reference a delivered source page/tile")
+            if key in incomplete and ref.get("tile_order") not in tile_orders.get((key,ref.get("tile_id")),set()):
+                raise ValueError("item on an unprepared source page needs a delivered tile reference")
+    if incomplete:
+        refs=[{"asset_id":asset_id,"page":page} for asset_id,page in sorted(incomplete)]
+        if state.get("unprepared_pages")!=refs:
+            state["unprepared_pages"]=refs
+            save(root/"request.json",state)
     # A fully reviewed prepared subset can be reused even when the upstream
     # inventory itself is partial. Do not upgrade that subset to a full menu.
     result=reviewed

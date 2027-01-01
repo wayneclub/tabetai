@@ -20,7 +20,8 @@ _HEADING = re.compile(r"raw bar|appetizers?\s*&\s*salads?|steaks?\s*&\s*chops?|s
 _SET = re.compile(r"vegetarian\s+dinner\s+set|晚\s*間\s*素\s*食\s*套\s*餐", re.I)
 _SIZE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:oz|g|ml|lb|pounds?)\b", re.I)
 _JP_VARIANT = re.compile(r"^(\d+\s*種盛り)\s+")
-_PRICE_FROM = re.compile(r"\s*起\s*$")
+_BOUND_PREFIX = re.compile(r"(?P<qualifier>starting at|starting from|from|up to)\s*$", re.I)
+_BOUND_SUFFIX = {"起":"starting_price","から":"starting_price","부터":"starting_price","まで":"up_to_price","以下":"up_to_price","까지":"up_to_price"}
 _EXPLICIT_TAIL = re.compile(r"(?P<price>(?:[$¥￥₩€£]|NT\$|US\$)\s*\d[\d,]*(?:\.\d{1,2})?)(?P<tail>.*)$", re.I)
 
 
@@ -78,14 +79,29 @@ def _inline(text):
     explicit = _EXPLICIT_TAIL.search(text)
     if explicit:
         tail = explicit["tail"].strip()
-        if tail and not (tail == "起" or tail.startswith("獲獎")):
+        if tail and not (tail in _BOUND_SUFFIX or tail.startswith("獲獎")):
             return None
         label = text[:explicit.start()].strip()
         notes = [tail] if tail else []
-        if label.lower().endswith(" from"):
-            notes.append("from")
-            label = label[:-5].strip()
-        return (label, _price(explicit["price"]), notes) if label else None
+        prefix = _BOUND_PREFIX.search(label)
+        if prefix and prefix.start()>0 and label[prefix.start()-1].isspace():
+            qualifier=prefix["qualifier"]
+            status="up_to_price" if qualifier.casefold()=="up to" else "starting_price"
+            if tail in _BOUND_SUFFIX and _BOUND_SUFFIX[tail]!=status:
+                return None
+            notes.append(qualifier)
+            display=text[prefix.start():explicit.end("price")].strip()
+            label=label[:prefix.start()].strip()
+        elif tail in _BOUND_SUFFIX:
+            qualifier,status=tail,_BOUND_SUFFIX[tail]
+            display=text[explicit.start():].strip()
+        else:
+            qualifier=status=None
+        price=_price(explicit["price"])
+        if price and qualifier:
+            price={**price,"price_status":status,"bound_amount_display":price["amount_display"],
+                   "amount_display":None,"price_display":display,"price_qualifier_original":qualifier}
+        return (label, price, notes) if label else None
     match = _PRICE.search(text)
     if not match or match.start() == 0 or not text[match.start()-1].isspace():
         return None
@@ -113,7 +129,9 @@ def _item(name, price, evidence, category=None, variant=None, notes=()):
 
 
 def _same_price(a,b):
-    return a["amount_display"] == b["amount_display"] and a["currency_display"] == b["currency_display"]
+    return (a.get("price_status")==b.get("price_status")
+            and a["amount_display"]==b["amount_display"] and a.get("bound_amount_display")==b.get("bound_amount_display")
+            and a["currency_display"]==b["currency_display"])
 
 
 def _packed_prices(text):

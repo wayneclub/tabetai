@@ -131,21 +131,26 @@ def _prepare_pdf(data, group, emit):
                 if not 0 < pages <= MAX_SOURCE_PAGES:
                     raise ValueError("PDF page count exceeds bounds")
                 group["native_text"] = parse_native_review(xml)
-            except (ValueError, OSError, ET.ParseError, subprocess.SubprocessError):
+            except (ValueError, OSError, TypeError, KeyError, OverflowError, ET.ParseError, subprocess.SubprocessError):
                 group["limitations"].append("native_pdf_text_unavailable")
         else:
             group["limitations"].append("pdftotext_unavailable")
-        if not pages:
-            try:
-                pages = _pdf_count(pdf)
-            except (OSError, subprocess.SubprocessError):
-                pages = None
+        try:
+            physical_pages = _pdf_count(pdf)
+        except (OSError, subprocess.SubprocessError):
+            physical_pages = None
+        if physical_pages is not None:
+            if pages is not None and pages != physical_pages:
+                group["limitations"].append("native_pdf_page_count_mismatch")
+                group["native_text"]=None
+            pages=physical_pages
         group["page_count"] = pages
         if not pages or pages > MAX_SOURCE_PAGES:
             group["limitations"].append("pdf_page_count_unknown_or_exceeds_bound")
             return
         if not shutil.which("pdftoppm"):
             group["limitations"].append("pdf_visual_render_unavailable")
+            group["unprepared_pages"].extend(range(1,pages+1))
             return
         # Native text cannot establish drawn legends, menu layout, or images.
         # Preserve source visual regions even when native text rows are available.
@@ -284,7 +289,6 @@ def prepare_menu_muse_assets(sources, run_root, *, batch_size=6, allow_empty=Fal
     for asset in assets:
         for evidence in asset["evidence"]:
             evidence["sources"] = by_hash[evidence["source_sha256"]]["sources"]
-    unprepared = [g["content_sha256"] for g in groups if g["limitations"] or g["unprepared_pages"]]
     # Cache identity includes all regions and tile content hashes of a complete
     # source page, never URLs, source IDs or run-specific paths. A page stopped
     # midway through a resource limit has no cache identity.
@@ -310,6 +314,11 @@ def prepare_menu_muse_assets(sources, run_root, *, batch_size=6, allow_empty=Fal
             ordered = sorted(regions, key=lambda item: (item["region"]["row"], item["region"]["column"]))
             hashes.append({"page": page, "sha256": _sha(_json_bytes(ordered))})
         page_hashes[source_hash] = hashes
+        if hashes or group["page_count"]:
+            complete={item["page"] for item in hashes}
+            group["unprepared_pages"]=sorted(set(group["unprepared_pages"]) |
+                 (set(range(1,min(group["page_count"] or 0,MAX_SOURCE_PAGES)+1))-complete))
+    unprepared = [g["content_sha256"] for g in groups if g["limitations"] or g["unprepared_pages"]]
     manifest = {"schema": _SCHEMA, "batch_size": batch_size, "source_groups": groups,
                 "page_hashes": page_hashes, "assets": assets, "unprepared_sources": unprepared}
     # Larger native text evidence is never silently dropped; fail explicitly.
