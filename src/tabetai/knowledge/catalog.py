@@ -676,6 +676,29 @@ class KnowledgeCatalog:
             return (match[0], dict(match[1])) if match else None
 
 
+# functools.lru_cache alone allows simultaneous first misses to execute
+# the constructor independently. Serialize that short local verification
+# while leaving every thread's read-only SQL connection independent.
+_BUNDLED_CATALOG_LOCK = threading.Lock()
+
+
 @lru_cache(maxsize=1)
-def bundled_catalog():
+def _bundled_catalog_cached():
     return KnowledgeCatalog(ROOT)
+
+
+def bundled_catalog():
+    with _BUNDLED_CATALOG_LOCK:
+        return _bundled_catalog_cached()
+
+
+def _clear_bundled_catalog():
+    with _BUNDLED_CATALOG_LOCK:
+        _bundled_catalog_cached.cache_clear()
+
+
+# Preserve the private developer/test cache controls; clearing cannot
+# race a still-running constructor. Failed construction is not cached.
+bundled_catalog.cache_clear = _clear_bundled_catalog
+bundled_catalog.cache_info = _bundled_catalog_cached.cache_info
+bundled_catalog.cache_parameters = _bundled_catalog_cached.cache_parameters
