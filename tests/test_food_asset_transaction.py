@@ -29,6 +29,12 @@ class AssetTransactionTest(unittest.TestCase):
         for i, name in enumerate(tx.ASSET_PATHS):
             path = self.checkout / name
             path.parent.mkdir(parents=True, exist_ok=True)
+            # The writer refuses group/other-writable parents; a permissive
+            # umask (e.g. 0007) would otherwise make the fixture unsafe.
+            for parent in path.parents:
+                if parent == self.checkout:
+                    break
+                parent.chmod(0o700)
             body = b"SQLite format 3\x00" + bytes(range(256)) if name.endswith(".db") else f"old-{i}\n".encode()
             mode = 0o600 if i % 2 == 0 else 0o644
             path.write_bytes(body)
@@ -176,6 +182,12 @@ class AssetTransactionTest(unittest.TestCase):
         alias.symlink_to(self.checkout, target_is_directory=True)
         with self.assertRaises(tx.AssetTransactionError):
             tx.snapshot_assets(alias)
+
+    def test_group_writable_parent_refused(self):
+        parent = (self.checkout / tx.ASSET_PATHS[0]).parent
+        parent.chmod(0o770)
+        with self.assertRaisesRegex(tx.AssetTransactionError, "Unsafe generated-asset parent"):
+            tx.snapshot_assets(self.checkout)
 
     def test_authoring_input_divergence_before_and_after_staging(self):
         expected = self.input_digest(self.checkout)

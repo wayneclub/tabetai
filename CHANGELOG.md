@@ -13,6 +13,26 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 修復料理資產交易測試在群組可寫 umask 環境下誤報不安全父目錄的問題。
+Summary (zh-CN): 修复菜品资产交易测试在群组可写 umask 环境下误报不安全父目录的问题。
+Summary (en): Fix the food-asset transaction tests failing under a group-writable umask.
+Summary (ja): グループ書き込み可能な umask 環境で料理アセット取引テストが失敗する問題を修正しました。
+Summary (ko): 그룹 쓰기가 가능한 umask 환경에서 음식 자산 거래 테스트가 실패하던 문제를 고쳤어요.
+Summary (es): Se corrigieron las pruebas de transacciones de activos gastronómicos que fallaban con una umask de escritura de grupo.
+Fixed (zh-TW): 測試 fixture 父目錄改為私有權限，不再受 umask 影響
+Fixed (zh-CN): 测试 fixture 父目录改为私有权限，不再受 umask 影响
+Fixed (en): Test fixture parents are now private regardless of umask
+Fixed (ja): テスト用フィクスチャの親ディレクトリを umask によらず非公開にしました
+Fixed (ko): 테스트 픽스처 상위 폴더가 umask와 관계없이 비공개가 됐어요
+Fixed (es): Las carpetas superiores de las pruebas ahora son privadas sin importar la umask
+
+### Fixed
+
+- Food-asset transaction tests now create their fixture parents with private
+  permissions, so they pass under a group-writable umask (e.g. 0007) instead
+  of tripping the writer's unsafe-parent check. The writer's safety check is
+  unchanged and is now covered by an explicit refusal test.
+
 ## [2.0.0] - 2027-01-01
 
 Summary (zh-TW): 14 個市場的料理知識整合為單一本機 SQLite 資料庫，名稱查詢不再讀取整份料理資料；同名但不同料理會明列候選，不猜測譯名或飲食安全。 美國、韓國及台灣新增 34 個具來源的料理、食材與做法名稱候選，並補充 16 個既有項目的語言名稱；只用於名稱搜尋，未核實的料理事實仍不作推薦依據。 美國、韓國及台灣的料理指南新增 9 個可探索的既有料理項目及 10 個具來源的做法範例（含修正虱目魚湯），更精確區分地方餐點與料理名稱；範例不當作飲食限制的安全證明。 新增可先預覽的本機菜單圖片清理工具，只能明確清理新流程中已完整處理、超過 24 小時的生成圖片，不會自動刪除或碰觸舊有資料。 目前 14 個支援市場的料理名稱索引共新增 106 個有來源的名稱候選，缺少譯名時會明示原文語言，不當成已核實的料理事實。 所有已註冊餐廳平台的菜單欄位、圖片與連結會分開保存，未提供或不完整的菜單不再被當成完整菜單。 選定餐廳後才由 Muse 讀取菜單圖片，未變更頁面及原文譯文重用快取，不需安裝辨識模型。 菜單會保留原菜名、已標價、分類、份量及原始備註，保留圖片和 PDF 來源供 Muse 核對。 能在核對分店後讀取官網的更多菜單，並保留各頁與圖片來源。 日本菜單不再截斷，韓國同品名不同點餐方式仍會保留，台灣分頁不完整時也會保留已讀菜名。 日本找店名時也會在既有索引找不到後核對分店連結。 拉麵、燒鳥和漢堡的更多常見寫法也能正確辨認。 搜尋與推薦會附上料理說明和核對過的分店連結，多倫多也有候選餐廳。 平台比較小卡上，Zenchef、CoverManager、ResDiary、DISH 等訂位系統也會顯示自己的圖示，TheFork、Zomato、SevenRooms 和 Reztoran 換成正式圖示。多平台小卡能直接切換日期和人數，各平台各自顯示時段和訂位限制，多半不必再查一次。Tabi 的更新通知也更體貼：新版不會再被舊版的提醒冷卻擋住，只在白天通知，說清楚修好了什麼、多了什麼新功能，點「之後再說」就安靜幾天。平台的提醒更好讀：一個平台最多一個標籤，限制、登入點數和取消規範都改成簡短的文字行。更新完也不用開新對話，在同一個對話繼續聊就好。指定時間沒位的平台也會列出其他時段或最近有位的日期，OMAKASE 沒登入也會說有沒有位、何時加開。安裝指令也變短了，只貼短指令也能點一下批准安裝。安裝和更新也變快了，只下載正式版的小安裝包，不再複製整個專案，相依套件裝過就跳過。 現在也支援西班牙語，介面、官網和文件都有西班牙語版。 更新前驗證安裝檔與 SQLite，失敗保留原版，不會降級；部分菜單只補充核對過的同分店資料，譯文必須對應原文字段；西班牙語手機頁尾不再溢出. 來源禁止快取時不重用菜單圖片或衍生譯文.
