@@ -1,0 +1,1717 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "kr-south-jeju",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "KR",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "kind": "official",
+        "publisher": "Jeonju City",
+        "title": "전주 음식 2020.11 (국밥)",
+        "url": "https://daum.jeonju.go.kr/main/menu?do=view&gc=WEBZINE10&page=1&webzine_code=whka4wj1ibrp37q1&wgroup_code=nrq3qaawmqe7nd75",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Jeonju City, consulted 2027-01-01. The page reserves rights; no applicable reuse grant verified. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:jeonju-gukbap-method"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-kongnamul",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Bean Sprout and Rice Soup (콩나물국밥)",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178212",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-kongnamul"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "kind": "official",
+        "publisher": "Mokpo City",
+        "title": "2025 목포통계연보",
+        "url": "https://mayor.mokpo.go.kr/contents/622/2025_total_1.pdf#page=10",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Mokpo City, consulted 2027-01-01. No grant verified for these yearbook pages; no municipal access-based license presumed. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:mokpo-yearbook"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:folk-hongeo",
+        "kind": "official",
+        "publisher": "National Folk Museum of Korea",
+        "title": "홍어(洪魚)",
+        "url": "https://folkency.nfm.go.kr/topic/detail/8178",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://folkency.nfm.go.kr/",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "National Folk Museum of Korea, consulted 2027-01-01. The encyclopedia home page states text is KOGL Type 2 (attribution, noncommercial). No commercial reuse assumed. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:folk-hongeo"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-hongeo-samhap",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Skate, Pork, and Kimchi Combo (홍어삼합)",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=179555",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-hongeo-samhap"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:andong-mackerel",
+        "kind": "official",
+        "publisher": "Andong City Agricultural Technology Center",
+        "title": "안동간고등어",
+        "url": "https://www.andong.go.kr/agritec/contents.do?mId=0302020000",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.andong.go.kr/portal/contents.do?mId=0510010000",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Andong City Agricultural Technology Center, consulted 2027-01-01. City policy distinguishes work-specific KOGL types; no applicable grant verified for this page. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:andong-mackerel"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-andong-food-guide",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Andong food section in Night Tour 01",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1594195",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-andong-food-guide"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:folk-heotjesabap",
+        "kind": "official",
+        "publisher": "National Folk Museum of Korea",
+        "title": "헛제삿밥",
+        "url": "https://folkency.nfm.go.kr/topic/detail/8165",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://folkency.nfm.go.kr/",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "National Folk Museum of Korea, consulted 2027-01-01. The encyclopedia home page states text is KOGL Type 2 (attribution, noncommercial). No commercial reuse assumed. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:folk-heotjesabap"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Andong Traditional Culture Experience Tour",
+        "url": "https://english.visitkorea.or.kr/public/assets/medical_asset/pdf/eng_Gyeongsang.pdf#page=8",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+        "kind": "official",
+        "publisher": "Academy of Korean Studies",
+        "title": "안동찜닭",
+        "url": "https://encykorea.aks.ac.kr/Article/E0080003",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Academy of Korean Studies, consulted 2027-01-01. Contributed scholarly article, with a KOGL notice and media-specific terms; no applicable reuse grant assumed. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:aks-andong-jjimdak"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "kind": "official",
+        "publisher": "Jeju Tourism Organization",
+        "title": "Official Jeju Tourism Guidebook (Korean, November 2024 edition)",
+        "url": "https://www.visitjeju.net/pdf/Official%20Jeju%20Tourism%20Guidebook_kr.pdf#page=14",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Jeju Tourism Organization, consulted 2027-01-01. No grant verified for these guidebook pages; JTO article notices restrict unauthorized reuse. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:jeju-pocket-guide"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-momguk",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Gulfweed Soup (몸국)",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=182469",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-momguk"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "고사리 육개장 (Gosariyukgaejang)",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=180176",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-bingtteok",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Buckwheat Crepes with Radish Filling (빙떡)",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=179859",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-bingtteok"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-south-jeju:kto-omegi-tteok",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Millet Rice Cake (오메기떡)",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=179949",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:27:33Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+          "checked_at": "2027-01-01T02:27:33Z",
+          "attribution": "Korea Tourism Organization, consulted 2027-01-01. Chapter 4, Article 4 restricts reuse; no permission obtained. Factual identifiers and independently authored draft propositions only; no source prose, photos, recipes, or venue records retained."
+        },
+        "evidence_group": "source:parallel:kr-south-jeju:kto-omegi-tteok"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "technique:toryeom",
+        "kind": "technique",
+        "labels": {
+          "ko": "토렴",
+          "en": null,
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeonju-gukbap-method"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:sebal_nakji",
+        "kind": "ingredient_variant",
+        "labels": {
+          "ko": "세발낙지",
+          "en": null,
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:mokpo-yearbook"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:fermented_hongeo",
+        "kind": "ingredient_variant",
+        "labels": {
+          "ko": "삭힌 홍어",
+          "en": null,
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:folk-hongeo",
+          "source:parallel:kr-south-jeju:mokpo-yearbook"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:andong_gangodeungeo",
+        "kind": "ingredient_variant",
+        "labels": {
+          "ko": "안동간고등어",
+          "en": "Andong salted mackerel",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:andong-mackerel",
+          "source:parallel:kr-south-jeju:kto-andong-food-guide"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:gosari_yukgaejang",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "고사리 육개장",
+          "en": null,
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "technique:toryeom",
+        "locale": "ko",
+        "name": "토렴",
+        "action": "new",
+        "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "locator": "콩나물국밥 section, exact method name"
+      },
+      {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "locale": "ko",
+        "name": "콩나물국밥",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "locator": "콩나물국밥 section heading"
+      },
+      {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "locale": "en",
+        "name": "Kongnamulgukbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-kongnamul",
+        "locator": "bilingual title, romanized name"
+      },
+      {
+        "entity_id": "ingredient_variant:sebal_nakji",
+        "locale": "ko",
+        "name": "세발낙지",
+        "action": "new",
+        "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "locator": "PDF page 10, item 1 heading"
+      },
+      {
+        "entity_id": "ingredient_variant:fermented_hongeo",
+        "locale": "ko",
+        "name": "삭힌 홍어",
+        "action": "new",
+        "source_id": "source:parallel:kr-south-jeju:folk-hongeo",
+        "locator": "홍어 entry, content paragraph naming the aged product"
+      },
+      {
+        "entity_id": "dish_variant:hongeo_samhap",
+        "locale": "ko",
+        "name": "홍어삼합",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "locator": "PDF page 10, item 2 heading"
+      },
+      {
+        "entity_id": "dish_variant:hongeo_samhap",
+        "locale": "en",
+        "name": "Hongeosamhap",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-hongeo-samhap",
+        "locator": "bilingual heading, romanized name"
+      },
+      {
+        "entity_id": "ingredient_variant:andong_gangodeungeo",
+        "locale": "ko",
+        "name": "안동간고등어",
+        "action": "new",
+        "source_id": "source:parallel:kr-south-jeju:andong-mackerel",
+        "locator": "dish heading"
+      },
+      {
+        "entity_id": "ingredient_variant:andong_gangodeungeo",
+        "locale": "en",
+        "name": "Andong salted mackerel",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-andong-food-guide",
+        "locator": "Andong food section, named local product"
+      },
+      {
+        "entity_id": "dish_variant:heotjesabap",
+        "locale": "ko",
+        "name": "헛제삿밥",
+        "action": "alias",
+        "source_id": "source:parallel:kr-south-jeju:folk-heotjesabap",
+        "locator": "entry title; exact spelling variant"
+      },
+      {
+        "entity_id": "dish_variant:heotjesabap",
+        "locale": "en",
+        "name": "heotjesabap",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+        "locator": "Andong section food tip, exact romanization"
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "locale": "ko",
+        "name": "안동찜닭",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+        "locator": "entry title"
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "locale": "en",
+        "name": "Andong Braised Chicken",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+        "locator": "printed 70–71, named dish"
+      },
+      {
+        "entity_id": "dish_variant:momguk",
+        "locale": "ko",
+        "name": "몸국",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "locator": "printed 26–27, 몸국 heading"
+      },
+      {
+        "entity_id": "dish_variant:momguk",
+        "locale": "en",
+        "name": "Momguk",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-momguk",
+        "locator": "bilingual heading, exact romanization"
+      },
+      {
+        "entity_id": "dish_variant:gosari_yukgaejang",
+        "locale": "ko",
+        "name": "고사리 육개장",
+        "action": "new",
+        "source_id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+        "locator": "exact Korean heading"
+      },
+      {
+        "entity_id": "dish_variant:bingtteok",
+        "locale": "ko",
+        "name": "빙떡",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "locator": "printed 26–27, 빙떡 heading"
+      },
+      {
+        "entity_id": "dish_variant:bingtteok",
+        "locale": "en",
+        "name": "Bingtteok",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-bingtteok",
+        "locator": "bilingual title, exact romanization"
+      },
+      {
+        "entity_id": "dish_variant:omegi_tteok",
+        "locale": "ko",
+        "name": "오메기떡",
+        "action": "existing",
+        "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "locator": "printed 26–27, 오메기떡 heading"
+      },
+      {
+        "entity_id": "dish_variant:omegi_tteok",
+        "locale": "en",
+        "name": "Omegitteok",
+        "action": "label",
+        "source_id": "source:parallel:kr-south-jeju:kto-omegi-tteok",
+        "locator": "bilingual heading, exact romanization"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:toryeom-jeonju",
+        "subject": "technique:toryeom",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-jeonju"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeonju-gukbap-method"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+            "locator": "2020.11, 콩나물국밥 section, pour-and-drain method"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeonju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional example only; no exclusive origin or claim about all Jeonju rice soups."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:kongnamul-toryeom-variant",
+        "subject": "dish_variant:kongnamul_gukbap",
+        "predicate": "uses_technique",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "technique:toryeom"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeonju-gukbap-method"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+            "locator": "콩나물국밥 section, 토렴하는 식"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeonju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Possible only for the named 토렴-style example; the source expressly also lists a boiled style. An unqualified menu name cannot establish this preparation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:sebal-mokpo",
+        "subject": "ingredient_variant:sebal_nakji",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-mokpo"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:mokpo-yearbook"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+            "locator": "PDF page 10, 목포의 9미, item 1 세발낙지"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-mokpo"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented regional food association only; no species or capture-location certification."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:fermented-hongeo-mokpo",
+        "subject": "ingredient_variant:fermented_hongeo",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-mokpo"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:mokpo-yearbook"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+            "locator": "PDF page 10, item 2, 삼합 component list"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-mokpo"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Local use in a composed dish only; no capture, processing-site, or safety assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:hongeo-samhap-fermented-skate",
+        "subject": "dish_variant:hongeo_samhap",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:fermented_hongeo"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:mokpo-yearbook",
+          "source:parallel:kr-south-jeju:kto-hongeo-samhap"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+            "locator": "PDF page 10, item 2, 삼합 versus 홍탁삼합"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-hongeo-samhap",
+            "locator": "bilingual heading and component paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-mokpo"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented component of the representative pairing; never a venue, exact recipe, or food-safety assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:andong-mackerel-place",
+        "subject": "ingredient_variant:andong_gangodeungeo",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-andong"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:andong-mackerel"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:andong-mackerel",
+            "locator": "안동간고등어 heading and local food narrative"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Culinary association, not origin certification for an individual product."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:andong-mackerel",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:andong-mackerel-fish",
+        "subject": "ingredient_variant:andong_gangodeungeo",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:saba"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:andong-mackerel"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:andong-mackerel",
+            "locator": "salt preparation and 고등어 product"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Mackerel identity in named example; no individual specimen or processing assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:andong-mackerel",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:heotjesabap-soy-seasoning",
+        "subject": "dish_variant:heotjesabap",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shoyu"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:folk-heotjesabap"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:folk-heotjesabap",
+            "locator": "content, representative meal and soy seasoning"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Generic soy sauce only; later variations occur. No fixed sauce or recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:folk-heotjesabap",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:heotjesabap-egg",
+        "subject": "dish_variant:heotjesabap",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:folk-heotjesabap"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:folk-heotjesabap",
+            "locator": "content, documented original meal components"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented meal example, not every version or dietary assurance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:folk-heotjesabap",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:andong-jjimdak-soy",
+        "subject": "dish_variant:andong_jjimdak",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shoyu"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+          "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+            "locator": "안동찜닭 heading, ingredient list and 조리법"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+            "locator": "PDF page 8, printed 70–71, Andong Braised Chicken heading and method"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Generic soy sauce component, no exact type or venue assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:andong-jjimdak-glass-noodles",
+        "subject": "dish_variant:andong_jjimdak",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:harusame"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+          "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+            "locator": "안동찜닭 heading, ingredient list and 조리법"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+            "locator": "PDF page 8, printed 70–71, Andong Braised Chicken heading and method"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-andong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Generic glass noodle link; 당면 may differ in starch and thickness. Not a fixed ingredient list."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:momguk-buckwheat",
+        "subject": "dish_variant:momguk",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:buckwheat"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "source:parallel:kr-south-jeju:kto-momguk"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+            "locator": "PDF page 14, printed 26–27, 몸국"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-momguk",
+            "locator": "bilingual title and soup components"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented possible thickener only, not required in every preparation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:gosari-yukgaejang-jeju",
+        "subject": "dish_variant:gosari_yukgaejang",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-jeju"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+            "locator": "bilingual heading and body identifying pork and bracken; descriptive English title conflicts"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented local dish, not an exclusive place of preparation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:gosari-yukgaejang-pork",
+        "subject": "dish_variant:gosari_yukgaejang",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+            "locator": "bilingual heading and body identifying pork and bracken; descriptive English title conflicts"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Qualified Jeju example from source body, not inconsistent English title. Other meats cannot be ruled out."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:gosari-yukgaejang-bracken",
+        "subject": "dish_variant:gosari_yukgaejang",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:warabi"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+            "locator": "bilingual heading and body identifying pork and bracken; descriptive English title conflicts"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named example only; no species, health, or individual ingredient assurance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:bingtteok-radish",
+        "subject": "dish_variant:bingtteok",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:daikon"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "source:parallel:kr-south-jeju:kto-bingtteok"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+            "locator": "PDF page 14, printed 26–27, 빙떡"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-bingtteok",
+            "locator": "bilingual heading and rolled example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source white radish filling; no specific Japanese cultivar or exclusive recipe asserted."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:bingtteok-sesame",
+        "subject": "dish_variant:bingtteok",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:sesame"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeju-pocket-guide"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+            "locator": "printed 26–27, 빙떡 example filling"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Sesame is in the guidebook example; neither guaranteed present nor absent from unverified menus."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-south-jeju:omegi-red-bean",
+        "subject": "dish_variant:omegi_tteok",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:azuki"
+        },
+        "source_ids": [
+          "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "source:parallel:kr-south-jeju:kto-omegi-tteok"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+            "locator": "PDF page 14, printed 26–27, 오메기떡"
+          },
+          {
+            "source_id": "source:parallel:kr-south-jeju:kto-omegi-tteok",
+            "locator": "bilingual heading and preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeju"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented red-bean example only; alternate fillings and coatings possible."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "technique:toryeom",
+      "proposed_v2_id": "toryeom",
+      "proposed_parent": null,
+      "proposed_relation": "none",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeonju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:jeonju-gukbap-method"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+          "locator": "2020.11, 콩나물국밥 section, pour-and-drain method"
+        }
+      ],
+      "ambiguity": "Preparation technique, not itself a soup. Repeated hot broth flow around already cooked rice distinguishes the Jeonju style. English/Japanese/Chinese display names null pending exact evidence. Guide intent 전주 토렴식, distinct from the boiled style."
+    },
+    {
+      "entity_id": "dish_variant:kongnamul_gukbap",
+      "proposed_v2_id": "kongnamul_gukbap",
+      "proposed_parent": "gukbap",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeonju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+        "source:parallel:kr-south-jeju:kto-kongnamul"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:jeonju-gukbap-method",
+          "locator": "콩나물국밥 section, boiled versus 토렴 variants"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-kongnamul",
+          "locator": "bilingual heading and regional dish paragraph"
+        }
+      ],
+      "ambiguity": "Jeonju bean-sprout rice soup, not all sprout soup or gukbap. Source distinguishes boiled and 토렴 preparations. Existing 숙주나물 label denotes a different sprout; do not reuse as 콩나물. Guide search 전주 콩나물국밥. English romanization source-attested; other display translations unverified."
+    },
+    {
+      "entity_id": "ingredient_variant:sebal_nakji",
+      "proposed_v2_id": "sebal_nakji",
+      "proposed_parent": null,
+      "proposed_relation": "none",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-mokpo"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:mokpo-yearbook"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+          "locator": "PDF page 10, 목포의 9미, item 1 세발낙지"
+        }
+      ],
+      "ambiguity": "Local thin-armed small octopus ingredient term, not three-legged anatomy, 주꾸미, generic 문어 or a single preparation. No verified exact ingredient-level English label (the raw-dish translation is narrower). Guide search 목포 세발낙지; no species, fishing origin or raw-safety assertion."
+    },
+    {
+      "entity_id": "ingredient_variant:fermented_hongeo",
+      "proposed_v2_id": "fermented_hongeo",
+      "proposed_parent": null,
+      "proposed_relation": "none",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-mokpo"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:folk-hongeo",
+        "source:parallel:kr-south-jeju:mokpo-yearbook"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:folk-hongeo",
+          "locator": "홍어 entry, content paragraphs on aged skate"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+          "locator": "PDF page 10, item 2 components of 삼합"
+        }
+      ],
+      "ambiguity": "Processed skate ingredient, not unqualified 홍어, all rays, or a composed 삼합 platter. English display null pending exact standalone bilingual identification. Source records other South Jeolla uses; guide search 목포 삭힌 홍어 is an example, not exclusive."
+    },
+    {
+      "entity_id": "dish_variant:hongeo_samhap",
+      "proposed_v2_id": "hongeo_samhap",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-mokpo"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:mokpo-yearbook",
+        "source:parallel:kr-south-jeju:kto-hongeo-samhap"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:mokpo-yearbook",
+          "locator": "PDF page 10, item 2, 삼합 versus 홍탁삼합"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-hongeo-samhap",
+          "locator": "bilingual heading and component paragraph"
+        }
+      ],
+      "ambiguity": "Distinct combination of aged skate, pork and kimchi, not all three-item pairings. Yearbook separately describes 홍탁삼합 with makgeolli; do not treat beverage as compulsory composition or alias. Guide search 목포 홍어삼합; English romanization verified only."
+    },
+    {
+      "entity_id": "ingredient_variant:andong_gangodeungeo",
+      "proposed_v2_id": "andong_gangodeungeo",
+      "proposed_parent": null,
+      "proposed_relation": "none",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-andong"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:andong-mackerel",
+        "source:parallel:kr-south-jeju:kto-andong-food-guide"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:andong-mackerel",
+          "locator": "안동간고등어 section, salt processing and several cooking methods"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-andong-food-guide",
+          "locator": "Andong food section, named salted mackerel"
+        }
+      ],
+      "ambiguity": "Salt-preserved mackerel preparation. Existing dish_variant:bunka_saba has Korean label 간고등어 but Japanese 文化サバ identity; do not map as same, require drying, or assume grilling. Guide search 안동간고등어. No location-of-catch or product certification."
+    },
+    {
+      "entity_id": "dish_variant:heotjesabap",
+      "proposed_v2_id": "heotjesabap",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-andong"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:folk-heotjesabap",
+        "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:folk-heotjesabap",
+          "locator": "entry 헛제삿밥, definition, original table and later variations"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+          "locator": "PDF page 8, printed 70–71, Andong food tip"
+        }
+      ],
+      "ambiguity": "Existing native name 헛제사밥, museum attests 헛제삿밥 spelling. Ritual-style multi-dish meal, not generic bibimbap or a real religious ceremony; later plate variations documented. Hold standalone rather than forcing rice_dish. Guide search 안동 헛제사밥; English romanization exact."
+    },
+    {
+      "entity_id": "dish_variant:andong_jjimdak",
+      "proposed_v2_id": "andong_jjimdak",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-andong"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+        "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:aks-andong-jjimdak",
+          "locator": "안동찜닭 heading, ingredient list and 조리법"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-andong-gyeongsang-guide",
+          "locator": "PDF page 8, printed 70–71, Andong Braised Chicken heading and method"
+        }
+      ],
+      "ambiguity": "Named Andong braised chicken, despite 찜 not necessarily steamed. Soy sauce and glass noodles distinguish documented example from 닭갈비 and fried chicken. Guide search 안동찜닭. Do not infer fixed starch or date/origin of every variant."
+    },
+    {
+      "entity_id": "dish_variant:momguk",
+      "proposed_v2_id": "momguk",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "source:parallel:kr-south-jeju:kto-momguk"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "locator": "PDF page 14, printed 26–27, 몸국"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-momguk",
+          "locator": "bilingual title and soup components"
+        }
+      ],
+      "ambiguity": "Named Jeju gulfweed soup; 몸 is local culinary language, not generic body or all seaweed soup. Source examples have pork broth and possible buckwheat thickener; no dietary assurance. Distinct from bracken soup. Guide search 제주 몸국; English romanization exact."
+    },
+    {
+      "entity_id": "dish_variant:gosari_yukgaejang",
+      "proposed_v2_id": "gosari_yukgaejang",
+      "proposed_parent": "soup",
+      "proposed_relation": "none",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:kto-gosari-yukgaejang"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-gosari-yukgaejang",
+          "locator": "bilingual heading and body identifying pork and bracken; descriptive English title conflicts"
+        }
+      ],
+      "ambiguity": "Jeju bracken soup, not generic beef yukgaejang. KTO English title says beef but body describes pork; JTO traditional foods entry (source:regional:kr:jeju-food) independently describes Jeju bracken soup from pork broth. English/Japanese/Chinese null; exact Korean heading retained. Do not conflate with 고사리해장국. Guide search 제주 고사리 육개장."
+    },
+    {
+      "entity_id": "dish_variant:bingtteok",
+      "proposed_v2_id": "bingtteok",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "source:parallel:kr-south-jeju:kto-bingtteok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "locator": "PDF page 14, printed 26–27, 빙떡"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-bingtteok",
+          "locator": "bilingual heading and rolled example"
+        }
+      ],
+      "ambiguity": "Jeju radish-filled buckwheat roll, not generic rice cake, plain pancake, or 오메기떡. English romanization source-attested. Guide search 제주 빙떡; no universal filling or dietary assertion."
+    },
+    {
+      "entity_id": "dish_variant:omegi_tteok",
+      "proposed_v2_id": "omegi_tteok",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeju"
+      ],
+      "source_ids": [
+        "source:parallel:kr-south-jeju:jeju-pocket-guide",
+        "source:parallel:kr-south-jeju:kto-omegi-tteok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-south-jeju:jeju-pocket-guide",
+          "locator": "PDF page 14, printed 26–27, 오메기떡"
+        },
+        {
+          "source_id": "source:parallel:kr-south-jeju:kto-omegi-tteok",
+          "locator": "bilingual heading and preparation paragraph"
+        }
+      ],
+      "ambiguity": "Jeju millet-based cake with red bean or varied coatings in representative examples. Not all 떡, 빙떡 or generic mochi. Modern versions may differ; avoid fixed grain ratio, red bean or coating requirement. Guide search 제주 오메기떡. Exact English romanization only."
+    }
+  ]
+}

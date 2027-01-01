@@ -467,7 +467,14 @@ class DraftTopicsTest(unittest.TestCase):
 
     def test_installed_names_resolve_like_the_drafts(self):
         from tabetai.storage.food_catalog import names_index
-        names = names_index()
+        # A separate pinned shard projection extends the source topics.
+        # Retain full pre-shard parity; the parallel gate independently
+        # verifies the installed projection and every exact admitted label.
+        import sys
+        sys.path.insert(0, str(fx.ROOT / "tools"))
+        from sync_food_names import compile_names
+
+        names = names_index(compile_names(fx.ROOT, include_parallel=False)["entities"])
         for name in names.names:
             wanted = [hit for hit in self.index.resolve(name) if hit["id"] in names.entities]
             self.assertEqual(names.resolve(name), wanted, name)

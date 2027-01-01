@@ -30,7 +30,9 @@ def ledger(market):
 
 
 def names_before_secondary():
-    names = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+    from sync_food_names import compile_names
+
+    names = compile_names(ROOT, include_parallel=False)["entities"]
     ids = {market: {row["entity_id"] for row in ledger(market)["lexical"] if row["action"] == "new"}
            for market in SECONDARY}
     admitted = set().union(*ids.values())
@@ -116,6 +118,12 @@ class RegionalCandidateTest(unittest.TestCase):
                 if language == source_locale:
                     self.assertEqual(candidate["name"], name)
                     self.assertEqual(candidate["language"], source_locale)
+                    self.assertNotIn("fallback_name", candidate)
+                elif id == "dish_variant:hakka_ban_tiao" and language == "en":
+                    # The parallel tranche acquired this exact Hakka source
+                    # label. Other absent locales remain source fallback.
+                    self.assertEqual(candidate["name"], "Ban Tiao")
+                    self.assertEqual(candidate["language"], "en")
                     self.assertNotIn("fallback_name", candidate)
                 else:
                     self.assertIsNone(candidate["name"])

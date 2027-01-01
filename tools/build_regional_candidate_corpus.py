@@ -137,7 +137,17 @@ def build(out, *, as_of, checkout=ROOT):
                         imported, as_of=as_of, labels_path=editorial / "labels/food-labels-draft.json",
                         draft_paths=[editorial / "drafts"])
         _, records = load_corpus(imported)
+        parallel = editorial / "parallel-learning"
+        have_parallel = any(parallel.glob("*.json"))
+        if have_parallel:
+            from sync_food_names import names_from_records
+            from parallel_learning import merge_drafts
+
+            base_names = names_from_records(records["entity"])
         merge(records, ledgers)
+        if have_parallel:
+            core = decode((checkout / "src/tabetai/knowledge/food-v2.json").read_text(encoding="utf-8"))["entities"]
+            merge_drafts(checkout, records, core, base_names)
         write_corpus(staged, records, release="regional-candidates-v1", status="quarantine",
                      changelog=["Source-backed candidate records; no human review or public factual release."])
         report = validate_corpus(staged, as_of=as_of)

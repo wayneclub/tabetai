@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "status": "names_only",
+  "base_names_sha256": "a48bcfaa1c39121c74e1cf288fbaca4ba2e0ef5ca52fdb7617884dfd452f974f",
+  "shard_sha256": {
+    "us-east-south": "92257c74f663a09f6e61230f55fae776f6294ec6c624d281187e7aa410701dea",
+    "us-west-midwest": "bf12a7ed4e7bea1f7245f38c8e34a7c810c1b308d260123b7d9de358cf3b326c",
+    "kr-north-central": "e7cea52d7362b486cbfaafb2866be4293d9b73d0b7fd3206e63f26f5274565f5",
+    "kr-south-jeju": "995c30a9c63a5644b59c53d631ccf61e3c0dd3a9afaccf5af7e2a66660a3f178",
+    "tw-north-central": "cc8eb7b2ccdd1dfd0dc6df87ed0bffa1e68b1fe99904c12f94066ebc25ef1dfb",
+    "tw-south-east-islands": "8dd528e94e86acbd060434f8bdf4fdcd81f5881036604e23e4d7e5d745e8ad45",
+    "kr-menu-800-labels": "31b0cba93a650b65361abfd603d0c03f47a9a4fe6ae503cc3fd3a84cd05dddb8"
+  },
+  "accepted_rows": [
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "095029317469f8a4ddf1e69d5056abdc56ad5e76dd94f51400b3122653be82f2"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "25b7a7152508d038c7aca46a14d0c052df00d490c7a7380b57a3d1459034dcfc"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "3a7c92ce7f1d5cfdd8184304db7da1e43b582c12e3dc000664dd9616f68c5523"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "64b2693e49a74986dbf46499c11180e14617b28d45e41514c6c800ac6add7702"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "a0a7394dd5d30e9f32e186170000165535b31d8844a50dcbc1d04aad62544267"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "bc0dfb684e2ef4e15c5f3de5311e84c39ed743416d7c283a9f462c27fefeae9b"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "c8c261a1651d8c89dd25b9a20a6268a6ef9684d35ea586559dc1010f97a683f9"
+    },
+    {
+      "shard_id": "kr-menu-800-labels",
+      "row_sha256": "e4b61299e161597fa3d95ef712c0ec9994000c1fe870d1a2e6becc854e6ad577"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "08d164aed6a530cb4ad4287eeaa672b388d2dc2fdcecd7c0f910c8a9111c9221"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "0cb8d5e7970eae5055be8f10b2ac24e90efc5dceae6ceb4b3199b0a0773f4c08"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "13301b56d5d2155b78ec6c5b65c6dcd094d4ffefc94d28b2be6cb52bc3bcb83d"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "133bf66330f399bb559f318c0d608eeadad37ebb4d0f610edcfa747f35135e1b"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "1d38b91a529366760ef4801201e4541befd07bed2959c2405d447476f08fc863"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "3464c03ede27dbbeb3728764c2406fc51aa5a5d629abcd5ce4959c38a5bcfe12"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "3657064b9bc721ff8f7cf7a037fd744356bb88085a9e90a84d863e5635df7890"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "3f9d3b8a6cb94779cad2a827afb06e96e006f9e6ed43f69191c170aa828aa735"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "528aec2afe2d9ef7c1138fefdbe985fd565291f2771653aa7b81a6f4fb19423c"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "70611074b47fd063b0949df04b7ff4a4285ba482759ad72ce52b89add458cdda"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "8668d94f75de75879454582f84011d2f51973bb528f6adae6bfe25658b777634"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "9a2d5dac94741a37f5634c8bbfd2964477594dd5d26b1515beb240067bf924d4"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "a98c494a82c2932ceb34b3f6d9e6d449d39252c59053f5a79e433304fd97d40f"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "b1751e35c2930e3cfb34f4442451c948ec856fa82a5c5a31e41566a8ad1cc98d"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "c6770a64ac023b485f111f96fb66946f5c06016c2b05a1873fc80911fb8c22fb"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "d48a3128b9718043b3740b1ad6c042bd1216e0e7b46c2a988b0ed1e6bb041d42"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "e657e93b01f3c7ba96c92c5dccd9faff35d462738bf518040aadbdbd99c96c0c"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "row_sha256": "fbcfadc7a549dfbd29a556ba6265812ef9ae24268c3955cf58e796a6801fa4b9"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "0dda61474e945278a769729269bfc534d373ad1965efad2884f03e41cf9199de"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "18e1432badefc77b81c9a463d90e27c3b1fb48e65d9bd196ae330d22ab6a766e"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "3de78c18abc077fed84588a20958c521624d103ca0fe9dd9558e8aa1a61ae9bd"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "49b743027be9e0a7787aa67fb5e3e2f8a475659ab9bde1df197218990d099e07"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "6954b959efb1ba9fdd26591d046092253da042017b90e9dd6c0507ebd5c69926"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "6e2bcd55ab053738d2451bbcd2f50b6ad4ae46943a9b14adb9a6028dcddf7888"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "804b234d2ff92467e180a6efa60698670b0433abd0d6e25922118fee273d9e6a"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "98b178bef812f20821b4423de088640b7c31442a9cedd81eade6633c1b31de91"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "ae4fefaa2428b4b3d83e5f8c9a9caff6a011f14ecd85d233b5464e80a4c14be5"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "c97473c1089b4e853d8d02656d076ddd3a1f76a057e131f666aff0d8f138233f"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "dc3f74296fc4eaee5f8ff12518b2a535eba53ccd44fea9521e5352c3681fcfc1"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "e159e3686ab0eb21c5c350df0a3c712d60ff6c35059eae7b3dc48c2c3a9141b7"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "f7efed2890cc1197c1940d178796276b1fb6b0d02861e54965767c05849dcb38"
+    },
+    {
+      "shard_id": "kr-south-jeju",
+      "row_sha256": "fb1dfc97138210ab23111007d3372009601960bc9024d3bef896c08aa630ec23"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "255708bac9940aa20d955bc4de48541030821aca37c7e3622001184ca7f6d510"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "2aeb3b82318f282f05494a33852e63149c7aecc73cf30e87b7f167af0f756f87"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "46901d9fb959576f3a31ffc8f93de62746289beba76177eb78f5f1c64562365e"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "7795ac8d9327d80a2706121d911e7d49a2ced8cb6a6c553816bd28edf517a15b"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "a1d6bc45c468bb4b453498e9fc98f93e6ea74fd38d6a6b1d0ef13b1aeeffadff"
+    },
+    {
+      "shard_id": "tw-north-central",
+      "row_sha256": "c6ce0139ed94097a0816ae1f988678c97d7bb9ce589a59fdaafeaf46e7a2d338"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "row_sha256": "29064c792e33e6d2b1fe78e19b17220193a26cc682866a93afb63b185b3c4044"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "row_sha256": "6316ad17dcd8d016609ecdb83151db77b693695b7101efa1729f545b180e0253"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "row_sha256": "7bc72bb1ce282e2f510fc097154709f2ac02ded3ee4dd743beac89a1a497e885"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "row_sha256": "9e59f81d0b957fe0c81e6795373724e6dd2df8841d74fd395b0f1b4e3cd98472"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "0dc0f8b60e4bd7445d83b37092d5580d218863843a98bc0245de8f19fb153ff6"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "11239dbeae4ffa18fe6eea9daddf038fe11a4a6cba03876b55b81b941c87665c"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "11d47a04f64b87720a57a3df7360e8e981c8047e1629375c4075b6c2f922bd03"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "24b3fe0fe2230efa9c46f92cbd2193eb4e66ccef5a3acf8f62704beb19a8da03"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "2a6a82b5be8e17af96033f0169ef68a3d689f36dc371b4862e04d0c7e96b0e91"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "2b75cc03398815a57140a39d5f2a83c57461aef000bd6a5fc3f9881e3220c8da"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "5c0b47632adb9062052eb67d0ead195a79e6d4eca1cb278f1ae65ac7e3dbd7d2"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "7c9491f35d58ff8cdbee5aa1cd314a7dbf83570cb59af3415e7bea9bdd453137"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "7d8467989936a2a5141f09b2d731ab883a56755781de50a4fbb160a016674950"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "9b465ae3a4afecbc502559791d171bc00d141ed4389432ff7eef06225e0a7c60"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "9d6858aa70ccf2a83c04f71e144fba4d83eec4815113eeed77195eac8a0570a6"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "d6b216cf50f6780c307d7d67b6ef9ef5852577a493ac055069490e70d2f7e1cd"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "da207259c2e02da7a51fc0476eb0c7cdb9c80b9a1f812522939bbe4217331f79"
+    },
+    {
+      "shard_id": "us-east-south",
+      "row_sha256": "e2ca16cc5f214398bb04d87c60e7f812c5665312eb973155ef63628030af8cee"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "0c3cb998892f1e22f92e9d1536c7927badf2cd57af3dee91580eef12a3ba7769"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "1db09872e6e7a8f7b06abaa599d9e09f82b7db618ba0d731ccc520faac2be942"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "2d94b3864103fc985b5220e8fb3146d09542fdc0386f53a1f0ed80fa91c35478"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "2d97f1b5d201fd34424639d84f613a5b108196b51e1a3c6aee82f8b030501f65"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "375092053732a77a6d7b68a92899a959716c0b4fea6066a63bd93ecf82659f16"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "c412817e75083a7a8e3f024c1f70db404035aab159b969c701b401bd2daba6c2"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "row_sha256": "d0c12765aec35a22a7d1fcfdddc81a718f2115804c8fdbf8cb2b821222c16f18"
+    }
+  ],
+  "holds": [
+    {
+      "shard_id": "us-west-midwest",
+      "entity_id": "dish_variant:keweenaw_pasty",
+      "locale": "en",
+      "name": "pasty",
+      "reason": "generic_pasty_name_wider_than_regional_variant"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "entity_id": "dish_variant:laulau",
+      "locale": "haw",
+      "name": "laulau",
+      "reason": "source_identity_and_rights_review"
+    },
+    {
+      "shard_id": "us-west-midwest",
+      "entity_id": "dish_variant:laulau",
+      "locale": "en",
+      "name": "laulau",
+      "reason": "source_identity_and_rights_review"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "entity_id": "ingredient:dasulgi",
+      "locale": "ko",
+      "name": "다슬기",
+      "reason": "vernacular_identity_review"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "entity_id": "ingredient:dasulgi",
+      "locale": "ko",
+      "name": "올갱이",
+      "reason": "vernacular_identity_review"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "entity_id": "context_concept:kr_noodle_add_on",
+      "locale": "ko",
+      "name": "면사리",
+      "reason": "context_or_place"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "entity_id": "context_concept:kr_noodle_add_on",
+      "locale": "ko",
+      "name": "면추가",
+      "reason": "context_or_place"
+    },
+    {
+      "shard_id": "kr-north-central",
+      "entity_id": "context_concept:kr_noodle_add_on",
+      "locale": "en",
+      "name": "Extra noodles",
+      "reason": "context_or_place"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "entity_id": "dish_variant:lanyu_boiled_flying_fish",
+      "locale": "zh-TW",
+      "name": "水煮飛魚",
+      "reason": "community_context_review"
+    },
+    {
+      "shard_id": "tw-south-east-islands",
+      "entity_id": "dish_variant:water_lily_stems",
+      "locale": "zh-TW",
+      "name": "炒野蓮",
+      "reason": "identity_relation_requires_review"
+    }
+  ]
+}

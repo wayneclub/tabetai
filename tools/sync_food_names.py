@@ -15,7 +15,7 @@ from tabetai.storage.food_index import normalize  # noqa: E402
 FOOD_NODES = {"dish", "ingredient"}  # places, seasons and moods in the graph are no food
 
 
-def compile_names(checkout):
+def compile_names(checkout, *, include_parallel=True):
     editorial, muse = checkout / "editorial", checkout / "integrations/muse"
     with TemporaryDirectory() as folder:
         out = Path(folder) / "corpus"
@@ -23,6 +23,19 @@ def compile_names(checkout):
         import_topology(muse / "FOOD-TOPOLOGY.json", [], out, as_of="2026-01-01T00:00:00Z",
                         labels_path=editorial / "labels/food-labels-draft.json", draft_paths=[editorial / "drafts"])
         rows = [json.loads(line) for line in (out / "entities.jsonl").read_text(encoding="utf-8").splitlines() if line]
+    entities = names_from_records(rows)
+    parallel = editorial / "parallel-learning"
+    if include_parallel and any(parallel.glob("*.json")):
+        from parallel_learning import project_names
+
+        # With staged shards present, a missing or stale selection is
+        # an error, not a silent regression to the earlier vocabulary.
+        entities = project_names(checkout, entities)
+    return {"schema_version": 2, "status": "names_only", "entities": entities}
+
+
+def names_from_records(rows):
+    """The pre-parallel projection, derived from the established authoring topics."""
     entities = {}
     for row in rows:
         if row["legacy"] and row["legacy"]["original_type"] not in FOOD_NODES:
@@ -32,7 +45,7 @@ def compile_names(checkout):
             lang: [name for name in names if name != labels.get(lang)] for lang, names in row["aliases"].items()}}
     if not entities:
         raise ValueError("Missing food names")
-    return {"schema_version": 2, "status": "names_only", "entities": entities}
+    return entities
 
 
 def compile_category_names(checkout, names):

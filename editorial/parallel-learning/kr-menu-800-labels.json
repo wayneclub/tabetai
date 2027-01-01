@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "kr-menu-800-labels",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "KR",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "kind": "official",
+        "publisher": "Korean Food Promotion Institute (한식진흥원)",
+        "title": "한식진흥원_한식메뉴 외국어표기 길라잡이 800선_20230601",
+        "url": "https://www.data.go.kr/data/15129784/fileData.do",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:26:34Z",
+        "published_at": null,
+        "content_hash": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+        "rights": {
+          "status": "redistribution_approved",
+          "terms_url": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
+          "checked_at": "2027-01-01T02:26:34Z",
+          "attribution": "Korean Food Promotion Institute; public data portal record 15129784 explicitly states 이용허락범위 제한 없음. Actual first-party 20230601 XLSX acquired from its public download flow; catalogue metadata updated 2026-08-27. Only factual native labels and selected exact foreign display labels are projected. No descriptions, recipes, images, venue data or raw workbook included; general portal third-party rights exceptions respected."
+        },
+        "evidence_group": "source:parallel:kr-menu-800-labels:kfpi-15129784"
+      }
+    ],
+    "entities": [],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "locale": "ja",
+        "name": "豆もやしクッパ",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and J75 (ja)"
+      },
+      {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "locale": "zh-CN",
+        "name": "豆芽汤饭",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and L75 (zh-CN)"
+      },
+      {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "locale": "zh-TW",
+        "name": "豆芽湯飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and N75 (zh-TW)"
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "locale": "ja",
+        "name": "アンドンチムダク",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and J321 (ja)"
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "locale": "zh-CN",
+        "name": "安东炖鸡块",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and L321 (zh-CN)"
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "locale": "zh-TW",
+        "name": "安東燉雞塊",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and N321 (zh-TW)"
+      },
+      {
+        "entity_id": "dish_variant:gondre_bap",
+        "locale": "ja",
+        "name": "コンドゥレナムルご飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 10, item 007, cells D10 / F10 (native) and J10 (ja)"
+      },
+      {
+        "entity_id": "dish_variant:hongeo_samhap",
+        "locale": "ja",
+        "name": "ガンギエイのサムハプ",
+        "action": "label",
+        "source_id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 335, item 332, cells D335 / F335 (native) and J335 (ja)"
+      }
+    ],
+    "claims": []
+  },
+  "mapping_candidates": []
+}

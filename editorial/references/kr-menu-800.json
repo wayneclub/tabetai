@@ -1,0 +1,6510 @@
+{
+  "schema_version": 1,
+  "status": "draft_reference_only",
+  "scope": "Offline developer reference membership audit; no public or runtime sync, automatic equivalence, claims, review attestation, or source re-download. Names are identity candidates only; selected target text is a proposed display label, not a search alias or factual claim. Existing labels remain authoritative until review.",
+  "source": {
+    "schema_version": 2,
+    "id": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+    "kind": "official",
+    "publisher": "Korean Food Promotion Institute (한식진흥원)",
+    "title": "한식진흥원_한식메뉴 외국어표기 길라잡이 800선_20230601",
+    "url": "https://www.data.go.kr/data/15129784/fileData.do",
+    "language": "ko",
+    "retrieved_at": "2027-01-01T02:26:34Z",
+    "published_at": null,
+    "content_hash": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+    "rights": {
+      "status": "redistribution_approved",
+      "terms_url": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
+      "checked_at": "2027-01-01T02:26:34Z",
+      "attribution": "Korean Food Promotion Institute; public data portal record 15129784 explicitly states 이용허락범위 제한 없음. Actual first-party 20230601 XLSX acquired from its public download flow; catalogue metadata updated 2026-08-27. Only factual native labels and selected exact foreign display labels are projected. No descriptions, recipes, images, venue data or raw workbook included; general portal third-party rights exceptions respected."
+    },
+    "evidence_group": "source:parallel:kr-menu-800-labels:kfpi-15129784"
+  },
+  "artifact": {
+    "filename": "한식진흥원_한식메뉴 외국어표기 길라잡이 800선_20230601.xlsx",
+    "sha256": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+    "bytes": 490220,
+    "catalogue_modified": "2026-08-27",
+    "worksheet": "800선_조판용원고(엑셀)(최종)",
+    "headers_row": 3,
+    "data_rows": [
+      4,
+      803
+    ],
+    "native_columns": [
+      "D",
+      "F"
+    ],
+    "item_code_column": "B",
+    "romanization_column": "E",
+    "foreign_label_columns": {
+      "en": "H",
+      "ja": "J",
+      "zh-CN": "L",
+      "zh-TW": "N"
+    },
+    "excluded_description_columns": [
+      "G",
+      "I",
+      "K",
+      "M",
+      "O"
+    ],
+    "embedded_image_count": 0
+  },
+  "inputs": {
+    "base_commit": "a49a91649f98066d6a2343d3aa958f5849f8d1b4",
+    "names_only_sha256": "67882c58c6dc7a2215cd6fde10884852290ec750c14e2edcf435462eeba04722",
+    "v2_sha256": "998f2740b3a263cc3f10ef1f299d4bf9792a44f168738fc70f636bec483dcc08",
+    "crosswalk_sha256": "f076a13ceeb17bb43bde8164cf80fadd1061be9949ffedc9456a6ed5de34719d",
+    "six_parallel_shards_sha256": {
+      "kr-north-central": "e7cea52d7362b486cbfaafb2866be4293d9b73d0b7fd3206e63f26f5274565f5",
+      "kr-south-jeju": "995c30a9c63a5644b59c53d631ccf61e3c0dd3a9afaccf5af7e2a66660a3f178",
+      "tw-north-central": "cc8eb7b2ccdd1dfd0dc6df87ed0bffa1e68b1fe99904c12f94066ebc25ef1dfb",
+      "tw-south-east-islands": "8dd528e94e86acbd060434f8bdf4fdcd81f5881036604e23e4d7e5d745e8ad45",
+      "us-east-south": "92257c74f663a09f6e61230f55fae776f6294ec6c624d281187e7aa410701dea",
+      "us-west-midwest": "bf12a7ed4e7bea1f7245f38c8e34a7c810c1b308d260123b7d9de358cf3b326c"
+    },
+    "editorial_sources": "Existing topic entities/extra_names and regional candidate lexical/entity labels. Exact NFC-compatible NFKC casefold/space normalization only; approved relation same may consolidate existing V2/old IDs. Proposed mappings do not consolidate identities."
+  },
+  "summary": {
+    "source_rows": 800,
+    "unique_native_names": 800,
+    "native_columns_agree": 800,
+    "prior_exact_korean_locale_rows": 92,
+    "prior_exact_all_locale_names_only_rows": 92,
+    "prior_exact_v2_rows": 29,
+    "prior_union_exact_rows": 97,
+    "exact_editorial_rows": 90,
+    "exact_six_parallel_rows": 11,
+    "classified": {
+      "ambiguous_identity": 2,
+      "exact_draft_only": 4,
+      "exact_prior_name_or_core": 94,
+      "multiple_source_rows_for_identity": 1,
+      "unmatched": 699
+    },
+    "prior_missing_target_locale_cells": 36,
+    "prior_missing_target_locale_entities": 9,
+    "foreign_label_duplicate_groups": {
+      "en": 27,
+      "ja": 15,
+      "zh-CN": 29,
+      "zh-TW": 23
+    },
+    "selected_existing_id_missing_label_cells": 8,
+    "selected_draft_only_label_cells_report_only": 2,
+    "actual_published_label_fills": 0
+  },
+  "quality_notes": [
+    "Repeated foreign terms are not automatic aliases and remain withheld; duplicate groups are item codes, not exported rows' translations.",
+    "A normalized foreign text can be unique in this file yet broader than its Korean dish, such as generic fish porridge, pork noodles, or a Japanese mixed-noodle term. These are deliberately not selected; no recipe, species or safety identity is inferred.",
+    "Exact native label matches are candidate references, not proof of semantic equivalence. Multiple source rows for one old ID (e.g. dumpling variants) or independent crosswalk identities remain explicit collision queues.",
+    "Unmatched rows require actual identity/category and locale review; they are not automatically new dishes. The optional label-only shard proposes selected existing-ID cells, not even one published fill.",
+    "Draft-only exact name may refer to an existing names-only entity through a new proposed native alias (e.g. 곤드레나물밥); that is different from a previously admitted exact name."
+  ],
+  "foreign_duplicate_item_groups": {
+    "en": [
+      [
+        "037",
+        "058"
+      ],
+      [
+        "107",
+        "117"
+      ],
+      [
+        "135",
+        "136"
+      ],
+      [
+        "171",
+        "247"
+      ],
+      [
+        "176",
+        "192"
+      ],
+      [
+        "178",
+        "257"
+      ],
+      [
+        "181",
+        "194"
+      ],
+      [
+        "219",
+        "231"
+      ],
+      [
+        "229",
+        "242"
+      ],
+      [
+        "259",
+        "589"
+      ],
+      [
+        "264",
+        "269"
+      ],
+      [
+        "286",
+        "312"
+      ],
+      [
+        "297",
+        "304",
+        "398"
+      ],
+      [
+        "302",
+        "354"
+      ],
+      [
+        "327",
+        "412"
+      ],
+      [
+        "336",
+        "401"
+      ],
+      [
+        "343",
+        "361",
+        "385"
+      ],
+      [
+        "356",
+        "357",
+        "381"
+      ],
+      [
+        "367",
+        "561"
+      ],
+      [
+        "376",
+        "377"
+      ],
+      [
+        "416",
+        "437"
+      ],
+      [
+        "442",
+        "476"
+      ],
+      [
+        "453",
+        "454"
+      ],
+      [
+        "537",
+        "574"
+      ],
+      [
+        "557",
+        "558"
+      ],
+      [
+        "628",
+        "649"
+      ],
+      [
+        "641",
+        "663"
+      ]
+    ],
+    "ja": [
+      [
+        "081",
+        "096"
+      ],
+      [
+        "132",
+        "474"
+      ],
+      [
+        "172",
+        "191"
+      ],
+      [
+        "174",
+        "227"
+      ],
+      [
+        "178",
+        "257"
+      ],
+      [
+        "219",
+        "231"
+      ],
+      [
+        "264",
+        "269"
+      ],
+      [
+        "286",
+        "312"
+      ],
+      [
+        "297",
+        "304"
+      ],
+      [
+        "310",
+        "336"
+      ],
+      [
+        "356",
+        "357",
+        "381"
+      ],
+      [
+        "367",
+        "561"
+      ],
+      [
+        "453",
+        "454"
+      ],
+      [
+        "657",
+        "668"
+      ],
+      [
+        "718",
+        "729"
+      ]
+    ],
+    "zh-CN": [
+      [
+        "017",
+        "080"
+      ],
+      [
+        "037",
+        "058"
+      ],
+      [
+        "107",
+        "114"
+      ],
+      [
+        "128",
+        "130"
+      ],
+      [
+        "149",
+        "150"
+      ],
+      [
+        "171",
+        "247"
+      ],
+      [
+        "178",
+        "257"
+      ],
+      [
+        "181",
+        "194"
+      ],
+      [
+        "219",
+        "264"
+      ],
+      [
+        "251",
+        "254"
+      ],
+      [
+        "283",
+        "311"
+      ],
+      [
+        "286",
+        "312"
+      ],
+      [
+        "302",
+        "354"
+      ],
+      [
+        "304",
+        "398"
+      ],
+      [
+        "310",
+        "336",
+        "401"
+      ],
+      [
+        "314",
+        "328"
+      ],
+      [
+        "327",
+        "412"
+      ],
+      [
+        "356",
+        "381"
+      ],
+      [
+        "367",
+        "560",
+        "561"
+      ],
+      [
+        "376",
+        "377"
+      ],
+      [
+        "453",
+        "454"
+      ],
+      [
+        "467",
+        "468"
+      ],
+      [
+        "529",
+        "553"
+      ],
+      [
+        "537",
+        "574"
+      ],
+      [
+        "538",
+        "546"
+      ],
+      [
+        "557",
+        "558",
+        "559"
+      ],
+      [
+        "641",
+        "663"
+      ],
+      [
+        "657",
+        "668"
+      ],
+      [
+        "709",
+        "717"
+      ]
+    ],
+    "zh-TW": [
+      [
+        "037",
+        "058"
+      ],
+      [
+        "107",
+        "114"
+      ],
+      [
+        "149",
+        "150"
+      ],
+      [
+        "171",
+        "247"
+      ],
+      [
+        "178",
+        "257"
+      ],
+      [
+        "181",
+        "194"
+      ],
+      [
+        "219",
+        "264"
+      ],
+      [
+        "283",
+        "311"
+      ],
+      [
+        "286",
+        "312"
+      ],
+      [
+        "304",
+        "398"
+      ],
+      [
+        "310",
+        "336",
+        "401"
+      ],
+      [
+        "314",
+        "328"
+      ],
+      [
+        "356",
+        "381"
+      ],
+      [
+        "367",
+        "560",
+        "561"
+      ],
+      [
+        "376",
+        "377"
+      ],
+      [
+        "453",
+        "454"
+      ],
+      [
+        "529",
+        "553"
+      ],
+      [
+        "537",
+        "574"
+      ],
+      [
+        "538",
+        "546"
+      ],
+      [
+        "557",
+        "558",
+        "559"
+      ],
+      [
+        "641",
+        "663"
+      ],
+      [
+        "657",
+        "668"
+      ],
+      [
+        "709",
+        "717"
+      ]
+    ]
+  },
+  "selected_but_withheld": [
+    {
+      "item_code": "196",
+      "entity_id": "dish_variant:chodang_sundubu",
+      "reason": "exact identity not unique in current pools"
+    }
+  ],
+  "rows": [
+    {
+      "row": 4,
+      "item_code": "001",
+      "native_name": "간장게장정식",
+      "status": "unmatched"
+    },
+    {
+      "row": 5,
+      "item_code": "002",
+      "native_name": "백반",
+      "status": "unmatched"
+    },
+    {
+      "row": 6,
+      "item_code": "003",
+      "native_name": "보리밥정식",
+      "status": "unmatched"
+    },
+    {
+      "row": 7,
+      "item_code": "004",
+      "native_name": "산채 정식",
+      "status": "unmatched"
+    },
+    {
+      "row": 8,
+      "item_code": "005",
+      "native_name": "쌈밥 정식",
+      "status": "unmatched"
+    },
+    {
+      "row": 9,
+      "item_code": "006",
+      "native_name": "한정식",
+      "status": "unmatched"
+    },
+    {
+      "row": 10,
+      "item_code": "007",
+      "native_name": "곤드레나물밥",
+      "status": "exact_draft_only",
+      "parallel_draft_ids": [
+        "dish_variant:gondre_bap"
+      ],
+      "proposed_v2_ids": [
+        "gondre_bap"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:gondre_bap",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "コンドゥレナムルご飯",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 10, item 007, cells D10 / F10 (native) and J10 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "Native compound alias verified by both KTO and the regional source; Japanese label retains the particular gondre name."
+          }
+        ]
+      }
+    },
+    {
+      "row": 11,
+      "item_code": "008",
+      "native_name": "굴국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 12,
+      "item_code": "009",
+      "native_name": "굴밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kaki_gohan"
+      ],
+      "editorial_ids": [
+        "dish_variant:kaki_gohan"
+      ]
+    },
+    {
+      "row": 13,
+      "item_code": "010",
+      "native_name": "김밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kimbap"
+      ],
+      "v2_ids": [
+        "gimbap"
+      ],
+      "editorial_ids": [
+        "dish_variant:kimbap"
+      ]
+    },
+    {
+      "row": 14,
+      "item_code": "011",
+      "native_name": "김치김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 15,
+      "item_code": "012",
+      "native_name": "김치볶음밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kimchi_fried_rice"
+      ],
+      "editorial_ids": [
+        "dish_variant:kimchi_fried_rice"
+      ]
+    },
+    {
+      "row": 16,
+      "item_code": "013",
+      "native_name": "깍두기볶음밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 17,
+      "item_code": "014",
+      "native_name": "꼬마김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 18,
+      "item_code": "015",
+      "native_name": "꼬막비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 19,
+      "item_code": "016",
+      "native_name": "낙지덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 20,
+      "item_code": "017",
+      "native_name": "누룽지",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 21,
+      "item_code": "018",
+      "native_name": "달걀볶음밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:egg_fried_rice"
+      ],
+      "editorial_ids": [
+        "dish_variant:egg_fried_rice"
+      ]
+    },
+    {
+      "row": 22,
+      "item_code": "019",
+      "native_name": "대나무통밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 23,
+      "item_code": "020",
+      "native_name": "돌솥비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 24,
+      "item_code": "021",
+      "native_name": "돼지국밥",
+      "status": "exact_prior_name_or_core",
+      "v2_ids": [
+        "dwaeji_gukbap"
+      ]
+    },
+    {
+      "row": 25,
+      "item_code": "022",
+      "native_name": "따로국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 26,
+      "item_code": "023",
+      "native_name": "매운고추김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 27,
+      "item_code": "024",
+      "native_name": "멍게비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 28,
+      "item_code": "025",
+      "native_name": "메밀감자비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 29,
+      "item_code": "026",
+      "native_name": "멸치김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 30,
+      "item_code": "027",
+      "native_name": "묵밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 31,
+      "item_code": "028",
+      "native_name": "밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 32,
+      "item_code": "029",
+      "native_name": "보리밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 33,
+      "item_code": "030",
+      "native_name": "불고기덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 34,
+      "item_code": "031",
+      "native_name": "비빔밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:bibimbap"
+      ],
+      "v2_ids": [
+        "bibimbap"
+      ],
+      "editorial_ids": [
+        "dish_variant:bibimbap"
+      ]
+    },
+    {
+      "row": 35,
+      "item_code": "032",
+      "native_name": "산채비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 36,
+      "item_code": "033",
+      "native_name": "삼선비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 37,
+      "item_code": "034",
+      "native_name": "새싹비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 38,
+      "item_code": "035",
+      "native_name": "새우볶음밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 39,
+      "item_code": "036",
+      "native_name": "샐러드김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 40,
+      "item_code": "037",
+      "native_name": "소고기국밥",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 41,
+      "item_code": "038",
+      "native_name": "소고기김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 42,
+      "item_code": "039",
+      "native_name": "소머리국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 43,
+      "item_code": "040",
+      "native_name": "송어덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 44,
+      "item_code": "041",
+      "native_name": "순대국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 45,
+      "item_code": "042",
+      "native_name": "쌈밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_ssambap"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_ssambap"
+      ]
+    },
+    {
+      "row": 46,
+      "item_code": "043",
+      "native_name": "알밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 47,
+      "item_code": "044",
+      "native_name": "양푼비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 48,
+      "item_code": "045",
+      "native_name": "연잎밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 49,
+      "item_code": "046",
+      "native_name": "열무비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 50,
+      "item_code": "047",
+      "native_name": "영양돌솥밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 51,
+      "item_code": "048",
+      "native_name": "오곡밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 52,
+      "item_code": "049",
+      "native_name": "오분자기돌솥밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 53,
+      "item_code": "050",
+      "native_name": "오징어덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 54,
+      "item_code": "051",
+      "native_name": "우거지사골국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 55,
+      "item_code": "052",
+      "native_name": "우렁된장비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 56,
+      "item_code": "053",
+      "native_name": "우렁쌈밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 57,
+      "item_code": "054",
+      "native_name": "육회돌솥비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 58,
+      "item_code": "055",
+      "native_name": "육회비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 59,
+      "item_code": "056",
+      "native_name": "잡곡밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 60,
+      "item_code": "057",
+      "native_name": "잡채덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 61,
+      "item_code": "058",
+      "native_name": "장국밥",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 62,
+      "item_code": "059",
+      "native_name": "장어덮밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:unagi"
+      ]
+    },
+    {
+      "row": 63,
+      "item_code": "060",
+      "native_name": "전복돌솥밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 64,
+      "item_code": "061",
+      "native_name": "전주비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 65,
+      "item_code": "062",
+      "native_name": "제육덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 66,
+      "item_code": "063",
+      "native_name": "제육비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 67,
+      "item_code": "064",
+      "native_name": "제육쌈밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 68,
+      "item_code": "065",
+      "native_name": "주먹밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 69,
+      "item_code": "066",
+      "native_name": "진주비빔밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 70,
+      "item_code": "067",
+      "native_name": "참치김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 71,
+      "item_code": "068",
+      "native_name": "참치주먹밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 72,
+      "item_code": "069",
+      "native_name": "채소볶음밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 73,
+      "item_code": "070",
+      "native_name": "충무김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 74,
+      "item_code": "071",
+      "native_name": "치즈김밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 75,
+      "item_code": "072",
+      "native_name": "콩나물국밥",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kongnamul_gukbap"
+      ],
+      "editorial_ids": [
+        "dish_variant:kongnamul_gukbap"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:kongnamul_gukbap"
+      ],
+      "proposed_v2_ids": [
+        "kongnamul_gukbap"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:kongnamul_gukbap",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "豆もやしクッパ",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and J75 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "Named bean-sprout gukbap in both sources."
+          },
+          {
+            "locale": "zh-CN",
+            "label": "豆芽汤饭",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and L75 (zh-CN)",
+            "status": "proposed_display_label_only",
+            "reason": "Named bean-sprout gukbap in both sources."
+          },
+          {
+            "locale": "zh-TW",
+            "label": "豆芽湯飯",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 75, item 072, cells D75 / F75 (native) and N75 (zh-TW)",
+            "status": "proposed_display_label_only",
+            "reason": "Named bean-sprout gukbap in both sources."
+          }
+        ]
+      }
+    },
+    {
+      "row": 76,
+      "item_code": "073",
+      "native_name": "콩나물밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 77,
+      "item_code": "074",
+      "native_name": "한우국밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 78,
+      "item_code": "075",
+      "native_name": "헛제삿밥",
+      "status": "exact_draft_only",
+      "parallel_draft_ids": [
+        "dish_variant:heotjesabap"
+      ],
+      "proposed_v2_ids": [
+        "heotjesabap"
+      ]
+    },
+    {
+      "row": 79,
+      "item_code": "076",
+      "native_name": "황태구이덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 80,
+      "item_code": "077",
+      "native_name": "회덮밥",
+      "status": "unmatched"
+    },
+    {
+      "row": 81,
+      "item_code": "078",
+      "native_name": "게살죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 82,
+      "item_code": "079",
+      "native_name": "녹두죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 83,
+      "item_code": "080",
+      "native_name": "누룽지죽",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 84,
+      "item_code": "081",
+      "native_name": "단팥죽",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 85,
+      "item_code": "082",
+      "native_name": "바지락죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 86,
+      "item_code": "083",
+      "native_name": "백합죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 87,
+      "item_code": "084",
+      "native_name": "버섯옥수수죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 88,
+      "item_code": "085",
+      "native_name": "버섯죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 89,
+      "item_code": "086",
+      "native_name": "보말죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 90,
+      "item_code": "087",
+      "native_name": "삼계죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 91,
+      "item_code": "088",
+      "native_name": "소고기미역죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 92,
+      "item_code": "089",
+      "native_name": "소고기버섯죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 93,
+      "item_code": "090",
+      "native_name": "어죽",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:eojuk"
+      ],
+      "editorial_ids": [
+        "dish_variant:eojuk"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:eojuk"
+      ],
+      "proposed_v2_ids": [
+        "eojuk"
+      ]
+    },
+    {
+      "row": 94,
+      "item_code": "091",
+      "native_name": "잣죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 95,
+      "item_code": "092",
+      "native_name": "전복내장죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 96,
+      "item_code": "093",
+      "native_name": "전복죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 97,
+      "item_code": "094",
+      "native_name": "참치죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 98,
+      "item_code": "095",
+      "native_name": "채소죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 99,
+      "item_code": "096",
+      "native_name": "팥죽",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 100,
+      "item_code": "097",
+      "native_name": "해물죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 101,
+      "item_code": "098",
+      "native_name": "호박죽",
+      "status": "unmatched"
+    },
+    {
+      "row": 102,
+      "item_code": "099",
+      "native_name": "흑임자죽 ",
+      "status": "unmatched"
+    },
+    {
+      "row": 103,
+      "item_code": "100",
+      "native_name": "감자수제비",
+      "status": "unmatched"
+    },
+    {
+      "row": 104,
+      "item_code": "101",
+      "native_name": "감자옹심이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:gamja_ongsimi"
+      ],
+      "editorial_ids": [
+        "dish_variant:gamja_ongsimi"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:gamja_ongsimi"
+      ],
+      "proposed_v2_ids": [
+        "gamja_ongsimi"
+      ]
+    },
+    {
+      "row": 105,
+      "item_code": "102",
+      "native_name": "검정콩국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 106,
+      "item_code": "103",
+      "native_name": "고기국수",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:gogiguksu"
+      ],
+      "editorial_ids": [
+        "dish_variant:gogiguksu"
+      ]
+    },
+    {
+      "row": 107,
+      "item_code": "104",
+      "native_name": "골뱅이소면",
+      "status": "unmatched"
+    },
+    {
+      "row": 108,
+      "item_code": "105",
+      "native_name": "곰국시",
+      "status": "unmatched"
+    },
+    {
+      "row": 109,
+      "item_code": "106",
+      "native_name": "김치말이국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 110,
+      "item_code": "107",
+      "native_name": "냉메밀국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 111,
+      "item_code": "108",
+      "native_name": "느른국",
+      "status": "unmatched"
+    },
+    {
+      "row": 112,
+      "item_code": "109",
+      "native_name": "닭칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 113,
+      "item_code": "110",
+      "native_name": "동치미물냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 114,
+      "item_code": "111",
+      "native_name": "들깨수제비",
+      "status": "unmatched"
+    },
+    {
+      "row": 115,
+      "item_code": "112",
+      "native_name": "들깨칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 116,
+      "item_code": "113",
+      "native_name": "떡국",
+      "status": "unmatched"
+    },
+    {
+      "row": 117,
+      "item_code": "114",
+      "native_name": "막국수",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:makguksu"
+      ],
+      "editorial_ids": [
+        "dish_variant:makguksu"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:makguksu"
+      ],
+      "proposed_v2_ids": [
+        "makguksu"
+      ],
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 118,
+      "item_code": "115",
+      "native_name": "매생이굴칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 119,
+      "item_code": "116",
+      "native_name": "매생이떡국",
+      "status": "unmatched"
+    },
+    {
+      "row": 120,
+      "item_code": "117",
+      "native_name": "물냉면",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 121,
+      "item_code": "118",
+      "native_name": "밀면",
+      "status": "exact_prior_name_or_core",
+      "v2_ids": [
+        "milmyeon"
+      ]
+    },
+    {
+      "row": 122,
+      "item_code": "119",
+      "native_name": "바지락칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 123,
+      "item_code": "120",
+      "native_name": "버섯칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 124,
+      "item_code": "121",
+      "native_name": "비빔국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 125,
+      "item_code": "122",
+      "native_name": "비빔냉면",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:bibim_men"
+      ],
+      "editorial_ids": [
+        "dish_variant:bibim_men"
+      ]
+    },
+    {
+      "row": 126,
+      "item_code": "123",
+      "native_name": "수제비",
+      "status": "unmatched"
+    },
+    {
+      "row": 127,
+      "item_code": "124",
+      "native_name": "안동국시",
+      "status": "unmatched"
+    },
+    {
+      "row": 128,
+      "item_code": "125",
+      "native_name": "어탕국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 129,
+      "item_code": "126",
+      "native_name": "얼큰수제비",
+      "status": "unmatched"
+    },
+    {
+      "row": 130,
+      "item_code": "127",
+      "native_name": "얼큰칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 131,
+      "item_code": "128",
+      "native_name": "열무국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 132,
+      "item_code": "129",
+      "native_name": "열무냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 133,
+      "item_code": "130",
+      "native_name": "열무비빔국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 134,
+      "item_code": "131",
+      "native_name": "온면",
+      "status": "unmatched"
+    },
+    {
+      "row": 135,
+      "item_code": "132",
+      "native_name": "올챙이국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 136,
+      "item_code": "133",
+      "native_name": "잔치국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 137,
+      "item_code": "134",
+      "native_name": "장칼국수",
+      "status": "exact_draft_only",
+      "parallel_draft_ids": [
+        "dish_variant:jangkalguksu"
+      ],
+      "proposed_v2_ids": [
+        "jangkalguksu"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:jangkalguksu",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "コチュジャンカルグクス",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 137, item 134, cells D137 / F137 (native) and J137 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "Japanese label retains Korean kalguksu with its paste seasoning context."
+          }
+        ]
+      }
+    },
+    {
+      "row": 138,
+      "item_code": "135",
+      "native_name": "쟁반국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 139,
+      "item_code": "136",
+      "native_name": "쟁반막국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 140,
+      "item_code": "137",
+      "native_name": "진주냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 141,
+      "item_code": "138",
+      "native_name": "쫄면",
+      "status": "unmatched"
+    },
+    {
+      "row": 142,
+      "item_code": "139",
+      "native_name": "초계국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 143,
+      "item_code": "140",
+      "native_name": "칡냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 144,
+      "item_code": "141",
+      "native_name": "칼국수",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kalguksu"
+      ],
+      "v2_ids": [
+        "kalguksu"
+      ],
+      "editorial_ids": [
+        "dish_variant:kalguksu"
+      ]
+    },
+    {
+      "row": 145,
+      "item_code": "142",
+      "native_name": "코다리냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 146,
+      "item_code": "143",
+      "native_name": "콧등치기국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 147,
+      "item_code": "144",
+      "native_name": "콩국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 148,
+      "item_code": "145",
+      "native_name": "팥칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 149,
+      "item_code": "146",
+      "native_name": "평양냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 150,
+      "item_code": "147",
+      "native_name": "함흥냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 151,
+      "item_code": "148",
+      "native_name": "항아리수제비",
+      "status": "unmatched"
+    },
+    {
+      "row": 152,
+      "item_code": "149",
+      "native_name": "해물수제비",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 153,
+      "item_code": "150",
+      "native_name": "해물칼국수",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 154,
+      "item_code": "151",
+      "native_name": "황태비빔막국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 155,
+      "item_code": "152",
+      "native_name": "황태칼국수",
+      "status": "unmatched"
+    },
+    {
+      "row": 156,
+      "item_code": "153",
+      "native_name": "회냉면",
+      "status": "unmatched"
+    },
+    {
+      "row": 157,
+      "item_code": "154",
+      "native_name": "곰칫국",
+      "status": "unmatched"
+    },
+    {
+      "row": 158,
+      "item_code": "155",
+      "native_name": "근댓국",
+      "status": "unmatched"
+    },
+    {
+      "row": 159,
+      "item_code": "156",
+      "native_name": "김치콩나물국",
+      "status": "unmatched"
+    },
+    {
+      "row": 160,
+      "item_code": "157",
+      "native_name": "김칫국",
+      "status": "unmatched"
+    },
+    {
+      "row": 161,
+      "item_code": "158",
+      "native_name": "냉이된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 162,
+      "item_code": "159",
+      "native_name": "달걀국",
+      "status": "unmatched"
+    },
+    {
+      "row": 163,
+      "item_code": "160",
+      "native_name": "닭개장",
+      "status": "unmatched"
+    },
+    {
+      "row": 164,
+      "item_code": "161",
+      "native_name": "도다리쑥국",
+      "status": "unmatched"
+    },
+    {
+      "row": 165,
+      "item_code": "162",
+      "native_name": "도토리묵사발",
+      "status": "unmatched"
+    },
+    {
+      "row": 166,
+      "item_code": "163",
+      "native_name": "된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 167,
+      "item_code": "164",
+      "native_name": "두부새우젓국",
+      "status": "unmatched"
+    },
+    {
+      "row": 168,
+      "item_code": "165",
+      "native_name": "매생이굴국",
+      "status": "unmatched"
+    },
+    {
+      "row": 169,
+      "item_code": "166",
+      "native_name": "매생잇국",
+      "status": "unmatched"
+    },
+    {
+      "row": 170,
+      "item_code": "167",
+      "native_name": "무된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 171,
+      "item_code": "168",
+      "native_name": "미역국",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:wakame_soup"
+      ],
+      "editorial_ids": [
+        "dish_variant:wakame_soup"
+      ]
+    },
+    {
+      "row": 172,
+      "item_code": "169",
+      "native_name": "미역냉국",
+      "status": "unmatched"
+    },
+    {
+      "row": 173,
+      "item_code": "170",
+      "native_name": "바지락술국",
+      "status": "unmatched"
+    },
+    {
+      "row": 174,
+      "item_code": "171",
+      "native_name": "바지락조갯국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 175,
+      "item_code": "172",
+      "native_name": "배추된장국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 176,
+      "item_code": "173",
+      "native_name": "버섯육개장",
+      "status": "unmatched"
+    },
+    {
+      "row": 177,
+      "item_code": "174",
+      "native_name": "복국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 178,
+      "item_code": "175",
+      "native_name": "북엇국",
+      "status": "unmatched"
+    },
+    {
+      "row": 179,
+      "item_code": "176",
+      "native_name": "사골우거지해장국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 180,
+      "item_code": "177",
+      "native_name": "선짓국",
+      "status": "unmatched"
+    },
+    {
+      "row": 181,
+      "item_code": "178",
+      "native_name": "섭국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 182,
+      "item_code": "179",
+      "native_name": "소고기뭇국",
+      "status": "unmatched"
+    },
+    {
+      "row": 183,
+      "item_code": "180",
+      "native_name": "소고기미역국",
+      "status": "unmatched"
+    },
+    {
+      "row": 184,
+      "item_code": "181",
+      "native_name": "소고기육개장",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 185,
+      "item_code": "182",
+      "native_name": "순댓국",
+      "status": "unmatched"
+    },
+    {
+      "row": 186,
+      "item_code": "183",
+      "native_name": "시금치된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 187,
+      "item_code": "184",
+      "native_name": "시래기된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 188,
+      "item_code": "185",
+      "native_name": "쑥된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 189,
+      "item_code": "186",
+      "native_name": "아욱국",
+      "status": "unmatched"
+    },
+    {
+      "row": 190,
+      "item_code": "187",
+      "native_name": "어묵국",
+      "status": "unmatched"
+    },
+    {
+      "row": 191,
+      "item_code": "188",
+      "native_name": "오이냉국",
+      "status": "unmatched"
+    },
+    {
+      "row": 192,
+      "item_code": "189",
+      "native_name": "오징엇국",
+      "status": "unmatched"
+    },
+    {
+      "row": 193,
+      "item_code": "190",
+      "native_name": "올갱잇국",
+      "status": "unmatched"
+    },
+    {
+      "row": 194,
+      "item_code": "191",
+      "native_name": "우거지된장국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 195,
+      "item_code": "192",
+      "native_name": "우거지해장국",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 196,
+      "item_code": "193",
+      "native_name": "우렁된장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 197,
+      "item_code": "194",
+      "native_name": "육개장",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:yukgaejang"
+      ],
+      "editorial_ids": [
+        "dish_variant:yukgaejang"
+      ],
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 198,
+      "item_code": "195",
+      "native_name": "재첩국",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:shijimi_jiru"
+      ],
+      "editorial_ids": [
+        "dish_variant:shijimi_jiru"
+      ]
+    },
+    {
+      "row": 199,
+      "item_code": "196",
+      "native_name": "초당순두부",
+      "status": "unmatched"
+    },
+    {
+      "row": 200,
+      "item_code": "197",
+      "native_name": "콩나물국",
+      "status": "unmatched"
+    },
+    {
+      "row": 201,
+      "item_code": "198",
+      "native_name": "콩나물해장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 202,
+      "item_code": "199",
+      "native_name": "토란국",
+      "status": "unmatched"
+    },
+    {
+      "row": 203,
+      "item_code": "200",
+      "native_name": "해장국",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:haejangguk"
+      ],
+      "editorial_ids": [
+        "dish_variant:haejangguk"
+      ]
+    },
+    {
+      "row": 204,
+      "item_code": "201",
+      "native_name": "홍합미역국",
+      "status": "unmatched"
+    },
+    {
+      "row": 205,
+      "item_code": "202",
+      "native_name": "황태해장국",
+      "status": "unmatched"
+    },
+    {
+      "row": 206,
+      "item_code": "203",
+      "native_name": "갈낙탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 207,
+      "item_code": "204",
+      "native_name": "갈비탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:karubi_soup"
+      ],
+      "editorial_ids": [
+        "dish_variant:karubi_soup"
+      ]
+    },
+    {
+      "row": 208,
+      "item_code": "205",
+      "native_name": "감자탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:gamjatang"
+      ],
+      "v2_ids": [
+        "gamjatang"
+      ],
+      "editorial_ids": [
+        "dish_variant:gamjatang"
+      ]
+    },
+    {
+      "row": 209,
+      "item_code": "206",
+      "native_name": "곰탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:komtang"
+      ],
+      "editorial_ids": [
+        "dish_variant:komtang"
+      ]
+    },
+    {
+      "row": 210,
+      "item_code": "207",
+      "native_name": "광어매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 211,
+      "item_code": "208",
+      "native_name": "굴탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 212,
+      "item_code": "209",
+      "native_name": "꼬리곰탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:tail_soup"
+      ],
+      "editorial_ids": [
+        "dish_variant:tail_soup"
+      ]
+    },
+    {
+      "row": 213,
+      "item_code": "210",
+      "native_name": "꽃게탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 214,
+      "item_code": "211",
+      "native_name": "내장탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 215,
+      "item_code": "212",
+      "native_name": "닭곰탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 216,
+      "item_code": "213",
+      "native_name": "대구맑은탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 217,
+      "item_code": "214",
+      "native_name": "대구매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 218,
+      "item_code": "215",
+      "native_name": "대합탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 219,
+      "item_code": "216",
+      "native_name": "도가니탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 220,
+      "item_code": "217",
+      "native_name": "도미맑은탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 221,
+      "item_code": "218",
+      "native_name": "도미매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 222,
+      "item_code": "219",
+      "native_name": "동태탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 223,
+      "item_code": "220",
+      "native_name": "뚜거리탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 224,
+      "item_code": "221",
+      "native_name": "뚝배기불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 225,
+      "item_code": "222",
+      "native_name": "롤삼계탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 226,
+      "item_code": "223",
+      "native_name": "매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 227,
+      "item_code": "224",
+      "native_name": "메기매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 228,
+      "item_code": "225",
+      "native_name": "민어탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 229,
+      "item_code": "226",
+      "native_name": "버섯들깨탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 230,
+      "item_code": "227",
+      "native_name": "복맑은탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 231,
+      "item_code": "228",
+      "native_name": "복매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 232,
+      "item_code": "229",
+      "native_name": "사골우거지갈비탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 233,
+      "item_code": "230",
+      "native_name": "삼계탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:samgyetang"
+      ],
+      "v2_ids": [
+        "samgyetang"
+      ],
+      "editorial_ids": [
+        "dish_variant:samgyetang"
+      ]
+    },
+    {
+      "row": 234,
+      "item_code": "231",
+      "native_name": "생태탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja"
+      ]
+    },
+    {
+      "row": 235,
+      "item_code": "232",
+      "native_name": "설렁탕",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:seolleongtang"
+      ],
+      "v2_ids": [
+        "seolleongtang"
+      ],
+      "editorial_ids": [
+        "dish_variant:seolleongtang"
+      ]
+    },
+    {
+      "row": 236,
+      "item_code": "233",
+      "native_name": "쏘가리매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 237,
+      "item_code": "234",
+      "native_name": "아귀탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 238,
+      "item_code": "235",
+      "native_name": "알탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 239,
+      "item_code": "236",
+      "native_name": "양곰탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 240,
+      "item_code": "237",
+      "native_name": "어묵꼬치",
+      "status": "unmatched"
+    },
+    {
+      "row": 241,
+      "item_code": "238",
+      "native_name": "연포탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 242,
+      "item_code": "239",
+      "native_name": "영양한우갈비탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 243,
+      "item_code": "240",
+      "native_name": "왕갈비탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 244,
+      "item_code": "241",
+      "native_name": "용봉탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 245,
+      "item_code": "242",
+      "native_name": "우거지갈비탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 246,
+      "item_code": "243",
+      "native_name": "우럭매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 247,
+      "item_code": "244",
+      "native_name": "우족탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 248,
+      "item_code": "245",
+      "native_name": "장어탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 249,
+      "item_code": "246",
+      "native_name": "전복삼계탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 250,
+      "item_code": "247",
+      "native_name": "조개탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 251,
+      "item_code": "248",
+      "native_name": "조기매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 252,
+      "item_code": "249",
+      "native_name": "참게매운탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 253,
+      "item_code": "250",
+      "native_name": "초계탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 254,
+      "item_code": "251",
+      "native_name": "추어탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 255,
+      "item_code": "252",
+      "native_name": "콩비지탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 256,
+      "item_code": "253",
+      "native_name": "콩탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 257,
+      "item_code": "254",
+      "native_name": "통추어탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 258,
+      "item_code": "255",
+      "native_name": "해물탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 259,
+      "item_code": "256",
+      "native_name": "홍어탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 260,
+      "item_code": "257",
+      "native_name": "홍합탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 261,
+      "item_code": "258",
+      "native_name": "갈치찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 262,
+      "item_code": "259",
+      "native_name": "강된장",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 263,
+      "item_code": "260",
+      "native_name": "고추장찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 264,
+      "item_code": "261",
+      "native_name": "김치찌개",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kimchi_jjigae"
+      ],
+      "v2_ids": [
+        "kimchi_jjigae"
+      ],
+      "editorial_ids": [
+        "dish_variant:kimchi_jjigae"
+      ]
+    },
+    {
+      "row": 265,
+      "item_code": "262",
+      "native_name": "꽁치김치찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 266,
+      "item_code": "263",
+      "native_name": "도루묵찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 267,
+      "item_code": "264",
+      "native_name": "동태찌개",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 268,
+      "item_code": "265",
+      "native_name": "돼지갈비찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 269,
+      "item_code": "266",
+      "native_name": "돼지고기김치찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 270,
+      "item_code": "267",
+      "native_name": "된장찌개",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_doenjang_jjigae"
+      ],
+      "v2_ids": [
+        "doenjang_jjigae"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_doenjang_jjigae"
+      ]
+    },
+    {
+      "row": 271,
+      "item_code": "268",
+      "native_name": "부대찌개",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:budae_jjigae"
+      ],
+      "v2_ids": [
+        "budae_jjigae"
+      ],
+      "editorial_ids": [
+        "dish_variant:budae_jjigae"
+      ]
+    },
+    {
+      "row": 272,
+      "item_code": "269",
+      "native_name": "생태찌개",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja"
+      ]
+    },
+    {
+      "row": 273,
+      "item_code": "270",
+      "native_name": "순두부찌개",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:sundubu"
+      ],
+      "v2_ids": [
+        "sundubu"
+      ],
+      "editorial_ids": [
+        "dish_variant:sundubu"
+      ]
+    },
+    {
+      "row": 274,
+      "item_code": "271",
+      "native_name": "시래기된장지짐",
+      "status": "unmatched"
+    },
+    {
+      "row": 275,
+      "item_code": "272",
+      "native_name": "애호박찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 276,
+      "item_code": "273",
+      "native_name": "양푼김치찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 277,
+      "item_code": "274",
+      "native_name": "오분자기뚝배기",
+      "status": "unmatched"
+    },
+    {
+      "row": 278,
+      "item_code": "275",
+      "native_name": "전복뚝배기",
+      "status": "unmatched"
+    },
+    {
+      "row": 279,
+      "item_code": "276",
+      "native_name": "차돌된장찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 280,
+      "item_code": "277",
+      "native_name": "참치김치찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 281,
+      "item_code": "278",
+      "native_name": "청국장찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 282,
+      "item_code": "279",
+      "native_name": "콩비지찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 283,
+      "item_code": "280",
+      "native_name": "해물된장찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 284,
+      "item_code": "281",
+      "native_name": "해물뚝배기",
+      "status": "unmatched"
+    },
+    {
+      "row": 285,
+      "item_code": "282",
+      "native_name": "해물순두부찌개",
+      "status": "unmatched"
+    },
+    {
+      "row": 286,
+      "item_code": "283",
+      "native_name": "갈비찜",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_galbi_jjim"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_galbi_jjim"
+      ],
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 287,
+      "item_code": "284",
+      "native_name": "계란찜",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:gyeranjjim"
+      ],
+      "editorial_ids": [
+        "dish_variant:gyeranjjim"
+      ]
+    },
+    {
+      "row": 288,
+      "item_code": "285",
+      "native_name": "굴보쌈",
+      "status": "unmatched"
+    },
+    {
+      "row": 289,
+      "item_code": "286",
+      "native_name": "꼬리찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 290,
+      "item_code": "287",
+      "native_name": "꽃게찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 291,
+      "item_code": "288",
+      "native_name": "낙지찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 292,
+      "item_code": "289",
+      "native_name": "누룽지닭백숙",
+      "status": "unmatched"
+    },
+    {
+      "row": 293,
+      "item_code": "290",
+      "native_name": "닭백숙",
+      "status": "unmatched"
+    },
+    {
+      "row": 294,
+      "item_code": "291",
+      "native_name": "대게찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 295,
+      "item_code": "292",
+      "native_name": "대구뽈찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 296,
+      "item_code": "293",
+      "native_name": "대하찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 297,
+      "item_code": "294",
+      "native_name": "더덕보쌈",
+      "status": "unmatched"
+    },
+    {
+      "row": 298,
+      "item_code": "295",
+      "native_name": "도가니수육",
+      "status": "unmatched"
+    },
+    {
+      "row": 299,
+      "item_code": "296",
+      "native_name": "도미찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 300,
+      "item_code": "297",
+      "native_name": "동태찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja"
+      ]
+    },
+    {
+      "row": 301,
+      "item_code": "298",
+      "native_name": "돼지등뼈찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 302,
+      "item_code": "299",
+      "native_name": "등갈비묵은지찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 303,
+      "item_code": "300",
+      "native_name": "뚝배기계란찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 304,
+      "item_code": "301",
+      "native_name": "매운갈비찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 305,
+      "item_code": "302",
+      "native_name": "매운닭찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 306,
+      "item_code": "303",
+      "native_name": "머릿고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 307,
+      "item_code": "304",
+      "native_name": "명태찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 308,
+      "item_code": "305",
+      "native_name": "묵은지두부찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 309,
+      "item_code": "306",
+      "native_name": "묵은지찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 310,
+      "item_code": "307",
+      "native_name": "민어찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 311,
+      "item_code": "308",
+      "native_name": "병어찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 312,
+      "item_code": "309",
+      "native_name": "보쌈",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:bossam"
+      ],
+      "editorial_ids": [
+        "dish_variant:bossam"
+      ]
+    },
+    {
+      "row": 313,
+      "item_code": "310",
+      "native_name": "북어찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 314,
+      "item_code": "311",
+      "native_name": "소갈비찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 315,
+      "item_code": "312",
+      "native_name": "소꼬리찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 316,
+      "item_code": "313",
+      "native_name": "소머리수육",
+      "status": "unmatched"
+    },
+    {
+      "row": 317,
+      "item_code": "314",
+      "native_name": "수육",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 318,
+      "item_code": "315",
+      "native_name": "순대",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_sundae_blood_sausage"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_sundae_blood_sausage"
+      ]
+    },
+    {
+      "row": 319,
+      "item_code": "316",
+      "native_name": "아귀찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 320,
+      "item_code": "317",
+      "native_name": "아바이순대",
+      "status": "unmatched"
+    },
+    {
+      "row": 321,
+      "item_code": "318",
+      "native_name": "안동찜닭",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:andong_jjimdak"
+      ],
+      "editorial_ids": [
+        "dish_variant:andong_jjimdak"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:andong_jjimdak"
+      ],
+      "proposed_v2_ids": [
+        "andong_jjimdak"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "アンドンチムダク",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and J321 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "The target labels retain Andong preparation identity."
+          },
+          {
+            "locale": "zh-CN",
+            "label": "安东炖鸡块",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and L321 (zh-CN)",
+            "status": "proposed_display_label_only",
+            "reason": "The target labels retain Andong preparation identity."
+          },
+          {
+            "locale": "zh-TW",
+            "label": "安東燉雞塊",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, cells D321 / F321 (native) and N321 (zh-TW)",
+            "status": "proposed_display_label_only",
+            "reason": "The target labels retain Andong preparation identity."
+          }
+        ]
+      }
+    },
+    {
+      "row": 322,
+      "item_code": "319",
+      "native_name": "오리백숙",
+      "status": "unmatched"
+    },
+    {
+      "row": 323,
+      "item_code": "320",
+      "native_name": "오이선",
+      "status": "unmatched"
+    },
+    {
+      "row": 324,
+      "item_code": "321",
+      "native_name": "오징어순대",
+      "status": "unmatched"
+    },
+    {
+      "row": 325,
+      "item_code": "322",
+      "native_name": "전복갈비찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 326,
+      "item_code": "323",
+      "native_name": "조기찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 327,
+      "item_code": "324",
+      "native_name": "족발",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:jokbal"
+      ],
+      "v2_ids": [
+        "jokbal"
+      ],
+      "editorial_ids": [
+        "dish_variant:jokbal"
+      ]
+    },
+    {
+      "row": 328,
+      "item_code": "325",
+      "native_name": "찜닭",
+      "status": "unmatched"
+    },
+    {
+      "row": 329,
+      "item_code": "326",
+      "native_name": "참꼬막찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 330,
+      "item_code": "327",
+      "native_name": "코다리찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 331,
+      "item_code": "328",
+      "native_name": "편육",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 332,
+      "item_code": "329",
+      "native_name": "한방오리백숙",
+      "status": "unmatched"
+    },
+    {
+      "row": 333,
+      "item_code": "330",
+      "native_name": "한방오리찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 334,
+      "item_code": "331",
+      "native_name": "해물찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 335,
+      "item_code": "332",
+      "native_name": "홍어삼합",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hongeo_samhap"
+      ],
+      "editorial_ids": [
+        "dish_variant:hongeo_samhap"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:hongeo_samhap"
+      ],
+      "proposed_v2_ids": [
+        "hongeo_samhap"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:hongeo_samhap",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "ガンギエイのサムハプ",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 335, item 332, cells D335 / F335 (native) and J335 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "Japanese label retains samhap; it establishes no biological skate species."
+          }
+        ]
+      }
+    },
+    {
+      "row": 336,
+      "item_code": "333",
+      "native_name": "홍어찜",
+      "status": "unmatched"
+    },
+    {
+      "row": 337,
+      "item_code": "334",
+      "native_name": "황기닭백숙",
+      "status": "unmatched"
+    },
+    {
+      "row": 338,
+      "item_code": "335",
+      "native_name": "황기족발",
+      "status": "unmatched"
+    },
+    {
+      "row": 339,
+      "item_code": "336",
+      "native_name": "황태찜",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 340,
+      "item_code": "337",
+      "native_name": "훈제오리보쌈",
+      "status": "unmatched"
+    },
+    {
+      "row": 341,
+      "item_code": "338",
+      "native_name": "가지볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 342,
+      "item_code": "339",
+      "native_name": "감자볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 343,
+      "item_code": "340",
+      "native_name": "고구마맛탕",
+      "status": "unmatched"
+    },
+    {
+      "row": 344,
+      "item_code": "341",
+      "native_name": "곰장어볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 345,
+      "item_code": "342",
+      "native_name": "곱창볶음",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hormone_itame"
+      ],
+      "editorial_ids": [
+        "dish_variant:hormone_itame"
+      ]
+    },
+    {
+      "row": 346,
+      "item_code": "343",
+      "native_name": "국물떡볶이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 347,
+      "item_code": "344",
+      "native_name": "궁중떡볶이",
+      "status": "unmatched"
+    },
+    {
+      "row": 348,
+      "item_code": "345",
+      "native_name": "김치볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 349,
+      "item_code": "346",
+      "native_name": "깻잎나물볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 350,
+      "item_code": "347",
+      "native_name": "꽈리고추멸치볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 351,
+      "item_code": "348",
+      "native_name": "낙지볶음",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_spicy_stir_fried_octopus"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_spicy_stir_fried_octopus"
+      ]
+    },
+    {
+      "row": 352,
+      "item_code": "349",
+      "native_name": "낙지철판볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 353,
+      "item_code": "350",
+      "native_name": "느타리버섯볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 354,
+      "item_code": "351",
+      "native_name": "닭갈비",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_dakgalbi"
+      ],
+      "v2_ids": [
+        "dakgalbi"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_dakgalbi"
+      ]
+    },
+    {
+      "row": 355,
+      "item_code": "352",
+      "native_name": "닭강정",
+      "status": "unmatched"
+    },
+    {
+      "row": 356,
+      "item_code": "353",
+      "native_name": "닭똥집볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 357,
+      "item_code": "354",
+      "native_name": "닭볶음탕",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 358,
+      "item_code": "355",
+      "native_name": "도치두루치기",
+      "status": "unmatched"
+    },
+    {
+      "row": 359,
+      "item_code": "356",
+      "native_name": "돼지고기두루치기",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 360,
+      "item_code": "357",
+      "native_name": "돼지고기볶음",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja"
+      ]
+    },
+    {
+      "row": 361,
+      "item_code": "358",
+      "native_name": "돼지고기주물럭",
+      "status": "unmatched"
+    },
+    {
+      "row": 362,
+      "item_code": "359",
+      "native_name": "돼지껍데기볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 363,
+      "item_code": "360",
+      "native_name": "두부김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 364,
+      "item_code": "361",
+      "native_name": "떡볶이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:tteokbokki"
+      ],
+      "v2_ids": [
+        "tteokbokki"
+      ],
+      "editorial_ids": [
+        "dish_variant:tteokbokki"
+      ],
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 365,
+      "item_code": "362",
+      "native_name": "라볶이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:rabokki"
+      ],
+      "editorial_ids": [
+        "dish_variant:rabokki"
+      ]
+    },
+    {
+      "row": 366,
+      "item_code": "363",
+      "native_name": "마늘종볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 367,
+      "item_code": "364",
+      "native_name": "마른새우볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 368,
+      "item_code": "365",
+      "native_name": "매운닭발볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 369,
+      "item_code": "366",
+      "native_name": "머위나물볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 370,
+      "item_code": "367",
+      "native_name": "물오징어불고기",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 371,
+      "item_code": "368",
+      "native_name": "미역줄기볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 372,
+      "item_code": "369",
+      "native_name": "소시지야채볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 373,
+      "item_code": "370",
+      "native_name": "순대볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 374,
+      "item_code": "371",
+      "native_name": "애호박볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 375,
+      "item_code": "372",
+      "native_name": "양념치킨",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:korean_fried_chicken"
+      ],
+      "editorial_ids": [
+        "dish_variant:korean_fried_chicken"
+      ]
+    },
+    {
+      "row": 376,
+      "item_code": "373",
+      "native_name": "어묵볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 377,
+      "item_code": "374",
+      "native_name": "오리주물럭",
+      "status": "unmatched"
+    },
+    {
+      "row": 378,
+      "item_code": "375",
+      "native_name": "오삼불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 379,
+      "item_code": "376",
+      "native_name": "오징어두루치기",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 380,
+      "item_code": "377",
+      "native_name": "오징어볶음",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 381,
+      "item_code": "378",
+      "native_name": "오징어채볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 382,
+      "item_code": "379",
+      "native_name": "우삼겹숙주볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 383,
+      "item_code": "380",
+      "native_name": "잔멸치볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 384,
+      "item_code": "381",
+      "native_name": "제육볶음",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:korean_spicy_pork"
+      ],
+      "editorial_ids": [
+        "dish_variant:korean_spicy_pork"
+      ],
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 385,
+      "item_code": "382",
+      "native_name": "주꾸미볶음",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:jjukkumi"
+      ],
+      "editorial_ids": [
+        "dish_variant:jjukkumi"
+      ]
+    },
+    {
+      "row": 386,
+      "item_code": "383",
+      "native_name": "죽순볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 387,
+      "item_code": "384",
+      "native_name": "쥐치채볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 388,
+      "item_code": "385",
+      "native_name": "즉석떡볶이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 389,
+      "item_code": "386",
+      "native_name": "철판순대볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 390,
+      "item_code": "387",
+      "native_name": "표고버섯볶음",
+      "status": "unmatched"
+    },
+    {
+      "row": 391,
+      "item_code": "388",
+      "native_name": "해물떡볶이",
+      "status": "unmatched"
+    },
+    {
+      "row": 392,
+      "item_code": "389",
+      "native_name": "가자미조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 393,
+      "item_code": "390",
+      "native_name": "갈치조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 394,
+      "item_code": "391",
+      "native_name": "감자조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 395,
+      "item_code": "392",
+      "native_name": "고등어조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 396,
+      "item_code": "393",
+      "native_name": "도미조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 397,
+      "item_code": "394",
+      "native_name": "돼지고기 메추리알장조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 398,
+      "item_code": "395",
+      "native_name": "두부조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 399,
+      "item_code": "396",
+      "native_name": "땅콩조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 400,
+      "item_code": "397",
+      "native_name": "메추리알장조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 401,
+      "item_code": "398",
+      "native_name": "명태조림",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 402,
+      "item_code": "399",
+      "native_name": "묵은지고등어조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 403,
+      "item_code": "400",
+      "native_name": "병어조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 404,
+      "item_code": "401",
+      "native_name": "북어조림",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 405,
+      "item_code": "402",
+      "native_name": "붕어조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 406,
+      "item_code": "403",
+      "native_name": "생멸치조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 407,
+      "item_code": "404",
+      "native_name": "소고기 메추리알장조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 408,
+      "item_code": "405",
+      "native_name": "연근조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 409,
+      "item_code": "406",
+      "native_name": "오징어조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 410,
+      "item_code": "407",
+      "native_name": "우럭조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 411,
+      "item_code": "408",
+      "native_name": "우엉조림",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:kinpira"
+      ],
+      "editorial_ids": [
+        "dish_family:kinpira"
+      ]
+    },
+    {
+      "row": 412,
+      "item_code": "409",
+      "native_name": "은대구조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 413,
+      "item_code": "410",
+      "native_name": "장조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 414,
+      "item_code": "411",
+      "native_name": "조기조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 415,
+      "item_code": "412",
+      "native_name": "코다리조림",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 416,
+      "item_code": "413",
+      "native_name": "콩조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 417,
+      "item_code": "414",
+      "native_name": "풋고추조림",
+      "status": "unmatched"
+    },
+    {
+      "row": 418,
+      "item_code": "415",
+      "native_name": "가지나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 419,
+      "item_code": "416",
+      "native_name": "간편잡채",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 420,
+      "item_code": "417",
+      "native_name": "고구마순나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 421,
+      "item_code": "418",
+      "native_name": "고사리나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 422,
+      "item_code": "419",
+      "native_name": "고춧잎나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 423,
+      "item_code": "420",
+      "native_name": "곤드레나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 424,
+      "item_code": "421",
+      "native_name": "구절판",
+      "status": "unmatched"
+    },
+    {
+      "row": 425,
+      "item_code": "422",
+      "native_name": "깻잎순무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 426,
+      "item_code": "423",
+      "native_name": "나물",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:namul"
+      ],
+      "editorial_ids": [
+        "dish_variant:namul"
+      ]
+    },
+    {
+      "row": 427,
+      "item_code": "424",
+      "native_name": "냉이나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 428,
+      "item_code": "425",
+      "native_name": "대하냉채",
+      "status": "unmatched"
+    },
+    {
+      "row": 429,
+      "item_code": "426",
+      "native_name": "도라지나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 430,
+      "item_code": "427",
+      "native_name": "무나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 431,
+      "item_code": "428",
+      "native_name": "미나리나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 432,
+      "item_code": "429",
+      "native_name": "미역초무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 433,
+      "item_code": "430",
+      "native_name": "비름나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 434,
+      "item_code": "431",
+      "native_name": "숙주나물",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "ingredient:moyashi"
+      ],
+      "editorial_ids": [
+        "ingredient:moyashi"
+      ]
+    },
+    {
+      "row": 435,
+      "item_code": "432",
+      "native_name": "시금치나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 436,
+      "item_code": "433",
+      "native_name": "시래기나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 437,
+      "item_code": "434",
+      "native_name": "쑥갓나물무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 438,
+      "item_code": "435",
+      "native_name": "열무된장무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 439,
+      "item_code": "436",
+      "native_name": "우엉잡채",
+      "status": "unmatched"
+    },
+    {
+      "row": 440,
+      "item_code": "437",
+      "native_name": "잡채",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:japchae"
+      ],
+      "v2_ids": [
+        "japchae"
+      ],
+      "editorial_ids": [
+        "dish_variant:japchae"
+      ],
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 441,
+      "item_code": "438",
+      "native_name": "죽순채",
+      "status": "unmatched"
+    },
+    {
+      "row": 442,
+      "item_code": "439",
+      "native_name": "참나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 443,
+      "item_code": "440",
+      "native_name": "취나물",
+      "status": "unmatched"
+    },
+    {
+      "row": 444,
+      "item_code": "441",
+      "native_name": "콩나물무침",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:mame_moyashi"
+      ],
+      "editorial_ids": [
+        "dish_variant:mame_moyashi"
+      ]
+    },
+    {
+      "row": 445,
+      "item_code": "442",
+      "native_name": "탕평채",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 446,
+      "item_code": "443",
+      "native_name": "골뱅이무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 447,
+      "item_code": "444",
+      "native_name": "굴무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 448,
+      "item_code": "445",
+      "native_name": "김무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 449,
+      "item_code": "446",
+      "native_name": "꼬막무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 450,
+      "item_code": "447",
+      "native_name": "냉채족발",
+      "status": "unmatched"
+    },
+    {
+      "row": 451,
+      "item_code": "448",
+      "native_name": "노각무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 452,
+      "item_code": "449",
+      "native_name": "달래무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 453,
+      "item_code": "450",
+      "native_name": "대구포무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 454,
+      "item_code": "451",
+      "native_name": "더덕생채",
+      "status": "unmatched"
+    },
+    {
+      "row": 455,
+      "item_code": "452",
+      "native_name": "도라지생채",
+      "status": "unmatched"
+    },
+    {
+      "row": 456,
+      "item_code": "453",
+      "native_name": "도토리묵",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 457,
+      "item_code": "454",
+      "native_name": "도토리묵무침",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 458,
+      "item_code": "455",
+      "native_name": "돌미나리무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 459,
+      "item_code": "456",
+      "native_name": "두릅초회",
+      "status": "unmatched"
+    },
+    {
+      "row": 460,
+      "item_code": "457",
+      "native_name": "마늘종무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 461,
+      "item_code": "458",
+      "native_name": "메밀무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 462,
+      "item_code": "459",
+      "native_name": "메밀묵무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 463,
+      "item_code": "460",
+      "native_name": "무말랭이무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 464,
+      "item_code": "461",
+      "native_name": "무말이강회",
+      "status": "unmatched"
+    },
+    {
+      "row": 465,
+      "item_code": "462",
+      "native_name": "무생채",
+      "status": "unmatched"
+    },
+    {
+      "row": 466,
+      "item_code": "463",
+      "native_name": "부추무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 467,
+      "item_code": "464",
+      "native_name": "북어채무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 468,
+      "item_code": "465",
+      "native_name": "상추겉절이",
+      "status": "unmatched"
+    },
+    {
+      "row": 469,
+      "item_code": "466",
+      "native_name": "영양부추겉절이",
+      "status": "unmatched"
+    },
+    {
+      "row": 470,
+      "item_code": "467",
+      "native_name": "오이냉채",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 471,
+      "item_code": "468",
+      "native_name": "오이무침",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:cucumber_tataki"
+      ],
+      "editorial_ids": [
+        "dish_variant:cucumber_tataki"
+      ],
+      "source_translation_collision_locales": [
+        "zh-CN"
+      ]
+    },
+    {
+      "row": 472,
+      "item_code": "469",
+      "native_name": "오이미역초무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 473,
+      "item_code": "470",
+      "native_name": "오이지무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 474,
+      "item_code": "471",
+      "native_name": "오징어강회",
+      "status": "unmatched"
+    },
+    {
+      "row": 475,
+      "item_code": "472",
+      "native_name": "오징어무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 476,
+      "item_code": "473",
+      "native_name": "오징어초무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 477,
+      "item_code": "474",
+      "native_name": "올챙이묵",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 478,
+      "item_code": "475",
+      "native_name": "우렁초무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 479,
+      "item_code": "476",
+      "native_name": "청포묵무침",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 480,
+      "item_code": "477",
+      "native_name": "파강회",
+      "status": "unmatched"
+    },
+    {
+      "row": 481,
+      "item_code": "478",
+      "native_name": "파래무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 482,
+      "item_code": "479",
+      "native_name": "파무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 483,
+      "item_code": "480",
+      "native_name": "해파리냉채",
+      "status": "unmatched"
+    },
+    {
+      "row": 484,
+      "item_code": "481",
+      "native_name": "갈낙전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 485,
+      "item_code": "482",
+      "native_name": "곱창전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 486,
+      "item_code": "483",
+      "native_name": "국수전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 487,
+      "item_code": "484",
+      "native_name": "김치전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 488,
+      "item_code": "485",
+      "native_name": "낙지곱창새우전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 489,
+      "item_code": "486",
+      "native_name": "낙지전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 490,
+      "item_code": "487",
+      "native_name": "닭한마리",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:dakhanmari"
+      ],
+      "v2_ids": [
+        "dakhanmari"
+      ],
+      "editorial_ids": [
+        "dish_family:dakhanmari"
+      ]
+    },
+    {
+      "row": 491,
+      "item_code": "488",
+      "native_name": "두부전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 492,
+      "item_code": "489",
+      "native_name": "만두전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 493,
+      "item_code": "490",
+      "native_name": "버섯전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 494,
+      "item_code": "491",
+      "native_name": "불낙전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 495,
+      "item_code": "492",
+      "native_name": "소고기국수전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 496,
+      "item_code": "493",
+      "native_name": "소고기버섯전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 497,
+      "item_code": "494",
+      "native_name": "소고기전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 498,
+      "item_code": "495",
+      "native_name": "순두부전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 499,
+      "item_code": "496",
+      "native_name": "신선로",
+      "status": "unmatched"
+    },
+    {
+      "row": 500,
+      "item_code": "497",
+      "native_name": "해물낙지전골",
+      "status": "unmatched"
+    },
+    {
+      "row": 501,
+      "item_code": "498",
+      "native_name": "송이산적",
+      "status": "unmatched"
+    },
+    {
+      "row": 502,
+      "item_code": "499",
+      "native_name": "화양적",
+      "status": "unmatched"
+    },
+    {
+      "row": 503,
+      "item_code": "500",
+      "native_name": "가리비구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 504,
+      "item_code": "501",
+      "native_name": "가자미구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 505,
+      "item_code": "502",
+      "native_name": "갈치구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:tachiuo"
+      ],
+      "editorial_ids": [
+        "dish_variant:tachiuo"
+      ]
+    },
+    {
+      "row": 506,
+      "item_code": "503",
+      "native_name": "고등어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 507,
+      "item_code": "504",
+      "native_name": "고추장불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 508,
+      "item_code": "505",
+      "native_name": "고추장삼겹살",
+      "status": "unmatched"
+    },
+    {
+      "row": 509,
+      "item_code": "506",
+      "native_name": "곰장어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 510,
+      "item_code": "507",
+      "native_name": "곱창구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:horumon"
+      ],
+      "editorial_ids": [
+        "dish_family:horumon"
+      ]
+    },
+    {
+      "row": 511,
+      "item_code": "508",
+      "native_name": "광양불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 512,
+      "item_code": "509",
+      "native_name": "굴비구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 513,
+      "item_code": "510",
+      "native_name": "김",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:korean_nori"
+      ],
+      "editorial_ids": [
+        "dish_variant:korean_nori"
+      ]
+    },
+    {
+      "row": 514,
+      "item_code": "511",
+      "native_name": "꼬치구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:kushiyaki"
+      ],
+      "editorial_ids": [
+        "dish_family:kushiyaki"
+      ]
+    },
+    {
+      "row": 515,
+      "item_code": "512",
+      "native_name": "꽁치구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 516,
+      "item_code": "513",
+      "native_name": "낙지호롱",
+      "status": "unmatched"
+    },
+    {
+      "row": 517,
+      "item_code": "514",
+      "native_name": "너비아니",
+      "status": "unmatched"
+    },
+    {
+      "row": 518,
+      "item_code": "515",
+      "native_name": "닭꼬치구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 519,
+      "item_code": "516",
+      "native_name": "대창구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 520,
+      "item_code": "517",
+      "native_name": "대패삼겹살",
+      "status": "unmatched"
+    },
+    {
+      "row": 521,
+      "item_code": "518",
+      "native_name": "대하구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 522,
+      "item_code": "519",
+      "native_name": "대합구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hamaguri_yaki"
+      ],
+      "editorial_ids": [
+        "dish_variant:hamaguri_yaki"
+      ]
+    },
+    {
+      "row": 523,
+      "item_code": "520",
+      "native_name": "더덕구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 524,
+      "item_code": "521",
+      "native_name": "도루묵구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 525,
+      "item_code": "522",
+      "native_name": "도리뱅뱅",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:doribaengbaengi"
+      ],
+      "editorial_ids": [
+        "dish_variant:doribaengbaengi"
+      ],
+      "proposed_v2_ids": [
+        "doribaengbaengi"
+      ]
+    },
+    {
+      "row": 526,
+      "item_code": "523",
+      "native_name": "도미구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 527,
+      "item_code": "524",
+      "native_name": "돼지갈비구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 528,
+      "item_code": "525",
+      "native_name": "돼지막창구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 529,
+      "item_code": "526",
+      "native_name": "등갈비구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 530,
+      "item_code": "527",
+      "native_name": "등심구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:roast_yakiniku"
+      ],
+      "editorial_ids": [
+        "dish_variant:roast_yakiniku"
+      ]
+    },
+    {
+      "row": 531,
+      "item_code": "528",
+      "native_name": "떡갈비",
+      "status": "unmatched"
+    },
+    {
+      "row": 532,
+      "item_code": "529",
+      "native_name": "막창구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 533,
+      "item_code": "530",
+      "native_name": "매운족발",
+      "status": "unmatched"
+    },
+    {
+      "row": 534,
+      "item_code": "531",
+      "native_name": "모던불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 535,
+      "item_code": "532",
+      "native_name": "목살구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 536,
+      "item_code": "533",
+      "native_name": "바싹불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 537,
+      "item_code": "534",
+      "native_name": "병어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 538,
+      "item_code": "535",
+      "native_name": "보리굴비",
+      "status": "unmatched"
+    },
+    {
+      "row": 539,
+      "item_code": "536",
+      "native_name": "복불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 540,
+      "item_code": "537",
+      "native_name": "북어구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 541,
+      "item_code": "538",
+      "native_name": "불고기",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:bulgogi"
+      ],
+      "v2_ids": [
+        "bulgogi"
+      ],
+      "editorial_ids": [
+        "dish_variant:bulgogi"
+      ],
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 542,
+      "item_code": "539",
+      "native_name": "삼겹살",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:samgyeopsal"
+      ],
+      "v2_ids": [
+        "samgyeopsal"
+      ],
+      "editorial_ids": [
+        "dish_variant:samgyeopsal"
+      ]
+    },
+    {
+      "row": 543,
+      "item_code": "540",
+      "native_name": "삼치구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 544,
+      "item_code": "541",
+      "native_name": "새우구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 545,
+      "item_code": "542",
+      "native_name": "생선구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:grilled_fish"
+      ]
+    },
+    {
+      "row": 546,
+      "item_code": "543",
+      "native_name": "생선양념구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 547,
+      "item_code": "544",
+      "native_name": "석쇠돼지불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 548,
+      "item_code": "545",
+      "native_name": "소갈비구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 549,
+      "item_code": "546",
+      "native_name": "소고기구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 550,
+      "item_code": "547",
+      "native_name": "소고기편채",
+      "status": "unmatched"
+    },
+    {
+      "row": 551,
+      "item_code": "548",
+      "native_name": "소곱창구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 552,
+      "item_code": "549",
+      "native_name": "소시지떡꼬치",
+      "status": "unmatched"
+    },
+    {
+      "row": 553,
+      "item_code": "550",
+      "native_name": "솥뚜껑삼겹살",
+      "status": "unmatched"
+    },
+    {
+      "row": 554,
+      "item_code": "551",
+      "native_name": "숯불닭갈비",
+      "status": "unmatched"
+    },
+    {
+      "row": 555,
+      "item_code": "552",
+      "native_name": "숯불삼겹살",
+      "status": "unmatched"
+    },
+    {
+      "row": 556,
+      "item_code": "553",
+      "native_name": "양곱창구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 557,
+      "item_code": "554",
+      "native_name": "양념갈비",
+      "status": "unmatched"
+    },
+    {
+      "row": 558,
+      "item_code": "555",
+      "native_name": "양념장어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 559,
+      "item_code": "556",
+      "native_name": "언양불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 560,
+      "item_code": "557",
+      "native_name": "오리구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:roast_duck_cn"
+      ],
+      "editorial_ids": [
+        "dish_variant:roast_duck_cn"
+      ],
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 561,
+      "item_code": "558",
+      "native_name": "오리로스",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 562,
+      "item_code": "559",
+      "native_name": "오리불고기",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 563,
+      "item_code": "560",
+      "native_name": "오징어구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 564,
+      "item_code": "561",
+      "native_name": "오징어불고기",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 565,
+      "item_code": "562",
+      "native_name": "옥돔구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 566,
+      "item_code": "563",
+      "native_name": "은어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 567,
+      "item_code": "564",
+      "native_name": "임연수구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 568,
+      "item_code": "565",
+      "native_name": "장어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 569,
+      "item_code": "566",
+      "native_name": "장작구이통닭",
+      "status": "unmatched"
+    },
+    {
+      "row": 570,
+      "item_code": "567",
+      "native_name": "전복구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 571,
+      "item_code": "568",
+      "native_name": "전어구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 572,
+      "item_code": "569",
+      "native_name": "조개구이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kaiyaki"
+      ],
+      "editorial_ids": [
+        "dish_variant:kaiyaki"
+      ]
+    },
+    {
+      "row": 573,
+      "item_code": "570",
+      "native_name": "조기구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 574,
+      "item_code": "571",
+      "native_name": "주꾸미삼겹살불고기",
+      "status": "unmatched"
+    },
+    {
+      "row": 575,
+      "item_code": "572",
+      "native_name": "차돌박이구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 576,
+      "item_code": "573",
+      "native_name": "코다리구이",
+      "status": "unmatched"
+    },
+    {
+      "row": 577,
+      "item_code": "574",
+      "native_name": "황태구이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 578,
+      "item_code": "575",
+      "native_name": "훈제삼겹살",
+      "status": "unmatched"
+    },
+    {
+      "row": 579,
+      "item_code": "576",
+      "native_name": "훈제오리",
+      "status": "unmatched"
+    },
+    {
+      "row": 580,
+      "item_code": "577",
+      "native_name": "LA갈비",
+      "status": "unmatched"
+    },
+    {
+      "row": 581,
+      "item_code": "578",
+      "native_name": "간장",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "ingredient:shoyu"
+      ],
+      "editorial_ids": [
+        "ingredient:shoyu"
+      ]
+    },
+    {
+      "row": 582,
+      "item_code": "579",
+      "native_name": "감식초",
+      "status": "unmatched"
+    },
+    {
+      "row": 583,
+      "item_code": "580",
+      "native_name": "고추장",
+      "status": "unmatched"
+    },
+    {
+      "row": 584,
+      "item_code": "581",
+      "native_name": "깻묵장",
+      "status": "unmatched"
+    },
+    {
+      "row": 585,
+      "item_code": "582",
+      "native_name": "담북장",
+      "status": "unmatched"
+    },
+    {
+      "row": 586,
+      "item_code": "583",
+      "native_name": "된장",
+      "status": "unmatched"
+    },
+    {
+      "row": 587,
+      "item_code": "584",
+      "native_name": "막장",
+      "status": "unmatched"
+    },
+    {
+      "row": 588,
+      "item_code": "585",
+      "native_name": "볶음고추장",
+      "status": "unmatched"
+    },
+    {
+      "row": 589,
+      "item_code": "586",
+      "native_name": "쌈장",
+      "status": "unmatched"
+    },
+    {
+      "row": 590,
+      "item_code": "587",
+      "native_name": "양념간장",
+      "status": "unmatched"
+    },
+    {
+      "row": 591,
+      "item_code": "588",
+      "native_name": "어간장",
+      "status": "unmatched"
+    },
+    {
+      "row": 592,
+      "item_code": "589",
+      "native_name": "집장",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 593,
+      "item_code": "590",
+      "native_name": "초간장",
+      "status": "unmatched"
+    },
+    {
+      "row": 594,
+      "item_code": "591",
+      "native_name": "초고추장",
+      "status": "unmatched"
+    },
+    {
+      "row": 595,
+      "item_code": "592",
+      "native_name": "가죽장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 596,
+      "item_code": "593",
+      "native_name": "간장게장",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:ganjang_gejang"
+      ],
+      "v2_ids": [
+        "ganjang_gejang"
+      ],
+      "editorial_ids": [
+        "dish_variant:ganjang_gejang"
+      ]
+    },
+    {
+      "row": 597,
+      "item_code": "594",
+      "native_name": "고추장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 598,
+      "item_code": "595",
+      "native_name": "김장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 599,
+      "item_code": "596",
+      "native_name": "깻잎지",
+      "status": "unmatched"
+    },
+    {
+      "row": 600,
+      "item_code": "597",
+      "native_name": "노각장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 601,
+      "item_code": "598",
+      "native_name": "더덕장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 602,
+      "item_code": "599",
+      "native_name": "두릅장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 603,
+      "item_code": "600",
+      "native_name": "마늘장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 604,
+      "item_code": "601",
+      "native_name": "마늘종장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 605,
+      "item_code": "602",
+      "native_name": "매실장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 606,
+      "item_code": "603",
+      "native_name": "명이나물장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 607,
+      "item_code": "604",
+      "native_name": "무말랭이장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 608,
+      "item_code": "605",
+      "native_name": "무장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 609,
+      "item_code": "606",
+      "native_name": "버섯장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 610,
+      "item_code": "607",
+      "native_name": "새우장",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:saeujang"
+      ],
+      "editorial_ids": [
+        "dish_variant:saeujang"
+      ]
+    },
+    {
+      "row": 611,
+      "item_code": "608",
+      "native_name": "양념게장",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:w_yangnyeom_gejang"
+      ],
+      "editorial_ids": [
+        "dish_variant:w_yangnyeom_gejang"
+      ]
+    },
+    {
+      "row": 612,
+      "item_code": "609",
+      "native_name": "양파장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 613,
+      "item_code": "610",
+      "native_name": "오이지",
+      "status": "unmatched"
+    },
+    {
+      "row": 614,
+      "item_code": "611",
+      "native_name": "장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 615,
+      "item_code": "612",
+      "native_name": "죽순장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 616,
+      "item_code": "613",
+      "native_name": "참외장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 617,
+      "item_code": "614",
+      "native_name": "콩잎장아찌",
+      "status": "unmatched"
+    },
+    {
+      "row": 618,
+      "item_code": "615",
+      "native_name": "가자미전",
+      "status": "unmatched"
+    },
+    {
+      "row": 619,
+      "item_code": "616",
+      "native_name": "감자전",
+      "status": "unmatched"
+    },
+    {
+      "row": 620,
+      "item_code": "617",
+      "native_name": "계란말이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:gyeranmari"
+      ],
+      "editorial_ids": [
+        "dish_variant:gyeranmari"
+      ]
+    },
+    {
+      "row": 621,
+      "item_code": "618",
+      "native_name": "고구마튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 622,
+      "item_code": "619",
+      "native_name": "고추부각",
+      "status": "unmatched"
+    },
+    {
+      "row": 623,
+      "item_code": "620",
+      "native_name": "고추전",
+      "status": "unmatched"
+    },
+    {
+      "row": 624,
+      "item_code": "621",
+      "native_name": "굴전",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:oyster_omelet"
+      ],
+      "v2_ids": [
+        "oyster_omelette"
+      ],
+      "editorial_ids": [
+        "dish_variant:oyster_omelet"
+      ]
+    },
+    {
+      "row": 625,
+      "item_code": "622",
+      "native_name": "김말이튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 626,
+      "item_code": "623",
+      "native_name": "김부각",
+      "status": "unmatched"
+    },
+    {
+      "row": 627,
+      "item_code": "624",
+      "native_name": "김치빈대떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 628,
+      "item_code": "625",
+      "native_name": "김치전",
+      "status": "unmatched"
+    },
+    {
+      "row": 629,
+      "item_code": "626",
+      "native_name": "깻잎전",
+      "status": "unmatched"
+    },
+    {
+      "row": 630,
+      "item_code": "627",
+      "native_name": "꼬막전",
+      "status": "unmatched"
+    },
+    {
+      "row": 631,
+      "item_code": "628",
+      "native_name": "녹두전",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en"
+      ]
+    },
+    {
+      "row": 632,
+      "item_code": "629",
+      "native_name": "다시마부각",
+      "status": "unmatched"
+    },
+    {
+      "row": 633,
+      "item_code": "630",
+      "native_name": "단군신화전",
+      "status": "unmatched"
+    },
+    {
+      "row": 634,
+      "item_code": "631",
+      "native_name": "단호박튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 635,
+      "item_code": "632",
+      "native_name": "달래전",
+      "status": "unmatched"
+    },
+    {
+      "row": 636,
+      "item_code": "633",
+      "native_name": "동그랑땡",
+      "status": "unmatched"
+    },
+    {
+      "row": 637,
+      "item_code": "634",
+      "native_name": "동태전",
+      "status": "unmatched"
+    },
+    {
+      "row": 638,
+      "item_code": "635",
+      "native_name": "두부전",
+      "status": "unmatched"
+    },
+    {
+      "row": 639,
+      "item_code": "636",
+      "native_name": "떡튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 640,
+      "item_code": "637",
+      "native_name": "만두튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 641,
+      "item_code": "638",
+      "native_name": "메밀장떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 642,
+      "item_code": "639",
+      "native_name": "메밀전병",
+      "status": "unmatched"
+    },
+    {
+      "row": 643,
+      "item_code": "640",
+      "native_name": "모둠전",
+      "status": "unmatched"
+    },
+    {
+      "row": 644,
+      "item_code": "641",
+      "native_name": "미꾸라지튀김",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 645,
+      "item_code": "642",
+      "native_name": "미나리전",
+      "status": "unmatched"
+    },
+    {
+      "row": 646,
+      "item_code": "643",
+      "native_name": "배추전",
+      "status": "unmatched"
+    },
+    {
+      "row": 647,
+      "item_code": "644",
+      "native_name": "버섯전",
+      "status": "unmatched"
+    },
+    {
+      "row": 648,
+      "item_code": "645",
+      "native_name": "복튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 649,
+      "item_code": "646",
+      "native_name": "봄나물전",
+      "status": "unmatched"
+    },
+    {
+      "row": 650,
+      "item_code": "647",
+      "native_name": "부각",
+      "status": "unmatched"
+    },
+    {
+      "row": 651,
+      "item_code": "648",
+      "native_name": "부추전",
+      "status": "unmatched"
+    },
+    {
+      "row": 652,
+      "item_code": "649",
+      "native_name": "빈대떡",
+      "status": "exact_draft_only",
+      "parallel_draft_ids": [
+        "dish_variant:bindaetteok"
+      ],
+      "proposed_v2_ids": [
+        "bindaetteok"
+      ],
+      "source_translation_collision_locales": [
+        "en"
+      ],
+      "selected_display_labels": {
+        "entity_id": "dish_variant:bindaetteok",
+        "labels": [
+          {
+            "locale": "ja",
+            "label": "ピンデトク",
+            "locator": "Worksheet 800선_조판용원고(엑셀)(최종), row 652, item 649, cells D652 / F652 (native) and J652 (ja)",
+            "status": "proposed_display_label_only",
+            "reason": "Japanese reading retains named bindaetteok, not broad pancakes."
+          }
+        ]
+      }
+    },
+    {
+      "row": 653,
+      "item_code": "650",
+      "native_name": "빙떡",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:bingtteok"
+      ],
+      "editorial_ids": [
+        "dish_variant:bingtteok"
+      ],
+      "parallel_draft_ids": [
+        "dish_variant:bingtteok"
+      ],
+      "proposed_v2_ids": [
+        "bingtteok"
+      ]
+    },
+    {
+      "row": 654,
+      "item_code": "651",
+      "native_name": "빙어튀김",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:wakasagi"
+      ],
+      "editorial_ids": [
+        "dish_variant:wakasagi"
+      ]
+    },
+    {
+      "row": 655,
+      "item_code": "652",
+      "native_name": "산천어튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 656,
+      "item_code": "653",
+      "native_name": "삼색전",
+      "status": "unmatched"
+    },
+    {
+      "row": 657,
+      "item_code": "654",
+      "native_name": "새우튀김",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_family:ebi_fry"
+      ],
+      "editorial_ids": [
+        "dish_family:ebi_fry"
+      ]
+    },
+    {
+      "row": 658,
+      "item_code": "655",
+      "native_name": "생선전",
+      "status": "unmatched"
+    },
+    {
+      "row": 659,
+      "item_code": "656",
+      "native_name": "수수부꾸미",
+      "status": "unmatched"
+    },
+    {
+      "row": 660,
+      "item_code": "657",
+      "native_name": "애호박전",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 661,
+      "item_code": "658",
+      "native_name": "야채튀김",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:yasai_ten"
+      ],
+      "editorial_ids": [
+        "dish_variant:yasai_ten"
+      ]
+    },
+    {
+      "row": 662,
+      "item_code": "659",
+      "native_name": "연근전",
+      "status": "unmatched"
+    },
+    {
+      "row": 663,
+      "item_code": "660",
+      "native_name": "오징어튀김",
+      "status": "unmatched"
+    },
+    {
+      "row": 664,
+      "item_code": "661",
+      "native_name": "육전",
+      "status": "unmatched"
+    },
+    {
+      "row": 665,
+      "item_code": "662",
+      "native_name": "장떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 666,
+      "item_code": "663",
+      "native_name": "추어튀김",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 667,
+      "item_code": "664",
+      "native_name": "파래전",
+      "status": "unmatched"
+    },
+    {
+      "row": 668,
+      "item_code": "665",
+      "native_name": "파전",
+      "status": "unmatched"
+    },
+    {
+      "row": 669,
+      "item_code": "666",
+      "native_name": "해물부추전",
+      "status": "unmatched"
+    },
+    {
+      "row": 670,
+      "item_code": "667",
+      "native_name": "해물파전",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kaisen_chijimi"
+      ],
+      "v2_ids": [
+        "haemul_pajeon"
+      ],
+      "editorial_ids": [
+        "dish_variant:kaisen_chijimi"
+      ]
+    },
+    {
+      "row": 671,
+      "item_code": "668",
+      "native_name": "호박전",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja",
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 672,
+      "item_code": "669",
+      "native_name": "가자미식해",
+      "status": "unmatched"
+    },
+    {
+      "row": 673,
+      "item_code": "670",
+      "native_name": "갈치젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 674,
+      "item_code": "671",
+      "native_name": "꼴뚜기젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 675,
+      "item_code": "672",
+      "native_name": "낙지젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 676,
+      "item_code": "673",
+      "native_name": "멸치젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 677,
+      "item_code": "674",
+      "native_name": "명란젓",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "ingredient:mentaiko"
+      ],
+      "editorial_ids": [
+        "ingredient:mentaiko"
+      ]
+    },
+    {
+      "row": 678,
+      "item_code": "675",
+      "native_name": "명태식해",
+      "status": "unmatched"
+    },
+    {
+      "row": 679,
+      "item_code": "676",
+      "native_name": "새우젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 680,
+      "item_code": "677",
+      "native_name": "어리굴젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 681,
+      "item_code": "678",
+      "native_name": "연어장",
+      "status": "unmatched"
+    },
+    {
+      "row": 682,
+      "item_code": "679",
+      "native_name": "오징어젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 683,
+      "item_code": "680",
+      "native_name": "전복장",
+      "status": "unmatched"
+    },
+    {
+      "row": 684,
+      "item_code": "681",
+      "native_name": "젓갈",
+      "status": "unmatched"
+    },
+    {
+      "row": 685,
+      "item_code": "682",
+      "native_name": "조개젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 686,
+      "item_code": "683",
+      "native_name": "황석어젓",
+      "status": "unmatched"
+    },
+    {
+      "row": 687,
+      "item_code": "684",
+      "native_name": "강어회",
+      "status": "unmatched"
+    },
+    {
+      "row": 688,
+      "item_code": "685",
+      "native_name": "과메기",
+      "status": "unmatched"
+    },
+    {
+      "row": 689,
+      "item_code": "686",
+      "native_name": "광어회",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hirame_sashimi"
+      ],
+      "editorial_ids": [
+        "dish_variant:hirame_sashimi"
+      ]
+    },
+    {
+      "row": 690,
+      "item_code": "687",
+      "native_name": "두부삼합",
+      "status": "unmatched"
+    },
+    {
+      "row": 691,
+      "item_code": "688",
+      "native_name": "멸치회",
+      "status": "unmatched"
+    },
+    {
+      "row": 692,
+      "item_code": "689",
+      "native_name": "모둠회",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:sakana_moriawase"
+      ],
+      "editorial_ids": [
+        "dish_variant:sakana_moriawase"
+      ]
+    },
+    {
+      "row": 693,
+      "item_code": "690",
+      "native_name": "문어삼합",
+      "status": "unmatched"
+    },
+    {
+      "row": 694,
+      "item_code": "691",
+      "native_name": "문어숙회",
+      "status": "unmatched"
+    },
+    {
+      "row": 695,
+      "item_code": "692",
+      "native_name": "물회",
+      "status": "unmatched"
+    },
+    {
+      "row": 696,
+      "item_code": "693",
+      "native_name": "민어회",
+      "status": "unmatched"
+    },
+    {
+      "row": 697,
+      "item_code": "694",
+      "native_name": "산낙지",
+      "status": "unmatched"
+    },
+    {
+      "row": 698,
+      "item_code": "695",
+      "native_name": "생선회",
+      "status": "unmatched"
+    },
+    {
+      "row": 699,
+      "item_code": "696",
+      "native_name": "송어회",
+      "status": "unmatched"
+    },
+    {
+      "row": 700,
+      "item_code": "697",
+      "native_name": "오징어물회",
+      "status": "unmatched"
+    },
+    {
+      "row": 701,
+      "item_code": "698",
+      "native_name": "오징어숙회",
+      "status": "unmatched"
+    },
+    {
+      "row": 702,
+      "item_code": "699",
+      "native_name": "육회",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:yukhoe"
+      ],
+      "editorial_ids": [
+        "dish_variant:yukhoe"
+      ]
+    },
+    {
+      "row": 703,
+      "item_code": "700",
+      "native_name": "자리물회",
+      "status": "unmatched"
+    },
+    {
+      "row": 704,
+      "item_code": "701",
+      "native_name": "전복물회",
+      "status": "unmatched"
+    },
+    {
+      "row": 705,
+      "item_code": "702",
+      "native_name": "전어무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 706,
+      "item_code": "703",
+      "native_name": "전어회",
+      "status": "unmatched"
+    },
+    {
+      "row": 707,
+      "item_code": "704",
+      "native_name": "한치물회",
+      "status": "unmatched"
+    },
+    {
+      "row": 708,
+      "item_code": "705",
+      "native_name": "한치회무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 709,
+      "item_code": "706",
+      "native_name": "홍어회무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 710,
+      "item_code": "707",
+      "native_name": "회무침",
+      "status": "unmatched"
+    },
+    {
+      "row": 711,
+      "item_code": "708",
+      "native_name": "갓김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 712,
+      "item_code": "709",
+      "native_name": "겉절이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 713,
+      "item_code": "710",
+      "native_name": "고들빼기김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 714,
+      "item_code": "711",
+      "native_name": "깍두기",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kakuteki"
+      ],
+      "editorial_ids": [
+        "dish_variant:kakuteki"
+      ]
+    },
+    {
+      "row": 715,
+      "item_code": "712",
+      "native_name": "깻잎김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 716,
+      "item_code": "713",
+      "native_name": "나박김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 717,
+      "item_code": "714",
+      "native_name": "돌나물물김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 718,
+      "item_code": "715",
+      "native_name": "돌미나리물김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 719,
+      "item_code": "716",
+      "native_name": "동치미",
+      "status": "unmatched"
+    },
+    {
+      "row": 720,
+      "item_code": "717",
+      "native_name": "배추겉절이",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "zh-CN",
+        "zh-TW"
+      ]
+    },
+    {
+      "row": 721,
+      "item_code": "718",
+      "native_name": "배추김치",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 722,
+      "item_code": "719",
+      "native_name": "백김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 723,
+      "item_code": "720",
+      "native_name": "보쌈김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 724,
+      "item_code": "721",
+      "native_name": "봄동겉절이",
+      "status": "unmatched"
+    },
+    {
+      "row": 725,
+      "item_code": "722",
+      "native_name": "부추김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 726,
+      "item_code": "723",
+      "native_name": "섞박지",
+      "status": "unmatched"
+    },
+    {
+      "row": 727,
+      "item_code": "724",
+      "native_name": "열무김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 728,
+      "item_code": "725",
+      "native_name": "열무얼갈이김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 729,
+      "item_code": "726",
+      "native_name": "오이소박이",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:oi_kimchi"
+      ],
+      "editorial_ids": [
+        "dish_variant:oi_kimchi"
+      ]
+    },
+    {
+      "row": 730,
+      "item_code": "727",
+      "native_name": "총각김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 731,
+      "item_code": "728",
+      "native_name": "파김치",
+      "status": "unmatched"
+    },
+    {
+      "row": 732,
+      "item_code": "729",
+      "native_name": "포기김치",
+      "status": "unmatched",
+      "source_translation_collision_locales": [
+        "ja"
+      ]
+    },
+    {
+      "row": 733,
+      "item_code": "730",
+      "native_name": "갈비만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 734,
+      "item_code": "731",
+      "native_name": "고기만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 735,
+      "item_code": "732",
+      "native_name": "군만두",
+      "status": "multiple_source_rows_for_identity",
+      "names_only_ids": [
+        "dish_family:gyoza"
+      ],
+      "editorial_ids": [
+        "dish_family:gyoza"
+      ],
+      "same_prior_id_source_items": [
+        "736"
+      ]
+    },
+    {
+      "row": 736,
+      "item_code": "733",
+      "native_name": "김치만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 737,
+      "item_code": "734",
+      "native_name": "꿩만둣국",
+      "status": "unmatched"
+    },
+    {
+      "row": 738,
+      "item_code": "735",
+      "native_name": "떡만둣국",
+      "status": "unmatched"
+    },
+    {
+      "row": 739,
+      "item_code": "736",
+      "native_name": "만두",
+      "status": "ambiguous_identity",
+      "names_only_ids": [
+        "dish_family:gyoza"
+      ],
+      "v2_ids": [
+        "dumplings"
+      ],
+      "editorial_ids": [
+        "dish_family:gyoza"
+      ],
+      "same_prior_id_source_items": [
+        "732"
+      ]
+    },
+    {
+      "row": 740,
+      "item_code": "737",
+      "native_name": "만둣국",
+      "status": "unmatched"
+    },
+    {
+      "row": 741,
+      "item_code": "738",
+      "native_name": "물만두",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:sui_gyoza"
+      ],
+      "editorial_ids": [
+        "dish_variant:sui_gyoza"
+      ]
+    },
+    {
+      "row": 742,
+      "item_code": "739",
+      "native_name": "송어만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 743,
+      "item_code": "740",
+      "native_name": "왕만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 744,
+      "item_code": "741",
+      "native_name": "채만두",
+      "status": "unmatched"
+    },
+    {
+      "row": 745,
+      "item_code": "742",
+      "native_name": "가래떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 746,
+      "item_code": "743",
+      "native_name": "감자떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 747,
+      "item_code": "744",
+      "native_name": "경단",
+      "status": "unmatched"
+    },
+    {
+      "row": 748,
+      "item_code": "745",
+      "native_name": "깨경단",
+      "status": "unmatched"
+    },
+    {
+      "row": 749,
+      "item_code": "746",
+      "native_name": "꿀떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 750,
+      "item_code": "747",
+      "native_name": "녹두시루떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 751,
+      "item_code": "748",
+      "native_name": "무지개떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 752,
+      "item_code": "749",
+      "native_name": "백설기",
+      "status": "unmatched"
+    },
+    {
+      "row": 753,
+      "item_code": "750",
+      "native_name": "송편",
+      "status": "unmatched"
+    },
+    {
+      "row": 754,
+      "item_code": "751",
+      "native_name": "수수팥떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 755,
+      "item_code": "752",
+      "native_name": "시루떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 756,
+      "item_code": "753",
+      "native_name": "쑥떡",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:kusa_mochi"
+      ],
+      "editorial_ids": [
+        "dish_variant:kusa_mochi"
+      ]
+    },
+    {
+      "row": 757,
+      "item_code": "754",
+      "native_name": "씨앗호떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 758,
+      "item_code": "755",
+      "native_name": "약식",
+      "status": "unmatched"
+    },
+    {
+      "row": 759,
+      "item_code": "756",
+      "native_name": "인절미",
+      "status": "unmatched"
+    },
+    {
+      "row": 760,
+      "item_code": "757",
+      "native_name": "절편",
+      "status": "unmatched"
+    },
+    {
+      "row": 761,
+      "item_code": "758",
+      "native_name": "조랭이떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 762,
+      "item_code": "759",
+      "native_name": "증편",
+      "status": "unmatched"
+    },
+    {
+      "row": 763,
+      "item_code": "760",
+      "native_name": "찹쌀떡",
+      "status": "unmatched"
+    },
+    {
+      "row": 764,
+      "item_code": "761",
+      "native_name": "호떡",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hotteok"
+      ],
+      "v2_ids": [
+        "hotteok"
+      ],
+      "editorial_ids": [
+        "dish_variant:hotteok"
+      ]
+    },
+    {
+      "row": 765,
+      "item_code": "762",
+      "native_name": "화전",
+      "status": "unmatched"
+    },
+    {
+      "row": 766,
+      "item_code": "763",
+      "native_name": "감말랭이",
+      "status": "unmatched"
+    },
+    {
+      "row": 767,
+      "item_code": "764",
+      "native_name": "강정",
+      "status": "unmatched"
+    },
+    {
+      "row": 768,
+      "item_code": "765",
+      "native_name": "곶감",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:hoshigaki"
+      ],
+      "editorial_ids": [
+        "dish_variant:hoshigaki"
+      ]
+    },
+    {
+      "row": 769,
+      "item_code": "766",
+      "native_name": "다식",
+      "status": "unmatched"
+    },
+    {
+      "row": 770,
+      "item_code": "767",
+      "native_name": "도라지정과",
+      "status": "unmatched"
+    },
+    {
+      "row": 771,
+      "item_code": "768",
+      "native_name": "매작과",
+      "status": "unmatched"
+    },
+    {
+      "row": 772,
+      "item_code": "769",
+      "native_name": "붕어빵",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:taiyaki"
+      ],
+      "editorial_ids": [
+        "dish_variant:taiyaki"
+      ]
+    },
+    {
+      "row": 773,
+      "item_code": "770",
+      "native_name": "뻥튀기",
+      "status": "unmatched"
+    },
+    {
+      "row": 774,
+      "item_code": "771",
+      "native_name": "산자",
+      "status": "unmatched"
+    },
+    {
+      "row": 775,
+      "item_code": "772",
+      "native_name": "송화다식",
+      "status": "unmatched"
+    },
+    {
+      "row": 776,
+      "item_code": "773",
+      "native_name": "수삼정과",
+      "status": "unmatched"
+    },
+    {
+      "row": 777,
+      "item_code": "774",
+      "native_name": "약과",
+      "status": "exact_prior_name_or_core",
+      "v2_ids": [
+        "yakgwa"
+      ]
+    },
+    {
+      "row": 778,
+      "item_code": "775",
+      "native_name": "양갱",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:yokan"
+      ],
+      "editorial_ids": [
+        "dish_variant:yokan"
+      ]
+    },
+    {
+      "row": 779,
+      "item_code": "776",
+      "native_name": "율란",
+      "status": "unmatched"
+    },
+    {
+      "row": 780,
+      "item_code": "777",
+      "native_name": "찹쌀꽈배기",
+      "status": "unmatched"
+    },
+    {
+      "row": 781,
+      "item_code": "778",
+      "native_name": "호두과자",
+      "status": "unmatched"
+    },
+    {
+      "row": 782,
+      "item_code": "779",
+      "native_name": "호박엿",
+      "status": "unmatched"
+    },
+    {
+      "row": 783,
+      "item_code": "780",
+      "native_name": "흑임자다식",
+      "status": "unmatched"
+    },
+    {
+      "row": 784,
+      "item_code": "781",
+      "native_name": "구기자차",
+      "status": "unmatched"
+    },
+    {
+      "row": 785,
+      "item_code": "782",
+      "native_name": "꽃차",
+      "status": "unmatched"
+    },
+    {
+      "row": 786,
+      "item_code": "783",
+      "native_name": "녹차",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "beverage:green_tea"
+      ],
+      "editorial_ids": [
+        "beverage:green_tea"
+      ]
+    },
+    {
+      "row": 787,
+      "item_code": "784",
+      "native_name": "단호박식혜",
+      "status": "unmatched"
+    },
+    {
+      "row": 788,
+      "item_code": "785",
+      "native_name": "대추차",
+      "status": "unmatched"
+    },
+    {
+      "row": 789,
+      "item_code": "786",
+      "native_name": "막걸리",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "beverage:makgeolli"
+      ],
+      "v2_ids": [
+        "makgeolli"
+      ],
+      "editorial_ids": [
+        "beverage:makgeolli"
+      ]
+    },
+    {
+      "row": 790,
+      "item_code": "787",
+      "native_name": "매실차",
+      "status": "unmatched"
+    },
+    {
+      "row": 791,
+      "item_code": "788",
+      "native_name": "모과차",
+      "status": "unmatched"
+    },
+    {
+      "row": 792,
+      "item_code": "789",
+      "native_name": "미숫가루",
+      "status": "unmatched"
+    },
+    {
+      "row": 793,
+      "item_code": "790",
+      "native_name": "생강차",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "beverage:ginger_tea"
+      ],
+      "editorial_ids": [
+        "beverage:ginger_tea"
+      ]
+    },
+    {
+      "row": 794,
+      "item_code": "791",
+      "native_name": "수정과",
+      "status": "exact_prior_name_or_core",
+      "v2_ids": [
+        "sujeonggwa"
+      ]
+    },
+    {
+      "row": 795,
+      "item_code": "792",
+      "native_name": "식혜",
+      "status": "exact_prior_name_or_core",
+      "v2_ids": [
+        "sikhye"
+      ]
+    },
+    {
+      "row": 796,
+      "item_code": "793",
+      "native_name": "쌍화차",
+      "status": "unmatched"
+    },
+    {
+      "row": 797,
+      "item_code": "794",
+      "native_name": "오미자화채",
+      "status": "unmatched"
+    },
+    {
+      "row": 798,
+      "item_code": "795",
+      "native_name": "유자차",
+      "status": "ambiguous_identity",
+      "names_only_ids": [
+        "beverage:yuzu_drink"
+      ],
+      "v2_ids": [
+        "yuja_tea"
+      ],
+      "editorial_ids": [
+        "beverage:yuzu_drink"
+      ]
+    },
+    {
+      "row": 799,
+      "item_code": "796",
+      "native_name": "유자화채",
+      "status": "unmatched"
+    },
+    {
+      "row": 800,
+      "item_code": "797",
+      "native_name": "인삼차",
+      "status": "unmatched"
+    },
+    {
+      "row": 801,
+      "item_code": "798",
+      "native_name": "칡차",
+      "status": "unmatched"
+    },
+    {
+      "row": 802,
+      "item_code": "799",
+      "native_name": "팥빙수",
+      "status": "exact_prior_name_or_core",
+      "names_only_ids": [
+        "dish_variant:patbingsu"
+      ],
+      "editorial_ids": [
+        "dish_variant:patbingsu"
+      ]
+    },
+    {
+      "row": 803,
+      "item_code": "800",
+      "native_name": "홍삼차",
+      "status": "unmatched"
+    }
+  ],
+  "multiple_native_source_items_by_prior_id": {
+    "dish_family:gyoza": [
+      "732",
+      "736"
+    ]
+  }
+}

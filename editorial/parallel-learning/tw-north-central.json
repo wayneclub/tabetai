@@ -1,0 +1,2757 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "tw-north-central",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "TW",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "客庄好食",
+        "url": "https://romantichakka.hakka.gov.tw/zh-TW/explore/articles?a=67",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:regional:tw:hakka-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-gourmet-en",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "Hakka Gourmet",
+        "url": "https://romantichakka.hakka.gov.tw/EN/explore/articles?a=67",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:regional:tw:hakka-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-xinpu",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "新埔 Hakka village",
+        "url": "https://romantichakka.hakka.gov.tw/zh-tw/attraction/HakkaVillage?a=59&id=306",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. Regional food heading only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-xinpu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-dahu",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "大湖 Hakka village",
+        "url": "https://romantichakka.hakka.gov.tw/attraction/HakkaVillage?a=59&id=317",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. Regional food heading only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-dahu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-qionglin",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "芎林 Hakka village",
+        "url": "https://romantichakka.hakka.gov.tw/attraction/HakkaVillage?a=59&id=309",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. General 食在客庄 subsection only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-qionglin"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:hakka-beipu",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "北埔 Hakka village",
+        "url": "https://romantichakka.hakka.gov.tw/zh-tw/attraction/HakkaVillage?a=59&id=311",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Exact site OGL 1.0 (2025-08-19), attribution and third-party/special content exceptions; kept reference-only. General 北埔五寶 heading only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-beipu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:foodie-ban-tiao-en",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "Ban Tiao (Towel Ban)",
+        "url": "https://webc.hakka.gov.tw/findhakkafood/rice_inside2_eng.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://webc.hakka.gov.tw/findhakkafood/index_cht.html",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Foodie in Hakka specifically prohibits republication without consent; other Hakka site grants do not override this restriction. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:foodie-ban-tiao-en"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:foodie-ban-tiao-zh",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "粄條（面帕粄）",
+        "url": "https://webc.hakka.gov.tw/findhakkafood/rice_inside2_cht.html",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://webc.hakka.gov.tw/findhakkafood/index_cht.html",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Foodie in Hakka specifically prohibits republication without consent; other Hakka site grants do not override this restriction. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:foodie-ban-tiao-en"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:foodie-lei-cha-en",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "Lei Cha",
+        "url": "https://webc.hakka.gov.tw/findhakkafood/tea_inside2_eng.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://webc.hakka.gov.tw/findhakkafood/index_cht.html",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Foodie in Hakka specifically prohibits republication without consent; other Hakka site grants do not override this restriction. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:foodie-lei-cha-en"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "擂茶",
+        "url": "https://webc.hakka.gov.tw/findhakkafood/tea_inside2_cht.html",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://webc.hakka.gov.tw/findhakkafood/index_cht.html",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Foodie in Hakka specifically prohibits republication without consent; other Hakka site grants do not override this restriction. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:foodie-lei-cha-en"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:foodie-hakka-technique",
+        "kind": "official",
+        "publisher": "Taiwan Hakka Affairs Council",
+        "title": "臺灣客家美食特色及演變",
+        "url": "https://webc.hakka.gov.tw/findhakkafood/special_cht.html",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://webc.hakka.gov.tw/findhakkafood/index_cht.html",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Hakka Affairs Council; consulted 2027-01-01. Foodie in Hakka specifically prohibits republication without consent; other Hakka site grants do not override this restriction. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:foodie-hakka-technique"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:taoyuan-gourmet",
+        "kind": "official",
+        "publisher": "Taoyuan City Government Tourism Bureau",
+        "title": "必吃美食攻略",
+        "url": "https://travel.tycg.gov.tw/zh-tw/consume/delicious",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://travel.tycg.gov.tw/zh-tw/siteinformation/gwoia",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taoyuan City Government Tourism Bureau; consulted 2027-01-01. Exact tourism site requires application/permission for protected digital materials, particularly commercial purposes; locality and general food examples only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:taoyuan-gourmet"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-duck-food",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "鴨肉：飲食文化",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=372&type=AS08",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform; consulted 2027-01-01. This FAE subsite is official; exact downstream permission for this article/contributor content not verified. Do not assume general Ministry or another portal terms. Exclude legends, nutrition and health claims. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-duck-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-ginger-duck",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture",
+        "title": "食補美味薑母鴨的靈魂—麝香鴨",
+        "url": "https://www.moa.gov.tw/ws.php?id=2501610",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.moa.gov.tw/ws.php?id=213",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture; consulted 2027-01-01. Ministry periodical states reprinting its content with attribution is permitted; kept reference-only, no origin or health claims. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-ginger-duck"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:kinmen-ginger-duck-label",
+        "kind": "official",
+        "publisher": "Kinmen Daily News",
+        "title": "英文原來這樣說",
+        "url": "https://www.kmdn.gov.tw/1117/1271/1278/274245/",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.kmdn.gov.tw/1119/1121/1367/",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Kinmen Daily News; consulted 2027-01-01. Publisher limits reuse and reasonable-range reproduction to its own works. Conventional bilingual dish label only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:kinmen-ginger-duck-label"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-xihu-lamb",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "羊肉：彰化縣在地特色",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=411&local_id=410&type=AS02",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform; consulted 2027-01-01. This FAE subsite is official; exact downstream permission for this article/contributor content not verified. Do not assume general Ministry or another portal terms. Exclude legends, nutrition and health claims. Locality only. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-xihu-lamb"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-lamb-preparations",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "羊肉：料理加工",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=411&type=AS07",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform; consulted 2027-01-01. This FAE subsite is official; exact downstream permission for this article/contributor content not verified. Do not assume general Ministry or another portal terms. Exclude legends, nutrition and health claims. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-lamb-preparations"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-chicken-food",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "雞肉：飲食文化",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=275&type=AS08",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform; consulted 2027-01-01. This FAE subsite is official; exact downstream permission for this article/contributor content not verified. Do not assume general Ministry or another portal terms. Exclude legends, nutrition and health claims. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-chicken-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-sesame-label",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture",
+        "title": "從料理開始恢復體力",
+        "url": "https://www.moa.gov.tw/ws.php?id=2514140#page=2",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.moa.gov.tw/ws.php?id=213",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture; consulted 2027-01-01. Bilingual periodical short dish label only. Credited book images and health guidance not reproduced. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-sesame-label"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:moa-yam-food",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "山藥：飲食文化",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=47&type=AS08",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform; consulted 2027-01-01. This FAE subsite is official; exact downstream permission for this article/contributor content not verified. Do not assume general Ministry or another portal terms. Exclude legends, nutrition and health claims. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:moa-yam-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "東方美人茶",
+        "url": "https://www.tbrs.gov.tw/ws.php?id=3787",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-oriental-beauty-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-oriental-beauty-en",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "Oriental Beauty tea",
+        "url": "https://www.tbrs.gov.tw/en/ws.php?id=4161&print=Y",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-oriental-beauty-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-baozhong-zh",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "文山包種茶",
+        "url": "https://www.tbrs.gov.tw/ws.php?id=3781",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-baozhong-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-baozhong-en",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "Wenshan Paochong tea",
+        "url": "https://www.tbrs.gov.tw/en/ws.php?id=4156&print=Y",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-baozhong-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-tieguanyin-zh",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "鐵觀音茶",
+        "url": "https://www.tbrs.gov.tw/ws.php?id=3785",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-tieguanyin-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-tieguanyin-en",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "Tieh-Kuan-Yin tea",
+        "url": "https://www.tbrs.gov.tw/en/ws.php?id=4160",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-tieguanyin-zh"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-classification",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "臺灣特色茶分類及加工製程簡介",
+        "url": "https://www.tbrs.gov.tw/ws.php?id=5273&print=Y",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-classification"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tea-origin-label",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Tea and Beverage Research Station",
+        "title": "茶葉產地證明標章",
+        "url": "https://www.tbrs.gov.tw/ws.php?id=5258",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tbrs.gov.tw/ws.php?id=4897",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Ministry of Agriculture Tea and Beverage Research Station; consulted 2027-01-01. Broad open declaration https://www.tbrs.gov.tw/ws.php?id=3889 is limited by copyright/specific research notices; flavor-wheel image expressly noncommercial at https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news. Reference-only, no wheel, certification or research text. Name/provenance requirements only, not product approval. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tea-origin-label"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:taiwan-drink-ordering",
+        "kind": "official",
+        "publisher": "Tainan City Government",
+        "title": "The 4 Steps to Order a Tea",
+        "url": "https://w3fs.tainan.gov.tw/001/Upload/135/ebook/ebook_314728/pdf/full.pdf#page=31",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.twtainan.net/zh-tw/gwoia/",
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Tainan City Government; consulted 2027-01-01. Tourism digital materials require permission; specific ebook rights not verified. Short observed ordering labels only, not charts or fixed grams. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:taiwan-drink-ordering"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-north-central:tfda-drink-options",
+        "kind": "official",
+        "publisher": "Taiwan Food and Drug Administration",
+        "title": "現場調製飲料標示規定問答（111.06.07修訂）",
+        "url": "https://www.fda.gov.tw/tc/includes/GetFile.ashx?id=f637901121331572789#page=2",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:29:02Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:29:02Z",
+          "attribution": "Taiwan Food and Drug Administration; consulted 2027-01-01. Official Q&A reference for difference between customization and a posted standard/maximum total amount; site-specific permission not verified, not nutrition or legal advice. Bibliographic evidence and short factual names only; no copied text, recipe prose, imagery, certifications or venue data."
+        },
+        "evidence_group": "source:parallel:tw-north-central:tfda-drink-options"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:tw-taoyuan-city",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "桃園市",
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:taoyuan-gourmet"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-hsinchu-county",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "新竹縣",
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-xinpu",
+          "source:parallel:tw-north-central:hakka-qionglin",
+          "source:parallel:tw-north-central:tea-oriental-beauty-zh"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-miaoli-county",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "苗栗縣",
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-dahu",
+          "source:parallel:tw-north-central:tea-oriental-beauty-zh"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-xihu",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "溪湖鎮",
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-xihu-lamb"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-pinglin",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "坪林區",
+          "en": "Pinglin",
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-baozhong-zh",
+          "source:parallel:tw-north-central:tea-baozhong-en"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-muzha",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "木柵",
+          "en": "Muzha",
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-tieguanyin-zh",
+          "source:parallel:tw-north-central:tea-tieguanyin-en",
+          "source:parallel:tw-north-central:tea-baozhong-en"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-beipu",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "北埔鄉",
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-beipu",
+          "source:parallel:tw-north-central:tea-oriental-beauty-zh"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "beverage:lei_cha",
+        "kind": "beverage",
+        "labels": {
+          "zh-TW": "擂茶",
+          "en": "Lei Cha",
+          "ja": null,
+          "ko": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "zh-TW": [],
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:foodie-lei-cha-zh",
+          "source:parallel:tw-north-central:foodie-lei-cha-en",
+          "source:parallel:tw-north-central:hakka-beipu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:hakka_stirfry",
+        "locale": "zh-TW",
+        "name": "客家小炒",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "locator": "經典好客菜 / 客家小炒"
+      },
+      {
+        "entity_id": "dish_variant:hakka_stirfry",
+        "locale": "en",
+        "name": "Hakka stir-fry",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+        "locator": "Classic Hakka cuisine / Hakka stir-fry"
+      },
+      {
+        "entity_id": "dish_variant:ginger_pork_intestine",
+        "locale": "zh-TW",
+        "name": "薑絲炒大腸",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "locator": "經典好客菜 / 薑絲炒大腸"
+      },
+      {
+        "entity_id": "dish_variant:ginger_pork_intestine",
+        "locale": "en",
+        "name": "Stir-fried chitlins with ginger",
+        "action": "label",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+        "locator": "Classic Hakka cuisine / Stir-fried chitlins with ginger"
+      },
+      {
+        "entity_id": "dish_variant:hakka_ban_tiao",
+        "locale": "zh-TW",
+        "name": "粄條",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:foodie-ban-tiao-zh",
+        "locator": "粄條（面帕粄）"
+      },
+      {
+        "entity_id": "dish_variant:hakka_ban_tiao",
+        "locale": "zh-TW",
+        "name": "面帕粄",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:foodie-ban-tiao-zh",
+        "locator": "六堆地區 / 面帕粄"
+      },
+      {
+        "entity_id": "dish_variant:hakka_ban_tiao",
+        "locale": "en",
+        "name": "Ban Tiao",
+        "action": "label",
+        "source_id": "source:parallel:tw-north-central:foodie-ban-tiao-en",
+        "locator": "Ban Tiao (Towel Ban) heading and text"
+      },
+      {
+        "entity_id": "dish_variant:hakka_cai_bao",
+        "locale": "zh-TW",
+        "name": "客家菜包",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "locator": "客家米食 / 客家菜包"
+      },
+      {
+        "entity_id": "dish_variant:hakka_cai_bao",
+        "locale": "zh-TW",
+        "name": "豬籠粄",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "locator": "客家米食 / 客家菜包（豬籠粄）"
+      },
+      {
+        "entity_id": "dish_variant:hakka_cai_bao",
+        "locale": "en",
+        "name": "Hakka vegetable buns",
+        "action": "label",
+        "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+        "locator": "Hakka vegetable buns heading"
+      },
+      {
+        "entity_id": "dish_variant:ginger_duck",
+        "locale": "zh-TW",
+        "name": "薑母鴨",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:moa-ginger-duck",
+        "locator": "article title and named dish"
+      },
+      {
+        "entity_id": "dish_variant:ginger_duck",
+        "locale": "en",
+        "name": "ginger duck hot pot",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:kinmen-ginger-duck-label",
+        "locator": "paragraph with 薑母鴨火鍋 and bilingual label"
+      },
+      {
+        "entity_id": "dish_variant:lamb_hotpot",
+        "locale": "zh-TW",
+        "name": "羊肉爐",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:moa-xihu-lamb",
+        "locator": "在地特色 / 彰化溪湖羊肉爐"
+      },
+      {
+        "entity_id": "dish_variant:sesame_oil_chicken",
+        "locale": "zh-TW",
+        "name": "麻油雞",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:moa-chicken-food",
+        "locator": "飲食文化 / 麻油雞"
+      },
+      {
+        "entity_id": "dish_variant:sesame_oil_chicken",
+        "locale": "en",
+        "name": "Sesame oil chicken",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:moa-sesame-label",
+        "locator": "bilingual periodical p2 / Sesame oil chicken"
+      },
+      {
+        "entity_id": "beverage:oriental_beauty",
+        "locale": "zh-TW",
+        "name": "東方美人茶",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+        "locator": "東方美人茶 heading"
+      },
+      {
+        "entity_id": "beverage:oriental_beauty",
+        "locale": "zh-TW",
+        "name": "白毫烏龍",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+        "locator": "擂茶 introductory paragraph names 東方美人茶（白毫烏龍）"
+      },
+      {
+        "entity_id": "beverage:oriental_beauty",
+        "locale": "en",
+        "name": "Oriental Beauty tea",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-en",
+        "locator": "Oriental Beauty tea heading"
+      },
+      {
+        "entity_id": "beverage:baozhong",
+        "locale": "zh-TW",
+        "name": "包種茶",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:tea-baozhong-zh",
+        "locator": "文山包種茶 / 包種茶製法及茶類"
+      },
+      {
+        "entity_id": "beverage:tieguanyin",
+        "locale": "zh-TW",
+        "name": "鐵觀音茶",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:tea-tieguanyin-zh",
+        "locator": "鐵觀音茶 heading"
+      },
+      {
+        "entity_id": "beverage:tieguanyin",
+        "locale": "en",
+        "name": "Tieh-Kuan-Yin tea",
+        "action": "alias",
+        "source_id": "source:parallel:tw-north-central:tea-tieguanyin-en",
+        "locator": "Tieh-Kuan-Yin tea heading"
+      },
+      {
+        "entity_id": "dish_variant:sishen_soup",
+        "locale": "zh-TW",
+        "name": "四神湯",
+        "action": "existing",
+        "source_id": "source:parallel:tw-north-central:moa-yam-food",
+        "locator": "山藥 / 飲食文化 / 四神湯"
+      },
+      {
+        "entity_id": "beverage:lei_cha",
+        "locale": "zh-TW",
+        "name": "擂茶",
+        "action": "new",
+        "source_id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+        "locator": "擂茶 heading"
+      },
+      {
+        "entity_id": "beverage:lei_cha",
+        "locale": "en",
+        "name": "Lei Cha",
+        "action": "new",
+        "source_id": "source:parallel:tw-north-central:foodie-lei-cha-en",
+        "locator": "Lei Cha heading"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:hakka-stirfry-taoyuan",
+        "subject": "dish_variant:hakka_stirfry",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-taoyuan-city"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:taoyuan-gourmet"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+            "locator": "客家料理 / 客家小炒"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-taoyuan-city"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only; not exclusive origin or availability at any venue."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:taoyuan-gourmet",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:hakka-stirfry-squid",
+        "subject": "dish_variant:hakka_stirfry",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:squid"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "source:parallel:tw-north-central:hakka-gourmet-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+            "locator": "經典好客菜 / 客家小炒"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+            "locator": "Classic Hakka cuisine / Hakka stir-fry"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One example has dried squid with pork, dried tofu and aromatic vegetables, wok-cooked. Not a universal recipe or dietary status."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:hakka-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ginger-intestine-hsinchu",
+        "subject": "dish_variant:ginger_pork_intestine",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-hsinchu-county"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-qionglin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-qionglin",
+            "locator": "新竹縣芎林鄉 / 食在客庄 / 薑絲炒大腸"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-hsinchu-county"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional food example, neither exclusive origin nor venue guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:hakka-qionglin",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ginger-intestine-pork",
+        "subject": "dish_variant:ginger_pork_intestine",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "source:parallel:tw-north-central:hakka-gourmet-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+            "locator": "經典好客菜 / 薑絲炒大腸"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+            "locator": "Classic Hakka cuisine / Stir-fried chitlins with ginger"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named example uses pork intestine with ginger and sour seasoning; broad pork reference not a particular organ-cut guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:hakka-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ban-tiao-hsinchu",
+        "subject": "dish_variant:hakka_ban_tiao",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-hsinchu-county"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-xinpu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-xinpu",
+            "locator": "新埔 / 美食 / 粄條"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-hsinchu-county"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Specific northern Hakka-area association; not venue availability."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:hakka-xinpu",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ban-tiao-miaoli",
+        "subject": "dish_variant:hakka_ban_tiao",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-miaoli-county"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-dahu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-dahu",
+            "locator": "苗栗大湖 / 食在客庄 / 粄條"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-miaoli-county"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Miaoli source names soup and wok-fried ordering options, not identical preparation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:hakka-dahu",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ban-tiao-shrimp",
+        "subject": "dish_variant:hakka_ban_tiao",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "source:parallel:tw-north-central:hakka-gourmet-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+            "locator": "客家米食 / 粄條"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+            "locator": "Flat rice noodles subsection"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One fried example includes dried shrimp and fried-shallot seasoning. Rice-based name does not establish gluten-free status or every topping."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:hakka-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:cai-bao-taoyuan",
+        "subject": "dish_variant:hakka_cai_bao",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-taoyuan-city"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:taoyuan-gourmet"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+            "locator": "客家菜包"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-taoyuan-city"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional example only, not exclusive origin or menu availability."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:taoyuan-gourmet",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:cai-bao-glutinous-rice",
+        "subject": "dish_variant:hakka_cai_bao",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "source:parallel:tw-north-central:hakka-gourmet-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+            "locator": "客家菜包"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+            "locator": "Hakka vegetable buns"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One source example uses a glutinous-rice wrapper around savory filling; not generic wheat bun or universal flour formula."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:hakka-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:cai-bao-shrimp",
+        "subject": "dish_variant:hakka_cai_bao",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-gourmet-en",
+          "source:parallel:tw-north-central:taoyuan-gourmet"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+            "locator": "Hakka vegetable buns"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+            "locator": "客家菜包"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One source filling includes dried shrimp and the Taoyuan source describes pork in a version; vegetable name does not verify vegetarian status."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:hakka-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ginger-duck-taiwan",
+        "subject": "dish_variant:ginger_duck",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-duck-food",
+          "source:parallel:tw-north-central:moa-ginger-duck"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-duck-food",
+            "locator": "飲食文化 / 臺灣薑母鴨、廈門同名燜煮差異"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:moa-ginger-duck",
+            "locator": "薑母鴨 cold-season context"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Taiwan soup/hot-pot style; same-named regional braises differ. No origin, availability or therapeutic guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-duck-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ginger-duck-duck",
+        "subject": "dish_variant:ginger_duck",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:duck"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-ginger-duck",
+          "source:parallel:tw-north-central:moa-duck-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-ginger-duck",
+            "locator": "薑母鴨 番鴨 example"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:moa-duck-food",
+            "locator": "臺灣薑母鴨料理"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Representative duck, ginger, sesame oil and rice-wine example; no guarantee of breed, seasoning or diet."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-ginger-duck",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:ginger-duck-ginger",
+        "subject": "dish_variant:ginger_duck",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:ginger"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-duck-food",
+          "source:parallel:tw-north-central:moa-ginger-duck"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-duck-food",
+            "locator": "薑母鴨料理 / 老薑"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:moa-ginger-duck",
+            "locator": "薑母鴨 context"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Aged ginger in named example; no therapeutic assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-duck-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:lamb-hotpot-xihu",
+        "subject": "dish_variant:lamb_hotpot",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-xihu"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-xihu-lamb"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-xihu-lamb",
+            "locator": "彰化溪湖 / 羊肉產業與羊肉爐"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-changhua",
+            "place:tw-xihu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Changhua Xihu source describes local culinary context; goat-related region does not establish goat, sheep or lamb species in every menu dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-xihu-lamb",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:lamb-hotpot-taiwan",
+        "subject": "dish_variant:lamb_hotpot",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-lamb-preparations"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-lamb-preparations",
+            "locator": "料理加工 / 羊肉爐 and 火鍋 cutting examples"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source distinguishes chunk-cut example from thin-sliced hot pot, not a uniform animal species, ingredients or service."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-lamb-preparations",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:sesame-chicken-taiwan",
+        "subject": "dish_variant:sesame_oil_chicken",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-chicken-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-chicken-food",
+            "locator": "臺灣飲食文化 / 麻油雞與三杯雞不同場合"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Taiwan seasonal soup association; distinct from 三杯雞 and 麻油雞飯, no health or pregnancy implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-chicken-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:sesame-chicken-chicken",
+        "subject": "dish_variant:sesame_oil_chicken",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:chicken"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-chicken-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-chicken-food",
+            "locator": "麻油雞 ingredient example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example contains chicken, ginger, rice wine and sesame oil. Oil is not equated to sesame seeds or every sesame dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-chicken-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:sesame-chicken-ginger",
+        "subject": "dish_variant:sesame_oil_chicken",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:ginger"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-chicken-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-chicken-food",
+            "locator": "麻油雞 food culture / 老薑"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example uses aged ginger; actual ingredients unverified."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-chicken-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:oriental-beauty-beipu",
+        "subject": "beverage:oriental_beauty",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-beipu"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+          "source:parallel:tw-north-central:hakka-beipu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+            "locator": "主要生產地 / 新竹北埔、峨眉"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-beipu",
+            "locator": "北埔五寶 / 膨風茶"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-hsinchu-county",
+            "place:tw-beipu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named regional tea example only, no cup/package origin or certification proof."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:oriental-beauty-miaoli",
+        "subject": "beverage:oriental_beauty",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-miaoli-county"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+          "source:parallel:tw-north-central:tea-classification"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+            "locator": "主要生產地 / 苗栗頭份、銅鑼"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:tea-classification",
+            "locator": "東方美人茶 / 石碇及桃竹苗"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-miaoli-county"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source-described more-oxidized tea style has fruit-like or honey-like aroma: not proof of honey ingredient or sweetness."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:baozhong-pinglin",
+        "subject": "beverage:baozhong",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-pinglin"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-baozhong-zh",
+          "source:parallel:tw-north-central:tea-baozhong-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:tea-baozhong-zh",
+            "locator": "產區 / 新北市坪林區"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:tea-baozhong-en",
+            "locator": "Production areas / Pinglin"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-pinglin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Wenshan Paochong as a source-specific example of broader Baozhong, not proof of product origin."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:tea-baozhong-zh",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:baozhong-muzha",
+        "subject": "beverage:baozhong",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-muzha"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-baozhong-zh",
+          "source:parallel:tw-north-central:tea-baozhong-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:tea-baozhong-zh",
+            "locator": "產區 / 臺北市木柵"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:tea-baozhong-en",
+            "locator": "Production areas / Muzha"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-muzha"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Lightly partially oxidized, strip-shaped and floral source example; not a fixed flavor or quality certification."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:tea-baozhong-zh",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:tieguanyin-muzha",
+        "subject": "beverage:tieguanyin",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-muzha"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:tea-tieguanyin-zh",
+          "source:parallel:tw-north-central:tea-tieguanyin-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:tea-tieguanyin-zh",
+            "locator": "臺北市木柵及新北石門 / 產區"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:tea-tieguanyin-en",
+            "locator": "Tieh-Kuan-Yin Taiwan preparation"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-muzha"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Roasted oolong example; not proof of cultivar, particular roast level, location or certified package."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:tea-tieguanyin-zh",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:sishen-taiwan",
+        "subject": "dish_variant:sishen_soup",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-yam-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-yam-food",
+            "locator": "臺灣四神湯 / 薏仁替代芡實"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Taiwan soup with varying plant/grain components; no pharmacological, pregnancy, dietary or medical efficacy claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-yam-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:sishen-pork",
+        "subject": "dish_variant:sishen_soup",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:moa-yam-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:moa-yam-food",
+            "locator": "四神湯 / 豬腸或豬肚"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example includes pork intestine or tripe, alongside variable base yam/lotus seed/gorgon/Poria or Job's tears. Not universal formulation, vegetarian status or ingredient absence."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:moa-yam-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:lei-cha-beipu",
+        "subject": "beverage:lei_cha",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-beipu"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:hakka-beipu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:hakka-beipu",
+            "locator": "北埔五寶 / 擂茶"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw",
+            "place:tw-hsinchu-county",
+            "place:tw-beipu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Beipu regional tea culture, not exclusive origin, universal composition or venue availability."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:hakka-beipu",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:lei-cha-peanut",
+        "subject": "beverage:lei_cha",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:peanut"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:foodie-lei-cha-zh",
+          "source:parallel:tw-north-central:foodie-lei-cha-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+            "locator": "擂茶 / 研磨原料"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:foodie-lei-cha-en",
+            "locator": "Lei Cha example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Pounded tea example includes peanut, tea and grains. Different mixes exist; no safety guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:foodie-lei-cha-en",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-north-central:lei-cha-sesame",
+        "subject": "beverage:lei_cha",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:sesame"
+        },
+        "source_ids": [
+          "source:parallel:tw-north-central:foodie-lei-cha-zh",
+          "source:parallel:tw-north-central:foodie-lei-cha-en"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+            "locator": "擂茶 / 芝麻"
+          },
+          {
+            "source_id": "source:parallel:tw-north-central:foodie-lei-cha-en",
+            "locator": "Lei Cha example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One example includes sesame, not a universal or measured formula."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-north-central:foodie-lei-cha-en",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:hakka_stirfry",
+      "proposed_v2_id": "hakka_stirfry",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-taoyuan-city"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "source:parallel:tw-north-central:hakka-gourmet-en",
+        "source:parallel:tw-north-central:foodie-hakka-technique",
+        "source:parallel:tw-north-central:taoyuan-gourmet"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "locator": "經典好客菜 / 客家小炒"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+          "locator": "Classic Hakka cuisine / Hakka stir-fry"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-hakka-technique",
+          "locator": "臺灣客家美食特色及演變 / 炆、炒"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+          "locator": "客家料理 / 客家小炒"
+        }
+      ],
+      "ambiguity": "Guide search 客家小炒 in Taoyuan and Hakka areas; not all 熱炒 or a venue category. Short draft example: 豬肉、乾魷魚、豆干與辛香料快炒；滷、炆與快炒不同. Prior pork/tofu draft evidence stays intact; no universal ingredients, safety or actual menu claims."
+    },
+    {
+      "entity_id": "dish_variant:ginger_pork_intestine",
+      "proposed_v2_id": "ginger_pork_intestine",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-taoyuan-city",
+        "place:tw-hsinchu-county"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "source:parallel:tw-north-central:hakka-gourmet-en",
+        "source:parallel:tw-north-central:taoyuan-gourmet",
+        "source:parallel:tw-north-central:hakka-qionglin"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "locator": "經典好客菜 / 薑絲炒大腸"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+          "locator": "Classic Hakka cuisine / Stir-fried chitlins with ginger"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+          "locator": "客家料理 / 薑絲炒大腸"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-qionglin",
+          "locator": "食在客庄 / 薑絲炒大腸"
+        }
+      ],
+      "ambiguity": "Attested English label proposed. Guide search 薑絲炒大腸 in Hsinchu/Taoyuan; example uses pig intestine, ginger, vinegar and quick stir-frying, distinct from a general offal or braise category. Confirm actual ingredients."
+    },
+    {
+      "entity_id": "dish_variant:hakka_ban_tiao",
+      "proposed_v2_id": "hakka_ban_tiao",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-hsinchu-county",
+        "place:tw-miaoli-county"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:foodie-ban-tiao-zh",
+        "source:parallel:tw-north-central:foodie-ban-tiao-en",
+        "source:parallel:tw-north-central:hakka-xinpu",
+        "source:parallel:tw-north-central:hakka-dahu",
+        "source:parallel:tw-north-central:hakka-gourmet-en",
+        "source:parallel:tw-north-central:foodie-hakka-technique"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-ban-tiao-zh",
+          "locator": "粄條 / 南部六堆稱面帕粄"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-ban-tiao-en",
+          "locator": "Ban Tiao heading and text"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-xinpu",
+          "locator": "新埔粄條"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-dahu",
+          "locator": "苗栗大湖粄條"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+          "locator": "Flat rice noodles; broth and stir-fried examples"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-hakka-technique",
+          "locator": "粄類與烹調手法"
+        }
+      ],
+      "ambiguity": "Use attested Ban Tiao transliteration, not broad Flat rice noodles as exact synonym. 北新埔/苗栗 guide context; 乾粄條、湯粄條、炒粄條 stay separate ordering/preparation contexts rather than identical recipes or invented new IDs. 粄 is the larger rice-food tradition; no ingredient absence or gluten claim."
+    },
+    {
+      "entity_id": "dish_variant:hakka_cai_bao",
+      "proposed_v2_id": "hakka_cai_bao",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-taoyuan-city"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:hakka-gourmet-zh",
+        "source:parallel:tw-north-central:hakka-gourmet-en",
+        "source:parallel:tw-north-central:taoyuan-gourmet"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-zh",
+          "locator": "客家米食 / 客家菜包"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-gourmet-en",
+          "locator": "Hakka vegetable buns"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:taoyuan-gourmet",
+          "locator": "客家菜包"
+        }
+      ],
+      "ambiguity": "Attested named Hakka filled rice pastry, not all 菜包. Guide search 客家菜包 or prior local 豬籠粄; example 糯米外皮包蘿蔔絲、香菇及鹹香配料後蒸食; shrimp/pork variations possible, never vegetarian by label."
+    },
+    {
+      "entity_id": "dish_variant:ginger_duck",
+      "proposed_v2_id": "ginger_duck",
+      "proposed_parent": "hot_pot",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:moa-duck-food",
+        "source:parallel:tw-north-central:moa-ginger-duck",
+        "source:parallel:tw-north-central:kinmen-ginger-duck-label"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:moa-duck-food",
+          "locator": "飲食文化 / Taiwan and Xiamen same name different method"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:moa-ginger-duck",
+          "locator": "duck and ginger soup example"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:kinmen-ginger-duck-label",
+          "locator": "English dish label paragraph"
+        }
+      ],
+      "ambiguity": "Taiwan hot-pot identity candidate; guide search 薑母鴨. Representative example 鴨肉、老薑與麻油香，另以酒或湯底煮成熱食. Same name elsewhere may be braised, not interchangeable. Winter cultural context, no availability, postpartum, health or alcohol-removal claim."
+    },
+    {
+      "entity_id": "dish_variant:lamb_hotpot",
+      "proposed_v2_id": "lamb_hotpot",
+      "proposed_parent": "hot_pot",
+      "proposed_relation": "broader",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-changhua",
+        "place:tw-xihu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:moa-xihu-lamb",
+        "source:parallel:tw-north-central:moa-lamb-preparations"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:moa-xihu-lamb",
+          "locator": "彰化溪湖 / 羊肉爐 region"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:moa-lamb-preparations",
+          "locator": "料理加工 / 羊肉爐 vs 火鍋 cut distinction"
+        }
+      ],
+      "ambiguity": "Hold mapping review: legacy includes 涮羊肉/羊肉鍋 and Mutton hot pot/ラムしゃぶ火鍋, not all exact equivalents of Taiwan's 羊肉爐. Proposed Taiwan dish narrower than broad/sliced soup legacy. Guide search 羊肉爐 at 彰化/溪湖, actual species and cuts require verification. No new broad alias or animal-specific translation."
+    },
+    {
+      "entity_id": "dish_variant:sesame_oil_chicken",
+      "proposed_v2_id": "sesame_oil_chicken",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:moa-chicken-food",
+        "source:parallel:tw-north-central:moa-sesame-label"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:moa-chicken-food",
+          "locator": "飲食文化 / 麻油雞與三杯雞"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:moa-sesame-label",
+          "locator": "bilingual dish label only"
+        }
+      ],
+      "ambiguity": "Guide search 麻油雞, representative chicken/ginger soup with sesame oil and wine. Soup parent proposed for this preparation, not dry rice variant or 三杯雞. No alcohol cooked-away, health or dietary claim."
+    },
+    {
+      "entity_id": "beverage:oriental_beauty",
+      "proposed_v2_id": "oriental_beauty",
+      "proposed_parent": "oolong_tea",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-hsinchu-county",
+        "place:tw-miaoli-county",
+        "place:tw-beipu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+        "source:parallel:tw-north-central:tea-oriental-beauty-en",
+        "source:parallel:tw-north-central:tea-classification",
+        "source:parallel:tw-north-central:tea-origin-label",
+        "source:parallel:tw-north-central:taiwan-drink-ordering",
+        "source:parallel:tw-north-central:tfda-drink-options"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-zh",
+          "locator": "東方美人茶 / 白毫烏龍及產區"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-oriental-beauty-en",
+          "locator": "Oriental Beauty tea heading"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-classification",
+          "locator": "特色茶分類 / 東方美人茶"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-origin-label",
+          "locator": "茶葉產地證明標章 independent origin requirements"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:taiwan-drink-ordering",
+          "locator": "The 4 Steps to Order a Tea / sweetness & ice ordering context only"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tfda-drink-options",
+          "locator": "Q5 / total versus full-sugar standard context only"
+        }
+      ],
+      "ambiguity": "Guide search 東方美人茶 in 北埔/峨眉/苗栗. Specific tea style rather than all 烏龍 or 高山茶. Honey-like aroma is not an ingredient. 半糖、微糖、無糖、少冰、去冰 are actual order qualifiers only and no fixed grams; do not attach these automatically to this tea style. No origin certification from name."
+    },
+    {
+      "entity_id": "beverage:baozhong",
+      "proposed_v2_id": "baozhong",
+      "proposed_parent": "oolong_tea",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-pinglin",
+        "place:tw-muzha"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:tea-baozhong-zh",
+        "source:parallel:tw-north-central:tea-baozhong-en",
+        "source:parallel:tw-north-central:tea-classification",
+        "source:parallel:tw-north-central:tea-origin-label"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:tea-baozhong-zh",
+          "locator": "文山包種茶 / 清香型條形包種茶"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-baozhong-en",
+          "locator": "Wenshan Paochong tea; Fragrant Strip-Shaped Baozhong (Paochong) tea"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-classification",
+          "locator": "清香型條形包種茶 distinct from ball-shaped categories"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-origin-label",
+          "locator": "產地證明標章"
+        }
+      ],
+      "ambiguity": "Generic 包種茶 guide search with 坪林 local example. Wenshan Paochong tea in English is narrower than generic Baozhong; don't add as generic exact synonym. Existing labels await review; style, shape, roasting and origin remain separate, no origin certification."
+    },
+    {
+      "entity_id": "beverage:tieguanyin",
+      "proposed_v2_id": "tieguanyin",
+      "proposed_parent": "oolong_tea",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-muzha"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:tea-tieguanyin-zh",
+        "source:parallel:tw-north-central:tea-tieguanyin-en",
+        "source:parallel:tw-north-central:tea-classification",
+        "source:parallel:tw-north-central:tea-origin-label"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:tea-tieguanyin-zh",
+          "locator": "鐵觀音品種與特定製法區別"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-tieguanyin-en",
+          "locator": "Tieh-Kuan-Yin tea heading"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-classification",
+          "locator": "焙香型球型烏龍茶 / 凍頂、鐵觀音、紅烏龍"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tea-origin-label",
+          "locator": "產地證明標章 / distinct origin evidence"
+        }
+      ],
+      "ambiguity": "Guide search 鐵觀音 with 木柵 regional example; generic style not exact synonym for 木柵 provenance or 正欉 cultivar. Romanization alias candidate attested. Existing beverage:high_mountain_tea has 凍頂烏龍 alias but roasted Dongding and generic high-mountain identity not interchangeable; hold separate alias review, don't add collision. No flavor-wheel asset or certification."
+    },
+    {
+      "entity_id": "dish_variant:sishen_soup",
+      "proposed_v2_id": "sishen_soup",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:moa-yam-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:moa-yam-food",
+          "locator": "山藥 / 飲食文化 / 四神湯食材替代"
+        }
+      ],
+      "ambiguity": "Guide search 四神湯 as a specific soup; traditional four-ingredient example vs variable 薏仁 and pork components, no health, medicine or dietary assertion. Existing English/Japanese/Korean lexical names not independently re-attested here; do not invent labels."
+    },
+    {
+      "entity_id": "beverage:lei_cha",
+      "proposed_v2_id": "lei_cha",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw",
+        "place:tw-hsinchu-county",
+        "place:tw-beipu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-north-central:foodie-lei-cha-zh",
+        "source:parallel:tw-north-central:foodie-lei-cha-en",
+        "source:parallel:tw-north-central:hakka-beipu",
+        "source:parallel:tw-north-central:taiwan-drink-ordering",
+        "source:parallel:tw-north-central:tfda-drink-options"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-lei-cha-zh",
+          "locator": "擂茶 / 研磨茶飲"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:foodie-lei-cha-en",
+          "locator": "Lei Cha heading"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:hakka-beipu",
+          "locator": "北埔五寶 / 擂茶"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:taiwan-drink-ordering",
+          "locator": "Generic tea customization context only"
+        },
+        {
+          "source_id": "source:parallel:tw-north-central:tfda-drink-options",
+          "locator": "Q5 / total and full-sugar distinction context only"
+        }
+      ],
+      "ambiguity": "New names-only candidate, owner mapping review required. Source labels 擂茶 and Lei Cha, not matcha or plain brewed tea. Guide search 北埔 擂茶; draft example 茶葉與穀豆、芝麻花生等磨成細粉後沖調，配料依地域而異. Sweetness/ice labels remain actual menu options, not automatically this preparation; no fixed grams, ingredient absence or dietary inference."
+    }
+  ]
+}

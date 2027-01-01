@@ -1,0 +1,140 @@
+"""Single-source draft learning, explicit lexical admission, no core promotion."""
+from collections import defaultdict
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
+from parallel_learning import (OPTIONAL, SHARDS, baseline, digest, load_shards, merge_drafts, project_names, validate)
+from sync_food_names import compile_names
+from tabetai.application.food.world import resolve
+from tabetai.domain.market_food import BUNDLED
+from tabetai.storage.food_catalog import lexical_matches
+from tabetai.storage.food_index import fold, normalize
+
+CLOCK = "2027-01-01T03:00:00Z"
+PROJECTION = ROOT / "editorial/parallel-learning/lexical-projection.json"
+
+
+class ParallelLearningTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.shards, cls.hashes = load_shards(ROOT)
+        cls.base = compile_names(ROOT, include_parallel=False)["entities"]
+        cls.records = baseline(ROOT, CLOCK)
+        cls.core = BUNDLED.entities
+        cls.report = validate(cls.shards, cls.records, cls.core, cls.base)
+        cls.selection = json.loads(PROJECTION.read_text(encoding="utf-8"))
+
+    def test_exact_pinned_selection_and_old_vocabulary_preserved(self):
+        self.assertEqual(set(self.hashes), SHARDS.keys() | OPTIONAL.keys())
+        self.assertEqual({k: self.report[k] for k in ("shards", "sources", "entities", "lexical", "claims", "proposed_mappings")},
+                         {"shards": 7, "sources": 107, "entities": 76, "lexical": 122, "claims": 165,
+                          "proposed_mappings": 70})
+        self.assertEqual(len(self.report["source_duplicates"]), 9)
+        self.assertTrue(all(x["same_group"] for x in self.report["source_duplicates"]))
+        self.assertFalse(self.report["claim_duplicates"])
+        self.assertEqual(len(self.report["holds"]), 10)
+        self.assertEqual(len(self.selection["accepted_rows"]), 71)
+        self.assertEqual(self.selection["base_names_sha256"], digest(self.base))
+        self.assertEqual(self.selection["shard_sha256"], self.hashes)
+        self.assertEqual(self.selection["holds"], self.report["holds"])
+        installed = json.loads((ROOT / "src/tabetai/knowledge/food_names.json").read_text())["entities"]
+        self.assertEqual(installed, project_names(ROOT, self.base, shards=self.shards, hashes=self.hashes,
+                                                  report=self.report))
+        self.assertEqual(len(self.base), 3217)
+        self.assertEqual(len(installed), 3251)
+        self.assertEqual(len(set(installed) - set(self.base)), 34)
+        self.assertEqual(len([k for k in self.base if self.base[k] != installed[k]]), 16)
+        self.assertEqual(set(self.base) - set(installed), set())
+        for key, old in self.base.items():
+            new = installed[key]
+            self.assertTrue(all(new["labels"].get(lang) == label for lang, label in old["labels"].items()))
+            self.assertTrue(all(new["aliases"].get(lang, [])[:len(aliases)] == aliases
+                                for lang, aliases in old["aliases"].items()))
+        def forms(entities):
+            out = defaultdict(set)
+            for id, e in entities.items():
+                for name in (*e["labels"].values(), *(n for names in e["aliases"].values() for n in names)):
+                    if name:
+                        out[normalize(name)].add(id)
+                        out[fold(name)].add(id)
+            return out
+        previous, current = forms(self.base), forms(installed)
+        self.assertEqual({name: current[name] for name in previous}, previous)
+
+    def test_tampered_projection_cannot_admit_held_name(self):
+        with TemporaryDirectory() as path:
+            checkout = Path(path)
+            folder = checkout / "editorial/parallel-learning"
+            folder.mkdir(parents=True)
+            target = folder / "lexical-projection.json"
+            knowledge = checkout / "src/tabetai/knowledge"
+            knowledge.mkdir(parents=True)
+            (knowledge / "food-v2.json").write_text(json.dumps({"entities": self.core}))
+            for key, entity in (("us-west-midwest", "dish_variant:keweenaw_pasty"),
+                                ("tw-south-east-islands", "dish_variant:water_lily_stems")):
+                shard = next(s for s in self.shards if s["shard_id"] == key)
+                held = next(r for r in shard["ledger"]["lexical"] if r["entity_id"] == entity and
+                            r["action"] != "existing")
+                manifest = deepcopy(self.selection)
+                manifest["accepted_rows"].append({"shard_id": key, "row_sha256": digest(held)})
+                target.write_text(json.dumps(manifest))
+                with patch("parallel_learning.baseline", return_value=self.records):
+                    with self.assertRaisesRegex(ValueError, "ambiguous or held"):
+                        project_names(checkout, self.base, shards=self.shards, hashes=self.hashes)
+            target.unlink()
+            with self.assertRaisesRegex(ValueError, "Missing/invalid"):
+                project_names(checkout, self.base, shards=self.shards, hashes=self.hashes, report=self.report)
+
+    def test_all_selected_names_actual_resolve_while_holds_remain_draft(self):
+        rows = {(s["shard_id"], digest(r)): (s, r) for s in self.shards for r in s["ledger"]["lexical"]}
+        for ref in self.selection["accepted_rows"]:
+            s, r = rows[(ref["shard_id"], ref["row_sha256"])]
+            self.assertEqual(lexical_matches([r["name"]])[r["name"]], [r["entity_id"]])
+            match, = resolve(BUNDLED, s["ledger"]["market"], [r["name"]], r["locale"])["matches"]
+            candidate, = match["lexical_candidates"]
+            self.assertEqual(candidate["id"], r["entity_id"])
+            self.assertEqual(candidate["evidence"], "names_only")
+            self.assertEqual(candidate["language"], r["locale"])
+            self.assertIsNone(match["entity"])
+        for held in self.selection["holds"]:
+            self.assertNotIn(held["entity_id"], lexical_matches([held["name"]])[held["name"]])
+        self.assertEqual(BUNDLED.revision, 8)
+        self.assertEqual(len(BUNDLED.entities), 226)
+
+    def test_quarantine_merge_deduplicates_sources_not_claims_or_review(self):
+        records = deepcopy(self.records)
+        report = merge_drafts(ROOT, records, self.core, self.base)
+        self.assertEqual(len(records["source"]) - len(self.records["source"]), 98)
+        self.assertEqual(len(records["entity"]) - len(self.records["entity"]), 76)
+        self.assertEqual(len(records["claim"]) - len(self.records["claim"]), 165)
+        self.assertEqual(report["proposed_mappings"], 70)
+        new_ids = {r["id"] for r in records["claim"]} - {r["id"] for r in self.records["claim"]}
+        for row in records["claim"]:
+            if row["id"] not in new_ids:
+                continue
+            self.assertEqual(row["review_status"], "draft")
+            self.assertIsNone(row["verified_at"])
+            self.assertIsNone(row["reviewer"])
+            self.assertIsNone(row["reviewed_at"])
+        source_ids = {r["id"] for r in records["source"]}
+        for row in report["source_duplicates"]:
+            self.assertIn(row["same_url_as"], source_ids)
+            self.assertNotIn(row["source_id"], source_ids)
+        example = next(r for r in records["claim"] if r["id"].startswith("claim:parallel:us-west-midwest")
+                       and r["evidence_group"] == "source:regional:us:depth-san-francisco-burrito")
+        self.assertIn("source:regional:us:depth-san-francisco-burrito", example["source_ids"])
+        source = next(r for r in records["source"] if r["id"].startswith("source:parallel:kr-menu-800-labels"))
+        self.assertEqual(source["rights"]["status"], "redistribution_approved")
+        self.assertEqual(source["content_hash"], "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938")
+        self.assertEqual(len(next(s for s in self.shards if s["shard_id"] == "kr-menu-800-labels")["ledger"]["lexical"]), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()

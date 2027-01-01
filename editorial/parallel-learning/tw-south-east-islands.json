@@ -1,0 +1,2101 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "tw-south-east-islands",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "TW",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "kind": "official",
+        "publisher": "Tainan City Government Tourism Bureau",
+        "title": "必吃美食小吃",
+        "url": "https://www.twtainan.net/zh-tw/shop/cuisines/",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.twtainan.net/zh-tw/gwoia/",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Tainan City Government Tourism Bureau, consulted 2027-01-01. Digital-use terms are qualified, include rights-holder and source-text restrictions. Use only distinct food names and narrow original factual assertions; no claim of permission to distribute its text. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:cip-paiwan",
+        "kind": "official",
+        "publisher": "Council of Indigenous Peoples",
+        "title": "排灣族",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/67E3CC5AE2F10A8BD0636733C6861689/info.html?cumid=D0636733C6861689",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.cip.gov.tw/zh-tw/footer/E545056B78F702E38058FB779C868130/info.html",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Council of Indigenous Peoples, consulted 2027-01-01. Agency-authored material and third-party rights differ. Indigenous cultural context must be respected; do not infer tourism access or transfer customary knowledge as a recipe. Same source lineage as the regional ledger. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:regional:tw:paiwan"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:cip-amis",
+        "kind": "official",
+        "publisher": "Council of Indigenous Peoples",
+        "title": "阿美族",
+        "url": "https://www.cip.gov.tw/zh-tw/tribe/grid-list/DBADF0287998968BD0636733C6861689/info.html?cumid=D0636733C6861689",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.cip.gov.tw/zh-tw/footer/E545056B78F702E38058FB779C868130/info.html",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Council of Indigenous Peoples, consulted 2027-01-01. Agency-authored material and third-party rights differ. Documented food names only; preserve Amis distinctions and do not infer cultural availability. Same source lineage as the regional ledger. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:regional:tw:amis"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:moa-flyingfish",
+        "kind": "official",
+        "publisher": "Ministry of Agriculture, Food and Agricultural Education Information Platform",
+        "title": "飛魚（認識農產）",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=273&type=AS01",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Ministry of Agriculture, Food and Agricultural Education Information Platform, consulted 2027-01-01. Official indexed page excerpt available; direct page-level terms and raw body were not acquired. No species, dates, rituals, commercial dish or restaurant availability inferred. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:moa-flyingfish"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:namr-lanyu",
+        "kind": "official",
+        "publisher": "National Academy of Marine Research",
+        "title": "蘭嶼時令：達悟族海洋文化的傳承 (page 201)",
+        "url": "https://www.namr.gov.tw/ebook/1120324-02/files/basic-html/page201.html",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "National Academy of Marine Research, consulted 2027-01-01. Government-hosted cultural study, limited indexed page excerpt; no reuse license for authored material established. Use only narrow attributed context, no ceremonial instruction or direct quotation. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:namr-lanyu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:penghu-food",
+        "kind": "official",
+        "publisher": "Penghu National Scenic Area Headquarters, Tourism Administration",
+        "title": "吃什麼？",
+        "url": "https://www.penghu-nsa.gov.tw/ChiHoOneLer/Food05/Eat.htm",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.penghu-nsa.gov.tw/Info/Opendata.htm",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Penghu National Scenic Area Headquarters, Tourism Administration, consulted 2027-01-01. Website declaration is qualified; no page-level material redistribution or operator listing adopted. Same source lineage as regional ledger. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:regional:tw:penghu-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:matsu-old-wine-noodles",
+        "kind": "official",
+        "publisher": "Tourism Administration",
+        "title": "馬祖觀光圈",
+        "url": "https://www.tad.gov.tw/m1.aspx?sNo=0042654",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://eng.taiwan.net.tw/m1.aspx?sNo=0042571",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Tourism Administration, consulted 2027-01-01. Featured dish description on government site is not proof of a venue or health outcome. Rights notice reserves material rights; no listing or copyrighted description redistributed. Same source lineage as regional ledger. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:regional:tw:matsu-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:matsu-jiguang",
+        "kind": "official",
+        "publisher": "Matsu National Scenic Area Headquarters, Tourism Administration",
+        "title": "口味眾多有故事的道地美食「馬祖漢堡」",
+        "url": "https://www.matsu-nsa.gov.tw/zh-TW/topics/6",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.matsu-nsa.gov.tw/en-US/open-notice",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Matsu National Scenic Area Headquarters, Tourism Administration, consulted 2027-01-01. Site declaration has exceptions and attribution conditions; only use the exact food identity and scoped original ingredient facts. No endorsement or copying. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:matsu-jiguang"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:kinmen-np",
+        "kind": "official",
+        "publisher": "Kinmen National Park Headquarters",
+        "title": "特產美食",
+        "url": "https://www.kmnp.gov.tw/ch/sglarticle/specialty-food",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.kmnp.gov.tw/ch/sglarticle/government-open-data-statement",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Kinmen National Park Headquarters, consulted 2027-01-01. Government website declaration has exceptions. No promotional statements, merchant listings or material redistribution obtained. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:kinmen-np"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:kinmen-cuisine",
+        "kind": "official",
+        "publisher": "Kinmen County Government",
+        "title": "金門必吃美食",
+        "url": "https://kinmen.travel/zh-tw/shop/cuisines",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.kinmen.travel/zh-tw/copyright",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Kinmen County Government, consulted 2027-01-01. Official indexed page attests the exact qualified name. The copyright and open-data notices are qualified; treat as reference only. No shop details, availability or copied text. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:kinmen-cuisine"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:hakka-meinong",
+        "kind": "official",
+        "publisher": "Hakka Affairs Council",
+        "title": "高雄市美濃區",
+        "url": "https://romantichakka.hakka.gov.tw/attraction/HakkaVillage?a=59&id=331",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Hakka Affairs Council, consulted 2027-01-01. Website declaration describes OGL 1.0 but special content and other rights are excepted. Names and narrowly scoped factual assertions only; no text, media or endorsement. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:hakka-meinong"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-south-east-islands:moa-ye-lian",
+        "kind": "official",
+        "publisher": "Ministry of Agriculture, Food and Agricultural Education Information Platform",
+        "title": "野蓮(龍骨瓣莕菜)｜飲食文化",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=350&type=AS08",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T02:26:52Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:26:52Z",
+          "attribution": "Ministry of Agriculture, Food and Agricultural Education Information Platform, consulted 2027-01-01. Official indexed page identifies the aquatic vegetable and Meinong culinary use; direct raw page and site-specific terms not acquired. Avoid conflating ornamental lotus or assuming universal preparation. Reference only; no source prose, images, recipes or commercial rights acquired."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:moa-ye-lian"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-tainan",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "臺南"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-pingtung",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "屏東"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-paiwan"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-taitung",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "臺東"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-paiwan",
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-hualien",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "花蓮"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-lanyu",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "蘭嶼"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:moa-flyingfish",
+          "source:parallel:tw-south-east-islands:namr-lanyu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-kinmen",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "金門"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:kinmen-np",
+          "source:parallel:tw-south-east-islands:kinmen-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-se-meinong",
+        "kind": "place",
+        "labels": {
+          "zh-TW": "美濃"
+        },
+        "aliases": {
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:hakka-meinong",
+          "source:parallel:tw-south-east-islands:moa-ye-lian"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tuotuo_yugeng",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "土魠魚羹"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:hakhak",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": null,
+          "und": "hakhak"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": [],
+          "und": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:lanyu_boiled_flying_fish",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "水煮飛魚"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:moa-flyingfish",
+          "source:parallel:tw-south-east-islands:namr-lanyu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:kinmen_cantonese_congee",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "金門廣東粥"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:kinmen-np",
+          "source:parallel:tw-south-east-islands:kinmen-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient:ye_lian",
+        "kind": "ingredient",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "野蓮"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:hakka-meinong",
+          "source:parallel:tw-south-east-islands:moa-ye-lian"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:wagui",
+        "locale": "zh-TW",
+        "name": "碗粿",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "locator": "早餐推薦 / 碗粿"
+      },
+      {
+        "entity_id": "dish_variant:coffin_bread",
+        "locale": "zh-TW",
+        "name": "棺材板",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "locator": "探索更多當地特色美食 / 棺材板"
+      },
+      {
+        "entity_id": "dish_variant:tuotuo_yugeng",
+        "locale": "zh-TW",
+        "name": "土魠魚羹",
+        "action": "new",
+        "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "locator": "午餐推薦 / 土魠魚羹"
+      },
+      {
+        "entity_id": "dish_variant:cinavu",
+        "locale": "zh-TW",
+        "name": "祈那福",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:cip-paiwan",
+        "locator": "生活圖像 / 飲食 / cinavu"
+      },
+      {
+        "entity_id": "dish_variant:cinavu",
+        "locale": "und",
+        "name": "cinavu",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:cip-paiwan",
+        "locator": "生活圖像 / 飲食 / cinavu"
+      },
+      {
+        "entity_id": "dish_variant:toron",
+        "locale": "und",
+        "name": "toron",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+        "locator": "生活圖像 / 飲食 / toron"
+      },
+      {
+        "entity_id": "dish_variant:hakhak",
+        "locale": "und",
+        "name": "hakhak",
+        "action": "new",
+        "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+        "locator": "生活圖像 / 飲食 / hakhak"
+      },
+      {
+        "entity_id": "dish_variant:lanyu_boiled_flying_fish",
+        "locale": "zh-TW",
+        "name": "水煮飛魚",
+        "action": "new",
+        "source_id": "source:parallel:tw-south-east-islands:moa-flyingfish",
+        "locator": "認識農產 / named traditional cooking example"
+      },
+      {
+        "entity_id": "dish_variant:jingua_mifen",
+        "locale": "zh-TW",
+        "name": "金瓜米粉",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:penghu-food",
+        "locator": "嚼菜菜 / 金瓜米粉"
+      },
+      {
+        "entity_id": "dish_variant:laojiu_mianxian",
+        "locale": "zh-TW",
+        "name": "老酒麵線",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:matsu-old-wine-noodles",
+        "locator": "推薦伴手禮 / 老酒麵線 / description of example"
+      },
+      {
+        "entity_id": "dish_variant:jiguang_bing",
+        "locale": "zh-TW",
+        "name": "繼光餅",
+        "action": "existing",
+        "source_id": "source:parallel:tw-south-east-islands:matsu-jiguang",
+        "locator": "馬祖漢堡 / named bread base"
+      },
+      {
+        "entity_id": "dish_variant:kinmen_cantonese_congee",
+        "locale": "zh-TW",
+        "name": "金門廣東粥",
+        "action": "new",
+        "source_id": "source:parallel:tw-south-east-islands:kinmen-cuisine",
+        "locator": "金門必吃美食 / 金門廣東粥"
+      },
+      {
+        "entity_id": "dish_variant:water_lily_stems",
+        "locale": "zh-TW",
+        "name": "炒野蓮",
+        "action": "alias",
+        "source_id": "source:parallel:tw-south-east-islands:hakka-meinong",
+        "locator": "食在客庄 / 野蓮"
+      },
+      {
+        "entity_id": "ingredient:ye_lian",
+        "locale": "zh-TW",
+        "name": "野蓮",
+        "action": "new",
+        "source_id": "source:parallel:tw-south-east-islands:moa-ye-lian",
+        "locator": "野蓮(龍骨瓣莕菜) / 飲食文化"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-wagui:associated_with_place:place-tw-se-tainan",
+        "subject": "dish_variant:wagui",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "早餐推薦 / 碗粿"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The city guide describes the Tainan black bowl-cake example; this is a locality association, not exclusive origin."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-wagui:may_use_ingredient:ingredient-shrimp",
+        "subject": "dish_variant:wagui",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "早餐推薦 / 碗粿 / 黑碗粿"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described dark rice-batter bowl cake has a shrimp component; other bowl-cake versions differ."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-wagui:may_use_ingredient:ingredient-egg",
+        "subject": "dish_variant:wagui",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "早餐推薦 / 碗粿 / 黑碗粿"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described Tainan preparation may include egg yolk. This is not a fixed composition."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-coffin_bread:associated_with_place:place-tw-se-tainan",
+        "subject": "dish_variant:coffin_bread",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "探索更多當地特色美食 / 棺材板"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Tainan association only, not an origin or current venue claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-coffin_bread:uses_technique:technique-deep_frying",
+        "subject": "dish_variant:coffin_bread",
+        "predicate": "uses_technique",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "technique:deep_frying"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "探索更多當地特色美食 / 棺材板"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "A described example fries the thick toast before hollowing and filling it; fillings and preparations can vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "typical",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-tuotuo_yugeng:associated_with_place:place-tw-se-tainan",
+        "subject": "dish_variant:tuotuo_yugeng",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "午餐推薦 / 土魠魚羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The city guide names this thick soup as a local food example; do not infer actual restaurant supply."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-tuotuo_yugeng:uses_technique:technique-deep_frying",
+        "subject": "dish_variant:tuotuo_yugeng",
+        "predicate": "uses_technique",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "technique:deep_frying"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "午餐推薦 / 土魠魚羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The cited example fries coated fish chunks before serving in thick soup; other preparations may differ."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "typical",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-tuotuo_yugeng:may_use_ingredient:ingredient-sawara",
+        "subject": "dish_variant:tuotuo_yugeng",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:sawara"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+            "locator": "午餐推薦 / 土魠魚羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The source names 土魠魚; the existing lexical ingredient has the same market name. Species, Japanese label equivalence and substitution need independent review."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-cinavu:may_use_ingredient:ingredient-rice_mochi",
+        "subject": "dish_variant:cinavu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-paiwan"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-paiwan",
+            "locator": "生活圖像 / 飲食 / cinavu"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung",
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "CIP describes glutinous rice as one possible carbohydrate in the Paiwan example, alongside other alternatives. Community-specific recipes must not be collapsed."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:paiwan",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-cinavu:may_use_ingredient:ingredient-taro",
+        "subject": "dish_variant:cinavu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:taro"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-paiwan"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-paiwan",
+            "locator": "生活圖像 / 飲食 / cinavu"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung",
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The reference describes an alternative using dried taro powder; the broader ingredient reference does not assert fresh taro or a fixed recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:paiwan",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-toron:uses_ingredient:ingredient-rice_mochi",
+        "subject": "dish_variant:toron",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+            "locator": "生活圖像 / 飲食 / toron"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-hualien",
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "CIP describes the pounded glutinous-rice preparation in the Amis tradition; no claim about other groups, filling, ceremony or sale."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:amis",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-toron:contrasts_with:dish_variant-hakhak",
+        "subject": "dish_variant:toron",
+        "predicate": "contrasts_with",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:hakhak"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+            "locator": "生活圖像 / 飲食 / hakhak and toron"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-hualien",
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The source distinguishes steamed glutinous rice named hakhak from the pounded preparation named toron. Do not treat both as a generic Japanese mochi."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:amis",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-hakhak:uses_ingredient:ingredient-rice_mochi",
+        "subject": "dish_variant:hakhak",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+            "locator": "生活圖像 / 飲食 / hakhak"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-hualien",
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The cited Amis name refers to a steamed glutinous-rice preparation, not all steamed rice or a universal recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:amis",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-hakhak:associated_with_place:place-tw-se-hualien",
+        "subject": "dish_variant:hakhak",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-hualien"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+            "locator": "生活圖像 / 飲食 / hakhak and 花蓮"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-hualien"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "CIP names Hualien as an associated region, not exclusive origin or visitor access."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:amis",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-hakhak:associated_with_place:place-tw-se-taitung",
+        "subject": "dish_variant:hakhak",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-taitung"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:cip-amis"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+            "locator": "生活圖像 / 飲食 / hakhak and 臺東"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-taitung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "CIP names Taitung as an associated region, not exclusive origin or visitor access."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:amis",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-lanyu_boiled_flying_fish:associated_with_place:place-tw-se-lanyu",
+        "subject": "dish_variant:lanyu_boiled_flying_fish",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-lanyu"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:moa-flyingfish"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:moa-flyingfish",
+            "locator": "認識農產 / cited Tao traditional boiled flying fish example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-lanyu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented food-cultural context only; local community practices differ and customary access is not for us to infer. Do not offer as a guaranteed visitor dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:moa-flyingfish",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-lanyu_boiled_flying_fish:uses_ingredient:ingredient-tobiuo",
+        "subject": "dish_variant:lanyu_boiled_flying_fish",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:tobiuo"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:moa-flyingfish",
+          "source:parallel:tw-south-east-islands:namr-lanyu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:moa-flyingfish",
+            "locator": "認識農產 / 水煮飛魚"
+          },
+          {
+            "source_id": "source:parallel:tw-south-east-islands:namr-lanyu",
+            "locator": "page 201 / discussion of boiled flying fish in Lanyu"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-lanyu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Flying fish is a group, not one species; the existing ingredient is a lexical match. Do not convert the cultural description into instructions, seasonal guarantees or visitor advice."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:moa-flyingfish",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-jingua_mifen:uses_ingredient:ingredient-pumpkin",
+        "subject": "dish_variant:jingua_mifen",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pumpkin"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:penghu-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:penghu-food",
+            "locator": "嚼菜菜 / 金瓜米粉"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-penghu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The regional description associates pumpkin with rice vermicelli. Other toppings, including the seafood mentioned in the source, vary; no exact species or absence inferred."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "typical",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:penghu-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-laojiu_mianxian:may_use_ingredient:ingredient-egg",
+        "subject": "dish_variant:laojiu_mianxian",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:matsu-old-wine-noodles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:matsu-old-wine-noodles",
+            "locator": "推薦伴手禮 / 老酒麵線 / illustrated preparation"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-matsu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The official tourism page describes a version with fried egg. Do not infer every serving contains egg, how much alcohol remains, or a health outcome."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:matsu-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-jiguang_bing:uses_ingredient:ingredient-wheat",
+        "subject": "dish_variant:jiguang_bing",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:wheat"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:matsu-jiguang"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:matsu-jiguang",
+            "locator": "馬祖漢堡 / 繼光餅 base"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-matsu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The source describes a flour-based ring bread as the base, in one example. The plain bread is not an automatically filled burger."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "typical",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:matsu-jiguang",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-jiguang_bing:may_use_ingredient:ingredient-sesame",
+        "subject": "dish_variant:jiguang_bing",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:sesame"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:matsu-jiguang"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:matsu-jiguang",
+            "locator": "馬祖漢堡 / 繼光餅 base"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-matsu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The documented bread example has sesame on the surface; it is not evidence of universal topping or an allergen clearance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:matsu-jiguang",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-kinmen_cantonese_congee:associated_with_place:place-tw-se-kinmen",
+        "subject": "dish_variant:kinmen_cantonese_congee",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-kinmen"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:kinmen-np"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:kinmen-np",
+            "locator": "特產美食 / 廣東粥"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-kinmen"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The park describes Kinmen’s cooked-down porridge preparation. The qualified name is regional, not a claim of Guangdong origin; retain separate from generic Chinese congee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:kinmen-np",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-kinmen_cantonese_congee:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:kinmen_cantonese_congee",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:kinmen-np"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:kinmen-np",
+            "locator": "特產美食 / 廣東粥"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-kinmen"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described Kinmen example has meat components including pork liver; other versions and fillings vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:kinmen-np",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-kinmen_cantonese_congee:may_use_ingredient:ingredient-fish_meat",
+        "subject": "dish_variant:kinmen_cantonese_congee",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:fish_meat"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:kinmen-np"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:kinmen-np",
+            "locator": "特產美食 / 廣東粥"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-kinmen"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described example has fish slices among additions. No species or fixed composition is asserted."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:kinmen-np",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-water_lily_stems:associated_with_place:place-tw-se-meinong",
+        "subject": "dish_variant:water_lily_stems",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-meinong"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:hakka-meinong"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:hakka-meinong",
+            "locator": "食在客庄 / 野蓮"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-meinong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Meinong Hakka guide names a stir-fried local water vegetable. This is not a claim about every Hakka cook or venue."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:hakka-meinong",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:dish_variant-water_lily_stems:uses_ingredient:ingredient-ye_lian",
+        "subject": "dish_variant:water_lily_stems",
+        "predicate": "uses_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:ye_lian"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:hakka-meinong",
+          "source:parallel:tw-south-east-islands:moa-ye-lian"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:hakka-meinong",
+            "locator": "食在客庄 / 野蓮"
+          },
+          {
+            "source_id": "source:parallel:tw-south-east-islands:moa-ye-lian",
+            "locator": "野蓮（龍骨瓣莕菜） / 飲食文化"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-meinong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described local dish uses the vegetable called 野蓮 or 水蓮 in culinary context; the MOA botanical description distinguishes it from ornamental lotus."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:hakka-meinong",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-south-east-islands:ingredient-ye_lian:associated_with_place:place-tw-se-meinong",
+        "subject": "ingredient:ye_lian",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-meinong"
+        },
+        "source_ids": [
+          "source:parallel:tw-south-east-islands:moa-ye-lian"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-south-east-islands:moa-ye-lian",
+            "locator": "野蓮(龍骨瓣莕菜) / 飲食文化"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-meinong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "MOA describes strong association of this aquatic crop with Meinong and Hakka cooking. Do not assert exclusive origin, cultivation percentages or market availability."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:moa-ye-lian",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:wagui",
+      "proposed_v2_id": "wagui",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+          "locator": "早餐推薦 / 碗粿"
+        }
+      ],
+      "ambiguity": "Review the existing English label against the dish identity; Tainan black version does not stand for all 碗粿. No dessert or generic rice bowl equivalence."
+    },
+    {
+      "entity_id": "dish_variant:coffin_bread",
+      "proposed_v2_id": "coffin_bread",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+          "locator": "探索更多當地特色美食 / 棺材板"
+        }
+      ],
+      "ambiguity": "Distinct fried hollowed toast with filling variants; not generic toast, and historic chicken-liver story does not establish current filling."
+    },
+    {
+      "entity_id": "dish_variant:tuotuo_yugeng",
+      "proposed_v2_id": "tuotuo_yugeng",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:tainan-cuisine",
+          "locator": "午餐推薦 / 土魠魚羹"
+        }
+      ],
+      "ambiguity": "Native label only. Verify a target-language fallback and fish identity separately; source market name is not a species assertion."
+    },
+    {
+      "entity_id": "dish_variant:cinavu",
+      "proposed_v2_id": "cinavu",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung",
+        "place:tw-se-taitung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:cip-paiwan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:cip-paiwan",
+          "locator": "生活圖像 / 飲食 / cinavu"
+        }
+      ],
+      "ambiguity": "Retain Paiwan term and exact Chinese spelling. Rukai and other Indigenous traditions, fillings and ceremony contexts require separate review. No broad zongzi alias, fabricated English or automatic guide promotion."
+    },
+    {
+      "entity_id": "dish_variant:toron",
+      "proposed_v2_id": "toron",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-hualien",
+        "place:tw-se-taitung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:cip-amis"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+          "locator": "生活圖像 / 飲食 / toron"
+        }
+      ],
+      "ambiguity": "Existing original-label locale und; source identifies Amis term. Preserve distinct hakhak; no automatic generic Japanese mochi or fabricated English."
+    },
+    {
+      "entity_id": "dish_variant:hakhak",
+      "proposed_v2_id": "hakhak",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-hualien",
+        "place:tw-se-taitung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:cip-amis"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:cip-amis",
+          "locator": "生活圖像 / 飲食 / hakhak and toron"
+        }
+      ],
+      "ambiguity": "Only documented Amis name supplied, no English. Steamed glutinous rice distinct from pounded toron. Parent is proposed, not all steamed rice or cultural availability."
+    },
+    {
+      "entity_id": "dish_variant:lanyu_boiled_flying_fish",
+      "proposed_v2_id": "lanyu_boiled_flying_fish",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-lanyu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:moa-flyingfish",
+        "source:parallel:tw-south-east-islands:namr-lanyu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:moa-flyingfish",
+          "locator": "認識農產 / cited Tao traditional 水煮飛魚"
+        },
+        {
+          "source_id": "source:parallel:tw-south-east-islands:namr-lanyu",
+          "locator": "page 201 / Lanyu boiled flying fish discussion"
+        }
+      ],
+      "ambiguity": "Hold guide promotion pending community-context review. Traditional cultural preparation is not a tourist dish guarantee, fishing advice, ritual instruction, universal community rule or species identification; native term only."
+    },
+    {
+      "entity_id": "dish_variant:jingua_mifen",
+      "proposed_v2_id": "jingua_mifen",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-penghu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:penghu-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:penghu-food",
+          "locator": "嚼菜菜 / 金瓜米粉"
+        }
+      ],
+      "ambiguity": "Exact native title; no English invented, rice vermicelli not generic wheat noodles. Seafood type and topping vary."
+    },
+    {
+      "entity_id": "dish_variant:laojiu_mianxian",
+      "proposed_v2_id": "laojiu_mianxian",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-matsu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:matsu-old-wine-noodles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:matsu-old-wine-noodles",
+          "locator": "推薦伴手禮 / 老酒麵線"
+        }
+      ],
+      "ambiguity": "Exact native label, not generic misua; the wine is ingredient context, not a medical claim or inference of alcohol remaining after cooking. No merchant or English label claim."
+    },
+    {
+      "entity_id": "dish_variant:jiguang_bing",
+      "proposed_v2_id": "jiguang_bing",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-matsu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:matsu-jiguang"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:matsu-jiguang",
+          "locator": "馬祖漢堡 / 繼光餅 base"
+        }
+      ],
+      "ambiguity": "Plain ring bread is distinct from the filled 馬祖漢堡; avoid generic hamburger mapping, origin lore or invented English label."
+    },
+    {
+      "entity_id": "dish_variant:kinmen_cantonese_congee",
+      "proposed_v2_id": "kinmen_cantonese_congee",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-kinmen"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:kinmen-cuisine",
+        "source:parallel:tw-south-east-islands:kinmen-np"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:kinmen-cuisine",
+          "locator": "金門必吃美食 / 金門廣東粥"
+        },
+        {
+          "source_id": "source:parallel:tw-south-east-islands:kinmen-np",
+          "locator": "特產美食 / 廣東粥"
+        }
+      ],
+      "ambiguity": "Exact qualified label only: existing dish_family:chinese_congee already has 廣東粥. Do not overwrite that broad identity, call it Korean juk, or assert Guangdong origin. Native name only."
+    },
+    {
+      "entity_id": "dish_variant:water_lily_stems",
+      "proposed_v2_id": "wild_water_snowflake_stirfry",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-meinong"
+      ],
+      "source_ids": [
+        "source:parallel:tw-south-east-islands:hakka-meinong",
+        "source:parallel:tw-south-east-islands:moa-ye-lian"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-south-east-islands:hakka-meinong",
+          "locator": "食在客庄 / 野蓮 / 炒野蓮"
+        },
+        {
+          "source_id": "source:parallel:tw-south-east-islands:moa-ye-lian",
+          "locator": "野蓮(龍骨瓣莕菜) / 飲食文化"
+        }
+      ],
+      "ambiguity": "Existing dish_variant:water_lily_stems label 炒水蓮; proposed exact local alias 炒野蓮. English water-lily wording needs botanical review: culinary 野蓮 is not generic lotus or ornamental water lily. Related relation only until identity/English review; do not add a duplicate dish."
+    }
+  ]
+}

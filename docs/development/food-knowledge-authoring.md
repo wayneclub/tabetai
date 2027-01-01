@@ -178,6 +178,44 @@ then follows the compatible immutable release/manifest contract in
 [Food knowledge releases](../architecture/food-knowledge-releases.md), not the
 local canary compiler or the draft merge tool.
 
+## Parallel learning and lexical projection
+
+Six independently scoped US/KR/TW source-backed learning shards live in
+the editorial/parallel-learning directory. The optional KR menu-label
+shard links eight exact missing display-label examples to an acquired
+first-party KFPI workbook (its actual SHA-256 and cell locators are
+recorded; the raw workbook and descriptions are not included). The
+developer-only row/index reconciliation is in
+editorial/references/kr-menu-800.json, not a runtime fact asset.
+
+Run the standalone offline gate, then the existing compilers:
+
+    python3 tools/parallel_learning.py --as-of 2027-01-01T03:00:00Z
+    python3 tools/sync_food_names.py
+
+The lexical-projection.json manifest pins the prior names-only digest,
+all seven shard byte hashes, exact selected lexical-row hashes and
+explicit held names. A missing, changed or ambiguous selection fails
+closed. The compiler preserves established labels; it only projects
+selected additions and never promotes mapped identities or claims.
+The existing regional candidate builder also includes the frozen shard
+entities and claims, canonicalizes exact repeated source references with
+the same evidence group, and keeps the full quarantine review boundary.
+Do not edit generated food_names.json, duplicate the shards into editable
+topic files, or treat the proposed mapping queue as owner approval.
+
+The initial parallel learning snapshot records 70 proposed core mappings,
+107 acquired/reference source rows, 76 draft entities (including place
+references), 165 draft structured claims and 122 lexical evidence rows.
+Nine repeated source references share prior evidence groups and are
+deduplicated in the merged corpus; there are no duplicate claim triples.
+71 selected lexical rows add 34 distinct names-only IDs and enrich 16
+existing IDs; 10 lexical rows remain on hold. The 70 mapping proposals
+remain unapproved and independent of these lexical counts. The existing
+V2 search vocabulary, typical examples and approved crosswalk are unchanged.
+The old Japanese-oriented topic drafts remain a useful source of exact
+legacy IDs and search labels, not reviewed foreign-market cultural claims.
+
 ## Migrating earlier records
 
 Keep the original release. Validate its manifest, checksums and references

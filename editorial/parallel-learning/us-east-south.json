@@ -1,0 +1,2988 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "us-east-south",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "US",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:louisiana-food",
+        "kind": "official",
+        "publisher": "U.S. National Park Service, Jean Lafitte National Historical Park",
+        "title": "Ranger Recipes: Sides",
+        "url": "https://www.nps.gov/jela/learn/historyculture/ranger-recipes-sides.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "U.S. National Park Service, Jean Lafitte National Historical Park, consulted 2027-01-01. Agency page identifies Louisiana and New Orleans dishes; unmarked NPS-authored material may be public domain, linked/adapted source recipes excluded. Only example ingredient facts, no quantities or sequences. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:louisiana-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:regional-seafood",
+        "kind": "official",
+        "publisher": "NOAA Fisheries Office of Communications",
+        "title": "9 Seafood Recipes That Will Take Your Taste Buds on Vacation",
+        "url": "https://www.fisheries.noaa.gov/feature-story/9-seafood-recipes-will-take-your-taste-buds-vacation",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "NOAA Fisheries Office of Communications, consulted 2027-01-01. Federal agency descriptive text, last updated by Office of Communications. Linked external recipes and credited photos excluded; no fisheries or nutrition assertions. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:regional-seafood"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:crab-cake-usda",
+        "kind": "official",
+        "publisher": "USDA Agricultural Research Service",
+        "title": "Nutritive Value of Foods (Home and Garden Bulletin 72)",
+        "url": "https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Federal ARS authors Susan Gebhardt and Robin Thomas; official table food sample identity and ingredient description only, no nutritional measurements. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:regional:us:depth-fried-chicken"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:maryland-blue-crab",
+        "kind": "official",
+        "publisher": "Maryland State Archives",
+        "title": "Blue Crab, Maryland State Crustacean",
+        "url": "https://www.msa.maryland.gov/msa/mdmanual/01glance/html/symbols/crab.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://msa.maryland.gov/msa/refserv/html/use.html",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "Maryland State Archives, consulted 2027-01-01. State Archives reference/fair-use and permission conditions, no collection material reused. Exact species and named local food identity only. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:maryland-blue-crab"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:maryland-crab-cakes",
+        "kind": "official",
+        "publisher": "Maryland Department of Commerce, guest feature by Maryland Department of Agriculture communications director",
+        "title": "Celebrate this summer with Maryland crabs",
+        "url": "https://business.maryland.gov/news/celebrate-summer-maryland-crabs/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Maryland Department of Commerce, guest feature by Maryland Department of Agriculture communications director Julie Oberg, consulted 2027-01-01. Reference only; named local crab cake and blue crab culinary association; no source prose, marketing, population, prices, venue or recipe content copied."
+        },
+        "evidence_group": "source:parallel:us-east-south:maryland-crab-cakes"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:chowder-types",
+        "kind": "official",
+        "publisher": "South Carolina Department of Natural Resources",
+        "title": "Oysters and Clams",
+        "url": "https://www.dnr.sc.gov/marine/pub/seascience/oyster.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "South Carolina Department of Natural Resources, consulted 2027-01-01. Agency identification section compares chowder styles. Source-specific rights not established; exact food names and brief distinction only, no shellfish storage/handling advice. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:chowder-types"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:manhattan-chowder",
+        "kind": "official",
+        "publisher": "NOAA Institutional Repository",
+        "title": "Clam Chowders (archival publication)",
+        "url": "https://repository.library.noaa.gov/view/noaa/40377/noaa_40377_DS1.pdf#page=45",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "NOAA Institutional Repository, consulted 2027-01-01. Archival PDF recipe headings used only for exact conventional Manhattan Clam Chowder and New England Clam Chowder names; no archival recipe instructions or preservation guidance. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:manhattan-chowder"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:brooklyn-chowder",
+        "kind": "official",
+        "publisher": "U.S. National Park Service",
+        "title": "John Mulhern: Highland Beach Postcards",
+        "url": "https://www.nps.gov/articles/000/john-mulhern-highland-beach-postcards.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "U.S. National Park Service, consulted 2027-01-01. Interviewee oral history material may have third-party rights, reference only. Brooklyn-associated recollection of tomato-broth clam chowder; no quoted interview text or origin claim. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:brooklyn-chowder"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:nc-barbecue",
+        "kind": "official",
+        "publisher": "North Carolina Department of Natural and Cultural Resources",
+        "title": "Barbecue Month",
+        "url": "https://www.dncr.nc.gov/blog/2019/05/22/barbecue-month",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.dncr.nc.gov/privacy",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "North Carolina Department of Natural and Cultural Resources, consulted 2027-01-01. Agency article identifies eastern and western barbecue distinctions; public-record privacy/access guidance not a reuse grant. No author wording, photos, ratings or restaurants copied. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:eastern-name",
+        "kind": "official",
+        "publisher": "North Carolina Secretary of State",
+        "title": "North Carolina Barbecue",
+        "url": "https://www.sosnc.gov/webfiles/IMG/portalarchive/58756893.pdf#page=7",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "North Carolina Secretary of State, consulted 2027-01-01. Agency newsletter p. 7 describes eastern and western barbecue names and components. Reference only; no copied photo or recipe. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:eastern-name"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:lexington-name",
+        "kind": "official",
+        "publisher": "City of Lexington, North Carolina",
+        "title": "41st annual Lexington Barbecue Festival",
+        "url": "https://www.lexingtonnc.gov/Home/Components/News/News/3229/30",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "City of Lexington, North Carolina, consulted 2027-01-01. Municipal event announcement confirms exact regional dish/style identifier. No event date, vendors, availability or endorsement imported. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:lexington-name"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:scrapple",
+        "kind": "official",
+        "publisher": "City of Lancaster, Pennsylvania",
+        "title": "Lancaster Central Market",
+        "url": "https://www.cityoflancasterpa.gov/lancaster-central-market/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "City of Lancaster, Pennsylvania, consulted 2027-01-01. City article identifies regional Pennsylvania Dutch food and a pork/cornmeal example. Reference only; no market operations, vendors or opening hours. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:scrapple"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:scrapple-rule",
+        "kind": "official",
+        "publisher": "Commonwealth of Pennsylvania",
+        "title": "7 Pa. Code § 1.431: Scrapple",
+        "url": "https://www.pacodeandbulletin.gov/secure/pacode/data/007/chapter1/s1.431.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Commonwealth of Pennsylvania, consulted 2027-01-01. Official defined food identifier and possible grain/meal composition; no legal compliance, prescribed proportions, or restaurant standard claims. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:scrapple-rule"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:hoagie",
+        "kind": "official",
+        "publisher": "Delaware River Basin Commission",
+        "title": "Why Do Philadelphians Call Them Hoagies?",
+        "url": "https://www.nj.gov/drbc/public/outreach/hoagie.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Delaware River Basin Commission, consulted 2027-01-01. Interstate agency educational article notes disputed origin and local sandwich context. No claim resolving origin; no source storytelling, proprietary fillings or current venue facts. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:hoagie"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:philadelphia-food",
+        "kind": "official",
+        "publisher": "U.S. National Park Service, Independence National Historical Park",
+        "title": "Eating & Sleeping",
+        "url": "https://www.nps.gov/inde/planyourvisit/eatingsleeping.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T02:23:10Z",
+          "attribution": "U.S. National Park Service, Independence National Historical Park, consulted 2027-01-01. Agency mentions hoagie as a Philadelphia food; location association only, not current business listings. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:philadelphia-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:lowcountry-food",
+        "kind": "official",
+        "publisher": "South Carolina State Library",
+        "title": "South Carolina Cooking and Cuisine Month on Our Shelves",
+        "url": "https://www.statelibrary.sc.gov/in-the-library/south-carolina-cooking-and-cuisine-month-our-shelves",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "South Carolina State Library, consulted 2027-01-01. State library bibliographic listing identifies signature named foods; featured book text and images excluded. Only short conventional dish names and regional association. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:lowcountry-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:frogmore",
+        "kind": "official",
+        "publisher": "South Carolina Public Radio",
+        "title": "F is for Frogmore stew",
+        "url": "https://www.southcarolinapublicradio.org/show/south-carolina-from-a-to-z/2024-02-27/f-is-for-frogmore-stew",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "South Carolina Public Radio, consulted 2027-01-01. Public broadcaster short cultural explanation. Copyright license not assumed; brief independent ingredient distinction only, no audio or transcript, instructions or named variants conflated. Short factual identifiers and independently scoped statements only; no source prose, instructions, images, third-party work, venue or safety claims."
+        },
+        "evidence_group": "source:parallel:us-east-south:frogmore"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-east-south:eastern-common-name",
+        "kind": "official",
+        "publisher": "Visit Goldsboro / North Carolina tourism",
+        "title": "2026 Goldsboro visitor pitch sheet",
+        "url": "https://www.visitnc.com/sites/default/files/2026-10/2026-goldsboro-pitch-sheet.pdf#page=1",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:23:10Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Visit Goldsboro / North Carolina tourism, consulted 2027-01-01. Exact conventional food name only, no source prose, photos, venue details or travel/marketing claims; source-specific redistribution not established."
+        },
+        "evidence_group": "source:parallel:us-east-south:eastern-common-name"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:us-louisiana",
+        "kind": "place",
+        "labels": {
+          "en": "Louisiana"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-new-orleans",
+        "kind": "place",
+        "labels": {
+          "en": "New Orleans"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-south-carolina",
+        "kind": "place",
+        "labels": {
+          "en": "South Carolina"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-georgia",
+        "kind": "place",
+        "labels": {
+          "en": "Georgia"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-mid-atlantic",
+        "kind": "place",
+        "labels": {
+          "en": "Mid-Atlantic"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-maryland",
+        "kind": "place",
+        "labels": {
+          "en": "Maryland"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-blue-crab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-new-england",
+        "kind": "place",
+        "labels": {
+          "en": "New England"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-brooklyn",
+        "kind": "place",
+        "labels": {
+          "en": "Brooklyn"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:brooklyn-chowder"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-eastern-north-carolina",
+        "kind": "place",
+        "labels": {
+          "en": "Eastern North Carolina"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-lexington-nc",
+        "kind": "place",
+        "labels": {
+          "en": "Lexington, North Carolina"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:lexington-name"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-lancaster-pa",
+        "kind": "place",
+        "labels": {
+          "en": "Lancaster, Pennsylvania"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:scrapple"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-philadelphia",
+        "kind": "place",
+        "labels": {
+          "en": "Philadelphia"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:philadelphia-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:red_beans_and_rice",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Red Beans and Rice",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:shrimp_and_grits",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Shrimp and grits",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:blue_crab",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "Blue crab",
+          "und": "Callinectes sapidus",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "en": [],
+          "und": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-blue-crab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:maryland_crab_cake",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Maryland Crab Cakes",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [
+            "Maryland crab cake"
+          ],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-crab-cakes"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:new_england_clam_chowder",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "New England Clam Chowder",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:manhattan_clam_chowder",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Manhattan Clam Chowder",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:manhattan-chowder"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:eastern_nc_barbecue",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Eastern North Carolina barbecue",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [
+            "Eastern-NC style barbecue"
+          ],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:eastern-name",
+          "source:parallel:us-east-south:eastern-common-name"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:lexington_barbecue",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Lexington-style barbecue",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:lexington-name"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:scrapple",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Scrapple",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:scrapple"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:hoagie",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Hoagie",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:hoagie"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:frogmore_stew",
+        "kind": "dish_variant",
+        "labels": {
+          "ja": null,
+          "en": "Frogmore Stew",
+          "zh-TW": null,
+          "zh-CN": null,
+          "ko": null
+        },
+        "aliases": {
+          "ja": [],
+          "en": [],
+          "zh-TW": [],
+          "zh-CN": [],
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:lowcountry-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:jambalaya",
+        "locale": "en",
+        "name": "Jambalaya",
+        "action": "existing",
+        "source_id": "source:parallel:us-east-south:louisiana-food",
+        "locator": "Jambalaya subsection, named Louisiana example and variable ingredients"
+      },
+      {
+        "entity_id": "dish_variant:red_beans_and_rice",
+        "locale": "en",
+        "name": "Red Beans and Rice",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:louisiana-food",
+        "locator": "Red Beans and Rice subsection, lines 196–216"
+      },
+      {
+        "entity_id": "dish_variant:shrimp_and_grits",
+        "locale": "en",
+        "name": "Shrimp and grits",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:regional-seafood",
+        "locator": "Shrimp and Creamy Pumpkin Grits subsection, named shrimp and grits and coastal South Carolina/Georgia context"
+      },
+      {
+        "entity_id": "dish_variant:crab_cake",
+        "locale": "en",
+        "name": "Crab cake",
+        "action": "existing",
+        "source_id": "source:parallel:us-east-south:regional-seafood",
+        "locator": "Crab Cakes with Homemade Remoulade subsection, lines 463–472"
+      },
+      {
+        "entity_id": "ingredient_variant:blue_crab",
+        "locale": "en",
+        "name": "Blue crab",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+        "locator": "State crustacean heading"
+      },
+      {
+        "entity_id": "ingredient_variant:blue_crab",
+        "locale": "und",
+        "name": "Callinectes sapidus",
+        "action": "label",
+        "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+        "locator": "Scientific binomial in state crustacean identity"
+      },
+      {
+        "entity_id": "dish_variant:maryland_crab_cake",
+        "locale": "en",
+        "name": "Maryland Crab Cakes",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+        "locator": "Named Maryland Crab Cakes culinary example"
+      },
+      {
+        "entity_id": "dish_variant:maryland_crab_cake",
+        "locale": "en",
+        "name": "Maryland crab cake",
+        "action": "alias",
+        "source_id": "source:parallel:us-east-south:maryland-crab-cakes",
+        "locator": "Opening food association names Maryland crab cake"
+      },
+      {
+        "entity_id": "dish_variant:new_england_clam_chowder",
+        "locale": "en",
+        "name": "New England Clam Chowder",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:regional-seafood",
+        "locator": "New England Clam Chowder subsection, lines 489–498"
+      },
+      {
+        "entity_id": "dish_variant:manhattan_clam_chowder",
+        "locale": "en",
+        "name": "Manhattan Clam Chowder",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:manhattan-chowder",
+        "locator": "p. 45 named Manhattan Clam Chowder heading"
+      },
+      {
+        "entity_id": "dish_variant:eastern_nc_barbecue",
+        "locale": "en",
+        "name": "Eastern North Carolina barbecue",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:eastern-common-name",
+        "locator": "p. 1 named regional barbecue"
+      },
+      {
+        "entity_id": "dish_variant:lexington_barbecue",
+        "locale": "en",
+        "name": "Lexington-style barbecue",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:lexington-name",
+        "locator": "Event heading describes Lexington-style barbecue"
+      },
+      {
+        "entity_id": "dish_variant:scrapple",
+        "locale": "en",
+        "name": "Scrapple",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:scrapple",
+        "locator": "Regional Pennsylvania Dutch food specialties list"
+      },
+      {
+        "entity_id": "dish_variant:hoagie",
+        "locale": "en",
+        "name": "Hoagie",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:hoagie",
+        "locator": "Named Philadelphia hoagie in title and historical description"
+      },
+      {
+        "entity_id": "dish_variant:frogmore_stew",
+        "locale": "en",
+        "name": "Frogmore Stew",
+        "action": "new",
+        "source_id": "source:parallel:us-east-south:lowcountry-food",
+        "locator": "South Carolina signature dishes, Frogmore stew"
+      },
+      {
+        "entity_id": "dish_variant:eastern_nc_barbecue",
+        "locale": "en",
+        "name": "Eastern-NC style barbecue",
+        "action": "alias",
+        "source_id": "source:parallel:us-east-south:eastern-name",
+        "locator": "p. 7 named Eastern-NC style"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:jambalaya:associated_with_place:place-us-louisiana",
+        "subject": "dish_variant:jambalaya",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-louisiana"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Jambalaya named Louisiana association"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-louisiana"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:jambalaya:may_use_ingredient:ingredient-chicken",
+        "subject": "dish_variant:jambalaya",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:chicken"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Jambalaya sample ingredient list"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-louisiana"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:jambalaya:may_use_ingredient:ingredient-shrimp",
+        "subject": "dish_variant:jambalaya",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Jambalaya sample ingredient list"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-louisiana"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:red_beans_and_rice:associated_with_place:place-us-new-orleans",
+        "subject": "dish_variant:red_beans_and_rice",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-new-orleans"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Red Beans and Rice local signature dish"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-orleans"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:red_beans_and_rice:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:red_beans_and_rice",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Red Beans and Rice example includes smoked ham hocks"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-orleans"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The representative preparation includes smoked pork; the source describes other versions. No vegetarian or meat-absence inference."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:red_beans_and_rice:may_use_ingredient:ingredient-onion",
+        "subject": "dish_variant:red_beans_and_rice",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:onion"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:louisiana-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:louisiana-food",
+            "locator": "Red Beans and Rice sample aromatic ingredient list"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-orleans"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:louisiana-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:shrimp_and_grits:associated_with_place:place-us-south-carolina",
+        "subject": "dish_variant:shrimp_and_grits",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-south-carolina"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Shrimp and grits regional history"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-south-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Coastal South Carolina example, not an exclusive origin or availability claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:shrimp_and_grits:associated_with_place:place-us-georgia",
+        "subject": "dish_variant:shrimp_and_grits",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-georgia"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Shrimp and grits regional history"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-georgia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Coastal Georgia example, not an exclusive origin or availability claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:shrimp_and_grits:may_use_ingredient:ingredient-shrimp",
+        "subject": "dish_variant:shrimp_and_grits",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Shrimp and grits dish identity"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-south-carolina",
+            "place:us-georgia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:crab_cake:associated_with_place:place-us-mid-atlantic",
+        "subject": "dish_variant:crab_cake",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-mid-atlantic"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Crab cakes regional Mid-Atlantic use"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-mid-atlantic"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:crab_cake:may_use_ingredient:ingredient-crab_meat",
+        "subject": "dish_variant:crab_cake",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:crab_meat"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Crab-cake regional ingredient discussion"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-mid-atlantic"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:crab_cake:may_use_ingredient:ingredient-egg",
+        "subject": "dish_variant:crab_cake",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:crab-cake-usda"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:crab-cake-usda",
+            "locator": "Table 9, printed p. 26, item 223, prepared crab cake sample"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-mid-atlantic"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "USDA prepared-food example supports an egg-containing example, not all crab cakes, restaurant ingredients or allergy clearance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-fried-chicken",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:blue_crab:variant_of:ingredient-crab_meat",
+        "subject": "ingredient_variant:blue_crab",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:crab_meat"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-blue-crab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+            "locator": "Blue crab scientific and culinary identity"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maryland"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Species-specific culinary crab ingredient; no sourcing, fisheries, stock, nutrition or safety claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:maryland-blue-crab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:blue_crab:associated_with_place:place-us-maryland",
+        "subject": "ingredient_variant:blue_crab",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-maryland"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-blue-crab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+            "locator": "State crustacean and named culinary examples"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maryland"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Maryland blue crab is a named regional food ingredient; no geographic origin required for a product name."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:maryland-blue-crab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:maryland_crab_cake:associated_with_place:place-us-maryland",
+        "subject": "dish_variant:maryland_crab_cake",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-maryland"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-blue-crab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+            "locator": "Maryland Crab Cakes named local preparation"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maryland"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:maryland-blue-crab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:maryland_crab_cake:variant_of:dish_variant-crab_cake",
+        "subject": "dish_variant:maryland_crab_cake",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:crab_cake"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-crab-cakes"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:maryland-crab-cakes",
+            "locator": "Named classic Maryland crab cake among blue crab culinary uses"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maryland"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional form of crab cake, not a universal recipe or certification of local crab sourcing."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:maryland-crab-cakes",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:maryland_crab_cake:may_use_ingredient:ingredient_variant-blue_crab",
+        "subject": "dish_variant:maryland_crab_cake",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:blue_crab"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:maryland-crab-cakes"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:maryland-crab-cakes",
+            "locator": "Named classic Maryland crab cake among blue crab culinary uses"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maryland"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Representative source uses blue crab; actual named menu dish or product need not be certified or contain locally harvested crab."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:maryland-crab-cakes",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:new_england_clam_chowder:associated_with_place:place-us-new-england",
+        "subject": "dish_variant:new_england_clam_chowder",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-new-england"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "New England named regional clam-chowder style"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-england"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:new_england_clam_chowder:variant_of:dish_variant-clam_chowder",
+        "subject": "dish_variant:new_england_clam_chowder",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:clam_chowder"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:regional-seafood"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:regional-seafood",
+            "locator": "Comparison of regional clam chowder bases"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-england"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "New England is a distinct regional style of clam chowder; do not promote generic clam chowder to this alias."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:new_england_clam_chowder:may_use_ingredient:ingredient-dairy",
+        "subject": "dish_variant:new_england_clam_chowder",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:dairy"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:chowder-types"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:chowder-types",
+            "locator": "New England chowder milk/cream example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-england"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional milk/cream example, not invariant ingredients or dairy absence/presence for a particular order."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:chowder-types",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:manhattan_clam_chowder:associated_with_place:place-us-brooklyn",
+        "subject": "dish_variant:manhattan_clam_chowder",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-brooklyn"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:brooklyn-chowder"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:brooklyn-chowder",
+            "locator": "Brooklyn recollection of Manhattan clam chowder"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-brooklyn"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One historical local oral-history association, not exclusive regional origin or modern establishment evidence."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:brooklyn-chowder",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:manhattan_clam_chowder:variant_of:dish_variant-clam_chowder",
+        "subject": "dish_variant:manhattan_clam_chowder",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:clam_chowder"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:chowder-types"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:chowder-types",
+            "locator": "New England and Manhattan chowder base distinction"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-brooklyn"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional style of clam chowder, not generic clam chowder or New England style."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:chowder-types",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:manhattan_clam_chowder:may_use_ingredient:ingredient-tomato",
+        "subject": "dish_variant:manhattan_clam_chowder",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:tomato"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:chowder-types"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:chowder-types",
+            "locator": "Manhattan-style chowder tomato-base comparison"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-brooklyn"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:chowder-types",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:eastern_nc_barbecue:associated_with_place:place-us-eastern-north-carolina",
+        "subject": "dish_variant:eastern_nc_barbecue",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-eastern-north-carolina"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:nc-barbecue",
+            "locator": "Eastern North Carolina barbecue discussion"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-eastern-north-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:eastern_nc_barbecue:variant_of:dish_family-barbecue",
+        "subject": "dish_variant:eastern_nc_barbecue",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:barbecue"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:nc-barbecue",
+            "locator": "Eastern barbecue style distinction"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-eastern-north-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional style, not equivalence to generic American barbecue or all smoked meat."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:eastern_nc_barbecue:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:eastern_nc_barbecue",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:nc-barbecue",
+            "locator": "Eastern-style whole-hog example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-eastern-north-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Whole-hog pork example; seasoning and cuts may vary across orders. No sauce absence claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:lexington_barbecue:associated_with_place:place-us-lexington-nc",
+        "subject": "dish_variant:lexington_barbecue",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-lexington-nc"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:lexington-name"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:lexington-name",
+            "locator": "Municipal regional style designation"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lexington-nc"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:lexington-name",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:lexington_barbecue:variant_of:dish_family-barbecue",
+        "subject": "dish_variant:lexington_barbecue",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:barbecue"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:nc-barbecue",
+            "locator": "Western/Lexington barbecue style distinction"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lexington-nc"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Specific regional preparation, not generic American barbecue or Eastern style."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:lexington_barbecue:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:lexington_barbecue",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:nc-barbecue"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:nc-barbecue",
+            "locator": "Western-style shoulder example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lexington-nc"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Pork-shoulder example; no universal cut, sauce or ingredient absence claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:nc-barbecue",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:scrapple:associated_with_place:place-us-lancaster-pa",
+        "subject": "dish_variant:scrapple",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-lancaster-pa"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:scrapple"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:scrapple",
+            "locator": "Lancaster regional food specialties"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lancaster-pa"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:scrapple",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:scrapple:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:scrapple",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:scrapple"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:scrapple",
+            "locator": "Lancaster scrapple preparation example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lancaster-pa"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source describes a pork-based local example; actual meat and preparation can vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:scrapple",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:scrapple:may_use_ingredient:ingredient-corn",
+        "subject": "dish_variant:scrapple",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:corn"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:scrapple"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:scrapple",
+            "locator": "Lancaster scrapple cornmeal example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-lancaster-pa"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Cornmeal is the corn-derived component of this example, not whole kernels; no grain or dietary guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:scrapple",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:hoagie:associated_with_place:place-us-philadelphia",
+        "subject": "dish_variant:hoagie",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-philadelphia"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:philadelphia-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:philadelphia-food",
+            "locator": "Hoagie named among Philadelphia foods"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-philadelphia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:philadelphia-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:hoagie:variant_of:dish_family-sandwich",
+        "subject": "dish_variant:hoagie",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:sandwich"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:hoagie"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:hoagie",
+            "locator": "Local long-roll sandwich descriptions"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-philadelphia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named regional sandwich, not a synonym for all sandwiches or a venue menu guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:hoagie",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:hoagie:may_use_ingredient:ingredient-cheese",
+        "subject": "dish_variant:hoagie",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:cheese"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:hoagie"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:hoagie",
+            "locator": "Long-roll filling example in educational article"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-philadelphia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:hoagie",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:frogmore_stew:associated_with_place:place-us-south-carolina",
+        "subject": "dish_variant:frogmore_stew",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-south-carolina"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:lowcountry-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:lowcountry-food",
+            "locator": "State library South Carolina signature foods"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-south-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional culinary association only, not exclusive origin or a current venue fact."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:lowcountry-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:frogmore_stew:may_use_ingredient:ingredient-shrimp",
+        "subject": "dish_variant:frogmore_stew",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:frogmore"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:frogmore",
+            "locator": "Named preparation ingredient examples"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-south-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:frogmore",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-east-south:frogmore_stew:may_use_ingredient:ingredient-corn",
+        "subject": "dish_variant:frogmore_stew",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:corn"
+        },
+        "source_ids": [
+          "source:parallel:us-east-south:frogmore"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-east-south:frogmore",
+            "locator": "Named preparation ingredient examples"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-south-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented example only; ingredients and preparation can vary. No ingredient absence or safety implication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:frogmore",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:jambalaya",
+      "proposed_v2_id": "jambalaya",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-louisiana"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:louisiana-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:louisiana-food",
+          "locator": "Jambalaya subsection, named Louisiana example and variable ingredients"
+        }
+      ],
+      "ambiguity": "Existing exact dish ID. Not generic mixed rice or gumbo; the source explicitly describes recipe variation and disputed history. Representative poultry and seafood example only."
+    },
+    {
+      "entity_id": "dish_variant:red_beans_and_rice",
+      "proposed_v2_id": "red_beans_and_rice",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-new-orleans"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:louisiana-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:louisiana-food",
+          "locator": "Red Beans and Rice subsection, lines 196–216"
+        }
+      ],
+      "ambiguity": "New exact food identity; New Orleans bean-and-rice dish, not Japanese red-bean sticky rice or generic kidney-bean dish. Sample smoked pork and seasoning vary."
+    },
+    {
+      "entity_id": "dish_variant:shrimp_and_grits",
+      "proposed_v2_id": "shrimp_and_grits",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-south-carolina",
+        "place:us-georgia"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:regional-seafood",
+        "source:parallel:us-east-south:lowcountry-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:regional-seafood",
+          "locator": "Shrimp and Creamy Pumpkin Grits subsection, named shrimp and grits and coastal South Carolina/Georgia context"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:lowcountry-food",
+          "locator": "South Carolina signature food list"
+        }
+      ],
+      "ambiguity": "New dish identity. Grits are ground-corn-based porridge, not rice, and source regional example does not establish a universal sauce, added meat, dairy or venue."
+    },
+    {
+      "entity_id": "dish_variant:crab_cake",
+      "proposed_v2_id": "crab_cake",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-mid-atlantic"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:regional-seafood",
+        "source:parallel:us-east-south:crab-cake-usda"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:regional-seafood",
+          "locator": "Crab Cakes with Homemade Remoulade subsection, lines 463–472"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:crab-cake-usda",
+          "locator": "Table 9, printed p. 26, item 223"
+        }
+      ],
+      "ambiguity": "Existing exact generic cake. Atlantic blue crab and western Dungeness examples are distinct regional ingredients; neither is required by the generic name. Maryland style is a separate proposed variant."
+    },
+    {
+      "entity_id": "dish_variant:maryland_crab_cake",
+      "proposed_v2_id": "maryland_crab_cake",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-maryland"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:maryland-blue-crab",
+        "source:parallel:us-east-south:maryland-crab-cakes"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:maryland-blue-crab",
+          "locator": "Named Maryland Crab Cakes culinary example"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:maryland-crab-cakes",
+          "locator": "Named classic Maryland crab cake among Maryland blue crab uses"
+        }
+      ],
+      "ambiguity": "New narrower regional variant of generic crab cake, not synonymous with every crab cake. A style name does not certify crab species or local harvest on a restaurant menu."
+    },
+    {
+      "entity_id": "dish_variant:new_england_clam_chowder",
+      "proposed_v2_id": "new_england_clam_chowder",
+      "proposed_parent": "clam_chowder",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-new-england"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:regional-seafood",
+        "source:parallel:us-east-south:chowder-types"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:regional-seafood",
+          "locator": "New England Clam Chowder subsection, lines 489–498"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:chowder-types",
+          "locator": "Chowders, Cherrystones & Littlenecks section"
+        }
+      ],
+      "ambiguity": "New named regional variant; current generic core and old clam chowder may already blur creamy style. Review core labels/parent before assigning distinct same identity. Creamy example, not all chowders or ingredient guarantees."
+    },
+    {
+      "entity_id": "dish_variant:manhattan_clam_chowder",
+      "proposed_v2_id": "manhattan_clam_chowder",
+      "proposed_parent": "clam_chowder",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-brooklyn"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:manhattan-chowder",
+        "source:parallel:us-east-south:chowder-types",
+        "source:parallel:us-east-south:brooklyn-chowder"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:manhattan-chowder",
+          "locator": "p. 45 named Manhattan Clam Chowder heading"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:chowder-types",
+          "locator": "Chowders section tomato-base style"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:brooklyn-chowder",
+          "locator": "Brooklyn recollection of Manhattan-style chowder"
+        }
+      ],
+      "ambiguity": "New named tomato-base style distinct from creamy New England chowder. Brooklyn recollection establishes area association only, not Manhattan origin or all menu recipes."
+    },
+    {
+      "entity_id": "dish_variant:eastern_nc_barbecue",
+      "proposed_v2_id": "eastern_nc_barbecue",
+      "proposed_parent": "american_bbq",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-eastern-north-carolina"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:eastern-name",
+        "source:parallel:us-east-south:nc-barbecue",
+        "source:parallel:us-east-south:eastern-common-name"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:eastern-name",
+          "locator": "p. 7 Eastern-NC style barbecue"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:nc-barbecue",
+          "locator": "Eastern and Western barbecue comparison"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:eastern-common-name",
+          "locator": "p. 1 regional food name"
+        }
+      ],
+      "ambiguity": "New exact NC style identity; whole-hog examples and pepper/vinegar seasoning differ from Lexington shoulder examples, without claiming every restaurant follows either formula."
+    },
+    {
+      "entity_id": "dish_variant:lexington_barbecue",
+      "proposed_v2_id": "lexington_barbecue",
+      "proposed_parent": "american_bbq",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-lexington-nc"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:lexington-name",
+        "source:parallel:us-east-south:nc-barbecue"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:lexington-name",
+          "locator": "Event heading describes Lexington-style barbecue"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:nc-barbecue",
+          "locator": "Eastern and Western barbecue comparison"
+        }
+      ],
+      "ambiguity": "New distinct style; representative Lexington pork shoulder and vinegar/tomato-associated seasoning. No claim of festival attendance, availability or universal ingredient formula."
+    },
+    {
+      "entity_id": "dish_variant:scrapple",
+      "proposed_v2_id": "scrapple",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-lancaster-pa"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:scrapple",
+        "source:parallel:us-east-south:scrapple-rule"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:scrapple",
+          "locator": "Regional Pennsylvania Dutch food specialties list"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:scrapple-rule",
+          "locator": "Defined named food section § 1.431"
+        }
+      ],
+      "ambiguity": "New breakfast meat/grain preparation identity; not generic sausage or headcheese. Pennsylvania packaged-product rules and local example do not define every venue recipe."
+    },
+    {
+      "entity_id": "dish_variant:hoagie",
+      "proposed_v2_id": "hoagie",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-philadelphia"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:hoagie",
+        "source:parallel:us-east-south:philadelphia-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:hoagie",
+          "locator": "Named Philadelphia hoagie in title and historical description"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:philadelphia-food",
+          "locator": "Philadelphia food guide, hoagie named separately from cheesesteak"
+        }
+      ],
+      "ambiguity": "New regional sandwich term. Often overlaps submarine sandwich vocabulary but no unsupported exact alias to all sub/hero/grinder or cheesesteak. Disputed origin left unresolved."
+    },
+    {
+      "entity_id": "dish_variant:frogmore_stew",
+      "proposed_v2_id": "frogmore_stew",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-south-carolina"
+      ],
+      "source_ids": [
+        "source:parallel:us-east-south:lowcountry-food",
+        "source:parallel:us-east-south:frogmore"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-east-south:lowcountry-food",
+          "locator": "South Carolina signature dishes, Frogmore stew"
+        },
+        {
+          "source_id": "source:parallel:us-east-south:frogmore",
+          "locator": "Short named cultural food account"
+        }
+      ],
+      "ambiguity": "New named South Carolina coastal one-pot seafood preparation; source describes regional forms. Do not automatically map all seafood boils or all uses of Lowcountry boil to this identity."
+    }
+  ]
+}

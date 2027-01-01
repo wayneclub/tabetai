@@ -1,0 +1,2222 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "us-west-midwest",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "US",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:mi-detroit-pizza",
+        "kind": "official",
+        "publisher": "State of Michigan, Office of the Governor",
+        "title": "June 23, 2022: Detroit-Style Pizza Day",
+        "url": "https://www.michigan.gov/whitmer/news/proclamations/2022/06/23/june-23-2022-detroit-style-pizza-day",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.michigan.gov/som/footer/policies",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "State proclamation page footer explicitly claims State of Michigan copyright; no general license assumed. Only style and city identity. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:mi-detroit-pizza"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:keweenaw-pasty",
+        "kind": "official",
+        "publisher": "U.S. National Park Service, Keweenaw National Historical Park",
+        "title": "Frequently Asked Questions",
+        "url": "https://www.nps.gov/kewe/faqs.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "NPS ownership notice covers its own unmarked agency prose; no third-party artwork or protected Cornish product assertion. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:keweenaw-pasty"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:mn-hotdish",
+        "kind": "official",
+        "publisher": "Office of U.S. Senator Tina Smith",
+        "title": "Senator Tina Smith to Host 8th Annual Minnesota Congressional Delegation Hotdish Competition",
+        "url": "https://www.smith.senate.gov/senator-tina-smith-to-host-8th-annual-minnesota-congressional-delegation-hotdish-competition/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Federal office press release; employee official works rule applies only to actual government authors. Use office description of regional casserole name, no participants or event details. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:mn-hotdish"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:mn-hotdish-school",
+        "kind": "official",
+        "publisher": "Minnesota Department of Education",
+        "title": "Say Yes! to School Meals",
+        "url": "https://education.mn.gov/MDE/PROD086067",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "State page identifies school food-service example; no publication-specific license established. Exclude credited school photos and recipes; example name and one ingredient only. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:mn-hotdish-school"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+        "kind": "official",
+        "publisher": "U.S. National Park Service, American Latino Theme Study; Jeffrey M. Pilcher essay",
+        "title": "American Latino Theme Study: Food",
+        "url": "https://home.nps.gov/articles/latinothemefood.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Named scholar essay explicitly disclaims that authors’ views represent US government policy. Government ownership notice does not establish contributor rights; reference-only cuisine distinctions, no quotations, recipe or origin adjudication. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:nps-cincinnati-chili"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:sf-burrito-styles",
+        "kind": "official",
+        "publisher": "San Francisco Office of Small Business, Legacy Business Registry",
+        "title": "Legacy Business Registry Staff Report LBR-2023-24-045, July 22, 2024",
+        "url": "https://www.sf.gov/sites/default/files/2024-07/Item%202c.%20LBR-2023-24-045%20El%20Faro.pdf#page=1",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Municipal staff report p.1 includes contested business histories; no report-specific reuse license established. DataSF open-data terms not automatically applicable. Use style/city facts only, exclude branding, venue records and attached applicant materials. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:noaa-seafood-regions",
+        "kind": "official",
+        "publisher": "NOAA Fisheries, Office of Communications",
+        "title": "9 Seafood Recipes That Will Take Your Taste Buds on Vacation",
+        "url": "https://www.fisheries.noaa.gov/feature-story/9-seafood-recipes-will-take-your-taste-buds-vacation",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Agency page updated by its Office of Communications. NOAA terms distinguish agency-only and collaborator material. Individually credited photos and externally linked recipes excluded; Cioppino factual paragraph only. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-east-south:regional-seafood"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "kind": "official",
+        "publisher": "NOAA Office of National Marine Sanctuaries; recreation and tourism intern Zibby Wilder",
+        "title": "Sustainable Seafood",
+        "url": "https://sanctuaries.noaa.gov/news/aug22/sustainable-seafood.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Intern author named; federal employee status and text rights not independently established. Reference-only regional dishes; photos, linked recipes, sustainability and health advice omitted. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:ams-chili-styles",
+        "kind": "official",
+        "publisher": "USDA Agricultural Marketing Service, Agricultural Analytics Division",
+        "title": "The Economic Landscape, October 2017",
+        "url": "https://www.ams.usda.gov/sites/default/files/media/TheEconomicLandscapeOctober2017.pdf#page=5",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Page 5 attributes facts to USDA AMS, Market News and NASS; federal official-work scope only. Graphic/photo rights not established. Newsletter disclaimer is not Department policy; no source recipe or ingredient-absence guarantee. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:ams-chili-styles"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:nm-legislature-handbook",
+        "kind": "official",
+        "publisher": "New Mexico Legislature",
+        "title": "State Legislature Handbook, State Symbols section",
+        "url": "https://www.nmlegis.gov/Publications/Visitors/StateLegislatureHandbook14.pdf#page=26",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "State legislative visitor handbook, PDF p.26/viewer P25. No document-specific redistribution license verified. Use single region-scoped ordering term and paraphrase, not quoted handbook text. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:nm-legislature-handbook"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:nm-state-question",
+        "kind": "official",
+        "publisher": "New Mexico Secretary of State",
+        "title": "State Question",
+        "url": "https://www.sos.nm.gov/about-new-mexico/state-question/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "State explanation cites House Joint Memorial and New Mexican red/green chile choice; no website-specific reuse grant established. No copied wording or agriculture figures. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:nm-state-question"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:wa-smoked-salmon",
+        "kind": "official",
+        "publisher": "Washington State Department of Natural Resources",
+        "title": "Mima Mounds prairie plant interpretive signs",
+        "url": "https://dnr.wa.gov/sites/default/files/2025-03/amp_mima_mounds_plants.pdf#page=1",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "State interpretive sign references smoked salmon in western Washington tribal trade; no page-specific license. One historical association, no Indigenous generalization, imagery or botanical/medical claims. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:wa-smoked-salmon"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:uh-saimin",
+        "kind": "official",
+        "publisher": "University of Hawaiʻi at Mānoa, CTAHR Hawaiʻi Nutrition Center",
+        "title": "Soup, Saimin",
+        "url": "https://nutritioncenter.ctahr.hawaii.edu/soup-saimin/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://cms.ctahr.hawaii.edu/Terms",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Public university center entry calls it local noodle soup; general CTAHR portal terms no established content-specific reuse grant. Ignore photos, recipes, nutrition and allergen tables. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:uh-saimin"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-west-midwest:uh-laulau-dictionary",
+        "kind": "official",
+        "publisher": "University of Hawaiʻi at Hilo, Wehewehe Wikiwiki; Pukui-Elbert dictionary (1986)",
+        "title": "laulau, Hawaiian–English dictionary entry",
+        "url": "https://wehe.hilo.hawaii.edu/?l=&q=laulau",
+        "language": "haw",
+        "retrieved_at": "2027-01-01T02:25:01Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://wehe.hilo.hawaii.edu/disclaimer.php",
+          "checked_at": "2027-01-01T02:25:01Z",
+          "attribution": "Named digitized third-party dictionary; portal terms identify OCR and multiple sources, no public-domain grant. Use exact lexeme and corroborated culinary sense, not copied definition. Consulted 2027-01-01. Short identifiers and original narrow facts only; no source prose, photos or recipes copied."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:uh-laulau-dictionary"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-detroit",
+        "kind": "place",
+        "labels": {
+          "en": "Detroit"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mi-detroit-pizza"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-keweenaw",
+        "kind": "place",
+        "labels": {
+          "en": "Keweenaw Peninsula"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:keweenaw-pasty"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-minnesota",
+        "kind": "place",
+        "labels": {
+          "en": "Minnesota"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mn-hotdish",
+          "source:parallel:us-west-midwest:mn-hotdish-school"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-cincinnati",
+        "kind": "place",
+        "labels": {
+          "en": "Cincinnati"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nps-cincinnati-chili"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-texas",
+        "kind": "place",
+        "labels": {
+          "en": "Texas"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:ams-chili-styles"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-west-midwest-pacific-northwest",
+        "kind": "place",
+        "labels": {
+          "en": "Pacific Northwest"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+          "source:parallel:us-west-midwest:wa-smoked-salmon"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:detroit_style_pizza",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Detroit-style pizza"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mi-detroit-pizza"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:keweenaw_pasty",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "pasty"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:keweenaw-pasty"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_family:hotdish",
+        "kind": "dish_family",
+        "labels": {
+          "en": "hotdish"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mn-hotdish",
+          "source:parallel:us-west-midwest:mn-hotdish-school"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:cincinnati_chili",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Cincinnati chili"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nps-cincinnati-chili"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:mission_burrito",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Mission-style burrito"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:california_burrito",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "California Burrito"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:cioppino",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Cioppino"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-seafood-regions",
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:texas_chili",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Texas Chili"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:ams-chili-styles"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "context_concept:nm_christmas_chile",
+        "kind": "context_concept",
+        "labels": {
+          "en": "Christmas"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nm-legislature-handbook",
+          "source:parallel:us-west-midwest:nm-state-question"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:laulau",
+        "kind": "dish_variant",
+        "labels": {
+          "haw": "laulau",
+          "en": "laulau"
+        },
+        "aliases": {
+          "haw": [],
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:uh-laulau-dictionary",
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:detroit_style_pizza",
+        "locale": "en",
+        "name": "Detroit-style pizza",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:mi-detroit-pizza",
+        "locator": "Proclamation WHEREAS clauses (L171–174), rectangular pizza and thick crisp crust in Detroit"
+      },
+      {
+        "entity_id": "dish_variant:keweenaw_pasty",
+        "locale": "en",
+        "name": "pasty",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:keweenaw-pasty",
+        "locator": "FAQ, What is a pasty?, pastry/turnover with diced meat and vegetables and miners’ lunches (L46)"
+      },
+      {
+        "entity_id": "dish_family:hotdish",
+        "locale": "en",
+        "name": "hotdish",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:mn-hotdish",
+        "locator": "Press announcement, Minnesota hotdish described as similar to casserole (L78)"
+      },
+      {
+        "entity_id": "dish_variant:cincinnati_chili",
+        "locale": "en",
+        "name": "Cincinnati chili",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+        "locator": "Coming Home to Salsa, chili regional-variation paragraph (L92), Cincinnati style served on spaghetti with optional toppings"
+      },
+      {
+        "entity_id": "dish_variant:mission_burrito",
+        "locale": "en",
+        "name": "Mission-style burrito",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+        "locator": "Staff report p.1, Business Description, Mission-style Super Burrito description"
+      },
+      {
+        "entity_id": "dish_variant:california_burrito",
+        "locale": "en",
+        "name": "California Burrito",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+        "locator": "Staff report p.1, paragraph contrasting San Diego California Burrito with Mission-style burrito"
+      },
+      {
+        "entity_id": "dish_variant:cioppino",
+        "locale": "en",
+        "name": "Cioppino",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:noaa-seafood-regions",
+        "locator": "Cioppino section (L452–462), Italian-American San Francisco seafood stew, varied catch"
+      },
+      {
+        "entity_id": "dish_variant:texas_chili",
+        "locale": "en",
+        "name": "Texas Chili",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:ams-chili-styles",
+        "locator": "USDA AMS October 2017 p.5, Texas Chili and generic Chili Con Carne headings"
+      },
+      {
+        "entity_id": "dish_variant:smoked_salmon",
+        "locale": "en",
+        "name": "Smoked salmon",
+        "action": "existing",
+        "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "locator": "Olympic Coast sanctuary section (L18–23), smoked salmon regional context"
+      },
+      {
+        "entity_id": "dish_variant:w_saimin",
+        "locale": "en",
+        "name": "Saimin",
+        "action": "existing",
+        "source_id": "source:parallel:us-west-midwest:uh-saimin",
+        "locator": "Soup, Saimin title, Local Noodle Soup description (L76)"
+      },
+      {
+        "entity_id": "dish_variant:laulau",
+        "locale": "haw",
+        "name": "laulau",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:uh-laulau-dictionary",
+        "locator": "Pukui-Elbert 1986 Hawaiian-to-English entry, culinary food bundle sense"
+      },
+      {
+        "entity_id": "dish_variant:laulau",
+        "locale": "en",
+        "name": "laulau",
+        "action": "new",
+        "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "locator": "Hawaiian Humpback Whale sanctuary section (L17), leaf-wrapped laulau fish and pork example"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:detroit-pizza:place",
+        "subject": "dish_variant:detroit_style_pizza",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-detroit"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mi-detroit-pizza"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:mi-detroit-pizza",
+            "locator": "Proclamation WHEREAS clauses (L171–174), rectangular pizza and thick crisp crust in Detroit"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-detroit"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "State proclamation documents Detroit and rectangular thick crisp pan style; no specific venue, toppings or origin adjudication."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:mi-detroit-pizza",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:detroit-pizza:family",
+        "subject": "dish_variant:detroit_style_pizza",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:pizza"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mi-detroit-pizza"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:mi-detroit-pizza",
+            "locator": "Proclamation WHEREAS clauses (L171–174), rectangular pizza and thick crisp crust in Detroit"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-detroit"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional pizza variant, not Chicago deep-dish, Sicilian pizza or every rectangular slice."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:mi-detroit-pizza",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:keweenaw-pasty:place",
+        "subject": "dish_variant:keweenaw_pasty",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-keweenaw"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:keweenaw-pasty"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:keweenaw-pasty",
+            "locator": "FAQ, What is a pasty?, pastry/turnover with diced meat and vegetables and miners’ lunches (L46)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-keweenaw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Cornish-derived pastry documented in Keweenaw mining community; not an assertion all local pasties meet a protected Cornish specification."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:keweenaw-pasty",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:keweenaw-pasty:vegetables",
+        "subject": "dish_variant:keweenaw_pasty",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:vegetables"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:keweenaw-pasty"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:keweenaw-pasty",
+            "locator": "FAQ, What is a pasty?, pastry/turnover with diced meat and vegetables and miners’ lunches (L46)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-keweenaw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Historic example contains diced vegetables with meat; fillings vary, no specific meat or ingredient-absence assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:keweenaw-pasty",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:mn-hotdish:place",
+        "subject": "dish_family:hotdish",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-minnesota"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mn-hotdish"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:mn-hotdish",
+            "locator": "Press announcement, Minnesota hotdish described as similar to casserole (L78)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-minnesota"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional term for casserole, not a single recipe or universal synonym for every casserole."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:mn-hotdish",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:mn-hotdish:beef",
+        "subject": "dish_family:hotdish",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:beef"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:mn-hotdish-school"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:mn-hotdish-school",
+            "locator": "Tater Tot Beef Hotdish, Kelliher school meal example (L31–43)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-minnesota"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One named school hotdish includes ground beef; example only, never required for all hotdish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:mn-hotdish-school",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cincinnati-chili:place",
+        "subject": "dish_variant:cincinnati_chili",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-cincinnati"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nps-cincinnati-chili"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+            "locator": "Coming Home to Salsa, chili regional-variation paragraph (L92), Cincinnati style served on spaghetti with optional toppings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-cincinnati"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named regional chili served over spaghetti in this documented account, distinct from Texas bowl of red and generic noodle chili."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cincinnati-chili:family",
+        "subject": "dish_variant:cincinnati_chili",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:chili_con_carne"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nps-cincinnati-chili"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+            "locator": "Coming Home to Salsa, chili regional-variation paragraph (L92), Cincinnati style served on spaghetti with optional toppings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-cincinnati"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Essay places Cincinnati style within chili’s regional evolution; not exact same identity with generic chili."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cincinnati-chili:cheese",
+        "subject": "dish_variant:cincinnati_chili",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:cheese"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nps-cincinnati-chili"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+            "locator": "Coming Home to Salsa, chili regional-variation paragraph (L92), Cincinnati style served on spaghetti with optional toppings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-cincinnati"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Cheese is described as optional accompaniment, never invariant."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:mission-burrito:place",
+        "subject": "dish_variant:mission_burrito",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-san-francisco"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+            "locator": "Staff report p.1, Business Description, Mission-style Super Burrito description"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-francisco"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Municipal report associates larger rice-bearing wrapped style with San Francisco Mission District; competing founder claims unresolved."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:mission-burrito:family",
+        "subject": "dish_variant:mission_burrito",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:burrito"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+            "locator": "Staff report p.1, Business Description, Mission-style Super Burrito description"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-francisco"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Subtype with large flour tortilla and varied fillings, not generic or California burrito equivalence."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:california-burrito:place",
+        "subject": "dish_variant:california_burrito",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-san-diego"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+            "locator": "Staff report p.1, paragraph contrasting San Diego California Burrito with Mission-style burrito"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-diego"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Municipal report specifically names San Diego style; no sole inventor or exclusivity claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:california-burrito:family",
+        "subject": "dish_variant:california_burrito",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:burrito"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+            "locator": "Staff report p.1, paragraph contrasting San Diego California Burrito with Mission-style burrito"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-diego"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Distinct from Mission-style burrito, not every burrito served in California."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:california-burrito:potato",
+        "subject": "dish_variant:california_burrito",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:potato"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:sf-burrito-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+            "locator": "Staff report p.1, paragraph contrasting San Diego California Burrito with Mission-style burrito"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-diego"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Described example includes French-fried potatoes; fillings vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cioppino:place",
+        "subject": "dish_variant:cioppino",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-san-francisco"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-seafood-regions"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-seafood-regions",
+            "locator": "Cioppino section (L452–462), Italian-American San Francisco seafood stew, varied catch"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-francisco"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "San Francisco fish stew; catch varies, no fixed species or venue guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cioppino:dungeness_crab",
+        "subject": "dish_variant:cioppino",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:dungeness_crab"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-seafood-regions"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-seafood-regions",
+            "locator": "Cioppino section (L452–462), Italian-American San Francisco seafood stew, varied catch"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-francisco"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Agency names Dungeness among possible additions, not mandatory or currently available."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:cioppino:tomato",
+        "subject": "dish_variant:cioppino",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:tomato"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+            "locator": "Northern California Coast section (L27–31), tomato broth description"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-san-francisco"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Intern-authored article describes tomato broth example; no exact wine, seafood mixture or recipe asserted."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:texas-chili:place",
+        "subject": "dish_variant:texas_chili",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-texas"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:ams-chili-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:ams-chili-styles",
+            "locator": "USDA AMS October 2017 p.5, Texas Chili and generic Chili Con Carne headings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-texas"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Newsletter distinguishes Texas style from other chili forms; no historical first date, venue or universal ingredient absence claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:ams-chili-styles",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:texas-chili:family",
+        "subject": "dish_variant:texas_chili",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:chili_con_carne"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:ams-chili-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:ams-chili-styles",
+            "locator": "USDA AMS October 2017 p.5, Texas Chili and generic Chili Con Carne headings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-texas"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source compares a regional chili style with generic chili con carne; no same-ID merge with all chili."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:ams-chili-styles",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:texas-chili:beef",
+        "subject": "dish_variant:texas_chili",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:beef"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:ams-chili-styles"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:ams-chili-styles",
+            "locator": "USDA AMS October 2017 p.5, Texas Chili and generic Chili Con Carne headings"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-texas"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example diced beef with dried chile, no promise of bean/tomato absence."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:ams-chili-styles",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:nm-christmas:place",
+        "subject": "context_concept:nm_christmas_chile",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-new-mexico"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nm-legislature-handbook"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nm-legislature-handbook",
+            "locator": "Handbook PDF p.26 (viewer P25 L725–729), red or green question and red+green response Christmas"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-mexico"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Only when choosing red or green chile in New Mexican cuisine, Christmas requests both; never resolve bare holiday term globally. Context-only, not dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nm-legislature-handbook",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:nm-christmas:red",
+        "subject": "context_concept:nm_christmas_chile",
+        "predicate": "contextual_affinity",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:red_chile"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nm-legislature-handbook",
+          "source:parallel:us-west-midwest:nm-state-question"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nm-legislature-handbook",
+            "locator": "Handbook PDF p.26 (viewer P25 L725–729), red or green question and red+green response Christmas"
+          },
+          {
+            "source_id": "source:parallel:us-west-midwest:nm-state-question",
+            "locator": "State Question, red or green chile choice when ordering New Mexican cuisine (L140)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-mexico"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Red option in the scoped chile ordering choice, not an actual restaurant ingredient guarantee or standalone dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nm-legislature-handbook",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:nm-christmas:green",
+        "subject": "context_concept:nm_christmas_chile",
+        "predicate": "contextual_affinity",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:green_chile"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:nm-legislature-handbook",
+          "source:parallel:us-west-midwest:nm-state-question"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:nm-legislature-handbook",
+            "locator": "Handbook PDF p.26 (viewer P25 L725–729), red or green question and red+green response Christmas"
+          },
+          {
+            "source_id": "source:parallel:us-west-midwest:nm-state-question",
+            "locator": "State Question, red or green chile choice when ordering New Mexican cuisine (L140)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-mexico"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Green option in the scoped chile ordering choice, not an actual restaurant ingredient guarantee or standalone dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:nm-legislature-handbook",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:pnw-smoked-salmon:place",
+        "subject": "dish_variant:smoked_salmon",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-midwest-pacific-northwest"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+          "source:parallel:us-west-midwest:wa-smoked-salmon"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+            "locator": "Olympic Coast sanctuary section (L18–23), smoked salmon regional context"
+          },
+          {
+            "source_id": "source:parallel:us-west-midwest:wa-smoked-salmon",
+            "locator": "Mima Mounds plant sign p.1, historical western Washington trade reference to smoked salmon"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-pacific-northwest"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional context and documented historical foodway only, no all Pacific salmon, all Indigenous communities, species, or current sourcing claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:pnw-smoked-salmon:salmon",
+        "subject": "dish_variant:smoked_salmon",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:salmon"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+            "locator": "Olympic Coast sanctuary section (L18–23), smoked salmon regional context"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-pacific-northwest"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named smoked salmon example; species and smoking/salting methods vary; no lox equivalence or dietary claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:saimin:place",
+        "subject": "dish_variant:w_saimin",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-hawaii"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:uh-saimin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:uh-saimin",
+            "locator": "Soup, Saimin title, Local Noodle Soup description (L76)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "University food center explicitly describes local noodle soup in Hawaiʻi, no presumed ethnicity, broth/toppings, origin or venue."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:uh-saimin",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:saimin:family",
+        "subject": "dish_variant:w_saimin",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:noodles"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:uh-saimin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:uh-saimin",
+            "locator": "Soup, Saimin title, Local Noodle Soup description (L76)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Local noodle soup, not interchangeable with ramen, plain noodle ingredient or all Asian soups."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:uh-saimin",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:laulau:place",
+        "subject": "dish_variant:laulau",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-hawaii"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+            "locator": "Hawaiian Humpback Whale sanctuary section (L17), leaf-wrapped laulau fish and pork example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Hawaiʻi culinary preparation in leaf-wrapped steamed example; dictionary also has general wrapping meaning outside food, excluded here."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-west-midwest:laulau:pork",
+        "subject": "dish_variant:laulau",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-west-midwest:uh-laulau-dictionary"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-west-midwest:uh-laulau-dictionary",
+            "locator": "Pukui-Elbert 1986 Hawaiian-to-English entry, culinary food bundle sense"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Dictionary food-bundle examples include pork among possible fillings; never mandatory, variants and preparation differ."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-west-midwest:uh-laulau-dictionary",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:detroit_style_pizza",
+      "proposed_v2_id": "detroit_style_pizza",
+      "proposed_parent": "pizza",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-detroit"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:mi-detroit-pizza"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:mi-detroit-pizza",
+          "locator": "Proclamation WHEREAS clauses (L171–174), rectangular pizza and thick crisp crust in Detroit"
+        }
+      ],
+      "ambiguity": "Prior queue enrichment. Legacy absent at base; same relation is future linkage to this newly staged exact identity after review. No brand or founder claim."
+    },
+    {
+      "entity_id": "dish_variant:keweenaw_pasty",
+      "proposed_v2_id": "keweenaw_pasty",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-keweenaw"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:keweenaw-pasty"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:keweenaw-pasty",
+          "locator": "FAQ, What is a pasty?, pastry/turnover with diced meat and vegetables and miners’ lunches (L46)"
+        }
+      ],
+      "ambiguity": "Legacy absent at base. Generic menu term pasty is wider than Keweenaw usage; do not make this globally resolvable in isolation. Existing core cornish_pasty and meat_pie are not exact synonyms."
+    },
+    {
+      "entity_id": "dish_family:hotdish",
+      "proposed_v2_id": "hotdish",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-minnesota"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:mn-hotdish",
+        "source:parallel:us-west-midwest:mn-hotdish-school"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:mn-hotdish",
+          "locator": "Press announcement, Minnesota hotdish described as similar to casserole (L78)"
+        },
+        {
+          "source_id": "source:parallel:us-west-midwest:mn-hotdish-school",
+          "locator": "Tater Tot Beef Hotdish, Kelliher school meal example (L31–43)"
+        }
+      ],
+      "ambiguity": "Legacy absent at base. Broad Minnesota casserole family; Tater Tot Beef Hotdish is a narrower example, not exact synonym. No fixed tots/meat/cream formula."
+    },
+    {
+      "entity_id": "dish_variant:cincinnati_chili",
+      "proposed_v2_id": "cincinnati_chili",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-cincinnati"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:nps-cincinnati-chili"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:nps-cincinnati-chili",
+          "locator": "Coming Home to Salsa, chili regional-variation paragraph (L92), Cincinnati style served on spaghetti with optional toppings"
+        }
+      ],
+      "ambiguity": "Legacy absent at base; candidate narrower regional chili style. Generic chili_con_carne is lexical-only at base; hold core parent. Contributor essay reference-only, no fixed toppings/heat or birthplace."
+    },
+    {
+      "entity_id": "dish_variant:mission_burrito",
+      "proposed_v2_id": "mission_burrito",
+      "proposed_parent": "burrito",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-san-francisco"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:sf-burrito-styles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+          "locator": "Staff report p.1, Business Description, Mission-style Super Burrito description"
+        }
+      ],
+      "ambiguity": "Prior queue enrichment; legacy absent at base. City subtype, not global alias, founder claim or venue inventory. Rice style distinction not an invariant ingredient guarantee."
+    },
+    {
+      "entity_id": "dish_variant:california_burrito",
+      "proposed_v2_id": "california_burrito",
+      "proposed_parent": "burrito",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-san-diego"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:sf-burrito-styles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:sf-burrito-styles",
+          "locator": "Staff report p.1, paragraph contrasting San Diego California Burrito with Mission-style burrito"
+        }
+      ],
+      "ambiguity": "Prior queue enrichment; legacy absent at base. San Diego style distinction includes carne asada, cheese and fries in source example but no universal formula or broad California equivalence."
+    },
+    {
+      "entity_id": "dish_variant:cioppino",
+      "proposed_v2_id": "cioppino",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-san-francisco"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:noaa-seafood-regions",
+        "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:noaa-seafood-regions",
+          "locator": "Cioppino section (L452–462), Italian-American San Francisco seafood stew, varied catch"
+        },
+        {
+          "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+          "locator": "Northern California Coast section (L27–31), tomato broth description"
+        }
+      ],
+      "ambiguity": "Prior queue enrichment; legacy absent at base, proposed broad soup parent subject to review. San Francisco Italian-American stew distinct from generic fish soup and bouillabaisse; no external recipe/photo copied."
+    },
+    {
+      "entity_id": "dish_variant:texas_chili",
+      "proposed_v2_id": "texas_chili",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-texas"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:ams-chili-styles"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:ams-chili-styles",
+          "locator": "USDA AMS October 2017 p.5, Texas Chili and generic Chili Con Carne headings"
+        }
+      ],
+      "ambiguity": "Prior queue enrichment; legacy absent at base. Bowl o’ red attested style term but not global alias; generic chili_con_carne lexical-only, so core parent held."
+    },
+    {
+      "entity_id": "dish_variant:smoked_salmon",
+      "proposed_v2_id": "smoked_salmon",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-pacific-northwest"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+        "source:parallel:us-west-midwest:wa-smoked-salmon"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+          "locator": "Olympic Coast sanctuary section (L18–23), smoked salmon regional context"
+        },
+        {
+          "source_id": "source:parallel:us-west-midwest:wa-smoked-salmon",
+          "locator": "Mima Mounds plant sign p.1, historical western Washington trade reference to smoked salmon"
+        }
+      ],
+      "ambiguity": "Existing lexical identity; distinct from core salmon generic CA profile, lox, cured fish and other preserved fish. No replacement of existing salmon, no universal NW origin."
+    },
+    {
+      "entity_id": "dish_variant:w_saimin",
+      "proposed_v2_id": "saimin",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-hawaii"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:uh-saimin"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:uh-saimin",
+          "locator": "Soup, Saimin title, Local Noodle Soup description (L76)"
+        }
+      ],
+      "ambiguity": "Existing lexical identity; locale review pending. Local noodle soup source only, no nutrient/allergen data or third-party recipe. No fixed broth or exclusivity."
+    },
+    {
+      "entity_id": "dish_variant:laulau",
+      "proposed_v2_id": "laulau",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-hawaii"
+      ],
+      "source_ids": [
+        "source:parallel:us-west-midwest:uh-laulau-dictionary",
+        "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-west-midwest:uh-laulau-dictionary",
+          "locator": "Pukui-Elbert 1986 Hawaiian-to-English entry, culinary food bundle sense"
+        },
+        {
+          "source_id": "source:parallel:us-west-midwest:noaa-sanctuary-regions",
+          "locator": "Hawaiian Humpback Whale sanctuary section (L17), leaf-wrapped laulau fish and pork example"
+        }
+      ],
+      "ambiguity": "Legacy absent at base; narrow culinary sense of Hawaiian laulau, not generic package or universal pork dish. Dictionary OCR/rights review before promotion, no copied gloss or unsupported translations."
+    }
+  ]
+}

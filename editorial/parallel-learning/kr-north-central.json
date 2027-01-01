@@ -1,0 +1,2257 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "kr-north-central",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "KR",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:makguksu",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "막국수 / Makguksu",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=178829",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:makguksu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:gamja-ongsimi",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "감자옹심이 / Gamjaongsimi",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=178900",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:gamja-ongsimi"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:gondre-bap",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "곤드레나물밥 / Gondeurenamulbap",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=178009",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:gondre-bap"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:jeongseon-gondre",
+        "kind": "official",
+        "publisher": "Jeongseon-gun",
+        "title": "정선의 맛 곤드레밥",
+        "url": "https://www.jeongseon.go.kr/tour/travelinformation/food_story?mode=read&tasteSeq=69",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://jeongseon.go.kr/portal/addservice/copyright",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Jeongseon-gun, consulted 2027-01-01. Source-specific reuse not established; prior copyright notice consulted. Native names and original narrow observations only."
+        },
+        "evidence_group": "source:regional:kr:gondre"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:eojuk",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "어죽 / Eojuk",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178740",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:eojuk"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:yeongdong-local-food",
+        "kind": "official",
+        "publisher": "Yeongdong-gun",
+        "title": "먹는 여행지 (영동음식)",
+        "url": "https://ydbb.yd21.go.kr/tour/html/sub01/01040608.html",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Yeongdong-gun, consulted 2027-01-01. Page-specific redistribution not established; exact labels and original narrow factual paraphrases only; no source text or images retained."
+        },
+        "evidence_group": "source:parallel:kr-north-central:yeongdong-local-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:doribaengbaengi",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "도리뱅뱅이 / Doribaengbaengi",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=179320",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:doribaengbaengi"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:suwon-wanggalbi",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "수원왕갈비 / Suwonwanggalbi",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178551",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:suwon-wanggalbi"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:suwon-wanggalbi-context",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Wanggalbi: A Longtime Korean Favorite",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=221253",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:suwon-wanggalbi-context"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:byeongcheon-sundae",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "병천순대 / Byeongcheonsundae",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=179854",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:byeongcheon-sundae"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:byeongcheon-aks",
+        "kind": "publication",
+        "publisher": "Academy of Korean Studies",
+        "title": "병천순대",
+        "url": "https://encykorea.aks.ac.kr/Article/E0080007",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://encykorea.aks.ac.kr/Guide/ContentUse",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Academy of Korean Studies, Encyclopedia of Korean Culture, consulted 2027-01-01. Text reuse terms apply only where economic rights are fully held; no page-specific full-rights proof asserted. Reference only; no text, recipe or media copied."
+        },
+        "evidence_group": "source:parallel:kr-north-central:byeongcheon-aks"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:olgaengi-guk",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "올갱이국 / Olgaengiguk",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178202",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:olgaengi-guk"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:chodang-sundubu",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "초당 순두부 / Chodangsundubu",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178401",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:chodang-sundubu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:jangkalguksu",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "장칼국수 / Jangkalguksu",
+        "url": "https://english.visitkorea.or.kr/svc/thingsToDo/foodTrip/special_view.do?vcontsId=178864",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:jangkalguksu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:bindaetteok",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "빈대떡 / Bindaetteok",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178984",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:bindaetteok"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:seoul-bindaetteok-context",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "Side Dishes that Taste Better with Unrefined Rice Wine",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=189701",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:seoul-bindaetteok-context"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-north-central:noodle-add-on",
+        "kind": "official",
+        "publisher": "Korea Tourism Organization",
+        "title": "면추가(면사리, 사리, 사리추가) / Extra noodles",
+        "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=231545",
+        "language": "en",
+        "retrieved_at": "2027-01-01T02:24:25Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=403&vcontsId=1589650",
+          "checked_at": "2027-01-01T02:24:25Z",
+          "attribution": "Korea Tourism Organization, VISITKOREA, consulted 2027-01-01. Chapter 4 Article 4 of the service terms restricts commercial use/processing; reference only. Short identifiers and independently worded draft observations, no copied descriptions, recipe, images or venue records."
+        },
+        "evidence_group": "source:parallel:kr-north-central:noodle-add-on"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:kr-suwon",
+        "kind": "place",
+        "labels": {
+          "ko": "수원",
+          "en": "Suwon"
+        },
+        "aliases": {
+          "ko": [],
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:suwon-wanggalbi"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:suwon_wanggalbi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "수원왕갈비",
+          "en": "Suwonwanggalbi",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:suwon-wanggalbi"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:kr-cheonan",
+        "kind": "place",
+        "labels": {
+          "ko": "천안"
+        },
+        "aliases": {
+          "ko": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:byeongcheon-aks"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:byeongcheon_sundae",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "병천순대",
+          "en": "Byeongcheonsundae",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:byeongcheon-sundae"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient:dasulgi",
+        "kind": "ingredient",
+        "labels": {
+          "ko": "다슬기",
+          "en": null,
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [
+            "올갱이"
+          ],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:yeongdong-local-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [
+          "Freshwater food vernacular only; no species assignment or equivalence to other edible snails."
+        ],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:olgaengi_guk",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "올갱이국",
+          "en": "Olgaengiguk",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:olgaengi-guk"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:kr-gangneung",
+        "kind": "place",
+        "labels": {
+          "ko": "강릉",
+          "en": "Gangneung"
+        },
+        "aliases": {
+          "ko": [],
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:chodang-sundubu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:chodang_sundubu",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "초당 순두부",
+          "en": "Chodangsundubu",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:chodang-sundubu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jangkalguksu",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "장칼국수",
+          "en": "Jangkalguksu",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:jangkalguksu"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:kr-seoul",
+        "kind": "place",
+        "labels": {
+          "ko": "서울",
+          "en": "Seoul"
+        },
+        "aliases": {
+          "ko": [],
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:seoul-bindaetteok-context"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:bindaetteok",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "빈대떡",
+          "en": "Bindaetteok",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:bindaetteok"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "context_concept:kr_noodle_add_on",
+        "kind": "context_concept",
+        "labels": {
+          "ko": "면사리",
+          "en": "Extra noodles",
+          "ja": null,
+          "zh-TW": null,
+          "zh-CN": null
+        },
+        "aliases": {
+          "ko": [
+            "면추가"
+          ],
+          "en": [],
+          "ja": [],
+          "zh-TW": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:noodle-add-on"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [
+          "Ordering concept for noodles only, not a separate dish or a universal add-on option; bare 사리 scope may include other additions, so it is intentionally not aliased."
+        ],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:makguksu",
+        "locale": "ko",
+        "name": "막국수",
+        "action": "existing",
+        "source_id": "source:parallel:kr-north-central:makguksu",
+        "locator": "Food heading 막국수 and preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:makguksu",
+        "locale": "en",
+        "name": "Makguksu",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:makguksu",
+        "locator": "Food heading 막국수 and preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:gamja_ongsimi",
+        "locale": "ko",
+        "name": "감자옹심이",
+        "action": "existing",
+        "source_id": "source:parallel:kr-north-central:gamja-ongsimi",
+        "locator": "Food heading 감자옹심이 and Jeongseon/Yeongwol preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:gamja_ongsimi",
+        "locale": "en",
+        "name": "Gamjaongsimi",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:gamja-ongsimi",
+        "locator": "Food heading 감자옹심이 and Jeongseon/Yeongwol preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:gondre_bap",
+        "locale": "ko",
+        "name": "곤드레밥",
+        "action": "existing",
+        "source_id": "source:parallel:kr-north-central:jeongseon-gondre",
+        "locator": "정선의 맛 곤드레밥; 재료 and first preparation section"
+      },
+      {
+        "entity_id": "dish_variant:gondre_bap",
+        "locale": "en",
+        "name": "Gondeurenamulbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:gondre-bap",
+        "locator": "Food heading 곤드레나물밥 and rice preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:gondre_bap",
+        "locale": "ko",
+        "name": "곤드레나물밥",
+        "action": "alias",
+        "source_id": "source:parallel:kr-north-central:gondre-bap",
+        "locator": "Food heading 곤드레나물밥 and rice preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:eojuk",
+        "locale": "ko",
+        "name": "어죽",
+        "action": "existing",
+        "source_id": "source:parallel:kr-north-central:eojuk",
+        "locator": "Food heading 어죽 and freshwater fish preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:eojuk",
+        "locale": "en",
+        "name": "Eojuk",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:eojuk",
+        "locator": "Food heading 어죽 and freshwater fish preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:doribaengbaengi",
+        "locale": "ko",
+        "name": "도리뱅뱅이",
+        "action": "existing",
+        "source_id": "source:parallel:kr-north-central:doribaengbaengi",
+        "locator": "Food heading 도리뱅뱅이 and freshwater small-fish preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:doribaengbaengi",
+        "locale": "en",
+        "name": "Doribaengbaengi",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:doribaengbaengi",
+        "locator": "Food heading 도리뱅뱅이 and freshwater small-fish preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:suwon_wanggalbi",
+        "locale": "ko",
+        "name": "수원왕갈비",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:suwon-wanggalbi",
+        "locator": "Food heading 수원왕갈비 and Suwon preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:suwon_wanggalbi",
+        "locale": "en",
+        "name": "Suwonwanggalbi",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:suwon-wanggalbi",
+        "locator": "Food heading 수원왕갈비 and Suwon preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:byeongcheon_sundae",
+        "locale": "ko",
+        "name": "병천순대",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:byeongcheon-sundae",
+        "locator": "Food heading 병천순대 and filling paragraph"
+      },
+      {
+        "entity_id": "dish_variant:byeongcheon_sundae",
+        "locale": "en",
+        "name": "Byeongcheonsundae",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:byeongcheon-sundae",
+        "locator": "Food heading 병천순대 and filling paragraph"
+      },
+      {
+        "entity_id": "ingredient:dasulgi",
+        "locale": "ko",
+        "name": "다슬기",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+        "locator": "Local-food infographic 영동별미편, first dish 올갱이국"
+      },
+      {
+        "entity_id": "ingredient:dasulgi",
+        "locale": "ko",
+        "name": "올갱이",
+        "action": "alias",
+        "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+        "locator": "Local-food infographic 영동별미편, first dish 올갱이국"
+      },
+      {
+        "entity_id": "dish_variant:olgaengi_guk",
+        "locale": "ko",
+        "name": "올갱이국",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:olgaengi-guk",
+        "locator": "Food heading 올갱이국 and preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:olgaengi_guk",
+        "locale": "en",
+        "name": "Olgaengiguk",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:olgaengi-guk",
+        "locator": "Food heading 올갱이국 and preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:chodang_sundubu",
+        "locale": "ko",
+        "name": "초당 순두부",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:chodang-sundubu",
+        "locator": "Food heading 초당 순두부 and seawater-coagulation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:chodang_sundubu",
+        "locale": "en",
+        "name": "Chodangsundubu",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:chodang-sundubu",
+        "locator": "Food heading 초당 순두부 and seawater-coagulation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:jangkalguksu",
+        "locale": "ko",
+        "name": "장칼국수",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:jangkalguksu",
+        "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:jangkalguksu",
+        "locale": "en",
+        "name": "Jangkalguksu",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:jangkalguksu",
+        "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+      },
+      {
+        "entity_id": "dish_variant:bindaetteok",
+        "locale": "ko",
+        "name": "빈대떡",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:bindaetteok",
+        "locator": "Food heading 빈대떡 and ground-bean batter paragraph"
+      },
+      {
+        "entity_id": "dish_variant:bindaetteok",
+        "locale": "en",
+        "name": "Bindaetteok",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:bindaetteok",
+        "locator": "Food heading 빈대떡 and ground-bean batter paragraph"
+      },
+      {
+        "entity_id": "context_concept:kr_noodle_add_on",
+        "locale": "ko",
+        "name": "면사리",
+        "action": "new",
+        "source_id": "source:parallel:kr-north-central:noodle-add-on",
+        "locator": "Food heading 면추가(면사리, 사리, 사리추가) and add-on examples paragraph"
+      },
+      {
+        "entity_id": "context_concept:kr_noodle_add_on",
+        "locale": "ko",
+        "name": "면추가",
+        "action": "alias",
+        "source_id": "source:parallel:kr-north-central:noodle-add-on",
+        "locator": "Food heading 면추가(면사리, 사리, 사리추가) and add-on examples paragraph"
+      },
+      {
+        "entity_id": "context_concept:kr_noodle_add_on",
+        "locale": "en",
+        "name": "Extra noodles",
+        "action": "label",
+        "source_id": "source:parallel:kr-north-central:noodle-add-on",
+        "locator": "Food heading 면추가(면사리, 사리, 사리추가) and add-on examples paragraph"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:makguksu-buckwheat",
+        "subject": "dish_variant:makguksu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:buckwheat"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:makguksu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:makguksu",
+            "locator": "Food heading 막국수 and preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example of buckwheat flour noodles; not a grain-purity or ingredient-absence guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:makguksu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:makguksu-beef",
+        "subject": "dish_variant:makguksu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:beef"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:makguksu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:makguksu",
+            "locator": "Food heading 막국수 and preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The chilled serving liquid may be beef broth, or radish water kimchi instead. Broth must not be inferred from the dish label."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:makguksu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:gamja-ongsimi-jeongseon",
+        "subject": "dish_variant:gamja_ongsimi",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-jeongseon"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:gamja-ongsimi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:gamja-ongsimi",
+            "locator": "Food heading 감자옹심이 and Jeongseon/Yeongwol preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeongseon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Jeongseon and Yeongwol are named regional examples, not origin exclusivity, restaurant availability or fixed recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:gamja-ongsimi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:gamja-ongsimi-zucchini",
+        "subject": "dish_variant:gamja_ongsimi",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:zucchini"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:gamja-ongsimi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:gamja-ongsimi",
+            "locator": "Food heading 감자옹심이 and Jeongseon/Yeongwol preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "One source example boils potato dough balls in paste-seasoned soup with zucchini; vegetable and broth vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:gamja-ongsimi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:gondre-bap-soy-sauce",
+        "subject": "dish_variant:gondre_bap",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shoyu"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:gondre-bap",
+          "source:parallel:kr-north-central:jeongseon-gondre"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:gondre-bap",
+            "locator": "Food heading 곤드레나물밥 and rice preparation paragraph"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:jeongseon-gondre",
+            "locator": "정선의 맛 곤드레밥; 재료 and first preparation section"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-jeongseon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Both examples use a soy-sauce dressing; the greens in the Jeongseon entry are specific gondre, not arbitrary thistle. Oil/dressing may vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:kr:gondre",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:eojuk-fish",
+        "subject": "dish_variant:eojuk",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:fish_meat"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:eojuk",
+          "source:parallel:kr-north-central:yeongdong-local-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:eojuk",
+            "locator": "Food heading 어죽 and freshwater fish preparation paragraph"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+            "locator": "Local-food infographic 영동별미편, third dish 어죽"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-yeongdong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "A source example simmering freshwater fish and using strained fish base with rice; noodles may be added. Not a fixed species, bone-removal, or ingredient-absence guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:eojuk",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:eojuk-shrimp-example",
+        "subject": "dish_variant:eojuk",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:yeongdong-local-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+            "locator": "Local-food infographic 영동별미편, third dish 어죽"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-yeongdong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The municipal regional example lists shrimp separately; only that example supports the possible ingredient, not every fish porridge."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:yeongdong-local-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:doribaengbaengi-fish",
+        "subject": "dish_variant:doribaengbaengi",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:fish_meat"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:doribaengbaengi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:doribaengbaengi",
+            "locator": "Food heading 도리뱅뱅이 and freshwater small-fish preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-chungbuk"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Small freshwater fish arranged around a pan, fried and seasoned; minnow or smelt examples do not fix species, cooking fat or recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:doribaengbaengi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:suwon-wanggalbi-place",
+        "subject": "dish_variant:suwon_wanggalbi",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-suwon"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:suwon-wanggalbi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:suwon-wanggalbi",
+            "locator": "Food heading 수원왕갈비 and Suwon preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-suwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named Suwon, Gyeonggi regional preparation; not a guarantee that an individual dish uses local cattle."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:suwon-wanggalbi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:suwon-wanggalbi-beef",
+        "subject": "dish_variant:suwon_wanggalbi",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:beef"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:suwon-wanggalbi-context"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:suwon-wanggalbi-context",
+            "locator": "Introductory dish description and Characteristics of Suwon Wanggalbi (exclude restaurant listings)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-suwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional preparation example uses a large beef rib with thinly cut meat around the bone. Salt-based seasoning is one style, not mandatory for every restaurant."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:suwon-wanggalbi-context",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:byeongcheon-sundae-place",
+        "subject": "dish_variant:byeongcheon_sundae",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-cheonan"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:byeongcheon-aks"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:byeongcheon-aks",
+            "locator": "병천순대, 정의 and 조리법 sections"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-cheonan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named Cheonan, Byeongcheon-myeon sausage tradition. Not all regional sundae or venue stock."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:byeongcheon-aks",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:byeongcheon-sundae-pork",
+        "subject": "dish_variant:byeongcheon_sundae",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:byeongcheon-aks",
+          "source:parallel:kr-north-central:byeongcheon-sundae"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:byeongcheon-aks",
+            "locator": "병천순대, 정의 and 조리법 sections"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:byeongcheon-sundae",
+            "locator": "Food heading 병천순대 and filling paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-cheonan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Examples use pig intestine casing, blood and vegetable filling. The KTO example includes glass noodles, while the encyclopedia explains that these may be reduced or omitted."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:byeongcheon-aks",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:byeongcheon-sundae-glutinous-rice",
+        "subject": "dish_variant:byeongcheon_sundae",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:byeongcheon-aks",
+          "source:parallel:kr-north-central:byeongcheon-sundae"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:byeongcheon-aks",
+            "locator": "병천순대, 정의 and 조리법 sections"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:byeongcheon-sundae",
+            "locator": "Food heading 병천순대 and filling paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-cheonan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Glutinous rice appears in source examples; no fixed filling proportions or dietary guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:byeongcheon-aks",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:olgaengi-guk-place",
+        "subject": "dish_variant:olgaengi_guk",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-yeongdong"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:yeongdong-local-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+            "locator": "Local-food infographic 영동별미편, first dish 올갱이국"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-yeongdong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named Yeongdong example in Chungbuk, consistent with KTO Chungcheong association; not an exclusive region or availability claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:yeongdong-local-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:olgaengi-guk-dasulgi",
+        "subject": "dish_variant:olgaengi_guk",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:dasulgi"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:olgaengi-guk",
+          "source:parallel:kr-north-central:yeongdong-local-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:olgaengi-guk",
+            "locator": "Food heading 올갱이국 and preparation paragraph"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+            "locator": "Local-food infographic 영동별미편, first dish 올갱이국"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-yeongdong"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Municipal example equates the regional freshwater-snail name 올갱이 with 다슬기. A broth example uses greens and soybean paste; no fixed biological species or absence inference."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:olgaengi-guk",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:chodang-sundubu-place",
+        "subject": "dish_variant:chodang_sundubu",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-gangneung"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:chodang-sundubu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:chodang-sundubu",
+            "locator": "Food heading 초당 순두부 and seawater-coagulation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangneung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named Chodang area of Gangneung; served soft curd as regional preparation, not certification of where tofu was made."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:chodang-sundubu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:chodang-sundubu-soybean",
+        "subject": "dish_variant:chodang_sundubu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:soybean"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:chodang-sundubu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:chodang-sundubu",
+            "locator": "Food heading 초당 순두부 and seawater-coagulation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangneung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source preparation sets bean liquid with seawater and serves curd without pressing. Soybean derivation is the described tofu preparation; no stock or seasoning guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:chodang-sundubu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:jangkalguksu-place",
+        "subject": "dish_variant:jangkalguksu",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-gangwon"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:jangkalguksu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:jangkalguksu",
+            "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "KTO names Gangwon regional tradition; no more precise city asserted without source."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:jangkalguksu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:jangkalguksu-wheat",
+        "subject": "dish_variant:jangkalguksu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:wheat"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:jangkalguksu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:jangkalguksu",
+            "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example has wheat noodles in paste-seasoned broth; this is a noodle-base observation, not a standardized recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:jangkalguksu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:jangkalguksu-anchovy",
+        "subject": "dish_variant:jangkalguksu",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:anchovy"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:jangkalguksu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:jangkalguksu",
+            "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-gangwon"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Example broth uses anchovies as well as fermented bean paste and chili paste; neither the stock nor species is fixed."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:jangkalguksu",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:bindaetteok-seoul",
+        "subject": "dish_variant:bindaetteok",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:kr-seoul"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:seoul-bindaetteok-context"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:seoul-bindaetteok-context",
+            "locator": "Mung bean pancake and Gwangjang Market, Seoul paragraph (not individual venues)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-seoul"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Seoul Gwangjang Market is a documented culinary-search context, not exclusive origin or individual merchant availability."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:seoul-bindaetteok-context",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:bindaetteok-pork",
+        "subject": "dish_variant:bindaetteok",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:bindaetteok",
+          "source:parallel:kr-north-central:seoul-bindaetteok-context"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:bindaetteok",
+            "locator": "Food heading 빈대떡 and ground-bean batter paragraph"
+          },
+          {
+            "source_id": "source:parallel:kr-north-central:seoul-bindaetteok-context",
+            "locator": "Mung bean pancake and Gwangjang Market, Seoul paragraph (not individual venues)"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-seoul"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "A pan-fried ground mung-bean batter example includes pork. This does not prescribe a filling for every pancake."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:bindaetteok",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:bindaetteok-bracken",
+        "subject": "dish_variant:bindaetteok",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:warabi"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:bindaetteok"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:bindaetteok",
+            "locator": "Food heading 빈대떡 and ground-bean batter paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr-seoul"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Bracken is listed in the KTO example; vegetables and meat additions can vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:bindaetteok",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:noodle-add-on-budae",
+        "subject": "context_concept:kr_noodle_add_on",
+        "predicate": "contextual_affinity",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:budae_jjigae"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:noodle-add-on"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:noodle-add-on",
+            "locator": "Food heading 면추가(면사리, 사리, 사리추가) and add-on examples paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source mentions an example of adding ramyeon to budae jjigae. An individual menu may not offer the option, or may charge separately."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:noodle-add-on",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-north-central:noodle-add-on-dakgalbi",
+        "subject": "context_concept:kr_noodle_add_on",
+        "predicate": "contextual_affinity",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:w_dakgalbi"
+        },
+        "source_ids": [
+          "source:parallel:kr-north-central:noodle-add-on"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-north-central:noodle-add-on",
+            "locator": "Food heading 면추가(면사리, 사리, 사리추가) and add-on examples paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:kr"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source names udon addition to dakgalbi as an example; no inferred portion, price or option presence."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-north-central:noodle-add-on",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:makguksu",
+      "proposed_v2_id": "makguksu",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-chuncheon",
+        "place:kr-gangwon"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:makguksu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:makguksu",
+          "locator": "Food heading 막국수 and preparation paragraph"
+        }
+      ],
+      "ambiguity": "Distinct from naengmyeon, milmyeon and Japanese soba. Existing 춘천 place association; useful native search 춘천 막국수. Romanization is exact source heading, not a translated recipe."
+    },
+    {
+      "entity_id": "dish_variant:gamja_ongsimi",
+      "proposed_v2_id": "gamja_ongsimi",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeongseon",
+        "place:kr-gangwon"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:gamja-ongsimi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:gamja-ongsimi",
+          "locator": "Food heading 감자옹심이 and Jeongseon/Yeongwol preparation paragraph"
+        }
+      ],
+      "ambiguity": "Rounded potato dumplings in broth, not generic noodles, potato pancakes or sliced dough soup. Search 정선 감자옹심이."
+    },
+    {
+      "entity_id": "dish_variant:gondre_bap",
+      "proposed_v2_id": "gondre_bap",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-jeongseon"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:jeongseon-gondre",
+        "source:parallel:kr-north-central:gondre-bap"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:jeongseon-gondre",
+          "locator": "정선의 맛 곤드레밥; 재료 and first preparation section"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:gondre-bap",
+          "locator": "Food heading 곤드레나물밥 and rice preparation paragraph"
+        }
+      ],
+      "ambiguity": "The full native phrase 곤드레나물밥 and shortened 곤드레밥 describe the same named greens-and-rice preparation here, not all vegetable rice or bibimbap. Search 정선 곤드레밥."
+    },
+    {
+      "entity_id": "dish_variant:eojuk",
+      "proposed_v2_id": "eojuk",
+      "proposed_parent": "juk",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-yeongdong"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:eojuk",
+        "source:parallel:kr-north-central:yeongdong-local-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:eojuk",
+          "locator": "Food heading 어죽 and freshwater fish preparation paragraph"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+          "locator": "Local-food infographic 영동별미편, third dish 어죽"
+        }
+      ],
+      "ambiguity": "Fish porridge distinct from generic juk and plain fish soup. Search 영동 어죽. Do not assign a specific fish or automatic dietary status."
+    },
+    {
+      "entity_id": "dish_variant:doribaengbaengi",
+      "proposed_v2_id": "doribaengbaengi",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-chungbuk"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:doribaengbaengi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:doribaengbaengi",
+          "locator": "Food heading 도리뱅뱅이 and freshwater small-fish preparation paragraph"
+        }
+      ],
+      "ambiguity": "Not all fried fish, fish stew or generic sprats. Earlier source-backed Chungbuk association and 도리뱅뱅 alias remain. Search 충북 도리뱅뱅이; keep preparation identity independent."
+    },
+    {
+      "entity_id": "dish_variant:suwon_wanggalbi",
+      "proposed_v2_id": "suwon_wanggalbi",
+      "proposed_parent": "galbi",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-suwon"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:suwon-wanggalbi",
+        "source:parallel:kr-north-central:suwon-wanggalbi-context"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:suwon-wanggalbi",
+          "locator": "Food heading 수원왕갈비 and Suwon preparation paragraph"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:suwon-wanggalbi-context",
+          "locator": "Introductory dish description and Characteristics of Suwon Wanggalbi (exclude restaurant listings)"
+        }
+      ],
+      "ambiguity": "Narrow Suwon jumbo-rib preparation, not a synonym of all galbi/karubi, LA galbi, galbijjim or galbitang. Search 수원 왕갈비; preserve existing broad galbi mapping."
+    },
+    {
+      "entity_id": "dish_variant:byeongcheon_sundae",
+      "proposed_v2_id": "byeongcheon_sundae",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-cheonan"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:byeongcheon-sundae",
+        "source:parallel:kr-north-central:byeongcheon-aks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:byeongcheon-sundae",
+          "locator": "Food heading 병천순대 and filling paragraph"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:byeongcheon-aks",
+          "locator": "병천순대, 정의 and 조리법 sections"
+        }
+      ],
+      "ambiguity": "Cheonan preparation narrower than existing dish_variant:w_sundae_blood_sausage (순대), separate from the soup 순대국밥. No broad sundae V2 parent yet. Search 천안 병천순대."
+    },
+    {
+      "entity_id": "dish_variant:olgaengi_guk",
+      "proposed_v2_id": "olgaengi_guk",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-yeongdong",
+        "place:kr-chungbuk"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:olgaengi-guk",
+        "source:parallel:kr-north-central:yeongdong-local-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:olgaengi-guk",
+          "locator": "Food heading 올갱이국 and preparation paragraph"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:yeongdong-local-food",
+          "locator": "Local-food infographic 영동별미편, first dish 올갱이국"
+        }
+      ],
+      "ambiguity": "Named freshwater-snail soup, not generic shellfish soup, fish porridge, or all hangover soups. Search 영동 올갱이국; narrower species labels held."
+    },
+    {
+      "entity_id": "dish_variant:chodang_sundubu",
+      "proposed_v2_id": "chodang_sundubu",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-gangneung"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:chodang-sundubu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:chodang-sundubu",
+          "locator": "Food heading 초당 순두부 and seawater-coagulation paragraph"
+        }
+      ],
+      "ambiguity": "Served soft tofu preparation, not identical to V2 sundubu (soft tofu stew/순두부찌개), jjamppong tofu soup or generic tofu ingredient. Search 강릉 초당 순두부. Hold parent choice."
+    },
+    {
+      "entity_id": "dish_variant:jangkalguksu",
+      "proposed_v2_id": "jangkalguksu",
+      "proposed_parent": "kalguksu",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-gangwon"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:jangkalguksu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:jangkalguksu",
+          "locator": "Food heading 장칼국수 and Gangwon noodle preparation paragraph"
+        }
+      ],
+      "ambiguity": "Distinct paste-seasoned knife-cut noodle soup; not a synonym of all kalguksu, ramyeon or generic spicy soup. Search 강원 장칼국수."
+    },
+    {
+      "entity_id": "dish_variant:bindaetteok",
+      "proposed_v2_id": "bindaetteok",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:kr-seoul"
+      ],
+      "source_ids": [
+        "source:parallel:kr-north-central:bindaetteok",
+        "source:parallel:kr-north-central:seoul-bindaetteok-context"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:kr-north-central:bindaetteok",
+          "locator": "Food heading 빈대떡 and ground-bean batter paragraph"
+        },
+        {
+          "source_id": "source:parallel:kr-north-central:seoul-bindaetteok-context",
+          "locator": "Mung bean pancake and Gwangjang Market, Seoul paragraph (not individual venues)"
+        }
+      ],
+      "ambiguity": "Ground mung-bean pancake distinct from flour-based pajeon, other jeon, crepe or hotteok. Seoul guide query 광장시장 빈대떡; no exact existing V2 parent."
+    }
+  ]
+}
