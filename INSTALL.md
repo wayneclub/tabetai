@@ -4,15 +4,16 @@
 
 Installation is **plain file copying only**. Do not run any installer or
 build script from this repository to install the skill — no
-`tools/install_muse_skill.py` and no `tools/build_skill_bundle.py`. Copy the
+`tools/build_skill_bundle.py`. Copy the
 files below, and the skill is installed. Every file already exists in this
 repo; install never creates or edits code.
 
 Verification is the one exception, and only with the user's explicit
 approval: when the user's install command already approves read-only
 verification (the command on the website and in the README does), you may
-run read-only checks after copying — `--help` and a syntax compile of the
-copied Python files — and nothing else, apart from the first-run guide
+run read-only checks after copying — manifest hashes, SQLite catalogue
+validation, `--help` and an in-memory syntax compile of the copied Python
+files — and nothing else, apart from the first-run guide
 check at the end of the install (see "After installing" below). Without
 that approval, do not execute the copied code as an install/verification
 step; the code first runs when the user actually asks for restaurant
@@ -50,140 +51,328 @@ clone the repository, and do not split it into separate steps:
 ```sh
 set -eu
 DST="${TABETAI_DST:-$HOME/workspace/custom-skills/tabelog-booking}"
-# The newest release tag comes from the releases/latest redirect, never
-# the GitHub API: unauthenticated API reads share a small hourly quota
-# per address, and an install must not fail because that quota is spent.
+# The newest release tag comes from the releases/latest redirect, never the API.
 TAG="$(curl -fsSI --max-time 20 https://github.com/wayneclub/tabetai/releases/latest \
   | sed -n 's/^[Ll]ocation:.*\/releases\/tag\/\(v[0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
   | head -n 1)"
-case "$TAG" in
-  v[0-9]*.[0-9]*.[0-9]*) ;;
-  *) echo "Could not find the latest Tabetai release. Check the connection and try again." >&2; exit 1 ;;
-esac
-deps_ok() {
-  PYTHONPATH="$DST/lib" python3 -c \
-    'import curl_cffi; from PIL import features; assert features.check("webp")' \
-    >/dev/null 2>&1
-}
-verify() {
-  python3 "$DST/bin/tabelog.py" --help >/dev/null 2>&1 && \
-  python3 -m compileall -q -j 0 "$DST/bin/tabelog.py" "$DST/lib/tabetai"
-}
-verify_update() {
-  python3 "$DST/bin/tabelog.py" --help >/dev/null 2>&1 || return 1
-  # The bundle manifest lists every file's hash. On an update, only the
-  # Python files whose hash changed since the installed manifest need a
-  # syntax compile; a fresh install, an old install without a manifest,
-  # a bundle without one (source tarball), or any mismatch between the
-  # manifest and the copied files falls back to compiling everything.
-  CHANGED="$(DST="$DST" BAK="$BAK" python3 - <<'PY'
-import hashlib, json, os
-from pathlib import Path
-dst, bak = Path(os.environ["DST"]), Path(os.environ["BAK"])
+BUNDLE_URL="https://github.com/wayneclub/tabetai/releases/download/$TAG/tabetai-muse-$TAG.tar.gz"
+SOURCE_URL="https://github.com/wayneclub/tabetai/archive/refs/tags/$TAG.tar.gz"
+python3 - "$DST" "$TAG" "$BUNDLE_URL" "$SOURCE_URL" <<'PY'
+# Copy files, verify the staged copy, then switch the installed directory.
+import fcntl, hashlib, json, os, re, shutil, stat, subprocess, sys, tarfile, tempfile
+from pathlib import Path, PurePosixPath
+
+dst, tag, bundle_url, source_url = Path(sys.argv[1]).expanduser(), *sys.argv[2:]
+if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+    raise SystemExit("Could not find the latest Tabetai release.")
+version = tag[1:]
+modern = int(version.split(".")[0]) >= 2
+root_files = {"SKILL.md", "FLOW.md", "DESIGN.md", "VERSION", "LICENSE", "requirements.txt"}
+retired = {"FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.json", "FOOD-TOPOLOGY.md"}
+owned_dirs = ("references", "hooks", "assets", "lib/tabetai")
+required = root_files | {"bin/tabelog.py", "assets/tabi/tabi-inline-v3.gif.b64"}
+if modern:
+    required |= {"lib/tabetai/knowledge/food.db", "lib/tabetai/knowledge/food-manifest.json"}
+
+def owned(rel):
+    return (rel in root_files | retired | {"bin/tabelog.py", "MANIFEST.json"}
+            or any(rel == part or rel.startswith(part + "/") for part in owned_dirs))
+
+def digest(path):
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+def safe_name(value):
+    p = PurePosixPath(value)
+    if (not value or p.is_absolute() or ".." in p.parts or "\\" in value
+            or any(c.isspace() or ord(c) < 32 for c in value)):
+        raise ValueError("unsafe archive/manifest path")
+    return p.as_posix()
+
+def regular(root, rel):
+    path = root
+    for part in PurePosixPath(rel).parts:
+        path /= part
+        if path.is_symlink():
+            raise ValueError("symlink in managed skill files")
+    if not path.is_file():
+        raise ValueError("missing or nonregular managed file")
+    return path
+
+def managed_files(root, strict=False):
+    files = set()
+    for dirname, dirs, names in os.walk(root, followlinks=False):
+        base = Path(dirname)
+        for d in list(dirs):
+            rel = (base / d).relative_to(root).as_posix()
+            if d == "__pycache__" or (not strict and rel not in ("lib", "bin") and not owned(rel)):
+                dirs.remove(d)
+            elif (base / d).is_symlink():
+                raise ValueError("symlink in managed skill directory")
+        for name in names:
+            path = base / name
+            rel = path.relative_to(root).as_posix()
+            if name.endswith(".pyc") or rel == "MANIFEST.json":
+                continue
+            if strict or owned(rel):
+                regular(root, rel)
+                files.add(rel)
+    return files
+
+def verify_files(root, *, shipped=False, legacy_source=False):
+    if regular(root, "VERSION").read_text().strip() != version:
+        raise ValueError("release version mismatch")
+    files = managed_files(root, strict=shipped)
+    if not required <= files or (modern and files & retired):
+        raise ValueError("missing required or retired skill files")
+    manifest = root / "MANIFEST.json"
+    if manifest.exists() or manifest.is_symlink():
+        def unique(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate manifest key")
+                result[key] = value
+            return result
+        body = json.loads(regular(root, "MANIFEST.json").read_text(), object_pairs_hook=unique)
+        if (set(body) != {"version", "files"} or body["version"] != version
+                or not isinstance(body["files"], dict) or set(body["files"]) != files):
+            raise ValueError("release manifest inventory mismatch")
+        for rel, expected in body["files"].items():
+            if (safe_name(rel) != rel or not owned(rel) or not isinstance(expected, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", expected)
+                    or digest(regular(root, rel)) != expected):
+                raise ValueError("release manifest hash mismatch")
+    elif modern or (shipped and not legacy_source):
+        raise ValueError("release bundle is missing its manifest")
+    # Read-only syntax compile, not a fallback that could accept a bad hash.
+    for rel in sorted(files):
+        if rel.endswith(".py"):
+            path = regular(root, rel)
+            compile(path.read_bytes(), str(path), "exec")
+
+def run_python(root, *args, check=True):
+    return subprocess.run([sys.executable, *args], cwd=root, check=check,
+        env={**os.environ, "PYTHONPATH": str(root / "lib"), "PYTHONDONTWRITEBYTECODE": "1", "PYTHONSAFEPATH": "1"},
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+def deps_ok(root):
+    return run_python(root, "-c", 'import curl_cffi; from PIL import features; assert features.check("webp")', check=False)
+
+def verify_runtime(root):
+    if modern:
+        run_python(root, "-c", "from pathlib import Path; from tabetai.knowledge.catalog import KnowledgeCatalog; p=Path('lib/tabetai/knowledge'); c=KnowledgeCatalog.from_bytes((p/'food-manifest.json').read_bytes(),(p/'food.db').read_bytes(),expected_channel='bundled'); c.close()")
+    run_python(root, "bin/tabelog.py", "--help")
+
+def unpack(archive, root, source=False):
+    root.mkdir()
+    seen, total = set(), 0
+    with tarfile.open(archive, "r:gz") as tar:
+        for item in tar:
+            rel = safe_name(item.name or ".")
+            if source:
+                parts = PurePosixPath(rel).parts
+                if len(parts) < 2:
+                    continue
+                rel = "/".join(parts[1:])
+                if rel.startswith("integrations/muse/"):
+                    rel = rel.removeprefix("integrations/muse/")
+                elif rel.startswith("src/tabetai/"):
+                    rel = "lib/" + rel.removeprefix("src/")
+                elif rel not in root_files:
+                    continue
+                if not owned(rel):
+                    continue
+            if rel == "." and item.isdir():
+                continue
+            if (rel in seen or not (item.isdir() or item.isreg())
+                    or "__pycache__" in PurePosixPath(rel).parts or rel.endswith(".pyc")
+                    or (not item.isdir() and not owned(rel))):
+                raise ValueError("unexpected or duplicate archive member")
+            seen.add(rel)
+            total += item.size
+            if len(seen) > 10000 or total > 128 * 1024 * 1024:
+                raise ValueError("release archive exceeds bounds")
+            target = root / rel
+            if item.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as out, tar.extractfile(item) as inp:
+                    shutil.copyfileobj(inp, out)
+                target.chmod(item.mode & 0o755)
+
+def extras(old):
+    # Enumerate only unowned paths; never follow links into other locations.
+    for entry in old.iterdir():
+        rel = entry.name
+        if owned(rel):
+            continue
+        if rel in ("lib", "bin"):
+            if entry.is_symlink() or not entry.is_dir():
+                raise ValueError("unsafe existing library/launcher directory")
+            yield from (child for child in entry.iterdir() if not owned(rel + "/" + child.name))
+        else:
+            yield entry
+
+def extra_snapshot(root):
+    result = {}
+    def visit(path):
+        info = path.lstat()
+        result[path.relative_to(root).as_posix()] = (info.st_dev, info.st_ino, info.st_mode,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+        if stat.S_ISDIR(info.st_mode):
+            for child in path.iterdir():
+                visit(child)
+    for entry in extras(root):
+        visit(entry)
+    return result
+
+def copy_extra(old, new):
+    for entry in extras(old):
+        copy_one(entry, new / entry.relative_to(old))
+
+def copy_one(src, target):
+    if target.exists() or target.is_symlink():
+        raise ValueError("existing user file collides with release")
+    if src.is_symlink():
+        target.symlink_to(os.readlink(src))
+    elif src.is_dir():
+        shutil.copytree(src, target, symlinks=True)
+    elif src.is_file():
+        shutil.copy2(src, target)
+    else:
+        raise ValueError("unsupported existing file type; install left unchanged")
+
+dst = dst.absolute()
+if dst.is_symlink() or (dst.exists() and not dst.is_dir()):
+    raise SystemExit("Refusing to replace a non-directory or linked skill.")
+dst.parent.mkdir(parents=True, exist_ok=True)
+# Serialize cooperating installers without overwriting an old backup path.
+lock = os.open(dst.parent, os.O_RDONLY)
 try:
-    new = json.loads((dst / "MANIFEST.json").read_text())["files"]
-    old = json.loads((bak / "MANIFEST.json").read_text())["files"]
-    if not isinstance(new, dict) or not isinstance(old, dict) or not new:
-        raise ValueError
-    changed = []
-    for rel, digest in new.items():
-        parts = Path(rel).parts
-        if Path(rel).is_absolute() or ".." in parts or any(
-                c.isspace() for c in rel):
-            raise ValueError
-        if hashlib.sha256((dst / rel).read_bytes()).hexdigest() != digest:
-            raise ValueError
-        if rel.endswith(".py") and old.get(rel) != digest:
-            changed.append(rel)
-except Exception:
-    print("ALL")
-else:
-    print("\n".join(sorted(changed)))
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    for pending in dst.parent.glob(".tabetai-install-*"):
+        marker = pending / "destination"
+        if (not pending.is_symlink() and marker.is_file() and not marker.is_symlink()
+                and marker.read_text() == dst.name and (pending / "previous").is_dir()):
+            raise SystemExit(f"Interrupted update retained its previous skill at {pending / 'previous'}. Review it before another install.")
+    if dst.exists():
+        if not all((dst / rel).is_file() for rel in ("VERSION", "SKILL.md", "bin/tabelog.py")):
+            raise SystemExit("Destination is not a Tabetai skill; left unchanged.")
+        installed = regular(dst, "VERSION").read_text().strip()
+        if (re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", installed)
+                and tuple(map(int, installed.split("."))) > tuple(map(int, version.split(".")))):
+            raise SystemExit("Installed Tabetai is newer than the published release; no downgrade.")
+        try:
+            verify_files(dst)
+            verify_runtime(dst)
+            if deps_ok(dst):
+                print(f"Tabetai {tag} is already installed and verified; nothing to download.")
+                sys.exit(0)
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError, subprocess.SubprocessError):
+            pass
+    work = Path(tempfile.mkdtemp(prefix=".tabetai-install-", dir=dst.parent))
+    stage, backup = work / "candidate", work / "previous"
+    (work / "destination").write_text(dst.name)
+    preserve_backup = False
+    try:
+        archive = work / "release.tar.gz"
+        fetched = subprocess.run(["curl", "-fsSL", "--max-time", "120", bundle_url, "-o", str(archive)]).returncode == 0
+        if not fetched:
+            if modern:
+                raise ValueError("verified release bundle unavailable")
+            subprocess.run(["curl", "-fsSL", "--max-time", "120", source_url, "-o", str(archive)], check=True)
+        unpack(archive, stage, source=not fetched)
+        verify_files(stage, shipped=True, legacy_source=not fetched)
+        original = None
+        if dst.exists():
+            info = dst.lstat()
+            original = (info.st_dev, info.st_ino, extra_snapshot(dst))
+            copy_extra(dst, stage)
+        if not deps_ok(stage):
+            subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "--target", str(stage / "lib"), "-r", str(stage / "requirements.txt")], check=True)
+        verify_files(stage, legacy_source=not fetched)
+        verify_runtime(stage)
+        if not deps_ok(stage):
+            raise ValueError("required dependencies unavailable")
+        if original is not None:
+            info = dst.lstat()
+            if (info.st_dev, info.st_ino, extra_snapshot(dst)) != original:
+                raise ValueError("local skill files changed during staging; try again when idle")
+            dst.rename(backup)
+            preserve_backup = True
+        elif dst.exists() or dst.is_symlink():
+            raise ValueError("destination appeared during staging; left unchanged")
+        stage_info = stage.stat()
+        try:
+            stage.rename(dst)
+            # Check the final path too, before removing the original directory.
+            verify_files(dst, legacy_source=not fetched)
+            verify_runtime(dst)
+            if not deps_ok(dst):
+                raise ValueError("installed dependencies unavailable")
+        except BaseException:
+            if dst.exists() and not dst.is_symlink():
+                actual = dst.stat()
+                if (actual.st_dev, actual.st_ino) == (stage_info.st_dev, stage_info.st_ino):
+                    dst.rename(work / "failed-candidate")
+            if backup.exists():
+                if not dst.exists():
+                    backup.rename(dst)
+                    preserve_backup = False
+                else:
+                    preserve_backup = True
+            raise
+        # If another process changed an old local file during the switch,
+        # retain the previous copy rather than discard unread updates.
+        if backup.exists() and original is not None:
+            try:
+                preserve_backup = extra_snapshot(backup) != original[2]
+            except OSError:
+                preserve_backup = True
+        print(f"Installed Tabetai {tag}.")
+    finally:
+        if backup.exists() and not dst.exists():
+            try:
+                backup.rename(dst)
+                preserve_backup = False
+            except OSError:
+                preserve_backup = True
+        if preserve_backup:
+            print(f"Previous skill retained at {backup}", file=sys.stderr)
+        else:
+            shutil.rmtree(work)
+finally:
+    os.close(lock)
 PY
-)" || CHANGED="ALL"
-  if [ "$CHANGED" = "ALL" ]; then
-    python3 -m compileall -q -j 0 "$DST/bin/tabelog.py" "$DST/lib/tabetai"
-  elif [ -n "$CHANGED" ]; then
-    # Paths are manifest-checked above and hold no whitespace.
-    # shellcheck disable=SC2086
-    (cd "$DST" && python3 -m compileall -q -j 0 $CHANGED)
-  fi
-}
-if [ -f "$DST/VERSION" ] && [ "v$(cat "$DST/VERSION")" = "$TAG" ] \
-   && verify && deps_ok; then
-  echo "Tabetai $TAG is already installed and verified; nothing to download."
-else
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  mkdir -p "$TMP/bundle"
-  if curl -fsSL "https://github.com/wayneclub/tabetai/releases/download/$TAG/tabetai-muse-$TAG.tar.gz" \
-       -o "$TMP/bundle.tar.gz" 2>/dev/null; then
-    tar -xzf "$TMP/bundle.tar.gz" -C "$TMP/bundle"
-  else
-    # Releases from before the bundle asset: the source tarball of the
-    # same release, extracting only the paths an install copies.
-    curl -fsSL "https://github.com/wayneclub/tabetai/archive/refs/tags/$TAG.tar.gz" \
-      -o "$TMP/src.tar.gz"
-    mkdir -p "$TMP/src"
-    tar -xzf "$TMP/src.tar.gz" -C "$TMP/src" --strip-components=1 --wildcards \
-      '*/VERSION' '*/LICENSE' '*/requirements.txt' \
-      '*/integrations/muse/*' '*/src/tabetai/*'
-    cp "$TMP/src/integrations/muse/SKILL.md" "$TMP/src/integrations/muse/FLOW.md" \
-       "$TMP/src/integrations/muse/DESIGN.md" "$TMP/bundle/"
-    cp -R "$TMP/src/integrations/muse/references" \
-          "$TMP/src/integrations/muse/hooks" \
-          "$TMP/src/integrations/muse/assets" "$TMP/bundle/"
-    mkdir -p "$TMP/bundle/lib" "$TMP/bundle/bin"
-    cp -R "$TMP/src/src/tabetai" "$TMP/bundle/lib/"
-    cp "$TMP/src/integrations/muse/bin/tabelog.py" "$TMP/bundle/bin/"
-    cp "$TMP/src/LICENSE" "$TMP/src/requirements.txt" "$TMP/src/VERSION" "$TMP/bundle/"
-  fi
-  BAK="$DST.bak-update"
-  rm -rf "$BAK"
-  if [ -d "$DST" ]; then cp -R "$DST" "$BAK"; fi
-  restore() {
-    if [ -d "$BAK" ]; then rm -rf "$DST"; mv "$BAK" "$DST"; fi
-  }
-  mkdir -p "$DST/lib" "$DST/bin"
-  rm -rf "$DST/references" "$DST/hooks" "$DST/assets" "$DST/lib/tabetai" \
-         "$DST/MANIFEST.json"
-  if ! cp -R "$TMP/bundle/." "$DST/"; then restore; exit 1; fi
-  if ! deps_ok; then
-    python3 -m pip install --break-system-packages \
-      --target "$DST/lib" -r "$DST/requirements.txt" || { restore; exit 1; }
-  fi
-  if ! verify_update || ! deps_ok; then restore; exit 1; fi
-  rm -rf "$BAK"
-  echo "Installed Tabetai $TAG."
-fi
 python3 "$DST/bin/tabelog.py" onboarding check --lang "${TABETAI_LANG:-en}"
 ```
 
 That is the whole install:
 
-- It installs the newest release, never `main`, which can hold work that is
-  not released yet. Each release carries a small install bundle
-  (`tabetai-muse-<tag>.tar.gz`, only the files an install copies), so
-  installing downloads that instead of cloning the whole repository.
-  Releases from before the bundle fall back to the same release's source
-  tarball, extracting only the install paths. Reinstalling the version
-  already installed downloads nothing: the block checks `VERSION`, the
-  launcher, the syntax, and the dependencies, and stops there.
-- Updating keeps a backup of the whole skill folder until the new copy
-  verifies; on any failure the backup is put back and the
-  old version is still in place, with nothing lost. Only delete the
-  backup after verification passes —
-  the block does both. The bundle carries `MANIFEST.json`, a hash of
-  every installed file, and it stays in the skill folder: an update
-  syntax-compiles only the Python files whose hash changed, while
-  `--help` always runs. A fresh install, an older install without a
-  manifest, a source-tarball install, or a manifest that does not
-  match the copied files compiles everything, exactly as before.
-- `SKILL.md` (read first), `FLOW.md` (the process after a pick), `DESIGN.md` and `references/` come from `integrations/muse/`.
+- It installs the newest release, never `main`. Releases from version 2 onward
+  require the verified release bundle; earlier releases without a bundle can
+  use the pinned source tarball. A bad or missing modern bundle is not treated
+  as an older release.
+- Verify every managed file's hash and inventory before running the new
+  launcher. Verify the SQLite catalogue and syntax with no network requests.
+  An already verified installation of the same version downloads nothing;
+  a corrupt installation is repaired only from a valid release. An installed
+  newer version is not automatically downgraded.
+- Stage in a fresh directory beside the destination, preserve local files
+  and dependencies, and switch directories only after verification. A failed
+  download, copy, dependency check or verification leaves the previous skill
+  untouched. A failed directory switch restores the previous folder; if that
+  is not possible, its unique backup is retained for recovery. Known retired
+  culinary files are not carried into the new skill. The copy does not touch
+  the external data directory. Wait for any active skill operation to finish
+  before updating.
+- `SKILL.md` (read first), `integrations/muse/FLOW.md` (the process after a pick), `DESIGN.md` and `references/` come from `integrations/muse/`.
 - The Python package is copied to `lib/tabetai/`, including one verified read-only `knowledge/food.db` and its small `food-manifest.json`. Authoring data and obsolete culinary JSON/Markdown assets are not installed.
 - `bin/tabelog.py` is the ready-made launcher shipped in
   `integrations/muse/bin/` — copied, never written by hand.
-- `assets/tabi/` holds Tabi mascot assets: website/brand and
+- The entire `integrations/muse/assets` tree is included. `assets/tabi/` holds Tabi mascot assets: website/brand and
   Lottie-player surfaces (`tabi-bounce.json`), plus the greeting GIF
   (`tabi-inline-v3.gif.b64`, base64 text so every install carries it) that
   the first-run guide embeds inline. Outside that one greeting, the skill
