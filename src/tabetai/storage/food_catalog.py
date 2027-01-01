@@ -98,6 +98,22 @@ def entity_labels(key):
     return _entities()[key]["labels"]
 
 
+def exact_label(term, kind, language):
+    """Use a unique canonical label for lexical search expansion, not a claim.
+
+    Aliases are valid lookup candidates but may include narrower concepts
+    (e.g. milk under dairy). A collision anywhere in the name index is
+    intentionally left unresolved.
+    """
+    matches = lexical_matches((term,))[term]
+    if len(matches) != 1 or not matches[0].startswith(kind + ":"):
+        return None
+    labels = entity_labels(matches[0])
+    if normalize(term) not in {normalize(name) for name in labels.values() if name}:
+        return None
+    return labels.get(language)
+
+
 def lexical_matches(terms):
     """Read all existing names into the v2 lookup without rewriting their IDs."""
     matches = {normalize(term): [] for term in terms}

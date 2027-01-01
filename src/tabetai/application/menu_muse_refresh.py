@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tabetai.application.menu_muse_cache import MenuAsset, MenuMuseRequest
+from tabetai.application.menu_muse_scope import source_scope
 from tabetai.ports.menu_asset import InvalidMenuBody, REPRESENTATION_VERSION, validators
 
 
@@ -30,10 +31,13 @@ class MenuImageRefresh:
         self.reused = {}
         self.pending = {}
 
+    def scope_key(self, url):
+        return source_scope(url, self.attribution.get(url))
+
     def scope(self, url):
         return {"version": REPRESENTATION_VERSION, "restaurant_id": self.restaurant_id,
                 "provider": self.provider, "contract": self.contract, "url": url,
-                "attribution": self.attribution.get(url)}
+                "source_scope": self.scope_key(url)}
 
     def prior(self, url, source_id):
         """Validate both descriptor and complete fresh page readings before requesting 304."""
@@ -46,7 +50,7 @@ class MenuImageRefresh:
             conditional = validators(**raw["conditional"])
             if not conditional or conditional != raw["conditional"]:
                 return None
-            asset = MenuAsset(source_id, url, raw["sha256"], raw["page_count"], tuple(raw["page_sha256"]))
+            asset = MenuAsset(source_id, url, raw["sha256"], raw["page_count"], tuple(raw["page_sha256"]), self.scope_key(url))
             if not asset.page_sha256:
                 return None
             request = MenuMuseRequest(self.restaurant_id, self.provider, self.locale, self.contract, (asset,))
@@ -119,21 +123,23 @@ class MenuImageRefresh:
 
     def merge_assets(self, prepared):
         """Deduplicate identical bytes in source order, preferring fresh page descriptors."""
-        by_hash = {asset.sha256: asset for asset in prepared}
+        by_hash = {(asset.scope_sha256, asset.sha256): asset for asset in prepared}
         for entry in self.reused.values():
             asset = entry.asset
-            previous = by_hash.get(asset.sha256)
+            key = (asset.scope_sha256, asset.sha256)
+            previous = by_hash.get(key)
             if previous is None:
-                by_hash[asset.sha256] = asset
+                by_hash[key] = asset
             elif int(asset.asset_id[1:]) < int(previous.asset_id[1:]):
-                by_hash[asset.sha256] = MenuAsset(asset.asset_id, asset.source_url, previous.sha256,
-                                                 previous.page_count, previous.page_sha256)
+                by_hash[key] = MenuAsset(asset.asset_id, asset.source_url, previous.sha256,
+                                         previous.page_count, previous.page_sha256, asset.scope_sha256)
         return sorted(by_hash.values(), key=lambda asset: int(asset.asset_id[1:]))
 
     def known_pages(self, asset):
         """Use the validated snapshot from the 304, not a second cache read."""
         for entry in self.reused.values():
-            if (entry.asset.sha256, entry.asset.page_sha256) != (asset.sha256, asset.page_sha256):
+            if (entry.asset.scope_sha256, entry.asset.sha256, entry.asset.page_sha256) != (
+                    asset.scope_sha256, asset.sha256, asset.page_sha256):
                 continue
             return [{"asset_id": asset.asset_id, "page": page["page"], "items": [
                 {**item, "sources": [{**ref, "asset_id": asset.asset_id} for ref in item["sources"]]}

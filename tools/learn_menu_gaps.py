@@ -28,7 +28,10 @@ def graph_index():
     graph = json.loads((ROOT / "integrations/muse/FOOD-TOPOLOGY.json").read_text())
     names = json.loads((folder / "food_names.json").read_text())["entities"]
     recipes = json.loads((folder / "regional-profiles.json").read_text())
-    return KnowledgeGraph(BUNDLED, names, graph, recipes)
+    crosswalk = json.loads((ROOT / "docs/development/food-id-map.json").read_text())
+    if crosswalk["status"] != "approved":
+        raise ValueError("Food ID crosswalk is not approved")
+    return KnowledgeGraph(BUNDLED, names, graph, recipes, crosswalk["foods"])
 
 
 def priorities(today):

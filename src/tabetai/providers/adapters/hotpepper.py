@@ -972,15 +972,12 @@ class HotPepperCatalog:
         with ThreadPoolExecutor(max_workers=3 if with_menu else 2) as ex:
             page_fut = ex.submit(self._web_fetch, canon, locale)
             courses_fut = ex.submit(lambda: optional(lambda: self.courses(venue, locale), []))
-            menu_fut = (
-                ex.submit(lambda: optional(lambda: self.menus(venue, locale, None), {}))
-                if with_menu
-                else None
-            )
+            food_fut = (ex.submit(self._read_food_page, sid, locale) if with_menu else None)
             page = page_fut.result()
             info = parse_web_detail(page, canon)
             info["courses"], courses_read = courses_fut.result()
-            menus, menu_read = menu_fut.result() if menu_fut else ({}, True)
+            menus, menu_read = (optional(lambda: self._menu_pages(sid, locale, info, food_fut.result()), {})
+                                if food_fut else ({}, True))
             if menus:
                 info.update(menus)
             elif with_menu:
@@ -998,36 +995,57 @@ class HotPepperCatalog:
         html = self._web_fetch(f"{WEB_BASE}/str{sid}/course/", locale)
         return parse_courses(html, sid)
 
+    def menu_detail(self, url: str, locale: str = "tw") -> dict:
+        sid = hotpepper_id(url)
+        if not sid:
+            raise ValueError("detail needs an official Hot Pepper Gourmet restaurant URL")
+        canon = canonical_url(sid)
+        # The shop may advertise drink/lunch pages that its food page does not.
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            food = ex.submit(self._read_food_page, sid, locale)
+            info = parse_web_detail(self._web_fetch(canon, locale), canon)
+            info.update(self._menu_pages(sid, locale, info, food.result()))
+        return info
+
+    def _read_food_page(self, sid, locale):
+        return optional(lambda: self._web_fetch(f"{WEB_BASE}/str{sid}/food/", locale), "")
+
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         sid = venue.get("id") or hotpepper_id(venue.get("url"))
         if not sid:
             return {"menu": []}
+        return self._menu_pages(sid, locale, info, self._read_food_page(sid, locale))
+
+    def _menu_pages(self, sid, locale, info, food_result):
         root = f"{WEB_BASE}/str{sid}/"
         food_url = root+"food/"
-        # Read the food page first; its menu navigation explicitly identifies
-        # additional drink/lunch pages for the same branch.
-        html, food_read = optional(lambda: self._web_fetch(food_url, locale), "")
+        html, food_read = food_result
+        advertised = set(_advertised_menu_links(html, sid)) | set((info or {}).get("menu_links") or [])
         urls = list(dict.fromkeys([food_url, *(_advertised_menu_links(html, sid)),
                                    *((info or {}).get("menu_links") or [])]))
         urls = [u for u in urls if u in {root+"food/", root+"drink/", root+"lunch/"}]
         material = {"menu": parse_menus(html, source_url=food_url), "menu_links": urls,
                     "menu_url": food_url, "_menus_deferred": False, "menu_scope": "listed_items"}
-        reads = [food_read]
+        reads = [food_read and (bool(material["menu"]) or food_url not in advertised)]
         for url, field in ((root+"drink/", "drink_menu"), (root+"lunch/", "lunch_menu")):
             if url not in urls:
                 continue
             page, read = optional(lambda: self._web_fetch(url, locale), "")
             material[field] = parse_menus(page, source_url=url)
-            reads.append(read)
+            # A successfully fetched but empty advertised page does not prove
+            # that its menu has no items; preserve the unconfirmed source link.
+            reads.append(read and bool(material[field]))
         has_rows = any(material.get(key) for key in ("menu", "drink_menu", "lunch_menu"))
         material["menu_status"] = "loaded" if all(reads) and has_rows else "partial" if has_rows else "unavailable"
+        if not all(reads) and not has_rows:
+            material["_menu_failed"] = True
         return material
 
     def selected_menu(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         """The explicit selected-detail read already loaded the advertised menu pages."""
         if info and info.get("_menus_deferred") is False and "menu_status" in info:
             return {key: info[key] for key in ("menu", "drink_menu", "lunch_menu", "menu_url", "menu_links",
-                    "menu_status", "menu_scope", "_menus_deferred") if key in info}
+                    "menu_status", "menu_scope", "_menus_deferred", "_menu_failed") if key in info}
         return self.menus(venue,locale,info)
 
     def telephone(self, venue: dict, locale: str = "tw") -> str | None:

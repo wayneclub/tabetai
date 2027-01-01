@@ -102,7 +102,15 @@ for(const [market,provider,term,title,invalid] of [
   ["JP","tabelog","ラーメン","らーめん","ラーメン sauce"],
   ["JP","tabelog","焼鳥","焼き鳥","焼き鳥風味"],
   ["US","opentable","burger","hamburger","burger sauce"],
-  ["TW","inline","滷肉飯","魯肉飯","滷肉飯套餐"]]) {
+  ["TW","inline","滷肉飯","魯肉飯","滷肉飯套餐"],
+  ["TW","inline","牛肉麵","風味牛肉麵","牛肉麵風味洋芋片"],
+  ["TW","inline","牛肉麵","牛肉麵","不提供牛肉麵"],
+  ["TW","inline","牛肉麵","牛肉麵","牛肉麵 不供應"],
+  ["US","opentable","Buffalo wings","No. 1 Buffalo Wings","No Buffalo Wings"],
+  ["US","opentable","Buffalo wings","Buffalo Wings","Buffalo Wings unavailable"],
+  ["KR","naver","아이스 아메리카노","No sugar Iced Americano","No Iced Americano"],
+  ...["없음","맛 젤리","판매 종료","미판매","제공 안 함"].map(suffix=>
+    ["KR","naver","아이스 아메리카노","아이스 아메리카노 (설탕 없음)","아이스 아메리카노 "+suffix])]) {
   const test=structuredClone(sample);
   const branch=market+"/"+provider+"/sample";
   const key=branch+"/"+term;
@@ -112,6 +120,10 @@ for(const [market,provider,term,title,invalid] of [
   assert.equal(accepted.decision,"publish");
   assert.equal(accepted.entries[key].title,title);
   assert.equal(evaluate(test,{}, {day,paired:counts,verified:{[key]:invalid},missing:[]}).decision,"hold");
+  // A previously accepted false title is neither served by the current
+  // release nor counted in its new evidence baseline.
+  assert.deepEqual(evaluate(test,{[key]:{title:invalid,day}},
+    {day,verified:{},missing:[]}).entries,{});
 }
 db.prepare("UPDATE daily SET report=? WHERE day=?").run(JSON.stringify(sample),day);
 const publish=await release("/evaluate",env.DB,day,{...positive,revision:0});

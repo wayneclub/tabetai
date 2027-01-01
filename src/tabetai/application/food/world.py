@@ -3,7 +3,7 @@ from tabetai.domain import food_policy, food_situations, food_trends, market_tre
 from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
-from tabetai.storage.food_catalog import entity_labels, lexical_matches
+from tabetai.storage.food_catalog import entity_labels, exact_label, lexical_matches
 
 
 def release(fetch=None):
@@ -39,7 +39,14 @@ def resolve(book, market, terms, language):
     for term in terms:
         key = book.identify(term, market)
         match = describe(book, key, market, language) if key in book.entities else None
-        results.append({"term": term, "entity": match, "legacy_ids": legacy[term]})
+        candidates = []
+        for ident in legacy[term]:
+            label = entity_labels(ident).get(language)
+            candidates.append({"id": ident, "kind": ident.split(":", 1)[0],
+                               "name": label, "language": language if label else None,
+                               "evidence": "names_only"})
+        results.append({"term": term, "entity": match, "legacy_ids": legacy[term],
+                        "lexical_candidates": candidates})
     return {"matches": results}
 
 
@@ -76,6 +83,15 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
               "beverages": "drink", "음료": "drink", "甜點": "dessert", "甜點心": "dessert", "디저트": "dessert",
               "早餐": "breakfast", "小吃": "snack", "咖啡": "coffee", "茶飲": "tea", "酒類": "alcohol"}
     recipe_query = topic.replace("：", ":") if topic and (":" in topic or "：" in topic) else None
+    if recipe_query:
+        field, _, term = recipe_query.partition(":")
+        # Typical examples use zh-TW prose. Expand only an unambiguous
+        # canonical ingredient label for substring search over that prose.
+        # Do not match precaution/check fields or infer recipe ingredients.
+        if field in ("ingredients", "食材") and term.strip():
+            label = exact_label(term, "ingredient", "zh-TW")
+            if label:
+                recipe_query = field + ":" + label
     if rules or any(event["direction"] == "avoid" for event in events):
         trends = ()  # Nobody has checked what a rising dish contains.
     if food_trends.asked(topic):
@@ -108,7 +124,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         blocked.add("pork")
     if "shellfish" in blocked:
         blocked.add("crustacean")  # In English the word means shrimp and crab as well.
-    pending = bool(unknown) or any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
+    pending = bool(recipe_query or unknown) or any(rule["hard"] for rule in rules) or any(food_policy.is_hard(e) for e in events)
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)

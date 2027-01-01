@@ -21,7 +21,7 @@ import socket
 from statistics import median
 import sys
 from tempfile import TemporaryDirectory
-from time import perf_counter
+from time import perf_counter, time
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -85,7 +85,7 @@ def menu_workflow(rows, root, images):
     cache = MenuMuseCache(root / "menu")
     branch = {"rank": 1, "name": "Synthetic Menu", "provider": "tabelog", "market": "JP",
               "place": {"id": "synthetic"}, "url": "https://tabelog.com/synthetic/menu",
-              "menu_source_locale": "ja", "menu_status": "complete"}
+              "menu_source_locale": "ja", "menu_status": "complete", "menu_checked_at": time()}
     record = root / "summary.json"
     urls = ["https://menu.example.com/first.png", "https://menu.example.com/second.png"]
     data = dict(zip(urls, images[:2]))

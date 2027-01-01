@@ -261,7 +261,7 @@ _MENU_TEXT_FIELDS = ("name", "name_original", "section", "category", "menu", "de
                      "source_locale", "translation_locale", "name_translation", "description_translation",
                      "category_original", "category_translation", "variant_original", "variant_translation",
                      "channel_original", "availability_original", "price_qualifier_original")
-_MENU_NUMBER_FIELDS = ("price", "price_jpy", "price_min", "price_max", "discounted_price")
+_MENU_NUMBER_FIELDS = ("price", "price_jpy", "price_min", "price_max", "discounted_price", "menu_book_order")
 
 
 _SOURCE_MENU_LABEL = re.compile(
@@ -274,7 +274,7 @@ def menu_source_annotations(item):
     """Extract the exact source phrase, not an inferred dietary classification."""
     result = []
     for key in ("name_original", "name", "description_original", "description", "desc", "section_note"):
-        if key in ("description", "desc") and item.get("description_source") in ("ai_mate_desc", "recommend_reasons"):
+        if key in ("description_original", "description", "desc") and item.get("description_source") in ("ai_mate_desc", "recommend_reasons"):
             continue
         value = item.get(key)
         if not isinstance(value, str) or not _SOURCE_MENU_LABEL.search(value):

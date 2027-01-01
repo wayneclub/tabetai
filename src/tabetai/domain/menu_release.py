@@ -34,8 +34,17 @@ RULES = {
     "bubble_tea": r"珍珠奶茶|bubble tea|(?:boba|pearl) milk tea",
     "poutine": r"\bpoutine\b",
 }
-EXCLUDE = re.compile(r"tartare|sandwich|flavou?r|sauce|seasoning|latte art|cake|toast|pizza|cookie|ice cream|"
+EXCLUDE = re.compile(r"[<>\x00-\x1f]|https?:|tartare|sandwich|flavou?r|sauce|seasoning|latte art|cake|toast|pizza|cookie|ice cream|"
                      r"蛋糕|餅乾|冰淇淋|케이크|빙수|아이스크림|소스|맛 과자|不含|停售|sold out|품절", re.I)
+# Inspect text adjacent to the matched dish, not a negation of some other
+# ingredient (e.g. "No sugar Iced Americano") or a flavor before the dish.
+_NO_DISH = re.compile(r"(?:\b(?:no|not|without)|不(?:提供|供應|供应)|暫停供應|暂停供应|沒有|没有)\s*[:：-]?\s*$", re.I)
+_NO_SERVICE = re.compile(
+    r"^\s*[:：(-]?\s*(?:not available\b|unavailable\b|不供應|不供应|不提供|暫停供應|暂停供应|"
+    r"없음|판매\s*종료|미판매|제공\s*안\s*함)", re.I)
+_FLAVORED_PRODUCT = re.compile(
+    r"^\s*(?:(?:風味|风味|口味|味)(?:\s*(?:洋芋片|薯片|餅乾|饼干|零食|糖果|調味料|调味料|醬|酱)|\s*$)"
+    r"|(?:맛|풍미)\s*(?:젤리|사탕|과자|칩))")
 
 
 def eligible(market, term, title):
@@ -44,14 +53,20 @@ def eligible(market, term, title):
         return False
     if EXCLUDE.search(title) and not (key == "pizza" and title.casefold() == "pizza"):
         return False
+    hit = re.search(RULES[key], title, re.I)
+    if (not hit or _NO_DISH.search(title[:hit.start()]) or _NO_SERVICE.search(title[hit.end():])
+            or _FLAVORED_PRODUCT.search(title[hit.end():])):
+        return False
     match = listing_matcher(term, market, for_menu=True)
-    return bool(match and re.search(RULES[key], title, re.I) and match({"name": title}))
+    return bool(match and match({"name": title}))
 
 
 def apply(rows, market, term, entries, today=None, *, provider=None):
     """Only fill an evidence gap. Preserve ranking and all direct live observations."""
     today = today or datetime.now(timezone.utc).date()
     for row in rows:
+        if row.get("link_status") not in (None, "", "verified"):
+            continue
         previous = row.get("food_match") or {}
         if previous.get("basis") not in (None, "unverified", "listing", "base_item"):
             continue

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import time
 import shutil
 from pathlib import Path
 import re
@@ -11,6 +13,7 @@ from urllib.parse import urlsplit
 
 from tabetai.application.menu_muse_assets import prepare_menu_muse_assets, continue_menu_muse_assets
 from tabetai.application.menu_muse_refresh import MenuImageRefresh
+from tabetai.application.menu_muse_scope import schedule_groups, source_scope
 from tabetai.application.menu_muse_cache import (
     MenuAsset, MenuMuseRequest, MenuMuseCache, validate_muse_menu,
     TRANSLATABLE_FIELDS, TRANSLATION_FIELDS, recognition_item,
@@ -25,23 +28,37 @@ MAX_JSON = 4 * 1024 * 1024
 MAX_SOURCES = 16
 MAX_BYTES = 12 * 1024 * 1024
 CONTRACT = "muse-menu-v1"
-TRANSLATION_POLICY = "menu-text-v2"
+TRANSLATION_POLICY = "menu-text-v3"
 MAX_TRANSLATION_FIELDS = 100
 MAX_TRANSLATION_CHARS = 12_000
 MAX_TRANSLATION_BYTES = 64_000
+
+
+def parse_menu_json(raw, *, limit=MAX_JSON):
+    """Reject ambiguous, non-finite and invalid Unicode JSON before any write."""
+    def unique(pairs):
+        out={}
+        for key,value in pairs:
+            if key in out: raise ValueError("duplicate menu JSON field")
+            out[key]=value
+        return out
+    def nonfinite(_):
+        raise ValueError("non-finite menu JSON value")
+    try:
+        if len(raw if isinstance(raw,bytes) else raw.encode("utf-8"))>limit:
+            raise ValueError("menu response exceeds bound")
+        result=json.loads(raw,object_pairs_hook=unique,parse_constant=nonfinite)
+        json.dumps(result,ensure_ascii=False,allow_nan=False).encode("utf-8")
+        return result
+    except (TypeError,UnicodeError,RecursionError,OverflowError) as error:
+        raise ValueError("invalid menu JSON") from error
 
 
 def _read(path):
     path=Path(path)
     if path.is_symlink() or not path.is_file() or path.stat().st_size>MAX_JSON:
         raise ValueError("invalid local menu run record")
-    def unique(pairs):
-        out={}
-        for k,v in pairs:
-            if k in out: raise ValueError("duplicate menu JSON field")
-            out[k]=v
-        return out
-    return json.loads(path.read_bytes(),object_pairs_hook=unique)
+    return parse_menu_json(path.read_bytes())
 
 
 def _url(value):
@@ -65,61 +82,212 @@ def select(summary,index):
 
 def _identity(row):
     place=row.get("place") or {}
-    key=str(place.get("id") or row["url"])
-    return hashlib.sha256(json.dumps([row.get("market"),row["provider"],key],ensure_ascii=False).encode()).hexdigest()
+    # A shared directory ID alone cannot prove that two branch URLs are the
+    # same restaurant. Keep the selected provider's branch URL independently.
+    identity=[row.get("market"),row["provider"],str(place.get("id") or ""),row["url"]]
+    return hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()
 
 
-def collect(row,read_detail=None,read_official=None):
-    """Only selected provider/verified official records; no guest-gallery expansion."""
-    links=[]; assets=[]; native=[]; warnings=[]; attribution={}
-    source_complete=row.get("menu_status")=="complete"
+_MENU_LINK_FIELDS=("menu_url","official_menu_url","menu_links","menu_files","menu_photos","menu_board_urls")
+_MENU_DATA_FIELDS=(*_MENU_LINK_FIELDS,"menu_items","menu","menus","lunch_menu","drink_menu","dishes")
+_NATIVE_FRESH_SECONDS=15*60
+
+
+def _source_native_rows(data):
+    if data.get("menu_hints_only") or data.get("menu_source") in ("popular_dishes","booking_upgrades"):
+        return []
+    values=data.get("menu_items") or full_menu_items(data)
+    return [item for item in values if isinstance(item,dict)] if isinstance(values,list) else []
+
+
+def _unconfirmed_native(rows,warnings):
+    if rows:
+        notice="prior native items and prices were not refreshed; treat them as unconfirmed"
+        if notice not in warnings: warnings.append(notice)
+    return [{**item,"menu_freshness":"unconfirmed"} for item in rows]
+
+
+def _fresh_native(row, now):
+    checked=row.get("menu_checked_at")
+    return (type(checked) in (int,float) and math.isfinite(checked) and
+            0<=now-checked<=_NATIVE_FRESH_SECONDS)
+
+
+def _source_owner(data,row,*,official=False):
+    # A card's menu_provider can describe partner native rows, not its own
+    # unmapped image links. Only an explicit current official read or official
+    # source marker changes the default image owner.
+    official_source=(official or data.get("menu_source")=="official_menu" or
+                     (data.get("menu_provider")=="official" and (data is not row or row["provider"]==MAP_SOURCE)))
+    provider="official" if official_source else data.get("provider") or row["provider"]
+    branch=(data.get("official_url") or row.get("official_url") or row["url"]) if provider=="official" else data.get("url") or row["url"]
+    return provider,branch
+
+
+def _menu_books(data, provider):
+    """Keep source book-level wording once, separately from item facts."""
+    records = []
+    raw = data.get("menu_book_metadata")
+    for book in (raw[:100] if isinstance(raw, list) else []):
+        if not isinstance(book, dict) or book.get("source_provider") != provider or book.get("scope") != "menu_book":
+            continue
+        order = book.get("book_order")
+        if type(order) is not int or not 1 <= order <= 10000:
+            continue
+        record = {"scope": "menu_book", "book_order": order, "source_provider": provider}
+        for field, limit in (("title", 250), ("description", 4000), ("currency", 30), ("updated", 250)):
+            value = book.get(field)
+            if isinstance(value, str) and value.strip() and len(value) <= limit:
+                record[field] = value
+        records.append(record)
+    return records
+
+
+def _menu_sources(data,row,*,official=False):
+    """List exact source records without expanding guest galleries or guessing provenance."""
+    records={}
+    source_map=data.get("menu_asset_sources")
+    schedules=data.get("menu_asset_schedule")
+    provider,branch=_source_owner(data,row,official=official)
+    for key in _MENU_LINK_FIELDS:
+        raw=data.get(key) or []
+        if isinstance(raw,str): raw=[raw]
+        if not isinstance(raw,list): continue
+        for item in raw:
+            value=_url(item.get("url") if isinstance(item,dict) else item)
+            if not value: continue
+            original=source_map.get(value) if isinstance(source_map,dict) else None
+            if isinstance(original,dict):
+                attr={field:original[field] for field in ("provider","branch_url","channel","menu_scope","menu_group","label")
+                      if isinstance(original.get(field),str) and 0<len(original[field])<=2048}
+            else:
+                own_provider,own_branch=("official",data.get("official_url") or row.get("official_url") or row["url"]) if key=="official_menu_url" else (provider,branch)
+                attr={"provider":own_provider,"branch_url":own_branch}
+                if isinstance(data.get("menu_channel"),str): attr["channel"]=data["menu_channel"]
+                if isinstance(data.get("menu_scope"),str): attr["menu_scope"]=data["menu_scope"]
+            if isinstance(item,dict):
+                for field in ("channel","menu_group"):
+                    if isinstance(item.get(field),str): attr[field]=item[field]
+                if isinstance(item.get("name"),str) and key=="menu_links": attr["label"]=item["name"]
+            groups=schedule_groups(schedules.get(value) if isinstance(schedules,dict) and value in schedules else
+                                   original.get("schedule_groups") if isinstance(original,dict) else None)
+            if groups: attr["schedule_groups"]=groups
+            checked=data.get("menu_current_checked_at") if value in (data.get("menu_current_assets") or []) else None
+            if not checked and isinstance(original,dict): checked=original.get("current_checked_at")
+            if isinstance(checked,str) and len(checked)<=80: attr["current_checked_at"]=checked
+            direct=urlsplit(value).path.lower().endswith((".pdf",".png",".jpg",".jpeg",".webp",".tif",".tiff"))
+            is_asset=key in ("menu_files","menu_photos","menu_board_urls") or direct
+            if value in records:
+                prior,was_asset=records[value]
+                if prior.get("provider")=="official" and not isinstance(original,dict):
+                    attr={**attr,**prior}
+                else:
+                    attr={**prior,**attr}
+                is_asset=is_asset or was_asset
+            records[value]=(attr,is_asset)
+    # A native menu book is attributed to its own provider branch, never
+    # a linked first-party or image source. 'updated' is the printed book
+    # timestamp, not a claim of freshness or current availability.
+    books = _menu_books(data, provider)
+    if books and (native_url := _url(branch)):
+        attr, is_asset = records.get(native_url, ({"provider": provider, "branch_url": branch}, False))
+        if attr.get("provider") == provider and attr.get("branch_url") == branch:
+            records[native_url] = ({**attr, "menu_books": books}, is_asset)
+    return records
+
+
+def _authoritative(data):
+    return (data.get("menu_status")=="complete" and any(k in data for k in _MENU_DATA_FIELDS)
+            and not any(data.get(k) for k in ("menu_assets_partial","_menu_failed","_enrich_failed","menu_hints_only","link_status")))
+
+
+def collect(row,read_detail=None,read_official=None,*,now=None):
+    """Keep authoritative replacement and incomplete refresh distinct within one source."""
+    now=time.time() if now is None else now
+    records=_menu_sources(row,row)
+    native=_source_native_rows(row)
+    warnings=[]
+    source_complete=_authoritative(row)
+    fresh_native=bool(native and source_complete and _fresh_native(row,now))
     official_checked=False
-    def add(data):
-        for key in ("menu_url","official_menu_url","menu_links","menu_files","menu_photos","menu_board_urls"):
-            raw=data.get(key) or []
-            if isinstance(raw,str): raw=[raw]
-            if not isinstance(raw,list): continue
-            for item in raw:
-                value=_url(item.get("url") if isinstance(item,dict) else item)
-                if not value: continue
-                if value not in links: links.append(value)
-                original=(data.get("menu_asset_sources") or {}).get(value)
-                attribution.setdefault(value,original if isinstance(original,dict) else {"provider":data.get("menu_provider") or data.get("provider") or row["provider"],"branch_url":data.get("url") or row["url"]})
-                direct=urlsplit(value).path.lower().endswith((".pdf",".png",".jpg",".jpeg",".webp",".tif",".tiff"))
-                if (key in ("menu_files","menu_photos","menu_board_urls") or direct) and value not in assets:
-                    assets.append(value)
-        values=[] if data.get("menu_hints_only") or data.get("menu_source") in ("popular_dishes","booking_upgrades") else data.get("menu_items") or full_menu_items(data)
-        for item in values if isinstance(values,list) else []:
-            if item not in native and len(native)<1000: native.append(item)
-    add(row)
-    # Existing complete source rows win; an explicitly requested menu may fill
-    # the previously partial/link-only card via its exact provider page.
-    if read_detail and (not native or row.get("menu_status")!="complete"):
+
+    if read_detail and not fresh_native:
         try:
             detail=read_detail(row)
-            if isinstance(detail,dict) and detail and not detail.get("link_status") and not detail.get("_enrich_failed"):
-                official_checked=(detail.get("menu_provider")=="official" or detail.get("menu_source")=="official_menu" or (row["provider"]==MAP_SOURCE and detail.get("_selected_menu_checked")))
-                current=[] if detail.get("menu_hints_only") else detail.get("menu_items") or full_menu_items(detail)
-                if current and not detail.get("menu_hints_only"):
-                    # The current same-provider menu wins over a cached card
-                    # price. A partial new snapshot is not proof of removal.
-                    native.clear()
-                    source_complete=detail.get("menu_status")=="complete"
-                    if source_complete:
-                        links.clear(); assets.clear()
-                add(detail)
-                if detail.get("menu_assets_partial") or detail.get("_menu_failed"):
-                    warnings.append("provider exposes only partial menu assets")
+        except (OSError,ValueError,RuntimeError):
+            detail=None
+        if isinstance(detail,dict) and detail and not detail.get("link_status") and not detail.get("_enrich_failed"):
+            official_checked=(detail.get("menu_provider")=="official" or detail.get("menu_source")=="official_menu" or
+                              (row["provider"]==MAP_SOURCE and detail.get("_selected_menu_checked")))
+            current=_source_native_rows(detail)
+            incoming=_menu_sources(detail,row)
+            provider,branch=_source_owner(detail,row)
+            channel=detail.get("menu_channel")
+            authoritative=_authoritative(detail)
+            was_complete=source_complete
+            source_complete=authoritative
+            def same_source(attr):
+                return (attr.get("provider"),attr.get("branch_url"))==(provider,branch) and (
+                        not channel or attr.get("channel")==channel)
+            # Complete inventory for one provider/branch/channel replaces only
+            # that source. Other proven sources are not evidence of deletion.
+            independent=False
+            for url,(attr,is_asset) in list(records.items()):
+                if url in incoming: continue
+                if authoritative and same_source(attr):
+                    del records[url]
+                else:
+                    independent=independent or (is_asset and not same_source(attr))
+                    records[url]=({**attr,"freshness":"unconfirmed"},False)
+            if current or authoritative:
+                native=current
             else:
-                warnings.append("current provider detail unavailable; retained selected card source links")
-        except (OSError,ValueError,RuntimeError): warnings.append("provider detail unavailable")
-    if read_official and not official_checked and row.get("official_url") and not (native and source_complete) and (not native or not assets):
+                native=_unconfirmed_native(native,warnings)
+            if detail.get("_menu_failed"):
+                native=_unconfirmed_native(native,warnings)
+            # Fresh explicit attribution wins for every seen URL (old channel
+            # or ownership metadata cannot seed cache identity). A failed
+            # menu read may have carried old links forward; only an explicitly
+            # checked asset from that attempt remains current evidence.
+            if detail.get("_menu_failed"):
+                checked=detail.get("menu_current_assets") or []
+                incoming={url:(attr,is_asset) if url in checked else ({**attr,"freshness":"unconfirmed"},False)
+                          for url,(attr,is_asset) in incoming.items()}
+            records.update(incoming)
+            if not authoritative and (was_complete or detail.get("menu_assets_partial") or detail.get("_menu_failed")):
+                warnings.append("current provider exposes only partial or unavailable menu inventory")
+            if authoritative and independent:
+                source_complete=False
+                warnings.append("independent menu sources retained; inventory not verified together")
+        else:
+            source_complete=False
+            warnings.append("current provider detail unavailable; retained selected card source links")
+            native=_unconfirmed_native(native,warnings)
+            records={url:({**attr,"freshness":"unconfirmed"},False) for url,(attr,is_asset) in records.items()}
+    elif native and source_complete and not fresh_native:
+        source_complete=False
+        warnings.append("selected card native menu freshness is unverified")
+        native=_unconfirmed_native(native,warnings)
+        records={url:({**attr,"freshness":"unconfirmed"},False) for url,(attr,is_asset) in records.items()}
+
+    if read_official and not official_checked and row.get("official_url") and not (native and source_complete) and (
+            not native or not any(is_asset for _,is_asset in records.values())):
         try:
             detail=read_official(row)
-            if isinstance(detail,dict): add({**detail,"menu_provider":"official"})
-        except (OSError,ValueError,RuntimeError): warnings.append("official menu check unavailable")
-    if len(assets)>MAX_SOURCES: warnings.append("menu asset source limit reached")
-    return native,links,assets[:MAX_SOURCES],warnings,source_complete,{u:attribution[u] for u in links if u in attribution}
+            if isinstance(detail,dict):
+                records.update(_menu_sources(detail,row,official=True))
+                for item in _source_native_rows(detail):
+                    if item not in native: native.append(item)
+        except (OSError,ValueError,RuntimeError):
+            warnings.append("official menu check unavailable")
+    if len(native)>1000:
+        warnings.append("native menu item limit reached")
+        source_complete=False
+    assets=[url for url,(_,is_asset) in records.items() if is_asset]
+    if len(assets)>MAX_SOURCES:
+        warnings.append("menu asset source limit reached")
+        source_complete=False
+    return native[:1000],list(records),assets[:MAX_SOURCES],warnings,source_complete,{url:attr for url,(attr,_) in records.items()}
 
 
 def _request(raw):
@@ -137,15 +305,19 @@ def _task(run,state,batch,*,cache):
     request=_request(state["request"])
     known=state.get("known_pages",[])
     known_refs={(x["asset_id"],x["page"]) for x in known}
-    original_ids={a.sha256:a.asset_id for a in request.assets}
+    accepted={}
+    for source in request.assets:
+        accepted.setdefault(source.sha256,[]).append(source)
     assets=[]
     delivered=set(state.get("delivered_tiles",[]))
     for asset in batch.get("assets",[]):
-        refs={(original_ids.get(e["source_sha256"]),e["page"]) for e in asset["evidence"]}
-        if not any(a is not None for a,_ in refs) or refs<=known_refs: continue
+        regions=[{"asset_id":source.asset_id,"page":e["page"],"region":e["region"]}
+                 for e in asset["evidence"] for source in accepted.get(e["source_sha256"],[])
+                 if type(e["page"]) is int and 1<=e["page"]<=source.page_count
+                 and (source.asset_id,e["page"]) not in known_refs]
+        if not regions: continue
         delivered.add(asset["content_sha256"])
-        assets.append({"id":asset["content_sha256"],"path":asset["path"],"regions":[{
-            "asset_id":original_ids.get(e["source_sha256"]),"page":e["page"],"region":e["region"]} for e in asset["evidence"]]})
+        assets.append({"id":asset["content_sha256"],"path":asset["path"],"regions":regions})
     state["delivered_tiles"]=sorted(delivered)
     save(run/"request.json",state)
     token=batch.get("continuation")
@@ -166,7 +338,7 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
     # explicit selection can materialize assets.
     if not urls or (native and source_complete):
         if native:
-            return _native_response(path.parent,{**row,"menu_status":"complete" if source_complete else "partial"},lang,native,links,warnings,cache)
+            return _native_response(path.parent,{**row,"menu_status":"complete" if source_complete else "partial"},lang,native,links,warnings,cache,attribution=attribution)
         return {"status":"link_only","restaurant":row["name"],"items":[],"source_links":links,"warnings":warnings,"complete":False,"auto_publish":False}
     run=Path(mkdtemp(prefix="menu-muse-",dir=path.parent)); raw=run/"source"; raw.mkdir(mode=0o700)
     refresh=MenuImageRefresh(cache,_identity(row),row["provider"],lang,CONTRACT,attribution,fetch_response)
@@ -187,8 +359,7 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
     if not sources and not refresh.reused:
         shutil.rmtree(raw)
         run.rmdir()
-        return {"status":"native_partial" if native else "link_only","restaurant":row["name"],"items":native,
-                "source_links":links,"warnings":warnings,"complete":False,"auto_publish":False}
+        return _native_fallback(path.parent,row,lang,native,links,warnings,cache,attribution)
     try:
         batch=prepare_menu_muse_assets(sources,run/"assets",allow_empty=bool(refresh.reused))
     finally:
@@ -198,16 +369,20 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
         pages=group.get("page_count")
         if not isinstance(pages,int) or not 1<=pages<=30:
             warnings.append("unprepared source page count"); continue
-        ref=group["sources"][0]
         hashes={x["page"]:x["sha256"] for x in batch.get("page_hashes",{}).get(group["content_sha256"],[])}
         page_hashes=tuple(hashes[n] for n in range(1,pages+1)) if len(hashes)==pages else ()
-        asset=MenuAsset(ref["source_id"],ref["source_url"],group["content_sha256"],pages,page_hashes)
-        request_assets.append(asset)
+        seen_scopes=set()
+        for ref in group["sources"]:
+            scope=refresh.scope_key(ref["source_url"])
+            if scope in seen_scopes: continue
+            seen_scopes.add(scope)
+            asset=MenuAsset(ref["source_id"],ref["source_url"],group["content_sha256"],pages,page_hashes,scope)
+            request_assets.append(asset)
+            for item in (group.get("native_text") or {}).get("items",[]):
+                doc_rows.append({"asset_id":ref["source_id"],**{k:item.get(k) for k in ("page","name_original","category_original","amount_display","currency_display","price_display","variant_original","notes_original")}})
         refresh.observe(group,asset,sources)
         if group.get("limitations") or group.get("unprepared_pages"):
             warnings.append("source has unprepared pages or visual limitations")
-        for item in (group.get("native_text") or {}).get("items",[]):
-            doc_rows.append({"asset_id":ref["source_id"],**{k:item.get(k) for k in ("page","name_original","category_original","amount_display","currency_display","price_display","variant_original","notes_original")}})
     bounded=[]
     for asset in refresh.merge_assets(request_assets):
         if sum(a.page_count for a in bounded)+asset.page_count>30:
@@ -217,7 +392,8 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
     accepted_ids={a.asset_id for a in request_assets}
     doc_rows=[item for item in doc_rows if item["asset_id"] in accepted_ids]
     if not request_assets:
-        return {"status":"native_partial" if native else "link_only","restaurant":row["name"],"items":native,"source_links":links,"warnings":warnings,"complete":False,"auto_publish":False}
+        shutil.rmtree(run)
+        return _native_fallback(path.parent,row,lang,native,links,warnings,cache,attribution)
     request=MenuMuseRequest(_identity(row),row["provider"],lang,CONTRACT,tuple(request_assets))
     state={"request":request.to_dict(),"restaurant":row["name"],"links":links,"warnings":warnings,"native_items":native,"native_document_rows":doc_rows,"source_attribution":attribution,"inventory_complete":source_complete,"known_pages":[],"delivered_tiles":[],"source_locale":canonical_locale(row.get("menu_source_locale"))}
     for asset in request.assets:
@@ -240,14 +416,14 @@ def prepare(summary,index,lang,*,fetch,read_detail=None,read_official=None,cache
 
 def continuation(run,token,*,cache=None):
     root,state=_state(run)
-    batch=continue_menu_muse_assets(root/"assets",json.loads(token))
+    batch=continue_menu_muse_assets(root/"assets",parse_menu_json(token))
     return _next_useful_batch(root,state,batch,cache or MenuMuseCache())
 
 
 def _next_useful_batch(run,state,batch,cache):
     task=_task(run,state,batch,cache=cache)
     while not task["assets"] and task["continuation"]:
-        batch=continue_menu_muse_assets(run/"assets",json.loads(task["continuation"]))
+        batch=continue_menu_muse_assets(run/"assets",parse_menu_json(task["continuation"]))
         task=_task(run,state,batch,cache=cache)
     return task
 
@@ -256,7 +432,8 @@ def _read_asset_manifest(path):
     path=Path(path)
     if path.is_symlink() or not path.is_file() or path.stat().st_size>12_000_000:
         raise ValueError("invalid asset manifest")
-    manifest=json.loads(path.read_bytes())
+    manifest=parse_menu_json(path.read_bytes(),limit=12_000_000)
+    if type(manifest) is not dict: raise ValueError("invalid asset manifest")
     claimed=manifest.pop("run_id",None)
     actual=hashlib.sha256(json.dumps(manifest,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode()).hexdigest()
     if claimed!=actual: raise ValueError("asset manifest changed")
@@ -270,18 +447,37 @@ def _text_id(entry, target_locale):
 
 
 def _text(value):
-    return value if isinstance(value,str) and value.strip() and len(value)<=1000 and not any(ord(c)<32 and c not in "\n\t" for c in value) else None
+    if not isinstance(value,str) or not value.strip() or len(value)>1000:
+        return None
+    if any((ord(c)<32 and c not in "\n\t") or 0xD800<=ord(c)<=0xDFFF for c in value):
+        return None
+    return value
 
 
 def _translation_context(item, field, request, attribution):
-    # The section and service channel disambiguate short labels. A description
-    # can distinguish two names with identical lettering. Price, layout and
-    # asset revision never enter the translation identity.
-    asset_urls={a.asset_id:a.source_url for a in request.assets}
-    source_providers={entry.get("provider") for ref in item.get("sources",[]) if isinstance(ref,dict)
-                      if isinstance(entry:=attribution.get(asset_urls.get(ref.get("asset_id"))),dict)}
-    provider=item.get("source_provider") or (next(iter(source_providers)) if len(source_providers)==1 else request.source_provider)
-    values={"provider":provider,"channel":item.get("channel_original") or item.get("menu_group"),"menu":item.get("menu")}
+    # Use stable provenance, never an asset digest, a current price or an
+    # unverified assumption that two source books represent one menu.
+    assets={asset.asset_id:asset for asset in request.assets}
+    referenced=[assets[ref["asset_id"]] for ref in item.get("sources",[]) if isinstance(ref,dict) and ref.get("asset_id") in assets]
+    scopes={asset.scope_sha256 for asset in referenced if asset.scope_sha256}
+    metadata=[attr for asset in referenced if isinstance(attr:=attribution.get(asset.source_url),dict)]
+    if not referenced and isinstance(item.get("source_url"),str):
+        attr=attribution.get(item["source_url"])
+        if isinstance(attr,dict):
+            metadata.append(attr)
+            scopes.add(source_scope(item["source_url"],attr))
+    def single(key):
+        choices={entry[key] for entry in metadata if _text(entry.get(key))}
+        return next(iter(choices)) if len(choices)==1 else None
+    provider=item.get("source_provider") or single("provider") or request.source_provider
+    scope=(next(iter(scopes)) if len(scopes)==1 else hashlib.sha256(json.dumps(sorted(scopes)).encode()).hexdigest()) if scopes else None
+    groups={json.dumps(group,ensure_ascii=False,sort_keys=True):group
+            for attr in metadata for group in schedule_groups(attr.get("schedule_groups"))}
+    schedule=json.dumps([groups[key] for key in sorted(groups)],ensure_ascii=False,separators=(",",":")) if groups else None
+    values={"provider":provider,"source_scope":scope,"source_kind":item.get("source"),
+            "channel":item.get("channel_original") or single("channel") or item.get("menu_group"),
+            "menu_scope":item.get("menu_scope") or single("menu_scope"),"menu":item.get("menu") or single("label"),
+            "service":item.get("meal"),"schedule":schedule}
     if field!="category_original": values["section"]=item.get("category_original")
     if field=="name_original": values["description"]=item.get("description_original")
     elif field not in ("category_original","channel_original"): values["name"]=item.get("name_original")
@@ -317,15 +513,16 @@ def _option_slots(item,request,locale,attribution):
         options=item.get(collection)
         if not isinstance(options,list) or not options: continue
         translated=collection+"_translation"
+        collection_context={**base,"option_collection":collection}
         if not isinstance(item.get(translated),list) or len(item[translated])!=len(options):
             item[translated]=[None]*len(options)
         for index,option in enumerate(options):
             if _text(option):
-                yield item,translated,index,{"field":"variant_original","text":exact_text(option),"source_locale":locale,"context":base}
+                yield item,translated,index,{"field":"variant_original","text":exact_text(option),"source_locale":locale,"context":collection_context}
             if not isinstance(option,dict): continue
             if not isinstance(item[translated][index],dict): item[translated][index]={}
             localized=item[translated][index]
-            context={**base,**({"option_group":exact_text(option["group"])} if _text(option.get("group")) else {})}
+            context={**collection_context,**({"option_group":exact_text(option["group"])} if _text(option.get("group")) else {})}
             for key,field in (("name","variant_original"),("description","description_original"),("group","category_original")):
                 value=option.get(key)
                 if not _text(value): continue
@@ -354,29 +551,42 @@ def _cache_text(cache,request,entry,value=None):
     return (result[field][0] if note else result[field]) if result is not None else None
 
 
-def _translate_items(items,request,source,cache,*,attribution=None,accept_prefilled=True,typed_source=False):
+def _translate_items(items,request,source,cache,*,attribution=None,accept_prefilled=True,
+                     typed_source=False,native_ids=(),unresolved=()):
     pending={}
+    memo={}
+    unresolved=set(unresolved)
+    native_ids=set(native_ids)
     chars=0
     size=0
     target=canonical_locale(request.locale)
     for item,field,index,entry in _translation_slots(items,request,source,attribution or {}):
         text,locale=entry["text"],entry["source_locale"]
-        supplied=_text(_slot_value(item,field,index)) if accept_prefilled else None
-        # Native prefilled fields have explicit source-locale provenance. A
-        # current legacy visual response may contain a supplied translation,
-        # but never let a previous full reading override the new policy.
-        if typed_source and supplied:
+        key=_text_id(entry,target)
+        trusted=typed_source or id(item) in native_ids
+        supplied=_text(_slot_value(item,field,index)) if accept_prefilled or trusted else None
+        # Official/current-run values outrank any cache hit. Memoization only
+        # reuses deterministic decisions or a cache lookup for the exact key.
+        if trusted and supplied:
             chosen=supplied
-        elif locale_matches(locale,target):
-            chosen=text
-        elif entry["field"]=="name_original" and (known:=exact_food_label(text,locale,target,BUNDLED.entities)):
-            chosen=known
+        elif key in unresolved:
+            chosen=None
+        elif key in memo:
+            chosen=memo[key]
         else:
-            chosen=_cache_text(cache,request,entry)
-            if chosen is None and supplied: chosen=_cache_text(cache,request,entry,supplied)
+            if locale_matches(locale,target):
+                chosen=text
+            elif entry["field"]=="name_original" and (known:=exact_food_label(text,locale,target,BUNDLED.entities)):
+                chosen=known
+            else:
+                chosen=_cache_text(cache,request,entry)
+                # Old visual hosts may supply a translation in extraction.
+                # An unattested source echo is not an explicit translation.
+                if chosen is None and supplied and exact_text(supplied)!=text:
+                    chosen=_cache_text(cache,request,entry,supplied)
+            memo[key]=chosen
         _set_slot(item,field,index,chosen)
-        if chosen is None:
-            key=_text_id(entry,target)
+        if chosen is None and key not in unresolved:
             entry_bytes=len(json.dumps({key:entry},ensure_ascii=False,separators=(",",":")).encode("utf-8"))+1
             if (key not in pending and len(pending)<MAX_TRANSLATION_FIELDS
                     and chars+len(text)<=MAX_TRANSLATION_CHARS and size+entry_bytes<=MAX_TRANSLATION_BYTES):
@@ -425,59 +635,115 @@ def _native_item(item,target):
     return value
 
 
-def _native_response(parent,row,locale,items,links,warnings,cache):
+def _native_rows(items,locale,warnings):
+    rows=[value for item in items if isinstance(item,dict) if (value:=_native_item(item,locale)).get("name_original")]
+    if len(rows)!=len(items) and "some native menu rows could not be interpreted" not in warnings:
+        warnings.append("some native menu rows could not be interpreted")
+    return rows
+
+
+def _native_fallback(parent,row,locale,items,links,warnings,cache,attribution):
+    if items:
+        return _native_response(parent,{**row,"menu_status":"partial"},locale,items,links,warnings,cache,
+                                attribution=attribution,final_status="native_partial")
+    return {"status":"link_only","restaurant":row["name"],"items":[],"source_links":links,
+            "source_attribution":attribution,"warnings":warnings,"complete":False,"auto_publish":False}
+
+
+def _native_response(parent,row,locale,items,links,warnings,cache,*,attribution=None,final_status="native"):
     # Native source rows never need image model reading. Their textual fields
     # share the same translation key contract as visually read menu rows.
     root=Path(mkdtemp(prefix="menu-muse-",dir=parent))
     request=MenuMuseRequest(_identity(row),row["provider"],locale,CONTRACT,
         (MenuAsset("native",row["url"],hashlib.sha256(json.dumps(items,ensure_ascii=False,sort_keys=True).encode()).hexdigest(),1),))
-    source=canonical_locale(row.get("menu_source_locale"))
-    rows=[value for item in items if isinstance(item,dict) if (value:=_native_item(item,locale)).get("name_original")]
-    state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],"source_locale":source,"links":links,"warnings":warnings,"complete":row.get("menu_status")=="complete" and not warnings}
+    rows=_native_rows(items,locale,warnings)
+    state={"native_mode":True,"request":request.to_dict(),"restaurant":row["name"],
+           "source_locale":canonical_locale(row.get("menu_source_locale")),"links":links,"warnings":warnings,
+           "source_attribution":attribution or {},"final_status":final_status,
+           "complete":row.get("menu_status")=="complete" and not warnings}
     save(root/"request.json",state)
     return _native_localized(root,state,rows,cache,typed_source=True)
 
 
 def _native_localized(root,state,items,cache,*,typed_source=False):
     request=_request(state["request"])
-    pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source)
+    unresolved=state.get("translation_unresolved",[])
+    pending=_translate_items(items,request,state["source_locale"],cache,typed_source=typed_source,
+                             attribution=state.get("source_attribution"),unresolved=unresolved)
     save(root/"result.json",{"items":items})
     save(root/"translation-pending.json",pending)
-    return {"status":"translation_required" if pending else "native", "run":str(root),"restaurant":state["restaurant"],
-            "items":[] if pending else items,"translation_pending":pending,"target_locale":request.locale,"source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False}
+    return {"status":"translation_required" if pending else state.get("final_status","native"), "run":str(root),"restaurant":state["restaurant"],
+            "items":[] if pending else items,"translation_pending":pending,"translation_unresolved":unresolved,
+            "localization_complete":not pending and not unresolved,"target_locale":request.locale,
+            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":state["complete"],"auto_publish":False}
 
 
-def _localized(run,state,payload,cache,*,status="validated",current_translations=False):
+def _localized(run,state,payload,cache,*,status="validated",current_translations=False,native_items=None):
     request=_request(state["request"])
-    pending=_translate_items(payload["items"],request,state["source_locale"],cache,attribution=state.get("source_attribution"),accept_prefilled=status!="cache_hit",typed_source=current_translations)
+    if native_items is None:
+        before=len(state["warnings"])
+        native_items=_native_rows(state["native_items"],request.locale,state["warnings"])
+        if len(state["warnings"])!=before:
+            save(run/"request.json",state)
+    unresolved=state.get("translation_unresolved",[])
+    # Keep native and visual evidence in separate result collections while
+    # sharing exactly one bounded localization pass and continuation.
+    pending=_translate_items([*payload["items"],*native_items],request,state["source_locale"],cache,
+                             attribution=state.get("source_attribution"),accept_prefilled=status!="cache_hit",
+                             typed_source=current_translations,native_ids={id(item) for item in native_items},unresolved=unresolved)
     valid=validate_muse_menu(request,payload)
-    save(run/"result.json",valid.to_dict())
+    result=valid.to_dict()
+    save(run/"result.json",{**result,**({"native_items":native_items} if native_items else {})})
     save(run/"translation-pending.json",pending)
     # Keep recognition independent of locale and policy; do not duplicate
-    # target text in the recognition cache.
-    recognized=valid.to_dict()
-    recognized["items"]=[recognition_item(item) for item in recognized["items"]]
+    # target text in the recognition cache or merge native rows into it.
+    recognized={**result,"items":[recognition_item(item) for item in result["items"]]}
     if status!="cache_hit" and not current_translations:
         cache.put(request,recognized)
-    return {"status":"translation_required" if pending else status,"run":str(run),"result":valid.to_dict() if not pending else None,
-            "translation_pending":pending,"target_locale":request.locale,"restaurant":state["restaurant"],
-            "native_items":state["native_items"],"source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],"complete":valid.complete,"menu_inventory_complete":bool(state.get("inventory_complete") and valid.complete and not state["warnings"]),"coverage_scope":"prepared_sources_only","auto_publish":False}
+    return {"status":"translation_required" if pending else status,"run":str(run),"result":result if not pending else None,
+            "translation_pending":pending,"translation_unresolved":unresolved,"localization_complete":not pending and not unresolved,
+            "target_locale":request.locale,"restaurant":state["restaurant"],"native_items":[] if pending else native_items,
+            "source_links":state["links"],"source_attribution":state.get("source_attribution",{}),"warnings":state["warnings"],
+            "complete":valid.complete,"menu_inventory_complete":bool(state.get("inventory_complete") and valid.complete and not state["warnings"]),
+            "coverage_scope":"prepared_sources_only","auto_publish":False}
+
+
+def _review_fragment(request,payload,known_pages):
+    """Validate raw fragment shape and the consolidated result before indexing refs."""
+    fields={"schema_version","request","status","inspected_pages","unresolved","items"}
+    if type(payload) is not dict or set(payload)!=fields:
+        raise ValueError("invalid menu result fields")
+    if payload["request"]!=request.to_dict():
+        raise ValueError("response request/source hash mismatch")
+    if type(payload["items"]) is not list or type(payload["inspected_pages"]) is not list:
+        raise ValueError("invalid menu result lists")
+    merged={**payload,"items":[*payload["items"],*(item for page in known_pages for item in page["items"])],
+            "inspected_pages":[*payload["inspected_pages"],*({"asset_id":page["asset_id"],"page":page["page"]} for page in known_pages)]}
+    reviewed=validate_muse_menu(request,merged)
+    values=reviewed.to_dict()
+    values["items"].sort(key=lambda item:(item["sources"][0]["asset_id"],item["sources"][0]["page"],
+                                         item.get("category_order") or 9999,item.get("row_order") or 9999))
+    return validate_muse_menu(request,values)
+
 
 def finish(run,payload,*,cache=None):
     root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
-    if not isinstance(payload,dict) or payload.get("request")!=request.to_dict():
-        raise ValueError("response request/source hash mismatch")
+    reviewed=_review_fragment(request,payload,state["known_pages"])
     source_partial=bool(state["warnings"])
     known={(x["asset_id"],x["page"]) for x in state["known_pages"]}
     inspected={(x["asset_id"],x["page"]) for x in payload.get("inspected_pages",[])}
     if known & inspected: raise ValueError("known pages are merged locally; do not repeat them")
     manifest=_read_asset_manifest(root/"assets"/"manifest.json")
-    original_ids={a.sha256:a.asset_id for a in request.assets}
+    original_ids={}
+    for entry in request.assets:
+        original_ids.setdefault(entry.sha256,[]).append(entry)
     required_tiles={}
     for asset in manifest["assets"]:
         for evidence in asset["evidence"]:
-            ref=(original_ids.get(evidence["source_sha256"]),evidence["page"])
-            required_tiles.setdefault(ref,set()).add(asset["content_sha256"])
+            for entry in original_ids.get(evidence["source_sha256"],[]):
+                if not 1<=evidence["page"]<=entry.page_count: continue
+                ref=(entry.asset_id,evidence["page"])
+                required_tiles.setdefault(ref,set()).add(asset["content_sha256"])
     delivered=set(state.get("delivered_tiles",[]))
     for ref in inspected:
         if ref not in required_tiles or not required_tiles[ref]<=delivered:
@@ -487,15 +753,11 @@ def finish(run,payload,*,cache=None):
             key=(ref["asset_id"],ref["page"])
             if key not in inspected or (ref.get("tile_id") and ref["tile_id"] not in required_tiles.get(key,set())):
                 raise ValueError("new item must reference a delivered source page/tile")
-    merged={**payload,"items":[*payload.get("items",[]),*(item for x in state["known_pages"] for item in x["items"])],
-            "inspected_pages":[*payload.get("inspected_pages",[]),*({"asset_id":a,"page":p} for a,p in sorted(known))]}
-    merged["items"].sort(key=lambda x:(x["sources"][0]["asset_id"],x["sources"][0]["page"],x.get("category_order") or 9999,x.get("row_order") or 9999))
-    reviewed=validate_muse_menu(request,merged)
     # A fully reviewed prepared subset can be reused even when the upstream
     # inventory itself is partial. Do not upgrade that subset to a full menu.
+    result=reviewed
     if source_partial and reviewed.complete:
-        merged={**reviewed.to_dict(),"status":"partial","unresolved":[*state["warnings"]]}
-    result=validate_muse_menu(request,merged)
+        result=validate_muse_menu(request,{**reviewed.to_dict(),"status":"partial","unresolved":[*state["warnings"]]})
     if reviewed.complete:
         values=reviewed.to_dict()
         for asset in request.assets:
@@ -508,20 +770,51 @@ def finish(run,payload,*,cache=None):
     return _localized(root,state,result.to_dict(),cache)
 
 
+def _translation_answers(payload,pending):
+    """Validate an entire response before any cache write; None is unresolved."""
+    if type(payload) is not dict or set(payload)!=set(pending):
+        raise ValueError("translations must match all pending text ids")
+    answers={}
+    for key,entry in pending.items():
+        value=payload[key]
+        if value is None:
+            answers[key]=None
+        elif type(value) is dict:
+            if set(value)!={"text","status"} or value["status"]!="preserved" or not _text(value["text"]) or exact_text(value["text"])!=entry["text"]:
+                raise ValueError("preserved translation must explicitly retain the original text")
+            answers[key]=entry["text"]
+        elif _text(value):
+            # A bare source echo is not confirmation that it is target-readable.
+            answers[key]=value if exact_text(value)!=entry["text"] else None
+        else:
+            raise ValueError("invalid translated menu text")
+    return answers
+
+
 def finish_translations(run,payload,*,cache=None):
     root,state=_state(run); request=_request(state["request"]); cache=cache or MenuMuseCache()
     pending=_read(root/"translation-pending.json")
-    if not isinstance(payload,dict) or set(payload)!=set(pending): raise ValueError("translations must match all pending text ids")
-    if any(_text(value) is None or any(ord(c)<32 and c not in "\n\t" for c in value) for value in payload.values()):
-        raise ValueError("invalid translated menu text")
     result=_read(root/"result.json")
-    slots=list(_translation_slots(result["items"],request,state["source_locale"],state.get("source_attribution",{})))
+    slots=list(_translation_slots([*result["items"],*result.get("native_items",[])],request,state["source_locale"],state.get("source_attribution",{})))
     by_id={_text_id(entry,request.locale):entry for _,_,_,entry in slots}
-    if any(key not in by_id or by_id[key]!=entry for key,entry in pending.items()):
+    if type(pending) is not dict or any(key not in by_id or by_id[key]!=entry for key,entry in pending.items()):
         raise ValueError("pending translation identity changed; run menu-prepare again")
+    answers=_translation_answers(payload,pending)
+    unresolved=set(state.get("translation_unresolved",[]))
     for key,entry in pending.items():
-        _cache_text(cache,request,entry,payload[key])
+        answer=answers[key]
+        if answer is None:
+            unresolved.add(key)
+        else:
+            _cache_text(cache,request,entry,answer)
+            unresolved.discard(key)
     for item,field,index,entry in slots:
         key=_text_id(entry,request.locale)
-        if key in payload: _set_slot(item,field,index,payload[key])
-    return _native_localized(root,state,result["items"],cache,typed_source=True) if state.get("native_mode") else _localized(root,state,result,cache,current_translations=True)
+        if key in answers and _slot_value(item,field,index) is None:
+            _set_slot(item,field,index,answers[key])
+    state["translation_unresolved"]=sorted(unresolved)
+    save(root/"request.json",state)
+    if state.get("native_mode"):
+        return _native_localized(root,state,result["items"],cache,typed_source=True)
+    native_items=result.pop("native_items",None)
+    return _localized(root,state,result,cache,current_translations=True,native_items=native_items)

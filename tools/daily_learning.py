@@ -82,6 +82,8 @@ def evidence(market, data, case):
     rows = (data.get("restaurants") or data.get("results") or [])[:5]
     candidates = []
     for rank, row in enumerate(rows, 1):
+        if row.get("link_status") not in (None, "", "verified"):
+            continue
         provider = row.get("provider") or data.get("provider")
         ident = str(row.get("id") or (row.get("place") or {}).get("id") or "")
         if provider not in PROBES or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", ident):

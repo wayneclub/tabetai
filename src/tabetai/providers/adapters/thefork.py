@@ -341,6 +341,8 @@ def normalize_detail_bundle(rid: str, bundle: dict[str, Any], *, locale: str = "
         "menu_photos": menu_photos,
         "menu_photo_total": total_photos,
         "menu_photo_offset": source_photos,
+        "_menu_photo_overview": client.menu_photo_overview(menu_page) if bundle.get("_confirmed_menu_overview") is True
+                                  and str(menu_rest.get("legacyId"))==legacy_id==rid else None,
         "menu_assets_partial": incomplete,
         "pdf_menu_pages": pdf_pages,
         "preset_menu_count": preset_count,
@@ -536,11 +538,17 @@ class TheForkCatalog(day_times.KnownLimits, ReviewList):
             return {k: data[k] for k in ("menu", "menu_photos", "menu_status", "menu_scope", "menu_board_urls") if k in data}
         # Follow source offsets, not the number of restaurant-owned rows; a
         # page can contain diner uploads that are not a trusted menu source.
-        for _ in range(6):
+        paging_uncertain=False
+        for step in range(6):
             if offset >= min(total, 30):
                 break
-            result, ok = optional(lambda: self._client.fetch_menu_photos(rid, locale=locale, offset=offset), {})
-            restaurant = ((result or {}).get("SelectedMenuPhotos") or {}).get("restaurant") or {}
+            overview=data.get("_menu_photo_overview") if step==0 and 0<total-offset<=5 else None
+            context={"overview":overview} if overview is not None else {}
+            result, ok = optional(lambda: self._client.fetch_menu_photos(rid, locale=locale, offset=offset, **context), {})
+            raw_result=(result or {}).get("SelectedMenuPhotos") or {}
+            if overview is not None and not client.confirmed_menu_photo_tail(rid,offset,overview,raw_result):
+                paging_uncertain=True
+            restaurant = raw_result.get("restaurant") or {}
             if not ok or str(restaurant.get("legacyId")) != rid:
                 break
             page = ((restaurant.get("menu") or {}).get("menuPhotos") or {})
@@ -552,7 +560,7 @@ class TheForkCatalog(day_times.KnownLimits, ReviewList):
                         and client.is_cdn_photo(row.get("imageUrl")) and row["imageUrl"] not in photos):
                     photos.append(row["imageUrl"])
             offset += len(rows)
-        incomplete = offset < total or data.get("pdf_menu_pages") or data.get("preset_menu_count")
+        incomplete = paging_uncertain or offset < total or data.get("pdf_menu_pages") or data.get("preset_menu_count")
         return {"menu": data.get("menu") or [], "menu_photos": photos, "menu_board_urls": photos,
                 "menu_photo_total": total, "menu_photo_offset": offset, "menu_assets_partial": bool(incomplete),
                 "menu_status": "partial" if incomplete or photos and not data.get("menu") else "loaded" if data.get("menu") else "unavailable",

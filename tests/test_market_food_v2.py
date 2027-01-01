@@ -55,6 +55,23 @@ class VocabularyTest(unittest.TestCase):
         self.assertIn("dish_family:hot_pot_chinese", broad["legacy_ids"])
         self.assertEqual(result["evidence"], "search_only")
 
+    def test_names_only_candidates_expose_locale_labels_without_claims(self):
+        result = run("resolve", "--market", "JP", "--language", "en", "--term", "柚子",
+                     "--term", "抹茶", "--term", "not_a_dish")
+        yuzu, matcha, unknown = result["matches"]
+        self.assertIsNone(yuzu["entity"])
+        self.assertEqual(yuzu["legacy_ids"], ["ingredient:yuzu"])
+        self.assertEqual(yuzu["lexical_candidates"], [{"id": "ingredient:yuzu", "kind": "ingredient",
+            "name": "Yuzu", "language": "en", "evidence": "names_only"}])
+        self.assertEqual(matcha["lexical_candidates"][0]["name"], "Matcha")
+        self.assertIsNone(matcha["entity"])
+        self.assertFalse(unknown["lexical_candidates"])
+        self.assertEqual(result["evidence"], "search_only")
+        korean = run("resolve", "--market", "JP", "--language", "ko", "--term", "柚子")["matches"][0]
+        self.assertEqual(korean["legacy_ids"], yuzu["legacy_ids"])
+        self.assertEqual(korean["lexical_candidates"][0]["language"], "ko")
+        self.assertNotEqual(korean["lexical_candidates"][0]["name"], "Yuzu")
+
     def test_unsafe_or_inconsistent_release_falls_back_atomically(self):
         for mutate in (
             lambda d: d.update(private="leak"),

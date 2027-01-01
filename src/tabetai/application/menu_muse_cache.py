@@ -110,6 +110,7 @@ class MenuAsset:
     sha256: str
     page_count: int
     page_sha256: tuple[str,...] = ()
+    scope_sha256: str = ""
 
     def __post_init__(self):
         _text(self.asset_id,"asset id",200)
@@ -120,6 +121,8 @@ class MenuAsset:
         if (type(self.page_sha256) is not tuple or (self.page_sha256 and len(self.page_sha256)!=self.page_count)
                 or any(type(h) is not str or not re.fullmatch("[0-9a-f]{64}",h) for h in self.page_sha256)):
             raise ValueError("invalid trusted page hashes")
+        if type(self.scope_sha256) is not str or (self.scope_sha256 and not re.fullmatch("[0-9a-f]{64}",self.scope_sha256)):
+            raise ValueError("invalid source scope hash")
 
     def to_dict(self):
         result=asdict(self)
@@ -127,6 +130,8 @@ class MenuAsset:
             result["page_sha256"]=list(self.page_sha256)
         else:
             result.pop("page_sha256")
+        if not self.scope_sha256:
+            result.pop("scope_sha256")
         return result
 
 
@@ -333,6 +338,9 @@ def _item(raw, assets, inspected):
         if reading not in diet:
             diet.append(reading)
     refs=_item_refs(raw["sources"],assets)
+    scopes={assets[ref.asset_id].scope_sha256 for ref in refs if assets[ref.asset_id].scope_sha256}
+    if len(scopes)>1:
+        raise ValueError("one menu row cannot merge independent source scopes")
     if not {SourceRef(r.asset_id,r.page) for r in refs}<=inspected:
         raise ValueError("menu item must reference inspected source page")
     for original, translated in zip(TRANSLATABLE_FIELDS, TRANSLATION_FIELDS):
@@ -390,7 +398,8 @@ def validate_muse_menu(request: MenuMuseRequest, payload: dict) -> MenuMuseResul
             raise ValueError("uncertain reading cannot be complete")
         # Deduplicate only fully equivalent readings; differences in variants,
         # categories, displayed prices, wording or notes remain distinct.
-        key=_json({k:v for k,v in item.to_dict().items() if k not in ("sources","category_order","row_order")})
+        key=_json({"reading":{k:v for k,v in item.to_dict().items() if k!="sources"},
+                   "source_pages":sorted({(ref.asset_id,ref.page) for ref in item.sources})})
         if key in items:
             prior=items[key]
             item=MenuMuseItem(**{**prior.__dict__,"sources":tuple(sorted(set(prior.sources+item.sources),key=lambda r:(r.asset_id,r.page,r.tile_order or 0,r.tile_id or "")))})
@@ -528,13 +537,15 @@ class MenuMuseCache:
         scope={"schema_version":SCHEMA_VERSION,"restaurant_id":request.restaurant_id,
                "source_provider":request.source_provider,"locale":"und",
                "extraction_version":request.extraction_version,"page_content":content}
+        if asset.scope_sha256:
+            scope["source_scope"]=asset.scope_sha256
         key=sha256(_json(scope).encode()).hexdigest()
         path=self.directory/request.restaurant_key/("page-"+key+".json")
         # Local virtual identity represents this single content-addressed page.
         # All original source attribution is restored to current trusted request
         # metadata on every read, never inherited from cached provider output.
         internal=MenuMuseRequest(request.restaurant_id,request.source_provider,"und",
-                  request.extraction_version,(MenuAsset("content-page","https://cache.invalid/menu",content,1),))
+                  request.extraction_version,(MenuAsset("content-page","https://cache.invalid/menu",content,1,scope_sha256=asset.scope_sha256),))
         return path,internal
 
     @staticmethod
@@ -618,7 +629,7 @@ class MenuMuseCache:
                   "source_locale":canonical_locale(source_locale),"target_locale":canonical_locale(target_locale),
                   "translation_version":translation_version,"original_fields":normalized}
         if context is not None:
-            if type(context) is not dict or not set(context) <= {"provider","section","channel","menu","name","description","option_group","option"}:
+            if type(context) is not dict or not set(context) <= {"provider","section","channel","menu","name","description","option_group","option","source_kind","option_collection","source_scope","menu_scope","service","schedule"}:
                 raise ValueError("invalid translation context")
             identity["context"] = {key: unicodedata.normalize("NFC", _text(value,key))
                                    for key,value in context.items() if value is not None}

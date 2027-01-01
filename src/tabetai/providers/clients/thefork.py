@@ -7,7 +7,9 @@ contract. No login session or stored cookies are used.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
+from hashlib import sha256
 import json
 import re
 import zlib
@@ -403,6 +405,7 @@ QUERY_MENU = """query RestaurantMenuOverview($restaurantId: IntOrUUID!) {
       }
       menuPhotos: photos(group: MENU, pagination: {limit: 5, offset: 0}) {
         list {
+          __typename
           ... on CustomerPhoto { id imageUrl alt }
           ... on RestaurantPhoto { id imageUrl alt }
         }
@@ -743,6 +746,83 @@ def _op_cache_key(op: dict[str, Any], lang: str) -> str:
     return json.dumps([PROVIDER, op.get("operationName"), asked, op.get("variables") or {}, lang], sort_keys=True)
 
 
+def _menu_photo_ids(page):
+    """Recognize the observed explicit MENU list shape without filtering out guest rows."""
+    if not isinstance(page,dict) or not isinstance(rows:=page.get("list"),list) or not 0<len(rows)<=5:
+        return None
+    ids=[]
+    for row in rows:
+        if (not isinstance(row,dict) or row.get("__typename") not in ("RestaurantPhoto","CustomerPhoto")
+                or not isinstance(row.get("id"),str) or not row["id"].strip()):
+            return None
+        try:
+            url=row.get("imageUrl")
+            if not is_cdn_photo(url):
+                return None
+            parts=urlsplit(url)
+            if parts.username is not None or parts.password is not None or parts.port not in (None,443) or parts.fragment:
+                return None
+            ids.append(sha256(row["id"].encode()).hexdigest())
+        except (ValueError,UnicodeError):
+            return None
+    return ids if len(set(ids))==len(ids) else None
+
+
+def menu_photo_overview(page):
+    """An observed positive overview prefix, not evidence of unlisted photos."""
+    ids=_menu_photo_ids(page)
+    pagination=page.get("pagination") if isinstance(page,dict) else None
+    total=pagination.get("totalCount") if isinstance(pagination,dict) else None
+    if ids is None or type(total) is not int or not 0<len(ids)<=min(5,total):
+        return None
+    return {"revision":sha256(json.dumps(page,sort_keys=True).encode()).hexdigest(),"ids":ids,"total":total}
+
+
+@dataclass(frozen=True)
+class _MenuPhotoTail:
+    rid: str
+    offset: int
+    limit: int
+    total: int
+    revision: str
+    prefix_ids: tuple[str,...]
+
+    @classmethod
+    def scope(cls,rid,offset,limit,overview):
+        if type(overview) is not dict or set(overview)!={"revision","ids","total"}:
+            return None
+        revision,ids,total=overview["revision"],overview["ids"],overview["total"]
+        if (not isinstance(rid,str) or type(offset) is not int or type(limit) is not int or not 1<=limit<=5
+                or not isinstance(revision,str) or not re.fullmatch(r"[0-9a-f]{64}",revision)
+                or type(total) is not int or not 0<offset<total<=min(offset+limit,30)
+                or not isinstance(ids,list) or len(ids)!=offset
+                or not all(isinstance(x,str) and re.fullmatch(r"[0-9a-f]{64}",x) for x in ids)
+                or len(set(ids))!=len(ids)):
+            return None
+        return cls(rid,offset,limit,total,revision,tuple(ids))
+
+    def key(self,op,lang):
+        return json.dumps(["thefork-menu-photo-tail-v1",GRAPHQL_URL,self.rid,self.offset,self.limit,
+                           self.total,self.revision,self.prefix_ids,sha256(op["query"].encode()).hexdigest(),lang])
+
+    def confirmed(self,data):
+        if not isinstance(data,dict) or not isinstance(restaurant:=data.get("restaurant"),dict):
+            return False
+        if str(restaurant.get("legacyId"))!=self.rid or not isinstance(menu:=restaurant.get("menu"),dict):
+            return False
+        page=menu.get("menuPhotos")
+        ids=_menu_photo_ids(page)
+        pagination=page.get("pagination") if isinstance(page,dict) else None
+        total=pagination.get("totalCount") if isinstance(pagination,dict) else None
+        return (type(total) is int and total==self.total and ids is not None
+                and len(ids)==self.total-self.offset and not set(ids).intersection(self.prefix_ids))
+
+
+def confirmed_menu_photo_tail(rid,offset,overview,data,limit=5):
+    scope=_MenuPhotoTail.scope(rid,offset,limit,overview)
+    return bool(scope and scope.confirmed(data))
+
+
 class TheForkClient:
     """Thin GraphQL client reusing ``browser_http``, ``DiskCache``, and ``web.one_reader``.
 
@@ -770,6 +850,29 @@ class TheForkClient:
             body=body,
         )
 
+    def _answer_key(self,op,lang,menu_tail):
+        name=op.get("operationName")
+        if menu_tail is not None and name=="SelectedMenuPhotos":
+            return menu_tail.key(op,lang),300.0
+        if name=="RestaurantMenuOverview":
+            # This generation explicitly asks for type evidence and admits only
+            # successful overview answers as the prefix of a cached tail.
+            return json.dumps(["thefork-menu-overview-v2",GRAPHQL_URL,sha256(op["query"].encode()).hexdigest(),
+                               op.get("variables") or {},lang],sort_keys=True),_CACHEABLE_OPS[name]
+        return _op_cache_key(op,lang),_CACHEABLE_OPS.get(name,0.0)
+
+    def _cached_answer(self,op,lang,menu_tail):
+        key,ttl=self._answer_key(op,lang,menu_tail)
+        if not ttl or not (found:=self._cache.read(key)):
+            return None
+        try:
+            data=json.loads(found[0])
+        except ValueError:
+            return None
+        if op.get("operationName")=="SelectedMenuPhotos" and not menu_tail.confirmed(data):
+            return None
+        return data
+
     def batch(
         self,
         operations: list[dict[str, Any]],
@@ -777,6 +880,7 @@ class TheForkClient:
         locale: str = "en",
         timezone: str = "Europe/Paris",
         referer: str = ORIGIN_URL,
+        _menu_tail: _MenuPhotoTail | None = None,
     ) -> dict[str, Any]:
         """Execute a batched Apollo GraphQL POST, reusing cached read-only answers."""
         lang = accept_language(locale)
@@ -784,15 +888,10 @@ class TheForkClient:
         missing: list[dict[str, Any]] = []
         for op in operations:
             name = op.get("operationName", "")
-            ttl = _CACHEABLE_OPS.get(name, 0.0)
-            if ttl:
-                found = self._cache.read(_op_cache_key(op, lang))
-                if found:
-                    try:
-                        out[name] = json.loads(found[0])
-                        continue
-                    except ValueError:
-                        pass
+            if (found:=self._cached_answer(op,lang,_menu_tail)) is not None:
+                out[name]=found
+                if name=="RestaurantMenuOverview": out["_confirmed_menu_overview"]=True
+                continue
             missing.append(op)
 
         if not missing:
@@ -812,15 +911,10 @@ class TheForkClient:
             still_missing: list[dict[str, Any]] = []
             for op in missing:
                 name = op.get("operationName", "")
-                ttl = _CACHEABLE_OPS.get(name, 0.0)
-                if ttl:
-                    found = self._cache.read(_op_cache_key(op, lang))
-                    if found:
-                        try:
-                            out[name] = json.loads(found[0])
-                            continue
-                        except ValueError:
-                            pass
+                if (found:=self._cached_answer(op,lang,_menu_tail)) is not None:
+                    out[name]=found
+                    if name=="RestaurantMenuOverview": out["_confirmed_menu_overview"]=True
+                    continue
                 still_missing.append(op)
             if not still_missing:
                 return out
@@ -840,12 +934,19 @@ class TheForkClient:
                 if not isinstance(data, dict):
                     continue
                 name = op.get("operationName", "")
+                if name=="SelectedMenuPhotos" and (resp.get("errors") or resp.get("error")):
+                    continue
                 out[name] = data
-                ttl = _CACHEABLE_OPS.get(name, 0.0)
+                key,ttl=self._answer_key(op,lang,_menu_tail)
                 if ttl and not resp.get("errors"):
+                    if name=="RestaurantMenuOverview":
+                        if status!=200 or resp.get("error"): continue
+                        out["_confirmed_menu_overview"]=True
+                    if name=="SelectedMenuPhotos" and (status!=200 or not _menu_tail.confirmed(data)):
+                        continue
                     encoded = json.dumps(data, ensure_ascii=False)
                     if len(encoded) >= _NEARLY_EMPTY:
-                        self._cache.write(_op_cache_key(op, lang), encoded, ttl)
+                        self._cache.write(key, encoded, ttl)
         return out
 
     @staticmethod
@@ -876,7 +977,8 @@ class TheForkClient:
             referer=referer,
         )
 
-    def fetch_menu_photos(self, rid: str, locale: str = "en", *, offset: int = 0, limit: int = 5) -> dict[str, Any]:
+    def fetch_menu_photos(self, rid: str, locale: str = "en", *, offset: int = 0, limit: int = 5,
+                          overview: dict | None = None) -> dict[str, Any]:
         """Read one menu-photo page using the observed MENU category fields."""
         if not 0 <= offset <= 30 or not 1 <= limit <= 5:
             raise ValueError("TheFork menu photo page outside selected-menu bounds")
@@ -896,7 +998,8 @@ class TheForkClient:
           }
         }""" % (limit, offset)
         return self.batch([{"operationName": "SelectedMenuPhotos", "query": query,
-                            "variables": {"restaurantId": rid}}], locale=locale, referer=restaurant_url(rid))
+                            "variables": {"restaurantId": rid}}], locale=locale, referer=restaurant_url(rid),
+                          _menu_tail=_MenuPhotoTail.scope(rid,offset,limit,overview))
 
     def fetch_photos(self, rid: str, locale: str = "en", limit: int = 18) -> dict[str, Any]:
         return self.batch(

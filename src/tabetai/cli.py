@@ -152,10 +152,10 @@ class _Commands:
                        read_detail=detail,read_official=official)
 
     def _menu_save(self, options):
-        from tabetai.application.menu_muse_workflow import finish, finish_translations, MAX_JSON
+        from tabetai.application.menu_muse_workflow import finish, finish_translations, MAX_JSON, parse_menu_json
         raw=sys.stdin.buffer.read(MAX_JSON+1)
         if len(raw)>MAX_JSON: raise ValueError("menu response exceeds bound")
-        payload=json.loads(raw)
+        payload=parse_menu_json(raw)
         return finish_translations(options.run,payload) if options.translations else finish(options.run,payload)
 
     def check_availability(self, options):

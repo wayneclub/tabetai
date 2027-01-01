@@ -2,6 +2,7 @@
 
 import io
 import json
+import time
 from contextlib import nullcontext, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -229,7 +230,7 @@ class MenuOnlyDetailTest(unittest.TestCase):
     def test_complete_native_avoids_extra_official_read_but_partial_does_not(self):
         row = {"name": "Selected Restaurant", "provider": "eatigo", "url": "https://eatigo.com/en/branches/1",
                "official_url": "https://example.invalid", "menu_items": [{"name": "Tea"}],
-               "menu_status": "complete"}
+               "menu_status": "complete", "menu_checked_at": time.time()}
         detail, official = Mock(), Mock(return_value={})
         native, _, _, _, complete, _ = collect(row, detail, official)
         self.assertEqual(native, row["menu_items"])
@@ -244,11 +245,14 @@ class MenuOnlyDetailTest(unittest.TestCase):
         row = {"rank": 1, "provider": "eatigo", "name": "Selected Restaurant", "market": "SG",
                "url": "https://eatigo.com/en/branches/3371000000001",
                "official_url": "https://example.invalid",
-               "menu_status": "complete", "menu_items": [{"name": "Tea", "price_text": "SGD 4.00"}],
+               "menu_status": "complete", "menu_checked_at": time.time(),
+               "menu_items": [{"name": "Tea", "price_text": "SGD 4.00"}],
                "menu_photos": ["https://example.invalid/menu.png"]}
         with TemporaryDirectory() as root, patch("tabetai.cli.registry.resolve") as detail, patch(
             "tabetai.providers.official_menu.read_site"
-        ) as official, patch("tabetai.providers.transport.plain.fetch_menu_asset") as image:
+        ) as official, patch("tabetai.providers.transport.plain.fetch_menu_asset") as image, patch(
+            "tabetai.providers.transport.plain.fetch_menu_asset_response"
+        ) as conditional_image:
             summary = Path(root) / "summary.json"
             summary.write_text(json.dumps({"restaurants": [row]}))
             output = io.StringIO()
@@ -261,3 +265,4 @@ class MenuOnlyDetailTest(unittest.TestCase):
             detail.assert_not_called()
             official.assert_not_called()
             image.assert_not_called()
+            conditional_image.assert_not_called()

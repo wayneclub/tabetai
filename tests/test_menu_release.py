@@ -23,6 +23,16 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("dish:sushi", graph.resolve("寿司", "JP")["nodes"])
         self.assertIn("ingredients", graph.resolve("牛肉麵", "TW")["recipe"])
 
+    def test_graph_uses_approved_same_id_crosswalk(self):
+        graph = graph_index()
+        self.assertEqual(graph.links["dish:sushi"], ("dish_family:sushi", "sushi"))
+        # The same shared label refers to different Japanese and Taiwanese foods.
+        self.assertEqual(graph.links["dish:onigiri"], ("dish_family:onigiri", None))
+        self.assertEqual(graph.resolve("飯糰", "TW")["entity"], "fan_tuan")
+        self.assertNotIn("dish:onigiri", graph.resolve("飯糰", "TW")["nodes"])
+        self.assertIn("dish:onigiri", graph.resolve("おにぎり", "JP")["nodes"])
+        self.assertEqual(graph.links["dish:okonomiyaki_osaka"], ("dish_family:okonomiyaki_osaka", None))
+
     def test_same_branch_and_valid_date_only(self):
         row = {"place": {"id": "123"}, "provider": "naver", "url": "https://example.org/123"}
         entries = {"KR/naver/123/삼계탕": {"day": "2026-12-30", "title": "土俗村参鸡汤"}}
@@ -45,6 +55,40 @@ class ReleaseTest(unittest.TestCase):
         apply([row], "KR", "삼계탕", {"KR/naver/3/삼계탕": {"title": "삼계탕", "day": "2026-12-30"}},
               date(2026, 12, 30))
         self.assertEqual(row["food_match"], {"basis": "option"})
+
+    def test_explicitly_unavailable_dishes_and_flavored_products_are_not_evidence(self):
+        for market, term, title in (
+            ("TW", "牛肉麵", "牛肉麵風味洋芋片"),
+            ("TW", "牛肉麵", "不提供牛肉麵"),
+            ("TW", "牛肉麵", "牛肉麵 不供應"),
+            ("US", "Buffalo wings", "No Buffalo Wings"),
+            ("US", "Buffalo wings", "Buffalo Wings unavailable"),
+            *(("KR", "아이스 아메리카노", "아이스 아메리카노 " + suffix) for suffix in
+              ("없음", "맛 젤리", "판매 종료", "미판매", "제공 안 함")),
+        ):
+            self.assertFalse(eligible(market, term, title), title)
+            row = {"provider": "naver", "id": "3", "url": "https://example.org/3"}
+            apply([row], market, term, {f"{market}/naver/3/{term}": {"title": title, "day": "2026-12-30"}},
+                  date(2026, 12, 31))
+            self.assertNotIn("food_match", row)
+        for market, term, title in (
+            ("TW", "牛肉麵", "風味牛肉麵"),
+            ("US", "Buffalo wings", "No. 1 Buffalo Wings"),
+            ("KR", "아이스 아메리카노", "No sugar Iced Americano"),
+            ("KR", "아이스 아메리카노", "아이스 아메리카노 무설탕"),
+            ("KR", "아이스 아메리카노", "아이스 아메리카노 (설탕 없음)"),
+            ("KR", "삼계탕", "土俗村参鸡汤"),
+        ):
+            self.assertTrue(eligible(market, term, title), title)
+
+    def test_unverified_link_is_not_used_or_learned(self):
+        rows = [{"provider": "naver", "id": "3", "url": "https://example.org/3", "link_status": s}
+                for s in ("stale", "unconfirmed", "withdrawn", "verified", None)]
+        entries = {"KR/naver/3/삼계탕": {"title": "삼계탕", "day": "2026-12-30"}}
+        apply(rows, "KR", "삼계탕", entries, date(2026, 12, 31))
+        self.assertEqual(["food_match" in row for row in rows], [False, False, False, True, True])
+        panel = evidence("KR", {"restaurants": rows}, ("Seoul", "삼계탕", "서울", "삼계탕"))
+        self.assertEqual([r["rank"] for r in panel["branches"]], [4, 5])
 
     def test_only_unverified_healthy_branches_enter_budget(self):
         gaps = [{"branch": "KR/naver/123", "rank": 1}, {"branch": "KR/kakao/123", "rank": 2}]

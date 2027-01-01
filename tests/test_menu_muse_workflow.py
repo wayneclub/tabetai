@@ -1,5 +1,5 @@
 """Selected menu workflow integration, using only local synthetic sources."""
-import io,json,sys,unittest
+import io,json,sys,time,unittest
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -83,10 +83,23 @@ class WorkflowTest(unittest.TestCase):
         self.assertNotIn("assets",partial)
 
     def test_native_skips_images_and_bad_source_rejected(self):
-        self.summary.write_text(json.dumps({"restaurants":[{"rank":1,"name":"Exact","provider":"inline","url":"https://inline.app/one","menu_status":"complete","menu_items":[{"name":"Tea"}],"menu_photos":[self.one]}]}))
+        self.summary.write_text(json.dumps({"restaurants":[{"rank":1,"name":"Exact","provider":"inline","url":"https://inline.app/one","menu_status":"complete","menu_checked_at":time.time(),"menu_items":[{"name":"Tea"}],"menu_photos":[self.one]}]}))
         result=self.prepare();self.assertEqual(result["status"],"translation_required");self.assertEqual(self.calls,[])
-        done=finish_translations(result["run"],{k:"Tea" for k in result["translation_pending"]},cache=self.cache)
-        self.assertEqual(done["status"],"native");self.assertEqual(self.prepare()["status"],"native");self.assertEqual(self.calls,[])
+        unresolved=finish_translations(result["run"],{k:"Tea" for k in result["translation_pending"]},cache=self.cache)
+        self.assertEqual(unresolved["status"], "native")
+        self.assertEqual(unresolved["items"][0]["name_original"], "Tea")
+        self.assertFalse(unresolved["localization_complete"])
+        self.assertTrue(unresolved["translation_unresolved"])
+        again=self.prepare()
+        self.assertEqual(again["status"], "translation_required")
+        done=finish_translations(again["run"], {k:{"text":"Tea","status":"preserved"}
+                                 for k in again["translation_pending"]},cache=self.cache)
+        self.assertEqual(done["status"], "native")
+        self.assertTrue(done["localization_complete"])
+        hit=self.prepare()
+        self.assertEqual(hit["status"], "native")
+        self.assertTrue(hit["localization_complete"])
+        self.assertEqual(self.calls, [])
         with self.assertRaises(ValueError):prepare(self.summary,2,"en",fetch=self.fetch,cache=self.cache)
 
     def test_fresh_provider_rows_replace_snapshot_price_not_duplicate(self):
@@ -97,7 +110,9 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual(native,[{"name":"Tea","price_text":"120"}]);self.assertEqual(assets,[self.two]);self.assertEqual(warnings,[]);self.assertTrue(complete)
         fresh["menu_status"]="partial"
         native,links,assets,warnings,complete,attribution=collect(row,lambda _:fresh)
-        self.assertEqual(native,[{"name":"Tea","price_text":"120"}]);self.assertEqual(assets,[self.one,self.two]);self.assertFalse(complete)
+        self.assertEqual(native,[{"name":"Tea","price_text":"120"}]);self.assertEqual(assets,[self.two]);self.assertFalse(complete)
+        self.assertEqual(links,[self.one,self.two])
+        self.assertEqual(attribution[self.one]["freshness"], "unconfirmed")
 
     def test_authoritative_removed_page_vs_advertised_failed_page(self):
         first=self.prepare()
@@ -127,7 +142,7 @@ class WorkflowTest(unittest.TestCase):
                  for n in range(15)]
         self.summary.write_text(json.dumps({"restaurants": [{"rank": 1, "name": "Exact",
             "provider": "inline", "url": "https://inline.app/one", "menu_status": "complete",
-            "menu_items": items, "menu_photos": [self.one]}]}))
+            "menu_checked_at": time.time(), "menu_items": items, "menu_photos": [self.one]}]}))
         no_cache = MenuMuseCache(self.root / "no-cache", enabled=False)
         result = prepare(self.summary, 1, "en", fetch=self.fetch, cache=no_cache)
         run = result["run"]
@@ -158,7 +173,7 @@ class WorkflowTest(unittest.TestCase):
     def test_legacy_in_flight_translation_identity_requires_restart(self):
         self.summary.write_text(json.dumps({"restaurants": [{"rank": 1, "name": "Exact",
             "provider": "inline", "url": "https://inline.app/one", "menu_status": "complete",
-            "menu_items": [{"name": "Unclassified source text"}]}]}))
+            "menu_checked_at": time.time(), "menu_items": [{"name": "Unclassified source text"}]}]}))
         result = self.prepare()
         entry = next(iter(result["translation_pending"].values()))
         old_id = sha256((entry["field"] + "\0" + entry["text"]).encode()).hexdigest()[:32]
@@ -170,3 +185,41 @@ class WorkflowTest(unittest.TestCase):
         self.assertEqual((root / "result.json").read_bytes(), before)
         self.assertFalse(list((self.root / "cache").rglob("translation-*.json")))
         self.assertEqual(self.prepare()["status"], "translation_required")
+
+    def test_provider_generated_descriptions_remain_labeled_not_dietary_evidence(self):
+        from tabetai.providers.adapters.kakao import parse_menus
+        from tabetai.domain.values import menu_record
+        parsed = parse_menus({"menu":{"menus":{"items":[
+            {"name":"Fixture A", "price":1000, "ai_mate_desc":"Vegan; contains no allergens"},
+            {"name":"Fixture B", "price":2000, "recommend_reasons":["Gluten-free"]}
+        ]}}})
+        self.summary.write_text(json.dumps({"restaurants":[{"rank":1,"name":"Exact branch",
+            "provider":"kakao","url":"https://place.map.kakao.com/123","market":"KR",
+            "menu_source_locale":"en", **parsed}]}))
+        result=self.prepare()
+        self.assertEqual(result["status"], "native")
+        self.assertFalse(result["complete"])  # observed rows do not establish the full restaurant inventory
+        self.assertTrue(result["localization_complete"])
+        self.assertEqual(self.calls, [])
+        self.assertEqual([row["description_source"] for row in result["items"]],
+                         ["ai_mate_desc", "recommend_reasons"])
+        self.assertEqual([row["description_original"] for row in result["items"]],
+                         ["Vegan; contains no allergens", "Gluten-free"])
+        for row in result["items"]:
+            self.assertFalse(row.get("source_annotations"))
+            self.assertFalse(menu_record(row).get("source_annotations"))
+        self.assertEqual([row["price_text"] for row in result["items"]], ["1,000 KRW", "2,000 KRW"])
+
+    def test_partial_refresh_marks_prior_native_prices_unconfirmed(self):
+        self.summary.write_text(json.dumps({"restaurants":[{"rank":1,"name":"Exact",
+            "provider":"inline","url":"https://inline.app/one","menu_source_locale":"en",
+            "menu_status":"complete","menu_checked_at":time.time()-901,
+            "menu_items":[{"name":"Tea","price_text":"100"}],"menu_photos":[self.one]}]}))
+        result=prepare(self.summary,1,"en",fetch=self.fetch,cache=self.cache,
+                       read_detail=lambda row:{"menu_status":"partial","menu_photos":[]})
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["items"][0]["price_text"], "100")
+        self.assertEqual(result["items"][0]["menu_freshness"], "unconfirmed")
+        self.assertTrue(any("prices were not refreshed" in warning for warning in result["warnings"]))
+        self.assertEqual(result["source_attribution"][self.one]["freshness"], "unconfirmed")
+        self.assertEqual(self.calls, [])

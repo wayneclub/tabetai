@@ -3,6 +3,7 @@ from dataclasses import replace
 import json
 from pathlib import Path
 import sys
+import time
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -24,7 +25,7 @@ class MenuTranslationTests(unittest.TestCase):
 
     def run_menu(self, items, target="en", *, cache=None, market="JP"):
         row = {"rank": 1, "name": "Fixture Restaurant", "url": "https://menu.example/shop/1",
-               "provider": "fixture", "market": market, "menu_status": "complete", "menu_items": items,
+               "provider": "fixture", "market": market, "menu_status": "complete", "menu_checked_at": time.time(), "menu_items": items,
                "menu_photos": ["https://menu.example/shop/1/a.png"]}
         self.summary.write_text(json.dumps({"restaurants": [row]}, ensure_ascii=False))
         return prepare(self.summary, 1, target, fetch=lambda *_: self.fail("native menu read an image"),

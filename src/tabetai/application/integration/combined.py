@@ -765,6 +765,28 @@ class OtherSources:
             return list(pool.map(one, days))
 
 
+def _menu_asset_attribution(page, url):
+    """Carry a proven partner's schedule alongside its exact branch link."""
+    source = {"provider": page.get("provider"), "branch_url": page.get("url")}
+    metadata = (page.get("menu_asset_sources") or {}).get(url)
+    if isinstance(metadata, dict):
+        for field in ("channel", "menu_scope", "menu_group", "label"):
+            if isinstance(metadata.get(field), str):
+                source[field] = metadata[field]
+    else:
+        metadata = {}
+    if page.get("menu_scope") and "menu_scope" not in source:
+        source["menu_scope"] = page["menu_scope"]
+    groups = (page.get("menu_asset_schedule") or {}).get(url) or metadata.get("schedule_groups")
+    if isinstance(groups, list):
+        source["schedule_groups"] = groups
+    if url in (page.get("menu_current_assets") or []) and isinstance(page.get("menu_current_checked_at"), str):
+        source["current_checked_at"] = page["menu_current_checked_at"]
+    elif isinstance(metadata.get("current_checked_at"), str):
+        source["current_checked_at"] = metadata["current_checked_at"]
+    return source
+
+
 def completed(info, pages):
     """A card's facts, with what its own platform lacks taken from proven pages elsewhere, then from guests."""
     info = dict(info)
@@ -820,7 +842,7 @@ def completed(info, pages):
                 url=url_of(value)
                 if not isinstance(url,str) or not url.startswith("https://") or url in prior_urls: continue
                 held.append(value);prior_urls.add(url);added_assets=True
-                source_map[url]={"provider":page.get("provider"),"branch_url":page.get("url")}
+                source_map[url] = _menu_asset_attribution(page, url)
             if held: info[key]=held
         if source_map: info["menu_asset_sources"]=source_map
         if added_assets and not info.get("menu") and not info.get("lunch_menu"):

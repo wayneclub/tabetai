@@ -273,7 +273,9 @@ class OpenTableTest(TestCase):
         self.assertEqual(parsed["menus"][0]["sections"][0]["sections"][0]["items"][0]["name"], "Salmon")
         names = [item["name"] for item in parsed["menu"]]
         self.assertEqual(names, ["Omakase", "Omakase / Counter", "Tuna", "Salmon", "Lunch set"])
-        self.assertEqual(parsed["menu"][0]["price_jpy"], 12000)
+        self.assertIsNone(parsed["menu"][0]["price_jpy"])
+        self.assertEqual(parsed["menu"][0]["price_min"], 12000)
+        self.assertEqual(parsed["menu"][0]["price_qualifier_original"], "から")
         self.assertEqual(parsed["menu"][2]["price"], "800.00 JPY")
         self.assertEqual(parsed["menu"][3]["section"], "Sushi / Nigiri")
         self.assertEqual([item["name"] for item in parsed["lunch_menu"]], ["Lunch set"])

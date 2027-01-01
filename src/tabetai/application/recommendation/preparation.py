@@ -380,7 +380,10 @@ def _unique_map_cards(items):
                                                        "price_text", "price_range", "budget_range",
                                                        "address", "telephone", "hours", "access", "geo", "state",
                                                        "official_menu_url", "budget_lunch", "budget_dinner",
-                                                       "hero_photo_urls", "menu_board_urls", "menu_photos", "menu_links", "menu_files", "menu_scope", "menu_status", "menu_source", "menu_hints_only") if current.get(key) is not None}
+                                                       "hero_photo_urls", "menu_board_urls", "menu_photos", "menu_links", "menu_files", "menu_scope", "menu_status",
+                                                       "menu_source", "menu_hints_only", "menu_asset_sources", "menu_asset_schedule",
+                                                       "menu_current_assets", "menu_current_checked_at", "menu_checked_at",
+                                                       "menu_assets_partial") if current.get(key) is not None}
                 additional.setdefault(prior["url"], []).append({**link, "proven": True})
             continue
         if place_id:

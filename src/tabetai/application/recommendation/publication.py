@@ -315,7 +315,10 @@ def _page_fields(args, card):
         "photo_urls": restaurant_photos(info, r.get("photo_url"))[:5],
         **({k: list(info[k]) for k in ("menu_photos", "menu_files", "menu_links", "menu_board_urls") if info.get(k)}),
         **({"menu_provider": info["menu_provider"]} if info.get("menu_provider") else {}),
-        **({"menu_asset_sources": info["menu_asset_sources"]} if info.get("menu_asset_sources") else {}),
+        **{key: info[key] for key in ("menu_asset_sources", "menu_asset_schedule", "menu_checked_at",
+                                       "menu_current_assets", "menu_current_checked_at", "menu_assets_partial",
+                                       "menu_book_metadata")
+           if key in info},
         "menu_status": "unavailable" if info.get("_menu_failed") else info.get("menu_status") or (
             "partial" if info.get("menu_hints_only") else "loaded" if card_menu_items(info,limit=None) else
             "image_only" if info.get("menu_board_urls") or info.get("menu_photos") else

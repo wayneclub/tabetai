@@ -31,10 +31,25 @@ const rules={
 };
 const unsuitable=/[<>\x00-\x1f]|https?:|tartare|sandwich|flavou?r|sauce|seasoning|latte art|cake|toast|pizza|cookie|ice cream|蛋糕|餅乾|冰淇淋|케이크|빙수|아이스크림|소스|맛 과자|不含|停售|sold out|품절/i;
 
+// Check the context immediately around the dish, not an unrelated
+// negation (for example a drink with no sugar).
+const noDish=/(?:\b(?:no|not|without)|不(?:提供|供應|供应)|暫停供應|暂停供应|沒有|没有)\s*[:：-]?\s*$/i;
+const noService=/^\s*[:：(-]?\s*(?:not available\b|unavailable\b|不供應|不供应|不提供|暫停供應|暂停供应|없음|판매\s*종료|미판매|제공\s*안\s*함)/i;
+const flavoredProduct=/^\s*(?:(?:風味|风味|口味|味)(?:\s*(?:洋芋片|薯片|餅乾|饼干|零食|糖果|調味料|调味料|醬|酱)|\s*$)|(?:맛|풍미)\s*(?:젤리|사탕|과자|칩))/;
+
+function acceptableTitle(term,title) {
+  if(typeof title!=="string" || title.length>120 ||
+     (unsuitable.test(title) && !(term==="pizza" && /^pizza$/i.test(title)))) return false;
+  const hit=rules[term]?.exec(title);
+  if(!hit) return false;
+  const suffix=title.slice(hit.index+hit[0].length);
+  return !noDish.test(title.slice(0,hit.index)) && !noService.test(suffix) && !flavoredProduct.test(suffix);
+}
+
 function current(entries,day) {
-  return Object.fromEntries(Object.entries(entries).filter(([,item])=>{
+  return Object.fromEntries(Object.entries(entries).filter(([path,item])=>{
     const age=Date.parse(day)-Date.parse(item.day);
-    return age>=0 && age<7*86400000;
+    return age>=0 && age<7*86400000 && acceptableTitle(path.split("/").at(-1),item.title);
   }));
 }
 
@@ -65,9 +80,8 @@ export function evaluate(report,old,input) {
       seen.add(key);
       if(active[key]) metric.before++;
       const title=verified[key];
-      if(!missing.includes(key) && typeof title==="string" && title.length<=150 &&
-          report.providers[provider]==="ok" && manifest.providers.includes(provider) &&
-          rules[term]?.test(title) && (!unsuitable.test(title) || (term==="pizza" && /^pizza$/i.test(title)))) {
+      if(!missing.includes(key) && report.providers[provider]==="ok" && manifest.providers.includes(provider) &&
+          acceptableTitle(term,title)) {
         entries[key]={title,day};
         accepted.add(key);
       }

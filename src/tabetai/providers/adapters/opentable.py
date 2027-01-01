@@ -401,6 +401,24 @@ def _menu_item_name(title: str, variation: str | None) -> str:
     return f"{title} / {label}"
 
 
+def _variant_price(price, currency, label):
+    """Separate an explicitly printed minimum from an exact amount."""
+    display = _menu_price_text(price, currency)
+    fields = {"price": display, "price_text": display, "price_jpy": _menu_price_jpy(price, currency),
+              "price_original": str(price) if price not in (None, "") else None}
+    if not label or label.casefold() not in _FROM_PRICE_LABELS:
+        return fields
+    fields["price_jpy"] = None
+    fields["price_qualifier_original"] = label
+    if display:
+        qualified = f"{display} {label}" if label == "から" else f"{label} {display}"
+        fields.update(price=qualified, price_text=qualified)
+        raw = str(price).strip().replace(",", "")
+        if len(raw) <= 18 and re.fullmatch(r"\d+(?:\.\d+)?", raw):
+            fields["price_min"] = int(raw.split(".")[0]) if "." not in raw or set(raw.split(".")[1]) == {"0"} else float(raw)
+    return fields
+
+
 def _flatten_menu_item(
     item: dict,
     *,
@@ -449,23 +467,17 @@ def _flatten_menu_item(
         })
     for variation in variations:
         label = str(variation.get("title") or variation.get("name") or "").strip() or None
-        price = variation.get("price")
+        price_fields = _variant_price(variation.get("price"), currency, label)
         nested["variations"].append({
             "name": label,
-            "price": _menu_price_text(price, currency),
-            "price_jpy": _menu_price_jpy(price, currency),
-            "price_original": str(price) if price not in (None, "") else None,
-            "price_text": _menu_price_text(price, currency),
+            **price_fields,
             "group": variation.get("variant_group"),
         })
         flat.append({
             "name": _menu_item_name(title, label),
             "description": desc,
             "desc": desc,
-            "price": _menu_price_text(price, currency),
-            "price_jpy": _menu_price_jpy(price, currency),
-            "price_original": str(price) if price not in (None, "") else None,
-            "price_text": _menu_price_text(price, currency),
+            **price_fields,
             "variant": label,
             "variant_group": variation.get("variant_group"),
             **common,
@@ -511,9 +523,10 @@ def parse_menus(html: str) -> dict:
     raw_url = info.get("url")
     menu_url = raw_url.strip() if isinstance(raw_url, str) and raw_url.strip() else None
     books = []
+    book_metadata = []
     flat: list[dict] = []
     lunch: list[dict] = []
-    for book in container.get("menuData") or []:
+    for book_order, book in enumerate(container.get("menuData") or [], 1):
         if not isinstance(book, dict):
             continue
         title = str(book.get("title") or "").strip() or None
@@ -526,13 +539,17 @@ def parse_menus(html: str) -> dict:
             parsed, items = _parse_menu_section(section, book=title, currency=currency, path=[])
             sections.append(parsed)
             rows.extend(items)
-        books.append({
-            "title": title,
-            "description": str(book.get("description") or "").strip() or None,
-            "currency": currency,
-            "updated": book.get("updated") if isinstance(book.get("updated"), str) else None,
-            "sections": sections,
-        })
+        note = book.get("description")
+        updated = book.get("updated") if isinstance(book.get("updated"), str) else None
+        description = note.strip() or None if isinstance(note, str) else None
+        books.append({"title": title, "description": description, "currency": currency,
+                      "updated": updated, "sections": sections})
+        book_metadata.append({"scope": "menu_book", "source_provider": "opentable", "book_order": book_order,
+                              "title": title, "description": description, "currency": currency, "updated": updated})
+        for row in rows:
+            row["menu_book_order"] = book_order
+            if updated:
+                row["menu_updated"] = updated  # the book's own label, not a verification time
         flat.extend(rows)
         if title and any(word in title.casefold() for word in _LUNCH_WORDS):
             lunch.extend(rows)
@@ -543,6 +560,7 @@ def parse_menus(html: str) -> dict:
         "menu_url": menu_url,
         "official_menu_url": menu_url,
         "menus": books,
+        "menu_book_metadata": book_metadata,
         "menu": flat,
         "lunch_menu": lunch,
         "menu_status": "loaded" if flat else "partial" if menu_url else "unavailable",
@@ -969,7 +987,8 @@ class OpenTableCatalog(VenueCatalog):
     def menus(self, venue: dict, locale: str = "tw", info: dict | None = None) -> dict:
         if isinstance(info, dict) and info.get("menu_status") in {"loaded", "partial", "unavailable"} and "menu" in info:
             data = {key: info[key] for key in (
-                "menu_url", "official_menu_url", "menus", "menu", "lunch_menu", "menu_status", "menu_scope", "menu_source", "_menus_deferred",
+                "menu_url", "official_menu_url", "menus", "menu_book_metadata", "menu", "lunch_menu",
+                "menu_status", "menu_scope", "menu_source", "_menus_deferred",
             ) if key in info}
             return _with_catalog_menu({**info, **venue}, data)
         url = venue.get("url") or venue.get("booking_url") or ""

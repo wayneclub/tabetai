@@ -52,13 +52,16 @@ class MenuMuseCacheTests(unittest.TestCase):
     def test_dedup_overlap_keeps_variants_and_tile_refs(self):
         first=item()
         first["sources"][0].update(tile_id="tile1",tile_order=1)
+        overlap=item()
+        overlap["sources"][0].update(tile_id="tile2",tile_order=2)
         second=item(page=2)
         different=item(variant="6種盛り",amount="2,600")
-        result=validate_muse_menu(self.request,payload(self.request,items=[first,second,different]))
-        self.assertEqual(len(result.items),2)
+        result=validate_muse_menu(self.request,payload(self.request,items=[first,overlap,second,different]))
+        self.assertEqual(len(result.items),3)
         self.assertEqual(len(result.items[0].sources),2)
         self.assertEqual(result.items[0].sources[0].tile_id,"tile1")
-        self.assertEqual(result.items[1].variant_original,"6種盛り")
+        self.assertEqual(result.items[1].sources[0].page,2)
+        self.assertEqual(result.items[2].variant_original,"6種盛り")
 
     def test_refuse_mismatched_hash_unsafe_price_and_diet(self):
         data=payload(self.request)

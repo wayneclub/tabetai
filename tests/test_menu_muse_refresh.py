@@ -173,8 +173,10 @@ class ConditionalWorkflowTest(TestCase):
         self.write([replacement,self.two],menu_asset_sources={
             self.two:{"provider":"official","branch_url":"https://example.com/another-menu"}})
         result=self.prepare()
-        self.assertEqual(result["status"],"validated")
-        self.assertEqual(result["result"]["request"]["assets"][0]["source_url"],replacement)
+        self.assertEqual(result["status"],"review_required")
+        self.assertEqual(result["request"]["assets"][0]["source_url"],replacement)
+        self.assertEqual([page["asset_id"] for page in result["known_pages"]],["s1"])
+        self.assertEqual([region["asset_id"] for asset in result["assets"] for region in asset["regions"]],["s2"])
         self.assertEqual(self.calls,[(replacement,{}),(self.two,{})])
 
     def test_failed_asset_while_other_304_has_partial_not_stale_complete_result(self):

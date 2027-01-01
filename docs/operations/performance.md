@@ -1063,3 +1063,41 @@ page cannot seed it. Selected-only provider detail tests demonstrate omitted
 review calls or operations without changing ordinary detail behavior. No
 provider timing, real host image reading, token consumption, cross-user cache
 hit rate, or all-market inventory coverage is established by these results.
+
+## Round 2: data-quality gate before request reduction (2026-12-31)
+
+Local candidate based on pushed `1c447f4f`. Freshness, source and channel
+identity, prices, explicit unresolved translation and mixed-source coverage
+were checked before comparing performance. A staged CLI fixture preserved a
+native starting price and add-on price separately from the image-derived
+price. Declining an uncertain translation kept the original, marked it
+unresolved and did not cache it; the next selected run reused the image and
+requested only that unfinished field. An omitted stale asset remained a link,
+not current price evidence. Reading a stale native snapshot may require a
+refresh by design, even if that costs more requests.
+
+Fifteen runs per checkout using the same offline Phase 1 benchmark kept every
+request, response-body-byte, new tile and pending-field count unchanged. For
+example, a warm two-image menu still sent two conditional requests with zero
+body bytes and no new visual or translation jobs. One changed page still used
+230,989 body bytes, one new tile and zero repeated translations. Local warm
+image p50/p95 was 4.285/4.911 ms before and 4.543/8.408 ms after; the extra
+quality checks are not claimed as a local speedup.
+
+A separate 15-repeat TheFork fixture used the recorded one-photo overview
+advertising six photos, plus five synthetic uniquely identified remaining
+rows. Only the single verified selected tail was conditional on the new
+five-minute cache, not the overview or a multi-page/partial source:
+
+| Selected tail | Requests before → after | Body bytes before → after |
+| --- | ---: | ---: |
+| Cold | 1 → 1 | 708 → 708 |
+| Warm at 299 seconds | 1 → 0 | 708 → 0 |
+| Expired at 300 seconds | 1 → 1 | 708 → 708 |
+
+Counts were identical across all repetitions. Source-type, changed scope,
+errors, uncertain total, duplicate/missing IDs, no-cache and expiry have
+separate fixture tests. Neither comparison used real provider latency, paid
+Muse requests, measured tokens or a production cache population. Broader
+shared storage, cloud changes, rights evaluation and actual live coverage
+remain outside this candidate.

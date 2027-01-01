@@ -42,6 +42,27 @@ class ProfileTest(unittest.TestCase):
             self.assertTrue(suggestions(BUNDLED, {"market": "TH"}, "zh-TW")["directions"])
             self.assertEqual(suggestions(BUNDLED, {"market": "TH"}, "zh-TW", rules=[{"hard": True, "key": "egg"}])["directions"], [])
 
+    def test_ingredient_query_uses_unique_canonical_labels_only(self):
+        from tabetai.storage.food_catalog import exact_label
+        self.assertEqual(exact_label("beef", "ingredient", "zh-TW"), "牛肉")
+        self.assertIsNone(exact_label("milk", "ingredient", "zh-TW"))  # milk alias is broader dairy
+        self.assertIsNone(exact_label("steak", "ingredient", "zh-TW"))
+        with patch("tabetai.storage.food_catalog.lexical_matches", return_value={"beef": ["ingredient:beef", "dish_family:other"]}):
+            self.assertIsNone(exact_label("beef", "ingredient", "zh-TW"))
+        for market in ("US", "TW", "KR"):
+            baseline = suggestions(BUNDLED, {"market": market}, "en", topic="ingredients:牛肉")
+            self.assertTrue(baseline["directions"], market)
+            localized = suggestions(BUNDLED, {"market": market}, "en", topic="ingredients:beef")
+            self.assertEqual(localized, baseline)
+            self.assertTrue(localized["requires_menu_check"])
+            for row in localized["directions"]:
+                self.assertEqual(row["recipe"]["scope"], "typical_example")
+                self.assertEqual(row["recipe"]["dietary_status"], "unverified")
+                self.assertTrue(any("牛肉" in text for text in row["recipe"]["ingredients"]))
+        # A precaution on a recipe is not an ingredient, and an ambiguous
+        # name does not silently expand into a category.
+        self.assertFalse(suggestions(BUNDLED, {"market": "US"}, "en", topic="ingredients:milk")["directions"])
+
     def test_topics_and_precautions(self):
         for market, topic, expected, rule in (
             ("TW", "食材：花生", "gua_bao", "peanut"),
