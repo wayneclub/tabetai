@@ -22,6 +22,7 @@ SHARDS = {
     "tw-north-central": "TW", "tw-south-east-islands": "TW",
 }
 OPTIONAL = {"kr-menu-800-labels": "KR"}
+DEPTH = {f"{market.lower()}-depth-20270101": market for market in ("JP", "US", "KR", "TW")}
 ROOT_FIELDS = {"schema_version", "status", "shard_id", "ledger", "mapping_candidates"}
 LEDGER_FIELDS = {"schema_version", "status", "market", "sources", "entities", "lexical", "claims"}
 LEXICAL_FIELDS = {"entity_id", "locale", "name", "action", "source_id", "locator"}
@@ -41,6 +42,27 @@ MANUAL_HOLDS = {
     "dish_variant:lanyu_boiled_flying_fish": "community_context_review",
     "dish_variant:laulau": "source_identity_and_rights_review",
     "ingredient:dasulgi": "vernacular_identity_review",
+    "dish_variant:tainan_beef_soup": "generic_label_wider_than_regional_variant",
+    "dish_variant:tainan_shrimp_rice": "generic_label_wider_than_regional_variant",
+    "dish_variant:yilan_garlic_rou_geng": "generic_label_wider_than_regional_variant",
+}
+# A particular translated spelling may be generic even when the native
+# identity is precise. Preserve those source cells in the draft ledger,
+# without publishing them as equivalent names.
+LOCALE_HOLDS = {
+    (("sauce:" if key == "ssamjang" else "dish_variant:") + key, locale)
+    for key, locales in {
+        "sundaegukbap": ("en", "zh-CN", "zh-TW"),
+        "jeonbok_naejangjuk": ("en", "ja", "zh-CN", "zh-TW"),
+        "dodari_ssukguk": ("en",),
+        "dogani_tang": ("en", "ja", "zh-CN", "zh-TW"),
+        "jeonbok_ttukbaegi": ("en", "ja", "zh-CN", "zh-TW"),
+        "agwijjim": ("en", "zh-CN", "zh-TW"),
+        "ssamjang": ("zh-CN", "zh-TW"),
+        "memil_jeonbyeong": ("ja",),
+        "gamja_ongsimi": ("ja", "zh-CN"),
+        "bingtteok": ("ja",),
+    }.items() for locale in locales
 }
 PROJECTION_FIELDS = {"schema_version", "status", "base_names_sha256", "shard_sha256", "accepted_rows", "holds"}
 
@@ -74,7 +96,7 @@ def load_shards(checkout=ROOT, *, allow_partial=False, inputs=None):
     inputs = _authority(checkout, inputs)
     paths = {p.stem: p for p in inputs.shard_paths}
     require(len(paths) == len(inputs.shard_paths), "Repeated shard filenames")
-    supported = SHARDS | OPTIONAL
+    supported = SHARDS | OPTIONAL | DEPTH
     require(set(paths) <= supported.keys(), "Unexpected shard filenames")
     require(paths and (allow_partial or SHARDS.keys() <= paths.keys()), "Missing parallel shard")
     shards, hashes = [], {}
@@ -89,10 +111,14 @@ def load_shards(checkout=ROOT, *, allow_partial=False, inputs=None):
         require(_fields(value, ROOT_FIELDS) and value["schema_version"] == 1
                 and value["status"] == "draft" and value["shard_id"] == key, "Invalid shard wrapper: " + key)
         l = value["ledger"]
-        require(_fields(l, LEDGER_FIELDS) and l["schema_version"] == 1 and l["status"] == "draft"
+        fields = LEDGER_FIELDS | ({"reference_examples"} if key in DEPTH and "reference_examples" in l else set())
+        require(_fields(l, fields) and l["schema_version"] == 1 and l["status"] == "draft"
                 and l["market"] == supported[key], "Invalid shard ledger: " + key)
         require(all(isinstance(l[t], list) for t in ("sources", "entities", "lexical", "claims"))
                 and isinstance(value["mapping_candidates"], list), "Invalid shard row lists: " + key)
+        if key in DEPTH:
+            from food_reference_examples import validate_examples
+            validate_examples(key, l)
         if key in OPTIONAL:
             require(not l["entities"] and not l["claims"] and not value["mapping_candidates"],
                     "Optional dataset shard is exact existing labels only")
@@ -163,7 +189,7 @@ def validate(shards, records, core, public_names):
                 if kind == "source":
                     require(r_id.startswith("source:parallel:" + key + ":"), "Incorrect shard source namespace: " + r_id)
                     rights = row["rights"]["status"]
-                    require(rights == "reference_only" or (key in OPTIONAL and rights == "redistribution_approved"
+                    require(rights == "reference_only" or (key in (OPTIONAL | DEPTH) and rights == "redistribution_approved"
                             and row["content_hash"] and row["rights"]["attribution"]), "Unverified source redistribution: " + r_id)
                     require(row["url"] and row["retrieved_at"], "Missing acquired reference metadata: " + r_id)
                     previous = source_urls.setdefault((row["url"], row["language"]), row)
@@ -253,6 +279,8 @@ def validate(shards, records, core, public_names):
         reason = None
         if id in MANUAL_HOLDS:
             reason = MANUAL_HOLDS[id]
+        elif (id, lang) in LOCALE_HOLDS:
+            reason = "generic_translated_label_wider_than_native_identity"
         elif e["kind"] not in PUBLIC_KINDS:
             reason = "context_or_place"
         elif relations[id] - {"same", "none"} or (id in base_entities and "none" in relations[id]):
@@ -273,7 +301,9 @@ def validate(shards, records, core, public_names):
     return {"shards": len(shards), "sources": sum(len(s["ledger"]["sources"]) for s in shards),
             "entities": len(owners), "lexical": len(lexical),
             "claims": sum(len(s["ledger"]["claims"]) for s in shards),
-            "proposed_mappings": len(mappings), "source_duplicates": source_duplicates,
+            "proposed_mappings": len(mappings),
+            "reference_examples": sum(len(s["ledger"].get("reference_examples", [])) for s in shards),
+            "source_duplicates": source_duplicates,
             "claim_duplicates": claim_duplicates, "safe_projection_candidates": accepted, "holds": holds}
 
 
@@ -290,7 +320,8 @@ def _selection(checkout, base_names, shards, hashes, *, inputs=None):
     require(path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_SHARD_BYTES,
             "Missing/invalid names-only projection manifest")
     data = decode(path.read_text(encoding="utf-8"))
-    require(_fields(data, PROJECTION_FIELDS) and data["schema_version"] == 1 and data["status"] == "names_only"
+    fields = PROJECTION_FIELDS | ({"reference_rows"} if "reference_rows" in data else set())
+    require(_fields(data, fields) and data["schema_version"] == 1 and data["status"] == "names_only"
             and data["base_names_sha256"] == digest(base_names) and data["shard_sha256"] == hashes,
             "Projection baseline or shard digest changed; review required")
     lookup = {(s["shard_id"], digest(row)): row for s in shards for row in s["ledger"]["lexical"]}
@@ -301,6 +332,8 @@ def _selection(checkout, base_names, shards, hashes, *, inputs=None):
         key = (row["shard_id"], row["row_sha256"])
         require(key not in selected and key in lookup, "Unknown or repeated lexical projection hash")
         selected.add(key)
+    from food_reference_examples import selected_examples
+    selected_examples(data, shards)
     return selected
 
 

@@ -480,6 +480,13 @@ class DraftTopicsTest(unittest.TestCase):
         names = names_index(compile_names(fx.ROOT, include_parallel=False)["entities"])
         for name in names.names:
             wanted = [hit for hit in self.index.resolve(name) if hit["id"] in names.entities]
+            # The clam-soup identity correction removed the erroneous ko
+            # source key entirely; the lexical draft view exposes the
+            # standard five label slots with missing values as null.
+            for hit in wanted:
+                if hit["id"] == "dish_variant:shijimi_jiru":
+                    self.assertNotIn("ko", hit["labels"])
+                    hit["labels"] = {**hit["labels"], "ko": None}
             self.assertEqual(names.resolve(name), wanted, name)
         self.assertEqual(names.claims, {})
 

@@ -13,6 +13,34 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 深化日本、美國、韓國及台灣料理知識；依確切名稱查詢時可取得附來源的未審核地域與料理作法示例，日常推薦仍保持精簡。
+Summary (zh-CN): 深化日本、美国、韩国及台湾料理知识；按确切名称查询时可查看附来源的未审核地域与烹饪示例，日常推荐仍保持简洁。
+Summary (en): Deeper culinary knowledge for Japan, the US, Korea and Taiwan, with optional source-attributed regional and preparation examples for exact identities and unchanged routine recommendations.
+Summary (ja): 日本・米国・韓国・台湾の料理知識を拡充し、正確な料理名の照会時に出典付きの未審査地域・調理例を確認できます。通常のおすすめは従来どおり簡潔です。
+Summary (ko): 일본·미국·한국·대만 음식 지식을 보강했어요. 정확한 음식명으로 출처가 있는 미검토 지역·조리 예시를 요청할 수 있으며 일반 추천은 그대로 간결해요.
+Summary (es): Amplía el conocimiento culinario de Japón, EE. UU., Corea y Taiwán con ejemplos regionales y de preparación atribuidos a fuentes al consultar identidades exactas, sin ampliar las recomendaciones habituales.
+New (zh-TW): 可選查詢附來源的料理地域與作法示例（未審核）
+New (zh-CN): 可选查询附来源的菜品地域与烹饪示例（未审核）
+New (en): Optional source-attributed regional and preparation examples
+New (ja): 出典付きの地域・調理例を任意で参照
+New (ko): 출처가 있는 지역·조리 예시를 선택적으로 조회
+New (es): Ejemplos regionales y de preparación atribuidos a fuentes, bajo petición
+Fixed (zh-TW): 區分韓國 재첩국 與日本蜆仔味噌湯
+Fixed (zh-CN): 区分韩国 재첩국 与日本蚬仔味噌汤
+Fixed (en): Distinguish Korean jaecheop-guk from Japanese clam miso soup
+Fixed (ja): 韓国の재첩국と日本のしじみ汁の識別を修正
+Fixed (ko): 한국 재첩국과 일본 시지미 미소국을 구분
+Fixed (es): Distingue la sopa coreana jaecheop-guk de la sopa japonesa de almejas con miso
+Importance: normal
+
+### Added
+
+- Extend four priority-market editorial knowledge shards with source-backed draft evidence and explicitly selected names-only labels. An opt-in exact-identity resolution returns bounded independent source summaries with source locators and rights provenance, separate from approved culinary, dietary, ranking and menu evidence. Routine recommendations and previews do not use this reference projection.
+
+### Fixed
+
+- Remove the conflated Korean clam-soup label from the Japanese miso-soup identity; preserve the existing Japanese labels and separate clam ingredient.
+
 ## [2.0.2] - 2027-01-01
 
 Summary (zh-TW): 菜單保留不同來源項目、起價與價格範圍及點餐方式，避免誤合併；地區料理指南更精準，卡片譯文依文字用途分開驗證，未能套用的內容維持待處理。更新包只包含已納入版本控制的正常檔案，發行復原不再混入未發布程式；共用趨勢與分店索引更嚴格核對，重複檢查與本機翻譯、知識讀取也減少不必要工作。 更新通知失敗時會安靜重試，「之後再說」只記錄實際顯示的版本。 進一步區分未能讀取的菜單頁面、印刷價格界限與實際原文字段，選項語言及分批譯文更準確；依明確食材和麩質限制排除不合適的料理，不推斷安全。健康檢查不再接受損壞報告，過期更新不能覆蓋新資料；已有完整菜單或快取時減少多餘讀取。 推薦卡不再顯示座位日曆、時間格與訂位列，訂位資訊留到選店後再看。

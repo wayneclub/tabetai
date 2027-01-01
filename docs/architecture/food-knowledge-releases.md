@@ -29,6 +29,13 @@ result is 3,322 canonical identities and 3,477 origin/evidence references.
 Every non-same relation remains distinct. Candidate claims, original source
 records, review queues and raw acquired workbook are not installed.
 
+Selected priority-market source examples are a separate opt-in context
+projection, not reviewed recipes or full source records. Exact resolved
+reference IDs or attested language-tagged names in the explicitly requested
+market can return a bounded original source summary with row/source hashes,
+locators and rights metadata. Default resolve, guide, dietary eligibility,
+menu localization and previews do not consume this context.
+
 ## Schema and provenance
 
 Tables `entity`, `ref`, `lookup`, `relation`, `menu`, `market`, `profile`,

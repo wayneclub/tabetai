@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from food_authoring_registry import (AUTHORITY, MARKETS, OPTIONAL_SHARDS, REQUIRED_SHARDS,
+from food_authoring_registry import (AUTHORITY, MARKETS, DEPTH_SHARDS, OPTIONAL_SHARDS, REQUIRED_SHARDS,
                                      OLD_EDITORIAL_FOLDERS, load_authoring)
 
 
@@ -29,7 +29,7 @@ class FoodAuthoringRegistryTest(unittest.TestCase):
         a = load_authoring(ROOT)
         self.assertEqual(a.status, "authoring")
         self.assertEqual(tuple(p.stem.upper() for p in a.regional_paths), MARKETS)
-        self.assertEqual(tuple(p.stem for p in a.shard_paths), REQUIRED_SHARDS + OPTIONAL_SHARDS)
+        self.assertEqual(tuple(p.stem for p in a.shard_paths), REQUIRED_SHARDS + OPTIONAL_SHARDS + DEPTH_SHARDS)
         self.assertEqual(a.draft_paths, tuple(sorted(a.draft_paths)))
         self.assertEqual([p.name for p in a.fragment_paths], ["FOOD-KNOWLEDGE.md", "FOOD-TOPOLOGY.md"])
         self.assertEqual(len(a.core["entities"]), 226)
@@ -41,8 +41,8 @@ class FoodAuthoringRegistryTest(unittest.TestCase):
         self.assertEqual(a.source_hashes, actual)
         self.assertEqual(a.source_digest,
                          sha256(json.dumps(actual, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
-        self.assertEqual(a.release, {"schema_version": 2, "sequence": 1, "channel": "bundled",
-                                     "built_at": "2027-01-01T00:00:00Z"})
+        self.assertEqual(a.release, {"schema_version": 2, "sequence": 2, "channel": "bundled",
+                                     "built_at": "2027-01-01T14:34:41Z"})
         self.assertEqual(set(a.context), {"dish_cuisines.json", "food-situations.json", "food-watch.json",
                                          "place_evidence.json", "food-trends-jp.json", "food-trends-kr.json",
                                          "food-trends-tw.json", "food-trends-us.json"})

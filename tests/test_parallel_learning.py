@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tools")]
-from parallel_learning import (OPTIONAL, SHARDS, baseline, digest, load_shards, merge_drafts, project_names, validate)
+from parallel_learning import (DEPTH, OPTIONAL, SHARDS, baseline, digest, load_shards, merge_drafts, project_names, validate)
 from sync_food_names import compile_names
 from food_authoring_registry import load_authoring
 from tabetai.application.food.world import resolve
@@ -35,15 +35,19 @@ class ParallelLearningTest(unittest.TestCase):
         cls.selection = json.loads(cls.inputs.projection_path.read_text(encoding="utf-8"))
 
     def test_exact_pinned_selection_and_old_vocabulary_preserved(self):
-        self.assertEqual(set(self.hashes), SHARDS.keys() | OPTIONAL.keys())
+        self.assertEqual(set(self.hashes), SHARDS.keys() | OPTIONAL.keys() | DEPTH.keys())
         self.assertEqual({k: self.report[k] for k in ("shards", "sources", "entities", "lexical", "claims", "proposed_mappings")},
-                         {"shards": 7, "sources": 107, "entities": 76, "lexical": 122, "claims": 165,
-                          "proposed_mappings": 70})
-        self.assertEqual(len(self.report["source_duplicates"]), 9)
+                         {"shards": 11, "sources": 194, "entities": 232, "lexical": 378, "claims": 366,
+                          "proposed_mappings": 136})
+        self.assertEqual(len(self.report["source_duplicates"]), 20)
         self.assertTrue(all(x["same_group"] for x in self.report["source_duplicates"]))
         self.assertFalse(self.report["claim_duplicates"])
-        self.assertEqual(len(self.report["holds"]), 10)
-        self.assertEqual(len(self.selection["accepted_rows"]), 71)
+        self.assertEqual(len(self.report["holds"]), 56)
+        self.assertEqual(len(self.selection["accepted_rows"]), 247)
+        prior = [r for r in self.selection["accepted_rows"] if r["shard_id"] not in DEPTH]
+        self.assertEqual(len(prior), 71)
+        self.assertEqual(digest(prior), "0587c9edf21edb0ba9c3adae01ca4eabf6430016bbd706104e721061730114c2")
+        self.assertEqual(len(self.selection["reference_rows"]), 30)
         self.assertEqual(self.selection["base_names_sha256"], digest(self.base))
         self.assertEqual(self.selection["shard_sha256"], self.hashes)
         self.assertEqual(self.selection["holds"], self.report["holds"])
@@ -51,9 +55,9 @@ class ParallelLearningTest(unittest.TestCase):
         self.assertEqual(installed, project_names(ROOT, self.base, shards=self.shards, hashes=self.hashes,
                                                   report=self.report, inputs=self.inputs))
         self.assertEqual(len(self.base), 3217)
-        self.assertEqual(len(installed), 3251)
-        self.assertEqual(len(set(installed) - set(self.base)), 34)
-        self.assertEqual(len([k for k in self.base if self.base[k] != installed[k]]), 16)
+        self.assertEqual(len(installed), 3341)
+        self.assertEqual(len(set(installed) - set(self.base)), 124)
+        self.assertEqual(len([k for k in self.base if self.base[k] != installed[k]]), 18)
         self.assertEqual(set(self.base) - set(installed), set())
         for key, old in self.base.items():
             new = installed[key]
@@ -77,10 +81,13 @@ class ParallelLearningTest(unittest.TestCase):
             target = checkout / "selected.json"
             inputs = SimpleNamespace(projection_path=target)
             for key, entity in (("us-west-midwest", "dish_variant:keweenaw_pasty"),
-                                ("tw-south-east-islands", "dish_variant:water_lily_stems")):
+                                ("tw-south-east-islands", "dish_variant:water_lily_stems"),
+                                ("tw-depth-20270101", "dish_variant:tainan_beef_soup"),
+                                ("kr-depth-20270101", "dish_variant:sundaegukbap")):
                 shard = next(s for s in self.shards if s["shard_id"] == key)
                 held = next(r for r in shard["ledger"]["lexical"] if r["entity_id"] == entity and
-                            r["action"] != "existing")
+                            r["action"] != "existing" and
+                            (key != "kr-depth-20270101" or r["locale"] == "en"))
                 manifest = deepcopy(self.selection)
                 manifest["accepted_rows"].append({"shard_id": key, "row_sha256": digest(held)})
                 target.write_text(json.dumps(manifest))
@@ -127,10 +134,10 @@ class ParallelLearningTest(unittest.TestCase):
     def test_quarantine_merge_deduplicates_sources_not_claims_or_review(self):
         records = deepcopy(self.records)
         report = merge_drafts(ROOT, records, self.core, self.base, inputs=self.inputs)
-        self.assertEqual(len(records["source"]) - len(self.records["source"]), 98)
-        self.assertEqual(len(records["entity"]) - len(self.records["entity"]), 76)
-        self.assertEqual(len(records["claim"]) - len(self.records["claim"]), 165)
-        self.assertEqual(report["proposed_mappings"], 70)
+        self.assertEqual(len(records["source"]) - len(self.records["source"]), 174)
+        self.assertEqual(len(records["entity"]) - len(self.records["entity"]), 232)
+        self.assertEqual(len(records["claim"]) - len(self.records["claim"]), 366)
+        self.assertEqual(report["proposed_mappings"], 136)
         new_ids = {r["id"] for r in records["claim"]} - {r["id"] for r in self.records["claim"]}
         for row in records["claim"]:
             if row["id"] not in new_ids:

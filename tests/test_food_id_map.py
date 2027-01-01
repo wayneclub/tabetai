@@ -63,7 +63,7 @@ class FoodIdMapTest(unittest.TestCase):
     def test_only_exact_same_relationships_share_canonical_identity(self):
         catalog = bundled_catalog()
         self.assertEqual(MAP["status"], "approved")
-        self.assertEqual(len(catalog.lexical_records()), 3251)
+        self.assertEqual(len(catalog.lexical_records()), 3341)
         for core, mapping in FOODS.items():
             self.assertEqual(catalog.by_ref(core)["canonical_id"], core)
             if mapping["old"]:
@@ -140,7 +140,7 @@ class FoodIdMapTest(unittest.TestCase):
     def test_preview_cannot_self_authorize_a_deterministic_menu_label(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from food_db_compiler import DB_PATH, MANIFEST_PATH, compile_database
-        outputs = compile_database(ROOT, channel="local_preview", sequence=2, built_at="2027-01-01T00:00:00Z")
+        outputs = compile_database(ROOT, channel="local_preview", sequence=3, built_at="2027-01-02T00:00:00Z")
         with KnowledgeCatalog.from_bytes(outputs[MANIFEST_PATH], outputs[DB_PATH]) as preview:
             self.assertEqual({hit["id"] for hit in resolve_identity("ラーメン", catalog=preview)}, {"ramen"})
             with patch.object(preview, "lookup", side_effect=AssertionError("unauthorized menu lookup")):

@@ -13,7 +13,7 @@ from tests.test_food_market_runtime import run
 from tabetai.application.food.memory import Preferences
 
 ROOT = Path(__file__).resolve().parents[1]
-CLOCK = "2027-01-01T00:00:00Z"
+CLOCK = "2027-01-02T00:00:00Z"
 
 
 class FoodDatabasePreviewTest(unittest.TestCase):

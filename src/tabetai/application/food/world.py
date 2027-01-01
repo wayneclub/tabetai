@@ -20,7 +20,8 @@ def describe(book, key, market, language, *, profile_view=None, disclose_label_f
             "tags": sorted(book.features(key) - book.lineage[key]), "evidence": "search_only"}
 
 
-def resolve(book, market, terms, language, *, profile_view=None, disclose_label_fallback=True, catalog=None):
+def resolve(book, market, terms, language, *, profile_view=None, disclose_label_fallback=True, catalog=None,
+            reference_examples=False):
     """Resolve canonical identities, not a market-default search route."""
     if catalog is None:
         catalog = getattr(book, "catalog", None)
@@ -39,8 +40,12 @@ def resolve(book, market, terms, language, *, profile_view=None, disclose_label_
                 # An imported match stays names-only even when an approved
                 # same relationship points to a core concept.
                 entity = dict(candidate)
-        results.append({"term": term, "status": "resolved" if entity else "ambiguous" if candidates else "not_found",
-                        "entity": entity, "candidates": [] if entity else candidates})
+        result = {"term": term, "status": "resolved" if entity else "ambiguous" if candidates else "not_found",
+                  "entity": entity, "candidates": [] if entity else candidates}
+        if reference_examples:
+            result["reference_examples"] = (catalog.reference_examples(entity["id"], term, market)
+                                            if entity is not None and catalog is not None else [])
+        results.append(result)
     return {"matches": results}
 
 

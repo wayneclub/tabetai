@@ -53,9 +53,12 @@ TABLES = {
     "profile": "entity_pk",
     "context": "name",
 }
+REFERENCE_CONTEXT_PREFIX = "reference_examples:"
+MAX_REFERENCE_CONTEXTS = 128
+
 COUNT_LIMITS = {
     "entity": 20000, "ref": 20000, "lookup": 150000, "relation": 10000,
-    "menu": 100000, "market": len(MARKETS), "profile": 10000, "context": len(CONTEXT_NAMES),
+    "menu": 100000, "market": len(MARKETS), "profile": 10000, "context": len(CONTEXT_NAMES) + MAX_REFERENCE_CONTEXTS,
 }
 _HASH = re.compile("[0-9a-f]{64}\\Z")
 _UTC = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z\Z")

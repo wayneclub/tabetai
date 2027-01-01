@@ -63,6 +63,13 @@ def names_before_secondary():
     tacos["aliases"].update({"en": ["Mexican food", "Taco"], "ja": ["メキシコ料理"],
                              "ko": ["멕시코 요리"], "zh-TW": ["墨西哥料理", "塔可", "墨西哥塔可"]})
     burrito["aliases"].update({"zh-TW": [], "zh-CN": []})
+    # The new clam-soup correction removed precisely the conflated Korean
+    # name. Restore only that historical erroneous value to reproduce the
+    # original pre-wave fingerprints, never the current projection.
+    clam = previous["dish_variant:shijimi_jiru"]
+    if "ko" in clam["labels"]:
+        raise AssertionError("Incorrect Korean clam soup label must stay absent")
+    clam["labels"]["ko"] = "재첩국"
     return previous, ids
 
 

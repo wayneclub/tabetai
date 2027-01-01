@@ -66,7 +66,11 @@
       "parallel-learning/kr-south-jeju.json",
       "parallel-learning/tw-north-central.json",
       "parallel-learning/tw-south-east-islands.json",
-      "parallel-learning/kr-menu-800-labels.json"
+      "parallel-learning/kr-menu-800-labels.json",
+      "parallel-learning/jp-depth-20270101.json",
+      "parallel-learning/us-depth-20270101.json",
+      "parallel-learning/kr-depth-20270101.json",
+      "parallel-learning/tw-depth-20270101.json"
     ],
     "projection": "parallel-learning/lexical-projection.json"
   },
@@ -75,9 +79,9 @@
   ],
   "release": {
     "schema_version": 2,
-    "sequence": 1,
+    "sequence": 2,
     "channel": "bundled",
-    "built_at": "2027-01-01T00:00:00Z"
+    "built_at": "2027-01-01T14:34:41Z"
   },
   "context": {
     "dish_cuisines": "context/dish_cuisines.json",

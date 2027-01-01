@@ -210,7 +210,7 @@ Run the aggregate authoring gate, then explicitly sync any reviewed projection c
     python3 tools/food_knowledge.py sync --write
 
 The lexical-projection.json manifest pins the prior names-only digest,
-all seven shard byte hashes, exact selected lexical-row hashes and
+all declared shard byte hashes, exact selected lexical-row hashes and
 explicit held names. A missing, changed or ambiguous selection fails
 closed. The compiler preserves established labels; it only projects
 selected additions and never promotes mapped identities or claims.
@@ -230,6 +230,29 @@ existing IDs; 10 lexical rows remain on hold. The 70 mapping proposals
 remain unapproved and independent of these lexical counts. The existing search vocabulary, typical examples and approved crosswalk are preserved; the SQLite projection merges only approved exact-same identities.
 The old Japanese-oriented topic drafts remain a useful source of exact
 legacy IDs and search labels, not reviewed foreign-market cultural claims.
+
+### Source-attributed example projection
+
+The four priority-market depth shards can carry `reference_examples`. Their
+full claims and proposed mappings stay draft. An explicit `reference_rows`
+selection pins individual example-row hashes separately from lexical
+admission. The compiler requires a known exact identity, a language-tagged
+source name with no normalized or folded cross-canonical collision, local
+source IDs, source locators, and checked rights metadata. Select only
+independently authored, limited factual observations; exclude unsupported or
+restricted text, copied recipes, quantities, venue data and safety claims.
+The selected factual summaries are independently authored and keep source links;
+`reference_only` is not a redistribution grant for source content. No full source corpus is installed.
+
+The installed SQLite release stores these bounded examples by canonical ID;
+`food resolve --reference-examples` reads only the matching identity and
+explicit market. Its exact typed reference ID or original attested label is
+required: a broad synonym cannot activate an example. No flag means no
+example lookup or output. Preview artifacts cannot authorize examples.
+This is a separate `draft_reference` scope, unreviewed and requiring a menu
+check; it does not change core/profile, ranking, dietary or translation
+policy. See [identity corrections](food-identity-corrections.md) for the
+specific Korean/Japanese clam soup distinction.
 
 ## Migrating earlier records
 

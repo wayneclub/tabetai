@@ -106,7 +106,7 @@ class FoodKnowledgeCommandTest(unittest.TestCase):
                 patch.object(command, "build_draft", return_value={"valid": False, "errors": ["draft issue"]}):
             code, result = self.run_command("sync", "--write")
             self.assertEqual((code, result["status"]), (1, "invalid"))
-            code, result = self.run_command("build-draft", "--out", str(self.out), "--as-of", "2027-01-01T00:00:00Z")
+            code, result = self.run_command("build-draft", "--out", str(self.out), "--as-of", "2027-01-02T00:00:00Z")
             self.assertEqual((code, result["status"]), (1, "invalid_draft"))
         write.assert_not_called()
         self.assertFalse(self.out.exists())
@@ -120,7 +120,7 @@ class FoodKnowledgeCommandTest(unittest.TestCase):
             return {"valid": True, "counts": {"entity": 2}, "errors": [], "warnings": ["draft"]}
         with patch.object(command, "load_authoring", return_value=self.inputs), \
                 patch.object(command, "build_draft", side_effect=build), patch.object(command, "compile_database") as compile:
-            code, result = self.run_command("build-draft", "--out", str(self.out), "--as-of", "2027-01-01T00:00:00Z")
+            code, result = self.run_command("build-draft", "--out", str(self.out), "--as-of", "2027-01-02T00:00:00Z")
         self.assertEqual((code, result["status"], result["result"]["warnings"]), (0, "quarantine", 1))
         self.assertEqual((self.out / "manifest.json").read_text(), "fixture")
         compile.assert_not_called()
@@ -130,12 +130,12 @@ class FoodKnowledgeCommandTest(unittest.TestCase):
         with patch.object(command, "load_authoring", return_value=self.inputs), \
                 patch.object(command, "compile_database", return_value=preview) as compile, \
                 patch.object(command, "write_assets") as write, patch.object(command, "check_database") as check:
-            code, result = self.run_command("build-db", "--out", str(self.out), "--sequence", "5", "--as-of", "2027-01-01T00:00:00Z")
+            code, result = self.run_command("build-db", "--out", str(self.out), "--sequence", "5", "--as-of", "2027-01-02T00:00:00Z")
         self.assertEqual((code, result["status"]), (0, "local_preview"))
         self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["food-manifest.json", "food.db"])
         self.assertEqual((self.out / "food.db").read_bytes(), preview[command.DB_PATH])
         compile.assert_called_once_with(self.checkout.resolve(), channel="local_preview", sequence=5,
-                                        built_at="2027-01-01T00:00:00Z", inputs=self.inputs)
+                                        built_at="2027-01-02T00:00:00Z", inputs=self.inputs)
         write.assert_not_called()
         check.assert_not_called()
 
@@ -144,7 +144,7 @@ class FoodKnowledgeCommandTest(unittest.TestCase):
         self.out.mkdir()
         sentinel = self.out / "do-not-touch"
         sentinel.write_text("original")
-        args = ("--sequence", "5", "--as-of", "2027-01-01T00:00:00Z")
+        args = ("--sequence", "5", "--as-of", "2027-01-02T00:00:00Z")
         with patch.object(command, "load_authoring", side_effect=[self.inputs, self.inputs, self.inputs, newer]), \
                 patch.object(command, "compile_database", return_value=self.preview()) as compile:
             code, _ = self.run_command("build-db", "--out", str(self.out), *args)

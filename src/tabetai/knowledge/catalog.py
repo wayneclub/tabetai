@@ -20,8 +20,11 @@ from tabetai.knowledge.db_schema import (
     APPLICATION_ID, APPROVED_CROSSWALK_SHA256, CONTEXT_NAMES, COUNT_LIMITS, MARKETS, MAX_DB_BYTES,
     MAX_MANIFEST_BYTES, META_KEYS, SCHEMA_SQL, SCHEMA_VERSION, TABLES, CatalogError,
     canonical_bytes, decode_json, fold, hash_ok, normalize, parse_manifest,
-    positive, require, semantic_hash,
+    positive, require, semantic_hash, REFERENCE_CONTEXT_PREFIX,
+    MAX_REFERENCE_CONTEXTS,
 )
+
+from tabetai.knowledge.reference_examples import MAX_EXAMPLES_PER_ID, nfc, validate_row
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST_FILENAME = "food-manifest.json"
@@ -148,7 +151,7 @@ def _metadata(db, manifest):
     counts = meta["counts"]
     require(type(counts) is dict and set(counts) == set(TABLES)
             and all(type(n) is int and 0 <= n <= COUNT_LIMITS[k] for k, n in counts.items())
-            and counts["market"] == len(MARKETS) and counts["context"] == len(CONTEXT_NAMES)
+            and counts["market"] == len(MARKETS) and counts["context"] >= len(CONTEXT_NAMES)
             and counts["entity"] > 0 and counts["ref"] >= counts["entity"], "database count bounds")
     return meta
 
@@ -254,6 +257,7 @@ def _validate_preview(db, meta):
     ref_orders = {}
     rows_by_id = {}
     lookup = {}
+    canonical_by_form = {}
     locale_forms = {}
     search_ids = {}
     orders = {_SEARCH: [], _LEXICAL: []}
@@ -275,6 +279,8 @@ def _validate_preview(db, meta):
             require(bool(n) and bool(f), "empty lookup form")
             lookup[n, pk] = lookup.get((n, pk), 0) | 1
             lookup[f, pk] = lookup.get((f, pk), 0) | 2
+            for form in (n, f):
+                canonical_by_form.setdefault(form, set()).add(canonical)
             locale_forms.setdefault((locale, n), set()).add(canonical)
     for tier, sequence in orders.items():
         _ordinals(sequence, tier)
@@ -383,7 +389,21 @@ def _validate_preview(db, meta):
     contexts = {}
     for name, raw in db.execute("SELECT name,payload FROM context"):
         value = decode_json(raw)
-        if name in ("japan_knowledge_md", "japan_topology_md"):
+        if name.startswith(REFERENCE_CONTEXT_PREFIX):
+            entity_id = name.removeprefix(REFERENCE_CONTEXT_PREFIX)
+            require(type(value) is list and 1 <= len(value) <= MAX_EXAMPLES_PER_ID, "reference examples count")
+            for example in value:
+                validate_row(example, runtime=True)
+                ref = refs.get(rows_by_id.get(example["entity_id"]))
+                require(ref is not None and entities[ref[1]][0] == entity_id, "reference example identity")
+                spelling = example["source_name"]
+                require(any(tag == example["source_locale"] and nfc(label) == spelling
+                            for tag, label in _spellings(ref[3], ref[2])), "reference example exact label")
+                for form in (normalize(spelling), fold(spelling)):
+                    require(canonical_by_form.get(form) == {ref[1]},
+                            "reference example ambiguous identity")
+            require(len({r["row_sha256"] for r in value}) == len(value), "duplicate reference examples")
+        elif name in ("japan_knowledge_md", "japan_topology_md"):
             require(type(value) is str and bool(value), "Japan prose payload")
         elif name == "place_evidence":
             require(type(value) is list, "place evidence payload")
@@ -396,7 +416,9 @@ def _validate_preview(db, meta):
         else:
             require(type(value) is dict, "context payload")
         contexts[name] = value
-    require(set(contexts) == CONTEXT_NAMES, "context inventory mismatch")
+    extra = set(contexts) - CONTEXT_NAMES
+    require(CONTEXT_NAMES <= set(contexts) and len(extra) <= MAX_REFERENCE_CONTEXTS
+            and all(k.startswith(REFERENCE_CONTEXT_PREFIX) for k in extra), "context inventory mismatch")
 
 
 class KnowledgeCatalog:
@@ -628,11 +650,23 @@ class KnowledgeCatalog:
 
     def context(self, name=None):
         if name is None:
-            return {key: decode_json(raw) for key, raw in self._rows("SELECT name,payload FROM context ORDER BY name")}
+            return {key: decode_json(raw) for key, raw in self._rows(
+                "SELECT name,payload FROM context WHERE name NOT LIKE ? ORDER BY name",
+                (REFERENCE_CONTEXT_PREFIX + "%",))}
         require(name in CONTEXT_NAMES, "unknown context")
         row = self._one("SELECT payload FROM context WHERE name=?", (name,))
         require(row is not None, "missing context")
         return decode_json(row[0])
+
+    def reference_examples(self, entity_id, term, market):
+        """Only the installed bundle supplies selected references by exact attested name or typed ID."""
+        if not self._trusted_installed:
+            return []
+        row = self._one("SELECT payload FROM context WHERE name=?", (REFERENCE_CONTEXT_PREFIX + entity_id,))
+        if row is None:
+            return []
+        return [r for r in decode_json(row[0]) if r["market"] == market and
+                (term == r["entity_id"] or nfc(term.strip()) == r["source_name"])]
 
     def categories(self):
         return self.context("categories")

@@ -116,7 +116,7 @@ Restaurant names stay original, ratings and prices as output.
 | User taps "None of these, search again", or changes the date, party or another condition | `references/recommendation.md`, search again |
 | Tabelog is `limited` or `failed` in `sources`, or another platform is asked about | `references/platforms.md` |
 | RedNote notes or links | `references/rednote.md` |
-| A wish but no cuisine (清爽, 暖胃), undecided, or asks what is famous | `references/food-guide.md` and `tabelog.py food guide --area 福岡` |
+| A wish but no cuisine (清爽, 暖胃), undecided, asks what is famous or about a dish’s regional preparation | `references/food-guide.md` and `tabelog.py food guide --area 福岡` |
 | An allergy, diet or disliked food | `references/recommendation.md`, dietary memory. Keep the two calls |
 | Only bookable places (`--available-only`), all-you-can-eat only or excluded, only the exact cuisine | `references/recommendation.md`, ordinary command |
 | An error mentions a known area or flexible discovery | `references/place.md`, then `recommend` in `references/recommendation.md` |

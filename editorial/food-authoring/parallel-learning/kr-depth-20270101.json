@@ -1,0 +1,2302 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "kr-depth-20270101",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "KR",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "kind": "official",
+        "publisher": "Korean Food Promotion Institute (한식진흥원)",
+        "title": "한식진흥원_한식메뉴 외국어표기 길라잡이 800선_20230601",
+        "url": "https://www.data.go.kr/data/15129784/fileData.do",
+        "language": "ko",
+        "retrieved_at": "2027-01-01T14:23:49Z",
+        "published_at": null,
+        "content_hash": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+        "rights": {
+          "status": "redistribution_approved",
+          "terms_url": "https://www.data.go.kr/ugs/selectPortalPolicyView.do",
+          "checked_at": "2027-01-01T14:23:49Z",
+          "attribution": "Korean Food Promotion Institute, data.go.kr 15129784, catalogue modified 2026-08-27, direct first-party 20230601 XLSX re-acquired through its public download flow; explicit 이용허락범위 제한 없음. SHA-256 and bytes equal earlier reference. Selected exact short menu names/Latin pronunciation from D/F/E/H/J/L/N only; original independent short descriptions of source-observed factual components/preparation from G only for reference examples. No copied descriptions, recipe sequences/quantities, photographs, venue records or raw workbook. Portal third-party rights exceptions respected."
+        },
+        "evidence_group": "source:parallel:kr-menu-800-labels:kfpi-15129784"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "dish_family:baekban",
+        "kind": "dish_family",
+        "labels": {
+          "ko": "백반",
+          "ko-Latn": "Baekban"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_family:hanjeongsik",
+        "kind": "dish_family",
+        "labels": {
+          "ko": "한정식",
+          "ko-Latn": "Hanjeongsik",
+          "ja": "韓定食",
+          "zh-CN": "韩定食 (韩式套餐)",
+          "zh-TW": "韓定食"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:ttarogukbap",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "따로국밥",
+          "ko-Latn": "Ttarogukbap",
+          "ja": "タロクッパ"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:sundaegukbap",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "순대국밥",
+          "en": "Blood Sausage and Rice Soup",
+          "ja": "スンデクッパ",
+          "zh-CN": "血肠汤饭",
+          "zh-TW": "血腸湯飯"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jeonju_bibimbap",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "전주비빔밥",
+          "en": "Jeonju Bibimbap",
+          "ja": "チョンジュビビンバ",
+          "zh-CN": "全州拌饭",
+          "zh-TW": "全州拌飯"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jinju_bibimbap",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "진주비빔밥",
+          "en": "Jinju Bibimbap",
+          "ja": "チンジュビビンバ",
+          "zh-CN": "晋州拌饭",
+          "zh-TW": "晉州拌飯"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:chungmu_gimbap",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "충무김밥",
+          "en": "Chungmu Gimbap",
+          "ja": "チュンムキンパプ",
+          "zh-CN": "忠武紫菜卷饭",
+          "zh-TW": "忠武紫菜捲飯"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:bomaljuk",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "보말죽",
+          "ko-Latn": "Bomaljuk"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jeonbok_naejangjuk",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "전복내장죽",
+          "en": "Abalone Intestine Porridge",
+          "ja": "アワビの内臓粥",
+          "zh-CN": "鲍鱼内脏粥",
+          "zh-TW": "鮑魚內臟粥"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jinju_naengmyeon",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "진주냉면",
+          "ko-Latn": "Jinjunaengmyeon",
+          "en": "Jinju Cold Buckwheat Noodles",
+          "ja": "チンジュ冷麺",
+          "zh-CN": "晋州冷面"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:pyeongyang_naengmyeon",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "평양냉면",
+          "ko-Latn": "Pyeongyangnaengmyeon",
+          "en": "Pyeongyang Cold Buckwheat Noodles",
+          "ja": "ピョンヤン冷麺",
+          "zh-CN": "平壤冷面"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:hamheung_naengmyeon",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "함흥냉면",
+          "ko-Latn": "Hamheungnaengmyeon",
+          "ja": "ハムフン冷麺",
+          "zh-CN": "咸兴冷面"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": [],
+          "zh-CN": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:dodari_ssukguk",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "도다리쑥국",
+          "en": "Flounder and Mugwort Soup"
+        },
+        "aliases": {
+          "ko": [],
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jaecheop_guk",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "재첩국",
+          "ko-Latn": "Jaecheopguk"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:dogani_tang",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "도가니탕",
+          "en": "Ox Knee Soup",
+          "ja": "牛の膝軟骨スープ",
+          "zh-CN": "牛膝骨汤",
+          "zh-TW": "牛膝骨湯"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:chueotang",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "추어탕",
+          "ko-Latn": "Chueotang"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:obunjagi_ttukbaegi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "오분자기뚝배기",
+          "ko-Latn": "Obunjagittukbaegi"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jeonbok_ttukbaegi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "전복뚝배기",
+          "en": "Abalone Hot Pot",
+          "ja": "アワビ土鍋",
+          "zh-CN": "鲍鱼砂锅",
+          "zh-TW": "鮑魚砂鍋"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:cheonggukjang_jjigae",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "청국장찌개",
+          "ko-Latn": "Cheonggukjangjjigae",
+          "ja": "チョングクチャンチゲ",
+          "zh-CN": "清麴酱锅",
+          "zh-TW": "清麴醬鍋"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:agwijjim",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "아귀찜",
+          "en": "Braised Spicy Monkfish",
+          "zh-CN": "辣炖安康鱼",
+          "zh-TW": "辣燉鮟鱇魚"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:abai_sundae",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "아바이순대",
+          "en": "Abai Blood Sausage",
+          "ja": "アバイスンデ",
+          "zh-CN": "阿巴伊血肠",
+          "zh-TW": "阿巴伊血腸"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:ojingeo_sundae",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "오징어순대",
+          "ko-Latn": "Ojingeosundae",
+          "ja": "イカスンデ"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:dakgangjeong",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "닭강정",
+          "ko-Latn": "Dakgangjeong"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:gwangyang_bulgogi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "광양불고기",
+          "en": "Gwangyang Bulgogi",
+          "ja": "クァンヤンプルゴギ",
+          "zh-CN": "光阳烤牛肉",
+          "zh-TW": "光陽烤牛肉"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:eonyang_bulgogi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "언양불고기",
+          "en": "Eonyang Bulgogi",
+          "ja": "オンヤンプルゴギ",
+          "zh-CN": "彦阳烤牛肉",
+          "zh-TW": "彥陽烤牛肉"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "sauce:gochujang",
+        "kind": "sauce",
+        "labels": {
+          "ko": "고추장",
+          "ko-Latn": "Gochujang",
+          "ja": "コチュジャン"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "sauce:doenjang",
+        "kind": "sauce",
+        "labels": {
+          "ko": "된장",
+          "ko-Latn": "Doenjang",
+          "ja": "テンジャン"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "sauce:ssamjang",
+        "kind": "sauce",
+        "labels": {
+          "ko": "쌈장",
+          "ko-Latn": "Ssamjang",
+          "ja": "サムジャン",
+          "zh-CN": "包饭酱",
+          "zh-TW": "包飯醬"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:memil_jeonbyeong",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "메밀전병",
+          "ko-Latn": "Memiljeonbyeong",
+          "ja": "そば粉の薄皮巻き"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:gajami_sikhae",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "가자미식해",
+          "ko-Latn": "Gajamijsikhae"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "seasoning:saeujeot",
+        "kind": "seasoning",
+        "labels": {
+          "ko": "새우젓",
+          "ko-Latn": "Saeujeot"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_family:jeotgal",
+        "kind": "dish_family",
+        "labels": {
+          "ko": "젓갈",
+          "ko-Latn": "Jeotgal"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:gatkimchi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "갓김치",
+          "en": "Leaf Mustard Kimchi",
+          "ja": "カラシナキムチ",
+          "zh-CN": "芥菜辛奇",
+          "zh-TW": "芥菜辛奇"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:dongchimi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "동치미",
+          "en": "Radish Water Kimchi",
+          "ja": "大根の水キムチ",
+          "zh-CN": "水萝卜辛奇",
+          "zh-TW": "水蘿蔔辛奇"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:baekkimchi",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "백김치",
+          "en": "White Kimchi",
+          "ja": "白キムチ",
+          "zh-CN": "白辛奇",
+          "zh-TW": "白辛奇"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:ssiat_hotteok",
+        "kind": "dish_variant",
+        "labels": {
+          "ko": "씨앗호떡",
+          "en": "Korean Pancake with Seed and Brown Sugar Filling",
+          "ja": "種入りホットク"
+        },
+        "aliases": {
+          "ko": [],
+          "en": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient:misutgaru",
+        "kind": "ingredient",
+        "labels": {
+          "ko": "미숫가루",
+          "ko-Latn": "Misutgaru",
+          "ja": "ミスッカル"
+        },
+        "aliases": {
+          "ko": [],
+          "ko-Latn": [],
+          "ja": []
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_family:baekban",
+        "locale": "ko",
+        "name": "백반",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 5, item 002, cells D5/F5 identical native name"
+      },
+      {
+        "entity_id": "dish_family:baekban",
+        "locale": "ko-Latn",
+        "name": "Baekban",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 5, item 002, cells D5/F5 native and E5 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_family:hanjeongsik",
+        "locale": "ko",
+        "name": "한정식",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 9, item 006, cells D9/F9 identical native name"
+      },
+      {
+        "entity_id": "dish_family:hanjeongsik",
+        "locale": "ko-Latn",
+        "name": "Hanjeongsik",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 9, item 006, cells D9/F9 native and E9 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_family:hanjeongsik",
+        "locale": "ja",
+        "name": "韓定食",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 9, item 006, cells D9/F9 native and J9 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_family:hanjeongsik",
+        "locale": "zh-CN",
+        "name": "韩定食 (韩式套餐)",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 9, item 006, cells D9/F9 native and L9 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_family:hanjeongsik",
+        "locale": "zh-TW",
+        "name": "韓定食",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 9, item 006, cells D9/F9 native and N9 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:ttarogukbap",
+        "locale": "ko",
+        "name": "따로국밥",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 25, item 022, cells D25/F25 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:ttarogukbap",
+        "locale": "ko-Latn",
+        "name": "Ttarogukbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 25, item 022, cells D25/F25 native and E25 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:ttarogukbap",
+        "locale": "ja",
+        "name": "タロクッパ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 25, item 022, cells D25/F25 native and J25 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:sundaegukbap",
+        "locale": "ko",
+        "name": "순대국밥",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 44, item 041, cells D44/F44 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:sundaegukbap",
+        "locale": "en",
+        "name": "Blood Sausage and Rice Soup",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 44, item 041, cells D44/F44 native and H44 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:sundaegukbap",
+        "locale": "ja",
+        "name": "スンデクッパ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 44, item 041, cells D44/F44 native and J44 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:sundaegukbap",
+        "locale": "zh-CN",
+        "name": "血肠汤饭",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 44, item 041, cells D44/F44 native and L44 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:sundaegukbap",
+        "locale": "zh-TW",
+        "name": "血腸湯飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 44, item 041, cells D44/F44 native and N44 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonju_bibimbap",
+        "locale": "ko",
+        "name": "전주비빔밥",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 64, item 061, cells D64/F64 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jeonju_bibimbap",
+        "locale": "en",
+        "name": "Jeonju Bibimbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 64, item 061, cells D64/F64 native and H64 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonju_bibimbap",
+        "locale": "ja",
+        "name": "チョンジュビビンバ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 64, item 061, cells D64/F64 native and J64 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonju_bibimbap",
+        "locale": "zh-CN",
+        "name": "全州拌饭",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 64, item 061, cells D64/F64 native and L64 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonju_bibimbap",
+        "locale": "zh-TW",
+        "name": "全州拌飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 64, item 061, cells D64/F64 native and N64 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_bibimbap",
+        "locale": "ko",
+        "name": "진주비빔밥",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 69, item 066, cells D69/F69 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jinju_bibimbap",
+        "locale": "en",
+        "name": "Jinju Bibimbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 69, item 066, cells D69/F69 native and H69 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_bibimbap",
+        "locale": "ja",
+        "name": "チンジュビビンバ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 69, item 066, cells D69/F69 native and J69 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_bibimbap",
+        "locale": "zh-CN",
+        "name": "晋州拌饭",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 69, item 066, cells D69/F69 native and L69 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_bibimbap",
+        "locale": "zh-TW",
+        "name": "晉州拌飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 69, item 066, cells D69/F69 native and N69 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:chungmu_gimbap",
+        "locale": "ko",
+        "name": "충무김밥",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 73, item 070, cells D73/F73 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:chungmu_gimbap",
+        "locale": "en",
+        "name": "Chungmu Gimbap",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 73, item 070, cells D73/F73 native and H73 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:chungmu_gimbap",
+        "locale": "ja",
+        "name": "チュンムキンパプ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 73, item 070, cells D73/F73 native and J73 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:chungmu_gimbap",
+        "locale": "zh-CN",
+        "name": "忠武紫菜卷饭",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 73, item 070, cells D73/F73 native and L73 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:chungmu_gimbap",
+        "locale": "zh-TW",
+        "name": "忠武紫菜捲飯",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 73, item 070, cells D73/F73 native and N73 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:bomaljuk",
+        "locale": "ko",
+        "name": "보말죽",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 89, item 086, cells D89/F89 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:bomaljuk",
+        "locale": "ko-Latn",
+        "name": "Bomaljuk",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 89, item 086, cells D89/F89 native and E89 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_naejangjuk",
+        "locale": "ko",
+        "name": "전복내장죽",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 95, item 092, cells D95/F95 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_naejangjuk",
+        "locale": "en",
+        "name": "Abalone Intestine Porridge",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 95, item 092, cells D95/F95 native and H95 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_naejangjuk",
+        "locale": "ja",
+        "name": "アワビの内臓粥",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 95, item 092, cells D95/F95 native and J95 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_naejangjuk",
+        "locale": "zh-CN",
+        "name": "鲍鱼内脏粥",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 95, item 092, cells D95/F95 native and L95 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_naejangjuk",
+        "locale": "zh-TW",
+        "name": "鮑魚內臟粥",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 95, item 092, cells D95/F95 native and N95 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_naengmyeon",
+        "locale": "ko",
+        "name": "진주냉면",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 140, item 137, cells D140/F140 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jinju_naengmyeon",
+        "locale": "ko-Latn",
+        "name": "Jinjunaengmyeon",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 140, item 137, cells D140/F140 native and E140 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_naengmyeon",
+        "locale": "en",
+        "name": "Jinju Cold Buckwheat Noodles",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 140, item 137, cells D140/F140 native and H140 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_naengmyeon",
+        "locale": "ja",
+        "name": "チンジュ冷麺",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 140, item 137, cells D140/F140 native and J140 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jinju_naengmyeon",
+        "locale": "zh-CN",
+        "name": "晋州冷面",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 140, item 137, cells D140/F140 native and L140 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:pyeongyang_naengmyeon",
+        "locale": "ko",
+        "name": "평양냉면",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 149, item 146, cells D149/F149 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:pyeongyang_naengmyeon",
+        "locale": "ko-Latn",
+        "name": "Pyeongyangnaengmyeon",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 149, item 146, cells D149/F149 native and E149 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:pyeongyang_naengmyeon",
+        "locale": "en",
+        "name": "Pyeongyang Cold Buckwheat Noodles",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 149, item 146, cells D149/F149 native and H149 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:pyeongyang_naengmyeon",
+        "locale": "ja",
+        "name": "ピョンヤン冷麺",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 149, item 146, cells D149/F149 native and J149 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:pyeongyang_naengmyeon",
+        "locale": "zh-CN",
+        "name": "平壤冷面",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 149, item 146, cells D149/F149 native and L149 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:hamheung_naengmyeon",
+        "locale": "ko",
+        "name": "함흥냉면",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 150, item 147, cells D150/F150 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:hamheung_naengmyeon",
+        "locale": "ko-Latn",
+        "name": "Hamheungnaengmyeon",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 150, item 147, cells D150/F150 native and E150 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:hamheung_naengmyeon",
+        "locale": "ja",
+        "name": "ハムフン冷麺",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 150, item 147, cells D150/F150 native and J150 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:hamheung_naengmyeon",
+        "locale": "zh-CN",
+        "name": "咸兴冷面",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 150, item 147, cells D150/F150 native and L150 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dodari_ssukguk",
+        "locale": "ko",
+        "name": "도다리쑥국",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 164, item 161, cells D164/F164 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:dodari_ssukguk",
+        "locale": "en",
+        "name": "Flounder and Mugwort Soup",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 164, item 161, cells D164/F164 native and H164 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jaecheop_guk",
+        "locale": "ko",
+        "name": "재첩국",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 198, item 195, cells D198/F198 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jaecheop_guk",
+        "locale": "ko-Latn",
+        "name": "Jaecheopguk",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 198, item 195, cells D198/F198 native and E198 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:dogani_tang",
+        "locale": "ko",
+        "name": "도가니탕",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 219, item 216, cells D219/F219 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:dogani_tang",
+        "locale": "en",
+        "name": "Ox Knee Soup",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 219, item 216, cells D219/F219 native and H219 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dogani_tang",
+        "locale": "ja",
+        "name": "牛の膝軟骨スープ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 219, item 216, cells D219/F219 native and J219 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dogani_tang",
+        "locale": "zh-CN",
+        "name": "牛膝骨汤",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 219, item 216, cells D219/F219 native and L219 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dogani_tang",
+        "locale": "zh-TW",
+        "name": "牛膝骨湯",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 219, item 216, cells D219/F219 native and N219 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:chueotang",
+        "locale": "ko",
+        "name": "추어탕",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 254, item 251, cells D254/F254 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:chueotang",
+        "locale": "ko-Latn",
+        "name": "Chueotang",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 254, item 251, cells D254/F254 native and E254 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:obunjagi_ttukbaegi",
+        "locale": "ko",
+        "name": "오분자기뚝배기",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 277, item 274, cells D277/F277 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:obunjagi_ttukbaegi",
+        "locale": "ko-Latn",
+        "name": "Obunjagittukbaegi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 277, item 274, cells D277/F277 native and E277 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_ttukbaegi",
+        "locale": "ko",
+        "name": "전복뚝배기",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 278, item 275, cells D278/F278 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_ttukbaegi",
+        "locale": "en",
+        "name": "Abalone Hot Pot",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 278, item 275, cells D278/F278 native and H278 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_ttukbaegi",
+        "locale": "ja",
+        "name": "アワビ土鍋",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 278, item 275, cells D278/F278 native and J278 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_ttukbaegi",
+        "locale": "zh-CN",
+        "name": "鲍鱼砂锅",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 278, item 275, cells D278/F278 native and L278 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:jeonbok_ttukbaegi",
+        "locale": "zh-TW",
+        "name": "鮑魚砂鍋",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 278, item 275, cells D278/F278 native and N278 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:cheonggukjang_jjigae",
+        "locale": "ko",
+        "name": "청국장찌개",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 281, item 278, cells D281/F281 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:cheonggukjang_jjigae",
+        "locale": "ko-Latn",
+        "name": "Cheonggukjangjjigae",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 281, item 278, cells D281/F281 native and E281 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:cheonggukjang_jjigae",
+        "locale": "ja",
+        "name": "チョングクチャンチゲ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 281, item 278, cells D281/F281 native and J281 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:cheonggukjang_jjigae",
+        "locale": "zh-CN",
+        "name": "清麴酱锅",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 281, item 278, cells D281/F281 native and L281 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:cheonggukjang_jjigae",
+        "locale": "zh-TW",
+        "name": "清麴醬鍋",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 281, item 278, cells D281/F281 native and N281 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:agwijjim",
+        "locale": "ko",
+        "name": "아귀찜",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 319, item 316, cells D319/F319 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:agwijjim",
+        "locale": "en",
+        "name": "Braised Spicy Monkfish",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 319, item 316, cells D319/F319 native and H319 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:agwijjim",
+        "locale": "zh-CN",
+        "name": "辣炖安康鱼",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 319, item 316, cells D319/F319 native and L319 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:agwijjim",
+        "locale": "zh-TW",
+        "name": "辣燉鮟鱇魚",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 319, item 316, cells D319/F319 native and N319 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:abai_sundae",
+        "locale": "ko",
+        "name": "아바이순대",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 320, item 317, cells D320/F320 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:abai_sundae",
+        "locale": "en",
+        "name": "Abai Blood Sausage",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 320, item 317, cells D320/F320 native and H320 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:abai_sundae",
+        "locale": "ja",
+        "name": "アバイスンデ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 320, item 317, cells D320/F320 native and J320 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:abai_sundae",
+        "locale": "zh-CN",
+        "name": "阿巴伊血肠",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 320, item 317, cells D320/F320 native and L320 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:abai_sundae",
+        "locale": "zh-TW",
+        "name": "阿巴伊血腸",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 320, item 317, cells D320/F320 native and N320 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:ojingeo_sundae",
+        "locale": "ko",
+        "name": "오징어순대",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 324, item 321, cells D324/F324 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:ojingeo_sundae",
+        "locale": "ko-Latn",
+        "name": "Ojingeosundae",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 324, item 321, cells D324/F324 native and E324 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:ojingeo_sundae",
+        "locale": "ja",
+        "name": "イカスンデ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 324, item 321, cells D324/F324 native and J324 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dakgangjeong",
+        "locale": "ko",
+        "name": "닭강정",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 355, item 352, cells D355/F355 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:dakgangjeong",
+        "locale": "ko-Latn",
+        "name": "Dakgangjeong",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 355, item 352, cells D355/F355 native and E355 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:gwangyang_bulgogi",
+        "locale": "ko",
+        "name": "광양불고기",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 511, item 508, cells D511/F511 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:gwangyang_bulgogi",
+        "locale": "en",
+        "name": "Gwangyang Bulgogi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 511, item 508, cells D511/F511 native and H511 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gwangyang_bulgogi",
+        "locale": "ja",
+        "name": "クァンヤンプルゴギ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 511, item 508, cells D511/F511 native and J511 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gwangyang_bulgogi",
+        "locale": "zh-CN",
+        "name": "光阳烤牛肉",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 511, item 508, cells D511/F511 native and L511 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gwangyang_bulgogi",
+        "locale": "zh-TW",
+        "name": "光陽烤牛肉",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 511, item 508, cells D511/F511 native and N511 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:eonyang_bulgogi",
+        "locale": "ko",
+        "name": "언양불고기",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 559, item 556, cells D559/F559 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:eonyang_bulgogi",
+        "locale": "en",
+        "name": "Eonyang Bulgogi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 559, item 556, cells D559/F559 native and H559 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:eonyang_bulgogi",
+        "locale": "ja",
+        "name": "オンヤンプルゴギ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 559, item 556, cells D559/F559 native and J559 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:eonyang_bulgogi",
+        "locale": "zh-CN",
+        "name": "彦阳烤牛肉",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 559, item 556, cells D559/F559 native and L559 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:eonyang_bulgogi",
+        "locale": "zh-TW",
+        "name": "彥陽烤牛肉",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 559, item 556, cells D559/F559 native and N559 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "sauce:gochujang",
+        "locale": "ko",
+        "name": "고추장",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 583, item 580, cells D583/F583 identical native name"
+      },
+      {
+        "entity_id": "sauce:gochujang",
+        "locale": "ko-Latn",
+        "name": "Gochujang",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 583, item 580, cells D583/F583 native and E583 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "sauce:gochujang",
+        "locale": "ja",
+        "name": "コチュジャン",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 583, item 580, cells D583/F583 native and J583 (ja exact source label)"
+      },
+      {
+        "entity_id": "sauce:doenjang",
+        "locale": "ko",
+        "name": "된장",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 586, item 583, cells D586/F586 identical native name"
+      },
+      {
+        "entity_id": "sauce:doenjang",
+        "locale": "ko-Latn",
+        "name": "Doenjang",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 586, item 583, cells D586/F586 native and E586 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "sauce:doenjang",
+        "locale": "ja",
+        "name": "テンジャン",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 586, item 583, cells D586/F586 native and J586 (ja exact source label)"
+      },
+      {
+        "entity_id": "sauce:ssamjang",
+        "locale": "ko",
+        "name": "쌈장",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 589, item 586, cells D589/F589 identical native name"
+      },
+      {
+        "entity_id": "sauce:ssamjang",
+        "locale": "ko-Latn",
+        "name": "Ssamjang",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 589, item 586, cells D589/F589 native and E589 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "sauce:ssamjang",
+        "locale": "ja",
+        "name": "サムジャン",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 589, item 586, cells D589/F589 native and J589 (ja exact source label)"
+      },
+      {
+        "entity_id": "sauce:ssamjang",
+        "locale": "zh-CN",
+        "name": "包饭酱",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 589, item 586, cells D589/F589 native and L589 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "sauce:ssamjang",
+        "locale": "zh-TW",
+        "name": "包飯醬",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 589, item 586, cells D589/F589 native and N589 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:memil_jeonbyeong",
+        "locale": "ko",
+        "name": "메밀전병",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 642, item 639, cells D642/F642 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:memil_jeonbyeong",
+        "locale": "ko-Latn",
+        "name": "Memiljeonbyeong",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 642, item 639, cells D642/F642 native and E642 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:memil_jeonbyeong",
+        "locale": "ja",
+        "name": "そば粉の薄皮巻き",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 642, item 639, cells D642/F642 native and J642 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gajami_sikhae",
+        "locale": "ko",
+        "name": "가자미식해",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 672, item 669, cells D672/F672 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:gajami_sikhae",
+        "locale": "ko-Latn",
+        "name": "Gajamijsikhae",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 672, item 669, cells D672/F672 native and E672 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "seasoning:saeujeot",
+        "locale": "ko",
+        "name": "새우젓",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 679, item 676, cells D679/F679 identical native name"
+      },
+      {
+        "entity_id": "seasoning:saeujeot",
+        "locale": "ko-Latn",
+        "name": "Saeujeot",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 679, item 676, cells D679/F679 native and E679 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_family:jeotgal",
+        "locale": "ko",
+        "name": "젓갈",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 684, item 681, cells D684/F684 identical native name"
+      },
+      {
+        "entity_id": "dish_family:jeotgal",
+        "locale": "ko-Latn",
+        "name": "Jeotgal",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 684, item 681, cells D684/F684 native and E684 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:gatkimchi",
+        "locale": "ko",
+        "name": "갓김치",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 711, item 708, cells D711/F711 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:gatkimchi",
+        "locale": "en",
+        "name": "Leaf Mustard Kimchi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 711, item 708, cells D711/F711 native and H711 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gatkimchi",
+        "locale": "ja",
+        "name": "カラシナキムチ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 711, item 708, cells D711/F711 native and J711 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gatkimchi",
+        "locale": "zh-CN",
+        "name": "芥菜辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 711, item 708, cells D711/F711 native and L711 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gatkimchi",
+        "locale": "zh-TW",
+        "name": "芥菜辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 711, item 708, cells D711/F711 native and N711 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dongchimi",
+        "locale": "ko",
+        "name": "동치미",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 719, item 716, cells D719/F719 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:dongchimi",
+        "locale": "en",
+        "name": "Radish Water Kimchi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 719, item 716, cells D719/F719 native and H719 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dongchimi",
+        "locale": "ja",
+        "name": "大根の水キムチ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 719, item 716, cells D719/F719 native and J719 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dongchimi",
+        "locale": "zh-CN",
+        "name": "水萝卜辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 719, item 716, cells D719/F719 native and L719 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:dongchimi",
+        "locale": "zh-TW",
+        "name": "水蘿蔔辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 719, item 716, cells D719/F719 native and N719 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:baekkimchi",
+        "locale": "ko",
+        "name": "백김치",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 722, item 719, cells D722/F722 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:baekkimchi",
+        "locale": "en",
+        "name": "White Kimchi",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 722, item 719, cells D722/F722 native and H722 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:baekkimchi",
+        "locale": "ja",
+        "name": "白キムチ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 722, item 719, cells D722/F722 native and J722 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:baekkimchi",
+        "locale": "zh-CN",
+        "name": "白辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 722, item 719, cells D722/F722 native and L722 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:baekkimchi",
+        "locale": "zh-TW",
+        "name": "白辛奇",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 722, item 719, cells D722/F722 native and N722 (zh-TW exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:ssiat_hotteok",
+        "locale": "ko",
+        "name": "씨앗호떡",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 757, item 754, cells D757/F757 identical native name"
+      },
+      {
+        "entity_id": "dish_variant:ssiat_hotteok",
+        "locale": "en",
+        "name": "Korean Pancake with Seed and Brown Sugar Filling",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 757, item 754, cells D757/F757 native and H757 (en exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:ssiat_hotteok",
+        "locale": "ja",
+        "name": "種入りホットク",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 757, item 754, cells D757/F757 native and J757 (ja exact source label)"
+      },
+      {
+        "entity_id": "ingredient:misutgaru",
+        "locale": "ko",
+        "name": "미숫가루",
+        "action": "new",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 792, item 789, cells D792/F792 identical native name"
+      },
+      {
+        "entity_id": "ingredient:misutgaru",
+        "locale": "ko-Latn",
+        "name": "Misutgaru",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 792, item 789, cells D792/F792 native and E792 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "ingredient:misutgaru",
+        "locale": "ja",
+        "name": "ミスッカル",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 792, item 789, cells D792/F792 native and J792 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gamja_ongsimi",
+        "locale": "ja",
+        "name": "じゃがいも団子スープ",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 104, item 101, cells D104/F104 native and J104 (ja exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gamja_ongsimi",
+        "locale": "zh-CN",
+        "name": "土豆粉团汤",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 104, item 101, cells D104/F104 native and L104 (zh-CN exact source label)"
+      },
+      {
+        "entity_id": "dish_variant:gogiguksu",
+        "locale": "ko-Latn",
+        "name": "Gogiguksu",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 106, item 103, cells D106/F106 native and E106 (Latin pronunciation; romanization, not English translation)"
+      },
+      {
+        "entity_id": "dish_variant:bingtteok",
+        "locale": "ja",
+        "name": "千切り大根ナムル入りそば粉のクレープ巻き",
+        "action": "label",
+        "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+        "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 653, item 650, cells D653/F653 native and J653 (ja exact source label)"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:kr-depth-20270101:jaecheop-guk-freshwater-clam",
+        "subject": "dish_variant:jaecheop_guk",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shijimi"
+        },
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 198, item 195, verified D198/F198 native name and G198 Korean preparation/component note; independent short factual summary only"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Documented Korean clam-broth example; source ingredient 재첩 agrees with the existing generic freshwater-clam label. No exact species, universal soup composition, categorical miso absence, venue or dietary assurance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:kr-menu-800-labels:kfpi-15129784",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ],
+    "reference_examples": [
+      {
+        "entity_id": "dish_variant:makguksu",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "막국수",
+        "source_locale": "ko",
+        "ingredients": [
+          "蕎麥麵",
+          "泡菜汁"
+        ],
+        "method": "以泡菜汁搭配蕎麥麵，呈現此資料所列的江原道吃法。",
+        "regions": [
+          "강원도"
+        ],
+        "menu_notes": [
+          "資料也列出名稱 메밀막국수；此資料描述泡菜汁版本，不推定其他版本湯底或麵粉配比。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 117, item 114, verified D117/F117 native name and G117 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:gamja_ongsimi",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "감자옹심이",
+        "source_locale": "ko",
+        "ingredients": [
+          "馬鈴薯",
+          "鯷魚高湯",
+          "嫩南瓜（애호박）",
+          "洋蔥"
+        ],
+        "method": "馬鈴薯糰與切好的蔬菜同煮成湯。",
+        "regions": [
+          "강원도"
+        ],
+        "menu_notes": [
+          "옹심이 在此指小圓糰的地方稱呼，不等同一般麵條。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 104, item 101, verified D104/F104 native name and G104 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:jangkalguksu",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "장칼국수",
+        "source_locale": "ko",
+        "ingredients": [
+          "刀切麵",
+          "辣椒醬",
+          "大醬",
+          "湯"
+        ],
+        "method": "以韓式醬調味湯底來煮刀切麵。",
+        "regions": [
+          "강원도"
+        ],
+        "menu_notes": [
+          "資料中的醬味辣湯版本應與一般 칼국수 分開理解。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 137, item 134, verified D137/F137 native name and G137 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:doribaengbaengi",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "도리뱅뱅",
+        "source_locale": "ko",
+        "ingredients": [
+          "피라미（來源原文魚名）",
+          "油",
+          "辣味醬"
+        ],
+        "method": "小魚排成圈，以煎炸及辣醬收煮呈現。",
+        "regions": [
+          "충청북도 옥천지역"
+        ],
+        "menu_notes": [
+          "來源使用 피라미 這個魚名；不能從這個料理名稱推定各店的魚種。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 525, item 522, verified D525/F525 native name and G525 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:andong_jjimdak",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "안동찜닭",
+        "source_locale": "ko",
+        "ingredients": [
+          "雞肉",
+          "馬鈴薯",
+          "紅蘿蔔",
+          "醬油調味汁"
+        ],
+        "method": "雞肉與蔬菜以醬油調味汁燉煮。",
+        "regions": [
+          "경상북도 안동"
+        ],
+        "menu_notes": [
+          "來源把冬粉（당면）列為可能的搭配，不視為必備。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 321, item 318, verified D321/F321 native name and G321 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:gogiguksu",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "고기국수",
+        "source_locale": "ko",
+        "ingredients": [
+          "豬骨高湯",
+          "麵條",
+          "煮豬肉片"
+        ],
+        "method": "用濃白豬骨湯搭配麵條及豬肉片。",
+        "regions": [
+          "제주도"
+        ],
+        "menu_notes": [
+          "名稱是濟州肉湯麵的特定食例，不等同豬肉湯飯。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 106, item 103, verified D106/F106 native name and G106 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:bingtteok",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "빙떡",
+        "source_locale": "ko",
+        "ingredients": [
+          "蕎麥粉",
+          "調味蘿蔔絲"
+        ],
+        "method": "薄煎蕎麥餅皮包入蘿蔔絲成捲。",
+        "regions": [
+          "제주도"
+        ],
+        "menu_notes": [
+          "此資料例為蘿蔔絲餡的薄餅卷。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 653, item 650, verified D653/F653 native name and G653 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:jaecheop_guk",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "KR",
+        "language": "zh-TW",
+        "source_name": "재첩국",
+        "source_locale": "ko",
+        "ingredients": [
+          "淡水蜆肉",
+          "蜆煮汁",
+          "細蔥或韭菜"
+        ],
+        "method": "用蜆的煮汁作湯底，配去殼蜆肉與蔥或韭菜。",
+        "regions": [
+          "섬진강 부근",
+          "하동지역"
+        ],
+        "menu_notes": [
+          "此資料例以蜆煮汁為湯底，應與日式味噌蜆湯分開理解；不能據此斷定所有版本的調味料。"
+        ],
+        "source_ids": [
+          "source:parallel:kr-depth-20270101:kfpi-15129784"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:kr-depth-20270101:kfpi-15129784",
+            "locator": "KFPI asset SHA-256 ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938, worksheet 800선_조판용원고(엑셀)(최종), row 198, item 195, verified D198/F198 native name and G198 Korean preparation/component note; independent short factual summary only"
+          }
+        ]
+      }
+    ]
+  },
+  "mapping_candidates": []
+}

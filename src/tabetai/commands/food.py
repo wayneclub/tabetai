@@ -242,7 +242,8 @@ def _world_answer(options, destination, catalog, source, provenance):
               "evidence": "search_only", "operation": options.food_cmd, "knowledge": provenance}
     if options.food_cmd == "resolve":
         return result | world.resolve(book, market, options.term, language, profile_view=profile_view,
-                                      disclose_label_fallback=True, catalog=catalog)
+                                      disclose_label_fallback=True, catalog=catalog,
+                                      reference_examples=getattr(options, "reference_examples", False))
     events, rules, taste = [], [], None
     if options.personalize and not options.no_memory:
         people = {person.removeprefix("member:") for person in options.person or ["user"]}
@@ -441,7 +442,8 @@ def run_food(options, *, catalog, area_known, render_card):
     if options.food_cmd == "guide":
         return _guide(options)
     if options.food_cmd == "resolve":
-        explicit_catalog = options.market or options.language or options.refresh or local is not None
+        explicit_catalog = (options.market or options.language or options.refresh or local is not None
+                            or getattr(options, "reference_examples", False))
         editorial = options.corpus or options.allow_draft or options.as_of
         if explicit_catalog and editorial:
             raise ValueError("SQLite vocabulary lookup cannot use editorial corpus flags")

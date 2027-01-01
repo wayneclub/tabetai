@@ -1,0 +1,4138 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "us-depth-20270101",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "US",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:wv-roll",
+        "kind": "official",
+        "publisher": "West Virginia Legislature",
+        "title": "House Journal, March 19, 2013",
+        "url": "https://www.wvlegislature.gov/Bulletin_Board/2013/RS/h_journal/hdj2013-03-19-35.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "West Virginia Legislature; consulted 2027-01-01. Legislative journal resolution food identity; origin narrative not adjudicated. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:wv-roll"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:nm-cookie",
+        "kind": "official",
+        "publisher": "New Mexico Secretary of State",
+        "title": "State Cookie",
+        "url": "https://www.sos.nm.gov/about-new-mexico/state-cookie/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "New Mexico Secretary of State; consulted 2027-01-01. State symbol and alternate name, anise flavor only. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:nm-cookie"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:chi-sandwich",
+        "kind": "publication",
+        "publisher": "University of Chicago Magazine",
+        "title": "City of big sandwiches",
+        "url": "https://mag.uchicago.edu/arts-humanities/city-big-sandwiches",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "University of Chicago Magazine; consulted 2027-01-01. University cultural reporting, named Chicago sandwich descriptions only; no individual restaurant data. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:chi-sandwich"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:chi-beef",
+        "kind": "official",
+        "publisher": "Illinois General Assembly",
+        "title": "HR0912, 104th General Assembly",
+        "url": "https://ilga.gov/documents/legislation/104/HR/PDF/10400HR0912.pdf#page=1",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Illinois General Assembly; consulted 2027-01-01. Introduced resolution descriptive WHEREAS clauses only, no enactment or origin assertion. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:chi-beef"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:wi-curds",
+        "kind": "publication",
+        "publisher": "University of Wisconsin–Madison, College of Agricultural and Life Sciences",
+        "title": "And the Squeak Goes On",
+        "url": "https://grow.cals.wisc.edu/and-the-squeak-goes-on/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "University of Wisconsin–Madison, College of Agricultural and Life Sciences; consulted 2027-01-01. Research article describes fresh cheese curd sensory context only; no freshness or safety guarantee. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:wi-curds"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:wi-vocab",
+        "kind": "publication",
+        "publisher": "Lawrence University, Office of Communications",
+        "title": "Cheesehead or cheese curd? A guide to talking the talk in Wisconsin",
+        "url": "https://www.lawrence.edu/articles/guide-wisconsin-slang/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Lawrence University, Office of Communications; consulted 2027-01-01. Institutional cultural vocabulary guide, general preparation and local food terms; not literal venue criteria. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:wi-vocab"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:wi-kringle",
+        "kind": "official",
+        "publisher": "State of Wisconsin",
+        "title": "Wisconsin for Kids",
+        "url": "https://www.wisconsin.gov/Pages/wisconsinforkids.aspx",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "State of Wisconsin; consulted 2027-01-01. State pastry identification; variant shape/filling not invariant. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:wi-kringle"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:custard",
+        "kind": "official",
+        "publisher": "National Library of Medicine, MeSH",
+        "title": "Ice Cream",
+        "url": "https://www.ncbi.nlm.nih.gov/mesh/68007054",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "National Library of Medicine, MeSH; consulted 2027-01-01. Federal controlled-vocabulary food identity; no regulation or dietary clearance. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:custard"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:kc-bbq",
+        "kind": "official",
+        "publisher": "Missouri Secretary of State",
+        "title": "Missouri State Barbecue Capital",
+        "url": "https://www.sos.mo.gov/symbol/bbqcapital",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Missouri Secretary of State; consulted 2027-01-01. State cultural summary and named barbecue example; no exclusive origins or legislative-status reliance. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:kc-bbq"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:stl-city",
+        "kind": "official",
+        "publisher": "City of St. Louis",
+        "title": "The City of St. Louis seeks to foster cultural district and neighborhood revitalization with RFP for Chuck Berry’s home in the Ville",
+        "url": "https://www.stlouis-mo.gov/archives/sldc/news/chuck-berry-house-redevelopment.cfm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "City of St. Louis; consulted 2027-01-01. City archive names emblematic local foods, no vendor or venue facts. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:stl-city"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:stl-food",
+        "kind": "publication",
+        "publisher": "Explore St. Louis, official convention and visitors bureau",
+        "title": "Emblematic Eats",
+        "url": "https://explorestlouis.com/guide/emblematic-eats/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Explore St. Louis, official convention and visitors bureau; consulted 2027-01-01. Public destination cultural article, generic style descriptions only; all individual venue endorsements and listings excluded. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:stl-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:iowa-tenderloin",
+        "kind": "official",
+        "publisher": "Travel Iowa, Iowa Tourism Office",
+        "title": "Iowa’s Tenderloin Trail",
+        "url": "https://www.traveliowa.com/iowas-tenderloin-trail/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Travel Iowa, Iowa Tourism Office; consulted 2027-01-01. Official destination article about statewide style; no individual restaurant records, awards or availability. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:iowa-tenderloin"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:pnw-geoduck",
+        "kind": "official",
+        "publisher": "NOAA Fisheries",
+        "title": "Geoduck: Seafood",
+        "url": "https://www.fisheries.noaa.gov/species/geoduck/seafood",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "NOAA Fisheries; consulted 2027-01-01. Agency species identity and West Coast geography; no stock status, sourcing certification or handling facts. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:pnw-geoduck"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ri-quahog",
+        "kind": "official",
+        "publisher": "Rhode Island Department of Environmental Management",
+        "title": "The 9th Annual Quahog Week is set for May 11-17",
+        "url": "https://dem.ri.gov/press-releases/9th-annual-quahog-week-set-may-11-17",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Rhode Island Department of Environmental Management; consulted 2027-01-01. Agency overview of local quahog food traditions, no event timing, venue, volume or availability claim. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ri-quahog"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ri-clam",
+        "kind": "publication",
+        "publisher": "Rhode Island Sea Grant, University of Rhode Island",
+        "title": "A Beginner’s Guide to Recreational Shellfishing in Rhode Island",
+        "url": "https://seagrant.gso.uri.edu/a-beginners-guide-to-recreational-shellfishing-in-rhode-island/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Rhode Island Sea Grant, University of Rhode Island; consulted 2027-01-01. Species names in regional shellfish overview only; harvesting or food safety guidance excluded. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ri-clam"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:maine-clams",
+        "kind": "publication",
+        "publisher": "Maine Sea Grant, University of Maine",
+        "title": "Maine Seafood Guide – Hard Clams",
+        "url": "https://seagrant.umaine.edu/maine-seafood-guide/hard-clams/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Maine Sea Grant, University of Maine; consulted 2027-01-01. Species and market-size nomenclature only; no actual dish or sourcing claim. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:maine-clams"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ocean-quahog",
+        "kind": "official",
+        "publisher": "NOAA Fisheries",
+        "title": "Ocean Quahog: Seafood",
+        "url": "https://www.fisheries.noaa.gov/species/ocean-quahog/seafood",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "NOAA Fisheries; consulted 2027-01-01. Federal species and market-name descriptions only; no fishery status, harvest or handling facts. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ocean-quahog"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ri-stuffie",
+        "kind": "publication",
+        "publisher": "University of Rhode Island Magazine",
+        "title": "A Chef’s Journey from New England to the New South",
+        "url": "https://www.uri.edu/magazine/issues/fall-2020/a-chefs-journey-from-new-england-to-the-new-south/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "University of Rhode Island Magazine; consulted 2027-01-01. Recipe-heading and ingredient/preparation fact examples, no quoted family recipe, venue claims or directions. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ri-stuffie"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ri-clear",
+        "kind": "official",
+        "publisher": "Rhode Island Government",
+        "title": "Quahog Week press release",
+        "url": "https://www.ri.gov/press/view/45527",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Rhode Island Government; consulted 2027-01-01. Named local clear-broth chowder only; event venue and promotion excluded. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ri-clear"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:ky-hams",
+        "kind": "publication",
+        "publisher": "University of Kentucky Cooperative Extension Service",
+        "title": "How to Make a Country Ham (ASC-213)",
+        "url": "https://publications.mgcafe.uky.edu/sites/publications.ca.uky.edu/files/ASC213.pdf#page=1",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "University of Kentucky Cooperative Extension Service; consulted 2027-01-01. First-page technical terminology only; no curing process, equipment or safety advice. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:ky-hams"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:hi-haupia",
+        "kind": "official",
+        "publisher": "National Park Service, Hawaiʻi Volcanoes National Park",
+        "title": "December 2018 Events at Hawaiʻi Volcanoes National Park",
+        "url": "https://www.nps.gov/havo/learn/news/20181115_pr_dec_events.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "National Park Service, Hawaiʻi Volcanoes National Park; consulted 2027-01-01. Traditional dessert identity in cultural workshop listing, no event timing, copied procedure or authenticity absolutes. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:hi-haupia"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:hi-food",
+        "kind": "publication",
+        "publisher": "Ka‘iwakīloumoku Hawaiian Cultural Center, Kamehameha Schools",
+        "title": "Recipes",
+        "url": "https://kaiwakiloumoku.ksbe.edu/recipes",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Ka‘iwakīloumoku Hawaiian Cultural Center, Kamehameha Schools; consulted 2027-01-01. Native Hawaiian cultural institution named dish headings and brief observed components, no procedural recipe text, story or third-party translation copied. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:hi-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:nc-hush",
+        "kind": "publication",
+        "publisher": "North Carolina Cooperative Extension, Haywood County Center",
+        "title": "Trout Cooking Recipes",
+        "url": "https://haywood.ces.ncsu.edu/troutinformationandlinks/troutcookingrecipes/",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "North Carolina Cooperative Extension, Haywood County Center; consulted 2027-01-01. Hush Puppies example components and frying method only, no quantities or directions. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:nc-hush"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:tx-steak",
+        "kind": "official",
+        "publisher": "Texas Legislature",
+        "title": "82(R) HR 1419, introduced text",
+        "url": "https://capitol.texas.gov/tlodocs/82R/billtext/html/HR01419I.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Texas Legislature; consulted 2027-01-01. Resolution’s dish description only; no enactment, exclusive origin or origin story. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:tx-steak"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:frybread",
+        "kind": "publication",
+        "publisher": "Smithsonian Center for Folklife and Cultural Heritage",
+        "title": "Festival of American Folklife 1982 – Program Book",
+        "url": "https://folklife-media.si.edu/docs/festival/program-books/FESTBK1982.pdf#page=49",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": null,
+          "attribution": "Smithsonian Center for Folklife and Cultural Heritage; consulted 2027-01-01. Historical festival program’s specific Plains community food example; not a blanket Indigenous culinary or origin classification. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-depth-20270101:frybread"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:la-example",
+        "kind": "official",
+        "publisher": "National Park Service, Jean Lafitte National Historical Park and Preserve",
+        "title": "Ranger Recipes: Sides",
+        "url": "https://www.nps.gov/jela/learn/historyculture/ranger-recipes-sides.htm",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "National Park Service, Jean Lafitte National Historical Park and Preserve; consulted 2027-01-01. Agency text rechecked; documented local example components/method, linked or adapted third-party content excluded. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-east-south:louisiana-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:noaa-example",
+        "kind": "official",
+        "publisher": "NOAA Fisheries Office of Communications",
+        "title": "9 Seafood Recipes That Will Take Your Taste Buds on Vacation",
+        "url": "https://www.fisheries.noaa.gov/feature-story/9-seafood-recipes-will-take-your-taste-buds-vacation",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "NOAA Fisheries Office of Communications; consulted 2027-01-01. Agency explanatory prose and exact named dish headings; linked external recipes and credited photos excluded. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-east-south:regional-seafood"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:noaa-sanctuary",
+        "kind": "official",
+        "publisher": "NOAA Office of National Marine Sanctuaries",
+        "title": "Love Seafood? Enjoy a Taste of National Marine Sanctuaries",
+        "url": "https://sanctuaries.noaa.gov/news/aug22/sustainable-seafood.html",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:26:21Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://library.noaa.gov/blogs/news-research-highlights/question-of-the-quarter-noaacopyright",
+          "checked_at": "2027-01-01T14:26:21Z",
+          "attribution": "NOAA Office of National Marine Sanctuaries; consulted 2027-01-01. Northern California Coast prose and ingredient scope; no copied photograph/caption text or claimed venue availability. Public reference only; no source prose, quantities, recipe sequence, photos, venue facts or redistribution permission assumed."
+        },
+        "evidence_group": "source:parallel:us-west-midwest:noaa-sanctuary-regions"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:us-depth-20270101:usda-crabcake",
+        "kind": "official",
+        "publisher": "USDA Agricultural Research Service",
+        "title": "Nutritive Value of Foods (Home and Garden Bulletin 72)",
+        "url": "https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf",
+        "language": "en",
+        "retrieved_at": "2027-01-01T14:28:17Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+          "checked_at": "2027-01-01T14:28:17Z",
+          "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Federal authors’ food table item 223 used solely for prepared crab-cake component and frying description; no nutrient values, measurements, third-party materials or source prose reproduced. Reference only."
+        },
+        "evidence_group": "source:regional:us:depth-fried-chicken"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:us-west-virginia",
+        "kind": "place",
+        "labels": {
+          "en": "West Virginia"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wv-roll"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-chicago",
+        "kind": "place",
+        "labels": {
+          "en": "Chicago"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-sandwich"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-wisconsin",
+        "kind": "place",
+        "labels": {
+          "en": "Wisconsin"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-kansas-city-mo",
+        "kind": "place",
+        "labels": {
+          "en": "Kansas City, Missouri"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:kc-bbq"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-st-louis",
+        "kind": "place",
+        "labels": {
+          "en": "St. Louis"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-city"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-iowa",
+        "kind": "place",
+        "labels": {
+          "en": "Iowa"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:iowa-tenderloin"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-rhode-island",
+        "kind": "place",
+        "labels": {
+          "en": "Rhode Island"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-quahog"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-maine",
+        "kind": "place",
+        "labels": {
+          "en": "Maine"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:us-north-carolina",
+        "kind": "place",
+        "labels": {
+          "en": "North Carolina"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:nc-hush"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:pepperoni_roll",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "pepperoni roll"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wv-roll"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:biscochito",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "biscochito"
+        },
+        "aliases": {
+          "en": [
+            "bizcochito"
+          ]
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:nm-cookie"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:italian_beef_sandwich",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Italian beef sandwich"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-beef",
+          "source:parallel:us-depth-20270101:chi-sandwich"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "seasoning:giardiniera",
+        "kind": "seasoning",
+        "labels": {
+          "en": "giardiniera"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-beef"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:jibarito",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Jibarito"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-sandwich"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:cheese_curds",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "cheese curds"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-curds"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:deep_fried_cheese_curds",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Deep-fried cheese curds"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:wisconsin_kringle",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "kringle"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-kringle"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:frozen_custard",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "frozen custard"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:custard"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "occasion:wisconsin_friday_fish_fry",
+        "kind": "occasion",
+        "labels": {
+          "en": "Friday night fish fry"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "venue_format:wisconsin_supper_club",
+        "kind": "venue_format",
+        "labels": {
+          "en": "supper club"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:burnt_ends",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "burnt ends"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:kc-bbq"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_family:kansas_city_barbecue",
+        "kind": "dish_family",
+        "labels": {
+          "en": "Kansas City-style barbecue"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:kc-bbq"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:toasted_ravioli",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Toasted Ravioli"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food",
+          "source:parallel:us-depth-20270101:stl-city"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:gooey_butter_cake",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Gooey Butter Cake"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food",
+          "source:parallel:us-depth-20270101:stl-city"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:st_louis_style_pizza",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "St. Louis-Style Pizza"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:st_paul_sandwich",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "St. Paul Sandwich"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:iowa_breaded_pork_tenderloin_sandwich",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "breaded tenderloin sandwich"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:iowa-tenderloin"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:geoduck",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "geoduck"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:pnw-geoduck"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:northern_quahog",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "northern quahog"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-clam",
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:ocean_quahog",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "ocean quahog"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ocean-quahog"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:littleneck_clam",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "littlenecks"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:cherrystone_clam",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "cherrystones"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:rhode_island_stuffies",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "stuffies"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-quahog",
+          "source:parallel:us-depth-20270101:ri-stuffie"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:rhode_island_clam_cakes",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "clam cakes"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-quahog"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:rhode_island_clear_clam_chowder",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "RI clear clam chowder"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-clear"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:country_ham",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "country ham"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ky-hams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:city_ham",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": "city ham"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ky-hams"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:haupia",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "haupia"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-haupia"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:kulolo",
+        "kind": "dish_variant",
+        "labels": {
+          "haw": "kūlolo"
+        },
+        "aliases": {
+          "haw": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:chicken_long_rice",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Chicken Long Rice"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_family:grits",
+        "kind": "dish_family",
+        "labels": {
+          "en": "grits"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:noaa-example"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:hush_puppies",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Hush Puppies"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:nc-hush"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:chicken_fried_steak",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "chicken fried steak"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:tx-steak"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:frybread",
+        "kind": "dish_variant",
+        "labels": {
+          "en": "Fry bread"
+        },
+        "aliases": {
+          "en": []
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:frybread"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:pepperoni_roll",
+        "locale": "en",
+        "name": "pepperoni roll",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wv-roll",
+        "locator": "House Journal resolution WHEREAS clauses describing pepperoni roll as bread surrounding pepperoni"
+      },
+      {
+        "entity_id": "dish_variant:biscochito",
+        "locale": "en",
+        "name": "biscochito",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:nm-cookie",
+        "locator": "State Cookie paragraph naming biscochito (bizcochito) and anise flavor"
+      },
+      {
+        "entity_id": "dish_variant:biscochito",
+        "locale": "en",
+        "name": "bizcochito",
+        "action": "alias",
+        "source_id": "source:parallel:us-depth-20270101:nm-cookie",
+        "locator": "State Cookie paragraph naming biscochito (bizcochito) and anise flavor"
+      },
+      {
+        "entity_id": "dish_variant:italian_beef_sandwich",
+        "locale": "en",
+        "name": "Italian beef sandwich",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:chi-beef",
+        "locator": "HR0912 p.1 lines 3–9, seasoned sliced beef in a roll, au jus and pepper options"
+      },
+      {
+        "entity_id": "seasoning:giardiniera",
+        "locale": "en",
+        "name": "giardiniera",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:chi-beef",
+        "locator": "HR0912 p.1 lines 3–5, spicy giardiniera named as Italian beef topping"
+      },
+      {
+        "entity_id": "dish_variant:jibarito",
+        "locale": "en",
+        "name": "Jibarito",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:chi-sandwich",
+        "locator": "Jibarito paragraph, plantain slices surrounding beef, lettuce and tomato"
+      },
+      {
+        "entity_id": "ingredient_variant:cheese_curds",
+        "locale": "en",
+        "name": "cheese curds",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wi-curds",
+        "locator": "And the Squeak Goes On, opening paragraphs and CDR traditional cheddar-curd example"
+      },
+      {
+        "entity_id": "dish_variant:deep_fried_cheese_curds",
+        "locale": "en",
+        "name": "Deep-fried cheese curds",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+        "locator": "Entry 5: Deep-fried cheese curds"
+      },
+      {
+        "entity_id": "dish_variant:wisconsin_kringle",
+        "locale": "en",
+        "name": "kringle",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wi-kringle",
+        "locator": "State Pastry paragraph, filled layered pastry and icing"
+      },
+      {
+        "entity_id": "dish_variant:frozen_custard",
+        "locale": "en",
+        "name": "frozen custard",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:custard",
+        "locator": "MeSH Ice Cream definition, frozen custard egg distinction"
+      },
+      {
+        "entity_id": "occasion:wisconsin_friday_fish_fry",
+        "locale": "en",
+        "name": "Friday night fish fry",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+        "locator": "Entry 9: Friday night fish fry"
+      },
+      {
+        "entity_id": "venue_format:wisconsin_supper_club",
+        "locale": "en",
+        "name": "supper club",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+        "locator": "Entry 6: Supper club"
+      },
+      {
+        "entity_id": "dish_variant:burnt_ends",
+        "locale": "en",
+        "name": "burnt ends",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+        "locator": "State Barbecue Capital article burnt ends paragraph"
+      },
+      {
+        "entity_id": "dish_family:kansas_city_barbecue",
+        "locale": "en",
+        "name": "Kansas City-style barbecue",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+        "locator": "State Barbecue Capital article regional style, smoked meats and tomato-based sweet sauce"
+      },
+      {
+        "entity_id": "dish_variant:toasted_ravioli",
+        "locale": "en",
+        "name": "Toasted Ravioli",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:stl-food",
+        "locator": "Toasted Ravioli heading, general style description"
+      },
+      {
+        "entity_id": "dish_variant:gooey_butter_cake",
+        "locale": "en",
+        "name": "Gooey Butter Cake",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:stl-food",
+        "locator": "Gooey Butter Cake heading and description"
+      },
+      {
+        "entity_id": "dish_variant:st_louis_style_pizza",
+        "locale": "en",
+        "name": "St. Louis-Style Pizza",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:stl-food",
+        "locator": "St. Louis-Style Pizza section, thin crust, square slices and Provel example"
+      },
+      {
+        "entity_id": "dish_variant:st_paul_sandwich",
+        "locale": "en",
+        "name": "St. Paul Sandwich",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:stl-food",
+        "locator": "St. Paul Sandwich section, egg foo young and white bread example"
+      },
+      {
+        "entity_id": "dish_variant:iowa_breaded_pork_tenderloin_sandwich",
+        "locale": "en",
+        "name": "breaded tenderloin sandwich",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:iowa-tenderloin",
+        "locator": "Iowa’s Tenderloin Trail opening discussion and annual breaded tenderloin sandwich category"
+      },
+      {
+        "entity_id": "ingredient_variant:geoduck",
+        "locale": "en",
+        "name": "geoduck",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:pnw-geoduck",
+        "locator": "Geoduck: Seafood Overview and Appearance, West Coast large clam"
+      },
+      {
+        "entity_id": "ingredient_variant:northern_quahog",
+        "locale": "en",
+        "name": "northern quahog",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ri-clam",
+        "locator": "Overview paragraph naming northern quahog among local shellfish"
+      },
+      {
+        "entity_id": "ingredient_variant:ocean_quahog",
+        "locale": "en",
+        "name": "ocean quahog",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ocean-quahog",
+        "locator": "Ocean Quahog: Seafood, market name mahogany clams for small Maine individuals"
+      },
+      {
+        "entity_id": "ingredient_variant:littleneck_clam",
+        "locale": "en",
+        "name": "littlenecks",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:maine-clams",
+        "locator": "Hard clams, alternative names based on age/size"
+      },
+      {
+        "entity_id": "ingredient_variant:cherrystone_clam",
+        "locale": "en",
+        "name": "cherrystones",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:maine-clams",
+        "locator": "Hard clams, alternate age/size nomenclature"
+      },
+      {
+        "entity_id": "dish_variant:rhode_island_stuffies",
+        "locale": "en",
+        "name": "stuffies",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+        "locator": "Quahog Week overview of local quahog dishes"
+      },
+      {
+        "entity_id": "dish_variant:rhode_island_clam_cakes",
+        "locale": "en",
+        "name": "clam cakes",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+        "locator": "Quahog Week overview of popular local quahog dishes"
+      },
+      {
+        "entity_id": "dish_variant:rhode_island_clear_clam_chowder",
+        "locale": "en",
+        "name": "RI clear clam chowder",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ri-clear",
+        "locator": "Quahog Week press release named clear clam chowder"
+      },
+      {
+        "entity_id": "ingredient_variant:country_ham",
+        "locale": "en",
+        "name": "country ham",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ky-hams",
+        "locator": "ASC-213 p.1 introductory comparison: dry-cured country ham vs wet-cured city ham"
+      },
+      {
+        "entity_id": "ingredient_variant:city_ham",
+        "locale": "en",
+        "name": "city ham",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:ky-hams",
+        "locator": "ASC-213 p.1 introductory country vs city ham comparison"
+      },
+      {
+        "entity_id": "dish_variant:haupia",
+        "locale": "en",
+        "name": "haupia",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:hi-haupia",
+        "locator": "Cultural workshop haupia paragraph, coconut and arrowroot pudding identity"
+      },
+      {
+        "entity_id": "dish_variant:kulolo",
+        "locale": "haw",
+        "name": "kūlolo",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:hi-food",
+        "locator": "Kūlolo recipe heading and introductory kalo/coconut example"
+      },
+      {
+        "entity_id": "dish_variant:chicken_long_rice",
+        "locale": "en",
+        "name": "Chicken Long Rice",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:hi-food",
+        "locator": "Chicken Long Rice heading and explanation that long rice refers to fensi noodles"
+      },
+      {
+        "entity_id": "dish_family:grits",
+        "locale": "en",
+        "name": "grits",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:noaa-example",
+        "locator": "Shrimp and Creamy Pumpkin Grits section L508, grits ground-cornmeal porridge and Southern culinary context"
+      },
+      {
+        "entity_id": "dish_variant:hush_puppies",
+        "locale": "en",
+        "name": "Hush Puppies",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:nc-hush",
+        "locator": "Hush Puppies recipe heading and cornmeal example"
+      },
+      {
+        "entity_id": "dish_variant:chicken_fried_steak",
+        "locale": "en",
+        "name": "chicken fried steak",
+        "action": "new",
+        "source_id": "source:parallel:us-depth-20270101:tx-steak",
+        "locator": "HR1419 introduced text, WHEREAS description of beef with batter/breading fried"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-pepperoni_roll:associated_with_place:place-us-west-virginia",
+        "subject": "dish_variant:pepperoni_roll",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-west-virginia"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wv-roll"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wv-roll",
+            "locator": "House Journal resolution WHEREAS clauses describing pepperoni roll as bread surrounding pepperoni"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-virginia"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "West Virginia food association; dough enclosing pepperoni is the documented example. No universal cheese, meat composition or origin claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wv-roll",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-biscochito:associated_with_place:place-us-new-mexico",
+        "subject": "dish_variant:biscochito",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-new-mexico"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:nm-cookie"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:nm-cookie",
+            "locator": "State Cookie paragraph naming biscochito (bizcochito) and anise flavor"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-new-mexico"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "New Mexican cookie, anise-flavored example; no inference of every cookie’s ingredients."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:nm-cookie",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-italian_beef_sandwich:associated_with_place:place-us-chicago",
+        "subject": "dish_variant:italian_beef_sandwich",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-chicago"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-beef",
+          "source:parallel:us-depth-20270101:chi-sandwich"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:chi-beef",
+            "locator": "HR0912 p.1 lines 3–9, seasoned sliced beef in a roll, au jus and pepper options"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:chi-sandwich",
+            "locator": "City of big sandwiches, Italian Beef paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-chicago"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Chicago sandwich identity; sweet peppers and spicy giardiniera are alternatives; do not equate with any Italian meat dish."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:chi-beef",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:seasoning-giardiniera:associated_with_place:place-us-chicago",
+        "subject": "seasoning:giardiniera",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-chicago"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-beef"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:chi-beef",
+            "locator": "HR0912 p.1 lines 3–5, spicy giardiniera named as Italian beef topping"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-chicago"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Chicago usage only; broader Italian giardiniera and varying vegetable preparations require identity review. No generic translation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:chi-beef",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-jibarito:associated_with_place:place-us-chicago",
+        "subject": "dish_variant:jibarito",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-chicago"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:chi-sandwich"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:chi-sandwich",
+            "locator": "Jibarito paragraph, plantain slices surrounding beef, lettuce and tomato"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-chicago"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Chicago Puerto Rican-influenced sandwich; fried plantain instead of usual bread in this example. Fillings vary; no universal meat or gluten assertion."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:chi-sandwich",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-cheese_curds:variant_of:ingredient-cheese",
+        "subject": "ingredient_variant:cheese_curds",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:cheese"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-curds"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wi-curds",
+            "locator": "And the Squeak Goes On, opening paragraphs and CDR traditional cheddar-curd example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-wisconsin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Fresh curd culinary identity, not fried appetizer; squeak is a described texture, not a safety or freshness determination."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wi-curds",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-deep_fried_cheese_curds:may_use_ingredient:ingredient_variant-cheese_curds",
+        "subject": "dish_variant:deep_fried_cheese_curds",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:cheese_curds"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+            "locator": "Entry 5: Deep-fried cheese curds"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-wisconsin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Wisconsin appetizer example with breaded, fried curds; not all curds are prepared this way."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wi-vocab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-wisconsin_kringle:associated_with_place:place-us-wisconsin",
+        "subject": "dish_variant:wisconsin_kringle",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-wisconsin"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-kringle"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wi-kringle",
+            "locator": "State Pastry paragraph, filled layered pastry and icing"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-wisconsin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Wisconsin pastry sense, wider Scandinavian kringle identity not adjudicated. Hold unqualified alias and non-US translations."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wi-kringle",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-frozen_custard:may_use_ingredient:ingredient-egg",
+        "subject": "dish_variant:frozen_custard",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:custard"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:custard",
+            "locator": "MeSH Ice Cream definition, frozen custard egg distinction"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "US frozen dairy dessert nomenclature; egg-containing example distinguished from general frozen dessert, not a dietary clearance."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:custard",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:occasion-wisconsin_friday_fish_fry:associated_with_place:place-us-wisconsin",
+        "subject": "occasion:wisconsin_friday_fish_fry",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-wisconsin"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+            "locator": "Entry 9: Friday night fish fry"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-wisconsin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional meal tradition, not same as the Japanese/general fried-fish dish or a guaranteed Friday meal/venue."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wi-vocab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:venue_format-wisconsin_supper_club:associated_with_place:place-us-wisconsin",
+        "subject": "venue_format:wisconsin_supper_club",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-wisconsin"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:wi-vocab"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+            "locator": "Entry 6: Supper club"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-wisconsin"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Midwest dining-format vocabulary only. Do not infer specific service flow, hours, family ownership, inventory or restaurant membership."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:wi-vocab",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-burnt_ends:associated_with_place:place-us-kansas-city-mo",
+        "subject": "dish_variant:burnt_ends",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-kansas-city-mo"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:kc-bbq"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+            "locator": "State Barbecue Capital article burnt ends paragraph"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-kansas-city-mo"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Kansas City brisket-end example; modern versions may use other meats, not universal beef-only, not literal charred waste."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:kc-bbq",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_family-kansas_city_barbecue:associated_with_place:place-us-kansas-city-mo",
+        "subject": "dish_family:kansas_city_barbecue",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-kansas-city-mo"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:kc-bbq"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+            "locator": "State Barbecue Capital article regional style, smoked meats and tomato-based sweet sauce"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-kansas-city-mo"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Regional barbecue style, meats and sauce vary; do not equate with every American barbecue or require a single meat."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:kc-bbq",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-toasted_ravioli:variant_of:dish_variant-ravioli",
+        "subject": "dish_variant:toasted_ravioli",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:ravioli"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food",
+          "source:parallel:us-depth-20270101:stl-city"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-food",
+            "locator": "Toasted Ravioli heading, general style description"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-city",
+            "locator": "City archive opening local-food comparison"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-st-louis"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "St. Louis regional fried pasta, not ordinary boiled ravioli or a toaster technique; fillings vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:stl-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-gooey_butter_cake:associated_with_place:place-us-st-louis",
+        "subject": "dish_variant:gooey_butter_cake",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-st-louis"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food",
+          "source:parallel:us-depth-20270101:stl-city"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-food",
+            "locator": "Gooey Butter Cake heading and description"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-city",
+            "locator": "City archive opening local-food comparison"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-st-louis"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "St. Louis-associated cake; no origin-story endorsement or fixed recipe."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:stl-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-st_louis_style_pizza:variant_of:dish_family-pizza",
+        "subject": "dish_variant:st_louis_style_pizza",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:pizza"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-food",
+            "locator": "St. Louis-Style Pizza section, thin crust, square slices and Provel example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-st-louis"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Local pizza style rather than Detroit or Chicago deep dish; cheese, toppings and restaurants vary."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:stl-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-st_paul_sandwich:may_use_ingredient:ingredient-egg",
+        "subject": "dish_variant:st_paul_sandwich",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:stl-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:stl-food",
+            "locator": "St. Paul Sandwich section, egg foo young and white bread example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-st-louis"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "St. Louis Chinese-American sandwich despite geographic-sounding name; not a Minnesota regional claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:stl-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-iowa_breaded_pork_tenderloin_sandwich:may_use_ingredient:ingredient-pork",
+        "subject": "dish_variant:iowa_breaded_pork_tenderloin_sandwich",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:iowa-tenderloin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:iowa-tenderloin",
+            "locator": "Iowa’s Tenderloin Trail opening discussion and annual breaded tenderloin sandwich category"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-iowa"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Iowa regional pork tenderloin sandwich; not bare tenderloin cut, beef tenderloin, or a generic fried pork cutlet."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:iowa-tenderloin",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-geoduck:variant_of:ingredient-clam",
+        "subject": "ingredient_variant:geoduck",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:clam"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:pnw-geoduck"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:pnw-geoduck",
+            "locator": "Geoduck: Seafood Overview and Appearance, West Coast large clam"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-pacific-northwest"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Pacific coast clam species in agency account; no actual origin/fishery/availability claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:pnw-geoduck",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-northern_quahog:variant_of:ingredient-clam",
+        "subject": "ingredient_variant:northern_quahog",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:clam"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-clam",
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ri-clam",
+            "locator": "Overview paragraph naming northern quahog among local shellfish"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:maine-clams",
+            "locator": "Hard clams names, cherrystones/littlenecks size terminology"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-rhode-island"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Northern hard clam; not ocean quahog or every clam. Unqualified quahog and size-grade names require lexical review."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ri-clam",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-ocean_quahog:contrasts_with:ingredient_variant-northern_quahog",
+        "subject": "ingredient_variant:ocean_quahog",
+        "predicate": "contrasts_with",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:northern_quahog"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ocean-quahog"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ocean-quahog",
+            "locator": "Ocean Quahog: Seafood, market name mahogany clams for small Maine individuals"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maine"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Distinct ocean quahog; mahogany clam is limited size/market term. No conflation with northern quahog."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ocean-quahog",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-littleneck_clam:variant_of:ingredient_variant-northern_quahog",
+        "subject": "ingredient_variant:littleneck_clam",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:northern_quahog"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:maine-clams",
+            "locator": "Hard clams, alternative names based on age/size"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maine"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Size/market designation of hard clams in this guide, not fixed separate species or universal size definition."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:maine-clams",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-cherrystone_clam:variant_of:ingredient_variant-northern_quahog",
+        "subject": "ingredient_variant:cherrystone_clam",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:northern_quahog"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:maine-clams"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:maine-clams",
+            "locator": "Hard clams, alternate age/size nomenclature"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-maine"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Size/market designation of hard clams in this guide; hold global alias rather than treating as distinct species."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:maine-clams",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-rhode_island_stuffies:may_use_ingredient:ingredient_variant-northern_quahog",
+        "subject": "dish_variant:rhode_island_stuffies",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:northern_quahog"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-quahog",
+          "source:parallel:us-depth-20270101:ri-stuffie"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+            "locator": "Quahog Week overview of local quahog dishes"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:ri-stuffie",
+            "locator": "Stuffies preparation example, filling baked in quahog shell"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-rhode-island"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Rhode Island stuffed clam preparation, not stuffed food generally; generic stuffie may be broader. Hold alias pending domain review."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ri-quahog",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-rhode_island_clam_cakes:may_use_ingredient:ingredient_variant-northern_quahog",
+        "subject": "dish_variant:rhode_island_clam_cakes",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:northern_quahog"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-quahog"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+            "locator": "Quahog Week overview of popular local quahog dishes"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-rhode-island"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Rhode Island clam cake seafood usage only; do not assert every clam cake uses local quahog or identical preparation."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ri-quahog",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-rhode_island_clear_clam_chowder:variant_of:dish_variant-clam_chowder",
+        "subject": "dish_variant:rhode_island_clear_clam_chowder",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_variant:clam_chowder"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ri-clear"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ri-clear",
+            "locator": "Quahog Week press release named clear clam chowder"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-rhode-island"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named Rhode Island clear style distinct from creamy New England and tomato Manhattan styles; not every Rhode Island chowder."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ri-clear",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-country_ham:may_use_ingredient:ingredient-pork",
+        "subject": "ingredient_variant:country_ham",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ky-hams"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ky-hams",
+            "locator": "ASC-213 p.1 introductory comparison: dry-cured country ham vs wet-cured city ham"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "US ham terminology, dry cure distinguishes this category; no assumptions about cooking, smoke, readiness or safety."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ky-hams",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:ingredient_variant-city_ham:contrasts_with:ingredient_variant-country_ham",
+        "subject": "ingredient_variant:city_ham",
+        "predicate": "contrasts_with",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient_variant:country_ham"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:ky-hams"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:ky-hams",
+            "locator": "ASC-213 p.1 introductory country vs city ham comparison"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Wet-cured ham term in US extension account; no readiness or safety claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:ky-hams",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-haupia:associated_with_place:place-us-hawaii",
+        "subject": "dish_variant:haupia",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-hawaii"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-haupia"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:hi-haupia",
+            "locator": "Cultural workshop haupia paragraph, coconut and arrowroot pudding identity"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Traditional Hawaiian pudding example; thickeners and modern preparations vary; no claim of universal ingredients or dietary safety."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:hi-haupia",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-kulolo:associated_with_place:place-us-hawaii",
+        "subject": "dish_variant:kulolo",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-hawaii"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:hi-food",
+            "locator": "Kūlolo recipe heading and introductory kalo/coconut example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Hawaiian cultural institution identifies kalo/coconut sweet preparation; detailed instructions and exclusive cultural claim omitted."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:hi-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-chicken_long_rice:associated_with_place:place-us-hawaii",
+        "subject": "dish_variant:chicken_long_rice",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us-hawaii"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:hi-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:hi-food",
+            "locator": "Chicken Long Rice heading and explanation that long rice refers to fensi noodles"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-hawaii"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Hawaiian food label convention; long rice means noodles in this context, not long-grain rice. No inferred gluten or ingredients."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:hi-food",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_family-grits:may_use_ingredient:ingredient-corn",
+        "subject": "dish_family:grits",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:corn"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:noaa-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-example",
+            "locator": "Shrimp and Creamy Pumpkin Grits section L508, grits ground-cornmeal porridge and Southern culinary context"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Context-dependent term for ground corn and cooked dish; avoid broad alias to polenta or raw ingredient. No milk/cheese or preparation inference."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-east-south:regional-seafood",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-hush_puppies:may_use_ingredient:ingredient-corn",
+        "subject": "dish_variant:hush_puppies",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:corn"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:nc-hush"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:nc-hush",
+            "locator": "Hush Puppies recipe heading and cornmeal example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-north-carolina"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "North Carolina extension example of fried cornmeal batter, not a mandatory accompaniment or ingredient list."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:nc-hush",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-chicken_fried_steak:variant_of:dish_family-steak",
+        "subject": "dish_variant:chicken_fried_steak",
+        "predicate": "variant_of",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "dish_family:steak"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:tx-steak"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:tx-steak",
+            "locator": "HR1419 introduced text, WHEREAS description of beef with batter/breading fried"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us-west-midwest-texas"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Texas regional steak preparation; chicken refers to style in documented beef version, not a chicken dish. No legal designation or safety claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:tx-steak",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:us-depth-20270101:dish_variant-frybread:associated_with_place:place-us",
+        "subject": "dish_variant:frybread",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:us"
+        },
+        "source_ids": [
+          "source:parallel:us-depth-20270101:frybread"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:frybread",
+            "locator": "1982 Folklife Festival Program Book p.49 Plains Indian fry bread example"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:us"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Specific historical community example, not a food shared by every Indigenous people, authenticity or origin assertion. Cultural scope review before any projection."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:us-depth-20270101:frybread",
+        "review_status": "draft",
+        "reviewed_at": null,
+        "reviewer": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ],
+    "reference_examples": [
+      {
+        "entity_id": "dish_variant:jambalaya",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "Jambalaya",
+        "source_locale": "en",
+        "ingredients": [
+          "米飯",
+          "雞肉",
+          "蝦",
+          "香腸",
+          "番茄"
+        ],
+        "method": "此路易斯安那例以調味湯汁、米和不同肉類合煮成飯食；各地域用料有差異。",
+        "regions": [
+          "Louisiana"
+        ],
+        "menu_notes": [
+          "不可從名稱推斷固定海鮮或肉類組合。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:la-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:la-example",
+            "locator": "Jambalaya section, L98–114 example components and L115–122 cooking description"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:red_beans_and_rice",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "Red Beans and Rice",
+        "source_locale": "en",
+        "ingredients": [
+          "紅色豆類（red beans）",
+          "米飯",
+          "煙燻豬肘（ham hocks）",
+          "洋蔥",
+          "甜椒",
+          "芹菜"
+        ],
+        "method": "豆類與香料及煙燻肉燉煮後配米飯；此為來源中的一種做法。",
+        "regions": [
+          "New Orleans"
+        ],
+        "menu_notes": [
+          "來源另提無肉版本，不能推斷餐廳版本的用料。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:la-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:la-example",
+            "locator": "Red Beans and Rice section L196–216, named New Orleans association and example"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:shrimp_and_grits",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "Shrimp and grits",
+        "source_locale": "en",
+        "ingredients": [
+          "蝦",
+          "磨碎玉米",
+          "南瓜",
+          "燉豬肉"
+        ],
+        "method": "蝦配玉米粥；此來源介紹加南瓜及豬肉的變化款。",
+        "regions": [
+          "South Carolina",
+          "Georgia"
+        ],
+        "menu_notes": [
+          "南瓜與豬肉是來源所述變化款，不是經典做法的定義。",
+          "此菜曾見於南卡羅來納州、喬治亞州沿海早餐，非限定餐次。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:noaa-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-example",
+            "locator": "Shrimp and Creamy Pumpkin Grits with Braised Pork and Sweet Potato Chips, L501–510, regional history and named example"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:crab_cake",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "Crab cake",
+        "source_locale": "en",
+        "ingredients": [
+          "蟹肉",
+          "蛋",
+          "洋蔥",
+          "人造奶油（煎炸用）"
+        ],
+        "method": "美國農業部列出含蛋、洋蔥的煎炸蟹肉餅例；其他配料依做法而異。",
+        "regions": [
+          "Mid-Atlantic",
+          "South Atlantic"
+        ],
+        "menu_notes": [
+          "不同地區會選用不同蟹種；不保證特定蟹種或來源。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:usda-crabcake",
+          "source:parallel:us-depth-20270101:noaa-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:usda-crabcake",
+            "locator": "Table 9, printed p.26/PDF p.32 item 223, crab cake preparation example"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-example",
+            "locator": "Crab Cakes with Homemade Remoulade L463–472, geographic variation"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:new_england_clam_chowder",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "New England Clam Chowder",
+        "source_locale": "en",
+        "ingredients": [
+          "蛤蜊",
+          "馬鈴薯",
+          "洋蔥",
+          "豬肉",
+          "濃稠乳白湯底"
+        ],
+        "method": "以濃稠乳白湯底煮成蛤蜊濃湯；此為來源示例。",
+        "regions": [
+          "New England"
+        ],
+        "menu_notes": [
+          "此例以湯底區分類型，非所有蛤蜊濃湯。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:noaa-example"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-example",
+            "locator": "New England Clam Chowder L489–498, base comparison and common ingredients"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:cioppino",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "US",
+        "language": "zh-TW",
+        "source_name": "Cioppino",
+        "source_locale": "en",
+        "ingredients": [
+          "魚肉",
+          "Dungeness crab（可能用料）",
+          "蛤蜊",
+          "蝦",
+          "番茄"
+        ],
+        "method": "以番茄湯底燉煮不同海鮮；來源所列海鮮為可選用料，而非固定組合。",
+        "regions": [
+          "San Francisco",
+          "Northern California Coast"
+        ],
+        "menu_notes": [
+          "來源列出數種可用海鮮，並非固定配方。"
+        ],
+        "source_ids": [
+          "source:parallel:us-depth-20270101:noaa-example",
+          "source:parallel:us-depth-20270101:noaa-sanctuary"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-example",
+            "locator": "Cioppino L452–462, San Francisco and possible seafood"
+          },
+          {
+            "source_id": "source:parallel:us-depth-20270101:noaa-sanctuary",
+            "locator": "Northern California Coast section L25–31, tomato broth"
+          }
+        ]
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:pepperoni_roll",
+      "proposed_v2_id": "pepperoni_roll",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-virginia"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wv-roll"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wv-roll",
+          "locator": "House Journal resolution WHEREAS clauses describing pepperoni roll as bread surrounding pepperoni"
+        }
+      ],
+      "ambiguity": "West Virginia food association; dough enclosing pepperoni is the documented example. No universal cheese, meat composition or origin claim."
+    },
+    {
+      "entity_id": "dish_variant:biscochito",
+      "proposed_v2_id": "biscochito",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-new-mexico"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:nm-cookie"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:nm-cookie",
+          "locator": "State Cookie paragraph naming biscochito (bizcochito) and anise flavor"
+        }
+      ],
+      "ambiguity": "New Mexican cookie, anise-flavored example; no inference of every cookie’s ingredients."
+    },
+    {
+      "entity_id": "dish_variant:italian_beef_sandwich",
+      "proposed_v2_id": "italian_beef_sandwich",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-chicago"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:chi-beef",
+        "source:parallel:us-depth-20270101:chi-sandwich"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:chi-beef",
+          "locator": "HR0912 p.1 lines 3–9, seasoned sliced beef in a roll, au jus and pepper options"
+        },
+        {
+          "source_id": "source:parallel:us-depth-20270101:chi-sandwich",
+          "locator": "City of big sandwiches, Italian Beef paragraph"
+        }
+      ],
+      "ambiguity": "Chicago sandwich identity; sweet peppers and spicy giardiniera are alternatives; do not equate with any Italian meat dish."
+    },
+    {
+      "entity_id": "seasoning:giardiniera",
+      "proposed_v2_id": "giardiniera",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-chicago"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:chi-beef"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:chi-beef",
+          "locator": "HR0912 p.1 lines 3–5, spicy giardiniera named as Italian beef topping"
+        }
+      ],
+      "ambiguity": "Chicago usage only; broader Italian giardiniera and varying vegetable preparations require identity review. No generic translation."
+    },
+    {
+      "entity_id": "dish_variant:jibarito",
+      "proposed_v2_id": "jibarito",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-chicago"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:chi-sandwich"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:chi-sandwich",
+          "locator": "Jibarito paragraph, plantain slices surrounding beef, lettuce and tomato"
+        }
+      ],
+      "ambiguity": "Chicago Puerto Rican-influenced sandwich; fried plantain instead of usual bread in this example. Fillings vary; no universal meat or gluten assertion."
+    },
+    {
+      "entity_id": "ingredient_variant:cheese_curds",
+      "proposed_v2_id": "cheese_curds",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-wisconsin"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wi-curds"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wi-curds",
+          "locator": "And the Squeak Goes On, opening paragraphs and CDR traditional cheddar-curd example"
+        }
+      ],
+      "ambiguity": "Fresh curd culinary identity, not fried appetizer; squeak is a described texture, not a safety or freshness determination."
+    },
+    {
+      "entity_id": "dish_variant:deep_fried_cheese_curds",
+      "proposed_v2_id": "deep_fried_cheese_curds",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-wisconsin"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wi-vocab"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+          "locator": "Entry 5: Deep-fried cheese curds"
+        }
+      ],
+      "ambiguity": "Wisconsin appetizer example with breaded, fried curds; not all curds are prepared this way."
+    },
+    {
+      "entity_id": "dish_variant:wisconsin_kringle",
+      "proposed_v2_id": "wisconsin_kringle",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-wisconsin"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wi-kringle"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wi-kringle",
+          "locator": "State Pastry paragraph, filled layered pastry and icing"
+        }
+      ],
+      "ambiguity": "Wisconsin pastry sense, wider Scandinavian kringle identity not adjudicated. Hold unqualified alias and non-US translations."
+    },
+    {
+      "entity_id": "dish_variant:frozen_custard",
+      "proposed_v2_id": "frozen_custard",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:custard"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:custard",
+          "locator": "MeSH Ice Cream definition, frozen custard egg distinction"
+        }
+      ],
+      "ambiguity": "US frozen dairy dessert nomenclature; egg-containing example distinguished from general frozen dessert, not a dietary clearance."
+    },
+    {
+      "entity_id": "occasion:wisconsin_friday_fish_fry",
+      "proposed_v2_id": "wisconsin_friday_fish_fry",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-wisconsin"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wi-vocab"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+          "locator": "Entry 9: Friday night fish fry"
+        }
+      ],
+      "ambiguity": "Regional meal tradition, not same as the Japanese/general fried-fish dish or a guaranteed Friday meal/venue."
+    },
+    {
+      "entity_id": "venue_format:wisconsin_supper_club",
+      "proposed_v2_id": "wisconsin_supper_club",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-wisconsin"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:wi-vocab"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:wi-vocab",
+          "locator": "Entry 6: Supper club"
+        }
+      ],
+      "ambiguity": "Midwest dining-format vocabulary only. Do not infer specific service flow, hours, family ownership, inventory or restaurant membership."
+    },
+    {
+      "entity_id": "dish_variant:burnt_ends",
+      "proposed_v2_id": "burnt_ends",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-kansas-city-mo"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:kc-bbq"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+          "locator": "State Barbecue Capital article burnt ends paragraph"
+        }
+      ],
+      "ambiguity": "Kansas City brisket-end example; modern versions may use other meats, not universal beef-only, not literal charred waste."
+    },
+    {
+      "entity_id": "dish_family:kansas_city_barbecue",
+      "proposed_v2_id": "kansas_city_barbecue",
+      "proposed_parent": "american_bbq",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-kansas-city-mo"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:kc-bbq"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:kc-bbq",
+          "locator": "State Barbecue Capital article regional style, smoked meats and tomato-based sweet sauce"
+        }
+      ],
+      "ambiguity": "Regional barbecue style, meats and sauce vary; do not equate with every American barbecue or require a single meat."
+    },
+    {
+      "entity_id": "dish_variant:toasted_ravioli",
+      "proposed_v2_id": "toasted_ravioli",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-st-louis"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:stl-food",
+        "source:parallel:us-depth-20270101:stl-city"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-food",
+          "locator": "Toasted Ravioli heading, general style description"
+        },
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-city",
+          "locator": "City archive opening local-food comparison"
+        }
+      ],
+      "ambiguity": "St. Louis regional fried pasta, not ordinary boiled ravioli or a toaster technique; fillings vary."
+    },
+    {
+      "entity_id": "dish_variant:gooey_butter_cake",
+      "proposed_v2_id": "gooey_butter_cake",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-st-louis"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:stl-food",
+        "source:parallel:us-depth-20270101:stl-city"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-food",
+          "locator": "Gooey Butter Cake heading and description"
+        },
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-city",
+          "locator": "City archive opening local-food comparison"
+        }
+      ],
+      "ambiguity": "St. Louis-associated cake; no origin-story endorsement or fixed recipe."
+    },
+    {
+      "entity_id": "dish_variant:st_louis_style_pizza",
+      "proposed_v2_id": "st_louis_style_pizza",
+      "proposed_parent": "pizza",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-st-louis"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:stl-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-food",
+          "locator": "St. Louis-Style Pizza section, thin crust, square slices and Provel example"
+        }
+      ],
+      "ambiguity": "Local pizza style rather than Detroit or Chicago deep dish; cheese, toppings and restaurants vary."
+    },
+    {
+      "entity_id": "dish_variant:st_paul_sandwich",
+      "proposed_v2_id": "st_paul_sandwich",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-st-louis"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:stl-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:stl-food",
+          "locator": "St. Paul Sandwich section, egg foo young and white bread example"
+        }
+      ],
+      "ambiguity": "St. Louis Chinese-American sandwich despite geographic-sounding name; not a Minnesota regional claim."
+    },
+    {
+      "entity_id": "dish_variant:iowa_breaded_pork_tenderloin_sandwich",
+      "proposed_v2_id": "iowa_breaded_pork_tenderloin_sandwich",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-iowa"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:iowa-tenderloin"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:iowa-tenderloin",
+          "locator": "Iowa’s Tenderloin Trail opening discussion and annual breaded tenderloin sandwich category"
+        }
+      ],
+      "ambiguity": "Iowa regional pork tenderloin sandwich; not bare tenderloin cut, beef tenderloin, or a generic fried pork cutlet."
+    },
+    {
+      "entity_id": "ingredient_variant:geoduck",
+      "proposed_v2_id": "geoduck",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-pacific-northwest"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:pnw-geoduck"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:pnw-geoduck",
+          "locator": "Geoduck: Seafood Overview and Appearance, West Coast large clam"
+        }
+      ],
+      "ambiguity": "Pacific coast clam species in agency account; no actual origin/fishery/availability claim."
+    },
+    {
+      "entity_id": "ingredient_variant:northern_quahog",
+      "proposed_v2_id": "northern_quahog",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-rhode-island"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ri-clam",
+        "source:parallel:us-depth-20270101:maine-clams"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ri-clam",
+          "locator": "Overview paragraph naming northern quahog among local shellfish"
+        },
+        {
+          "source_id": "source:parallel:us-depth-20270101:maine-clams",
+          "locator": "Hard clams names, cherrystones/littlenecks size terminology"
+        }
+      ],
+      "ambiguity": "Northern hard clam; not ocean quahog or every clam. Unqualified quahog and size-grade names require lexical review."
+    },
+    {
+      "entity_id": "ingredient_variant:ocean_quahog",
+      "proposed_v2_id": "ocean_quahog",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-maine"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ocean-quahog"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ocean-quahog",
+          "locator": "Ocean Quahog: Seafood, market name mahogany clams for small Maine individuals"
+        }
+      ],
+      "ambiguity": "Distinct ocean quahog; mahogany clam is limited size/market term. No conflation with northern quahog."
+    },
+    {
+      "entity_id": "ingredient_variant:littleneck_clam",
+      "proposed_v2_id": "littleneck_clam",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-maine"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:maine-clams"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:maine-clams",
+          "locator": "Hard clams, alternative names based on age/size"
+        }
+      ],
+      "ambiguity": "Size/market designation of hard clams in this guide, not fixed separate species or universal size definition."
+    },
+    {
+      "entity_id": "ingredient_variant:cherrystone_clam",
+      "proposed_v2_id": "cherrystone_clam",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-maine"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:maine-clams"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:maine-clams",
+          "locator": "Hard clams, alternate age/size nomenclature"
+        }
+      ],
+      "ambiguity": "Size/market designation of hard clams in this guide; hold global alias rather than treating as distinct species."
+    },
+    {
+      "entity_id": "dish_variant:rhode_island_stuffies",
+      "proposed_v2_id": "rhode_island_stuffies",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-rhode-island"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ri-quahog",
+        "source:parallel:us-depth-20270101:ri-stuffie"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+          "locator": "Quahog Week overview of local quahog dishes"
+        },
+        {
+          "source_id": "source:parallel:us-depth-20270101:ri-stuffie",
+          "locator": "Stuffies preparation example, filling baked in quahog shell"
+        }
+      ],
+      "ambiguity": "Rhode Island stuffed clam preparation, not stuffed food generally; generic stuffie may be broader. Hold alias pending domain review."
+    },
+    {
+      "entity_id": "dish_variant:rhode_island_clam_cakes",
+      "proposed_v2_id": "rhode_island_clam_cakes",
+      "proposed_parent": null,
+      "proposed_relation": "narrower",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-rhode-island"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ri-quahog"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ri-quahog",
+          "locator": "Quahog Week overview of popular local quahog dishes"
+        }
+      ],
+      "ambiguity": "Rhode Island clam cake seafood usage only; do not assert every clam cake uses local quahog or identical preparation."
+    },
+    {
+      "entity_id": "dish_variant:rhode_island_clear_clam_chowder",
+      "proposed_v2_id": "rhode_island_clear_clam_chowder",
+      "proposed_parent": "clam_chowder",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-rhode-island"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ri-clear"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ri-clear",
+          "locator": "Quahog Week press release named clear clam chowder"
+        }
+      ],
+      "ambiguity": "Named Rhode Island clear style distinct from creamy New England and tomato Manhattan styles; not every Rhode Island chowder."
+    },
+    {
+      "entity_id": "ingredient_variant:country_ham",
+      "proposed_v2_id": "country_ham",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ky-hams"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ky-hams",
+          "locator": "ASC-213 p.1 introductory comparison: dry-cured country ham vs wet-cured city ham"
+        }
+      ],
+      "ambiguity": "US ham terminology, dry cure distinguishes this category; no assumptions about cooking, smoke, readiness or safety."
+    },
+    {
+      "entity_id": "ingredient_variant:city_ham",
+      "proposed_v2_id": "city_ham",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:ky-hams"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:ky-hams",
+          "locator": "ASC-213 p.1 introductory country vs city ham comparison"
+        }
+      ],
+      "ambiguity": "Wet-cured ham term in US extension account; no readiness or safety claim."
+    },
+    {
+      "entity_id": "dish_variant:haupia",
+      "proposed_v2_id": "haupia",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-hawaii"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:hi-haupia"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:hi-haupia",
+          "locator": "Cultural workshop haupia paragraph, coconut and arrowroot pudding identity"
+        }
+      ],
+      "ambiguity": "Traditional Hawaiian pudding example; thickeners and modern preparations vary; no claim of universal ingredients or dietary safety."
+    },
+    {
+      "entity_id": "dish_variant:kulolo",
+      "proposed_v2_id": "kulolo",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-hawaii"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:hi-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:hi-food",
+          "locator": "Kūlolo recipe heading and introductory kalo/coconut example"
+        }
+      ],
+      "ambiguity": "Hawaiian cultural institution identifies kalo/coconut sweet preparation; detailed instructions and exclusive cultural claim omitted."
+    },
+    {
+      "entity_id": "dish_variant:chicken_long_rice",
+      "proposed_v2_id": "chicken_long_rice",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-hawaii"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:hi-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:hi-food",
+          "locator": "Chicken Long Rice heading and explanation that long rice refers to fensi noodles"
+        }
+      ],
+      "ambiguity": "Hawaiian food label convention; long rice means noodles in this context, not long-grain rice. No inferred gluten or ingredients."
+    },
+    {
+      "entity_id": "dish_family:grits",
+      "proposed_v2_id": "grits",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:noaa-example"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:noaa-example",
+          "locator": "Shrimp and Creamy Pumpkin Grits section L508, grits ground-cornmeal porridge and Southern culinary context"
+        }
+      ],
+      "ambiguity": "Context-dependent term for ground corn and cooked dish; avoid broad alias to polenta or raw ingredient. No milk/cheese or preparation inference."
+    },
+    {
+      "entity_id": "dish_variant:hush_puppies",
+      "proposed_v2_id": "hush_puppies",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-north-carolina"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:nc-hush"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:nc-hush",
+          "locator": "Hush Puppies recipe heading and cornmeal example"
+        }
+      ],
+      "ambiguity": "North Carolina extension example of fried cornmeal batter, not a mandatory accompaniment or ingredient list."
+    },
+    {
+      "entity_id": "dish_variant:chicken_fried_steak",
+      "proposed_v2_id": "chicken_fried_steak",
+      "proposed_parent": "steak",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:us-west-midwest-texas"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:tx-steak"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:tx-steak",
+          "locator": "HR1419 introduced text, WHEREAS description of beef with batter/breading fried"
+        }
+      ],
+      "ambiguity": "Texas regional steak preparation; chicken refers to style in documented beef version, not a chicken dish. No legal designation or safety claim."
+    },
+    {
+      "entity_id": "dish_variant:frybread",
+      "proposed_v2_id": "frybread",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:us"
+      ],
+      "source_ids": [
+        "source:parallel:us-depth-20270101:frybread"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:us-depth-20270101:frybread",
+          "locator": "1982 Folklife Festival Program Book p.49 Plains Indian fry bread example"
+        }
+      ],
+      "ambiguity": "Specific historical community example, not a food shared by every Indigenous people, authenticity or origin assertion. Cultural scope review before any projection."
+    }
+  ]
+}

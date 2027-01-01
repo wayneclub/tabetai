@@ -28,10 +28,10 @@ class FoodIdentityRegistryTest(unittest.TestCase):
 
     def test_exact_approved_relationship_and_raw_evidence_tiers(self):
         r = self.registry
-        self.assertEqual(r["counts"], {"canonical_entities": 3322, "references": 3477, "core_entities": 226,
-                                      "lexical_refs": 3251, "approved_same": 155, "normalized_ambiguities": 108,
-                                      "menu_labels": 1179, "menu_blocked": 76, "lookup_edges": 24019,
-                                      "normalized_edges": 22870, "folded_edges": 22635, "name_rows": 23983})
+        self.assertEqual(r["counts"], {"canonical_entities": 3412, "references": 3567, "core_entities": 226,
+                                      "lexical_refs": 3341, "approved_same": 155, "normalized_ambiguities": 108,
+                                      "menu_labels": 1179, "menu_blocked": 76, "lookup_edges": 24196,
+                                      "normalized_edges": 23042, "folded_edges": 22806, "name_rows": 24158})
         self.assertEqual(r["status"], "search_only")
         self.assertEqual(r["source_digest"], self.inputs.source_digest)
         self.assertEqual(r["crosswalk_status"], "approved")

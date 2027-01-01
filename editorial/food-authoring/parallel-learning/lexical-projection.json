@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "names_only",
-  "base_names_sha256": "a48bcfaa1c39121c74e1cf288fbaca4ba2e0ef5ca52fdb7617884dfd452f974f",
+  "base_names_sha256": "31c817af9f30bb190888859b52690793c93d1dda747729eb8579d18243d7816b",
   "shard_sha256": {
     "us-east-south": "92257c74f663a09f6e61230f55fae776f6294ec6c624d281187e7aa410701dea",
     "us-west-midwest": "bf12a7ed4e7bea1f7245f38c8e34a7c810c1b308d260123b7d9de358cf3b326c",
@@ -9,9 +9,509 @@
     "kr-south-jeju": "995c30a9c63a5644b59c53d631ccf61e3c0dd3a9afaccf5af7e2a66660a3f178",
     "tw-north-central": "cc8eb7b2ccdd1dfd0dc6df87ed0bffa1e68b1fe99904c12f94066ebc25ef1dfb",
     "tw-south-east-islands": "8dd528e94e86acbd060434f8bdf4fdcd81f5881036604e23e4d7e5d745e8ad45",
-    "kr-menu-800-labels": "31b0cba93a650b65361abfd603d0c03f47a9a4fe6ae503cc3fd3a84cd05dddb8"
+    "kr-menu-800-labels": "31b0cba93a650b65361abfd603d0c03f47a9a4fe6ae503cc3fd3a84cd05dddb8",
+    "jp-depth-20270101": "eab0306fe1e883285e204b7f228a9695a2d39834062a4a690941ef185ec31bc9",
+    "us-depth-20270101": "e6ae7fe41d1f2878c2e4533d14a3cdbbfe353fc628a2dae089ad46da863cc5ee",
+    "kr-depth-20270101": "82cb21035558676ef37da14decbd3e2725eba80033628dfef8f03d7d18aa5d5d",
+    "tw-depth-20270101": "c8d641983275a680c925e956b05aea5587348b25effcbbca7a7a4891fe74935a"
   },
   "accepted_rows": [
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "0f89e4d08ac3300fe3bd3e64fe7d4bd1fc33b512ca551db0953c6cffa8f86d3d"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "601a838e172c2767d6c84b81f496f4b17806c6fc1d9c00af4d3fc53743e2516b"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "83bbb9ab8df0a757b944bc1fe2c524d0e6f0dd9a065fd183639abebaa4d89c59"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "9b6195f557a8b81711d87a6ca40acdceae151688c01759619c2be4cc3bf4d6ef"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "b0fe9eddc0117b0c90f42cde03af9b5c5611aad9e0950999d22e6d9f91362400"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "cf5caddbdf0ae5c3ee2198c06abcd80930e44e1cd9511e86b43c6e9d1b2b19ef"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "03703f9cd80441f70efaa9d8df925243388e57c9523a05cddd4e1c7bd28db19d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "081df4564a45fcbea84d1923c61801bd41095d57d1b94973ffd066f0f5966e3d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0972652c8719919a4fa2687c81aee107e84c92c8f3c7edcdc53a64d14b68a25d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0b5fc9dabbbe0c6066505499d603dbda7c58377290683fc4c0063fe5f8a0920a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0b60474530694e81c46e657c4aa0aa8a940108850436013534a1644c8af3ea64"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0d9fcbfaf42181f809b5adc15ca881a345c4daa9c952ff4bec8226b1ccde6139"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0e8d2bd0237e9f2ce6e9f2dac39da9e5623f76051e758fb683b0c185c9981b6b"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0faaaf2f089b12d787e610f64e86e2ed86a719510786cf77447dfaebbd246262"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "0fe1b36e75734c5c9e2d77493d5415f414b932efe519c5d25a4cea92779ac764"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "10126ee762bb763390c022dd6e427db57afab1a3891ecd764b7c762b2ecc0787"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "105c1e18fe2ae6637846630b56c6592aec99ea1ded1a71eb1b18eb1fbf9bd92a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "13bce11625bb82cd2139f0cd0b502a5ed6d7d4a07b72fd15bcd03744f671d274"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "14964826efe0eb661de5b7b301c885bd3a067ff097fa3bb9bbb17b6b16e1224e"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "16eef347f28b8d3bd33d7c06e948b6897cf028fdf9a5142a04ca5a0cfff70284"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "1bbf58a87d68b85fa2a6eeb81919d23c66b7ef568c0dbada6d940a5d25b2f71f"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "1dec6f5275973dbb2b59c7314dcfb800c3ad0f59fe020c0ac48f1dad6dcb5663"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "2783139835df04eaefca829c701cb7a3a1266ca0c86fde7610e7eb2d90a5a727"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "2b0eb84aba3bdaa24ca5be805b88fc0f7e0e4188e2e3147c083b53e0b9cb204a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "2cbafb5f5364a435f08e48c377a1d6f0275b54c672431763adc188c31be18bd8"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "2d672bd677fd7d1879842a9a953cebbbf938324cd807459f4e7466f25c142874"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "2dee8604629911a4879c4e01494bbd1dc27b74855f773543583e9e084096c7ad"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "30ba04c23aa5d573cd5f9717aca4be62e6036a18a3524650af291d7220768ca0"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "354c94d9516534ba5e810cb40c1b436ddcf8e8d2a91f385e3d1648372f5fc1cc"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "37ba1cbeafbd21dad5080ec0bb102d8e17ac75bdbec582cdc978fe02df29245f"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "3e633238f6e7969dc3e3856de8c05e63222f27a549eabb5a1a451afa2b9366e4"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "40414728d63328bcc526d57715c2f050f9dee0d82558bb6f9ed88a3527c01443"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "448687731f4feecb6010608036772c8b642f31842dfc53b0d35033ca8643d8fb"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "451f7ea05f5e00212a1debc23dd2db2173f25a3500a91f1baa30c0ab4a70f68f"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "45f0334e50af8a442096cfc2cabde3f26290b08702cd0996bfce423ecfdfacbd"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "49a0af840338ec0a82f134b65fd099e31265b60f2b1a3142b007328eeb4ef6a8"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4d2c047b7ea0aa54de46b5945b339752adf2d78763e3dff4a3e7fd3b980099ac"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4d32021fe379b961cb71ba41096c9c22df01aeccda6af7e0064d75dd20c06820"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4e68c32d8adab6a8a21fd0feb8303c8b6825b945eab674a48698ccbb787a66ee"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4f314d342a0ed77f0ce307e1b0c38b9194a28cc1dfea549b18534296a686576f"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4fc7db3d45870632f9cdf0b020b09e8e5a740590cb2ac08ea4ba0d243736e65e"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "501aacc79d52b1e53619ede2ca561895f399014dc4f6bcce442df8b80354abb5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "54bb6172a1f65e16cf3fe5fe55b0ad867c58af9775781446db6c4c413195a825"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "566e0386e810f6c9e155a9ebf800d07c462a1993dc31ecc0f7375604b9ff3080"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "59ddc2e174a8a2774c6056262e2881b9ea712e23be79f9c25e8ee950c813fb46"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "5ac0449ef616c31ec3828891c9457b4641d23747d47864f8c456568ae6f99742"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "5c3167b3db9c0233c1f2c5258b4fede79cef4de3ebaee3c19dceb99733cfcdf1"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "618544ed81ab60b06cbd26f668e6efccc432cb10f4a4915b558dfaccdf11caea"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "633bc85fb9f6b0e3d4b0b8130519216b5133c95487e559bd4d455d7388ee9e17"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "6567354caa0564d1c736dad6202b394ed22c309a97e6984069be57ff81e8e001"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "66f66cf920f6854ac8ce3129fa9ed40853a61f1fecb6a969f66159fb70f142a3"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "6739094588488817ad17d7537c5e91449625c7d16a003dae065c0f69cea6296d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "683b8a926c08b334b6599c318dc5d7e3fa440e4645f67bf9e1cc5794af7f7c42"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "6963bab81b1091d793d0e5bb0b70e4f13eb3260f7b36dfa82c8f11d6e0421a77"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "6c4a0ebe004571184ff3cbe7d4e964e64c46736b86cb227a0ef025a22a0c8b81"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "6eb8a2b1c134b197792aa9d2ed672c93db83b1b6e238961799dba6b23285db6b"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "712fc73e9122306459f3d71679a7d3a3d95747c5fcbeb3c9650607d2055b68c2"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "71e53cb78ddf43448cd22f10f7fb56e6cd5f873880ba83cf14de12c1e0d40582"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "752225ace9047d6e4d1354d06f7dfb1114554cc1bc340c9bee33e57c6815eea6"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "767f8265ff3b6d7f3f768b269dadb1dc256ed0400b7b1c29ff44f3a5fb6c6658"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "76881d2e7f845ef4fe2372530de95a302830f3b2f6e99bebdfed686c6fc1a759"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7958cbe3980bf617dc3508a671e9741ca5de7725b92346229347532ec693935d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7ab9bd964d06c987bb40a175358d0c4355126065d602d55ba7bb35745f149dfa"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7afa21c454e69f5d18f1e5e7f1f3249b2ed59922c2a1b6c104917c4de18010ec"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7b8c610ac7ebe77386053ba28841ca9e6e0ab5584faea381d1d331f37e019dc0"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7c8a3cb3033dedaf5937f1fe5214a694f832c74d38800710dd615d222d6532d9"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "81d91df2cb681d0afb0df4d3a2666e6f2b27c7b9e7880b239ce5073659e22e1a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "8367c3592a483ee3baf8c959d01c2caf13da6587898d3526d456c4c6b24da839"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "84916d278ca6f7037be9391205ff7f603b2649554cb7aa678538a9d561e62d09"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "8904a38a2335fc1e135dbfe7a50345f3ad527557d83181d81a13db248f46c98d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "8be0bb77c977f4fb441f10d461991b3ec2cd2c293bbb9efe75abd9e17ecdea5c"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "900dc51ac76f8d981814b63d4d5753f1729c08dfad518d53ed9da8463e22c1df"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "90c4eadf26903fe810c3a7c9b325adaac0371b925478ec332ce4d2a351df79e7"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "92b3a28654d62f4bcf7f372acf3950cbcd2ebb7cb91311a9f7e6698265d89077"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "9bac44c4908256e0364e3e53daeb8afc36e7533d957460e9d7ecedb1bfce6a97"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "9d0916adef7ae395003f441799b01a632c5ced112d754294e7c7361473dc4468"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "a137861a9ceb1ea7a97eb0a18f6bf7f656bd852fd46114d629bae0fa6ca9c6e5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "a1ace798d2f89a5af585bf05833aba4368a6bcd2159e9efbada4523aab7275c3"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "a2afaf7170dbc2f74d96cb23a13c43141c3ec5b41665ed7bc99f8126235584b5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "a44b009269e87a2f29886f80c0767a72b2dc316eb763ce907dd0dd015a5924d5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "a7f3fa39a2010a616e47f08b098d7a16e45f81e7a9777b54a5270adfd9db8354"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "b025d3f136fb00abfe2145ef0734f41d56516b58cf09b1ae10246025a8d93f43"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "b541a6d6e71c5e6acb672e19ea2b24c455ddabec1fb595af6d62f0fec10e240a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "b60b5d08293c848b75e06545a2e1531c14072a838b4c9ddef151dccdaf0f969a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "b8690278ecc3ab6d62b664e4dc47f81f2c8b40a0f13ee69dba79f0d72346a3e2"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "bbda6bad92f2e120ed4373342b471116998181c7395507d3bb23aac0cf0d3c45"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "bd75860c88596515577323af26f23daaea81313eaa21a303f6857c43fde85391"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "be40a622e2f100c02d3f1eba76a0957053d6aa1d721c49e5fb8de8f25684a1f5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "bf95076079a9c2fcf70035309174c8e7d028694fba0afe79d707e4a5116ad5e2"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "c158003f4c4350cec2371d7501bf4a91a84d1bc01531250f4ff6338ee6db0796"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "c1d1c911b18dd17962e9921ab81b46d3edc44982f86b34b15c1783bb18049225"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "c5ffea5f2ac2ce1f6facd734396139d779b32a565674e0adaf0f65a03780970d"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "c8a8f608633e89e9715a3a5c9a20c5862beaa9f24db7874fa2fe4e6d5b84ac49"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "cc0796c8862b8432ff31358b32ab165443838526c72cca7eb1a203a1b5e25e25"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "cc35b3087ab7a3d441ab06e83edf58644c4205643acbe5a5204cd5df1df3d5fd"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "cfce5299d339915e18ed4b4ea3d4c522c8cfdf7b64e4c18ed3f40c138d85d761"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "d10630f06822b93ae1e730bd5094455da1c7d5f7cb14672a149b4cd33a193186"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "d21b9d795233558845efdc926bbcf66eea7f3ffdaa30c836d02db4715c2e3e22"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "d4a56f3e1c173881bfc8000d4adce0d60b88dcba7902d27c5a9068bd391e7b16"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "da7c1f21f608bbc6d68aa9dc45d2b1a83d6f85ea2da02b1b4f43b567757ff885"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "db3dda61f89a59d7f468e26ef70afc99f5f3148827b2b6e9ffafca333c8a07d4"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "dbaf5ccc60286a05e84f17c6b9d618187fc3fda33993d2a28ee69eee2bbfac62"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "dd515ae3f37558c8aa6c0281cace7977727c23b624df35c263528b2cca18c5b5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "de440821d19da1e0b53c09f493817f6ab11c2a50cf6287d567a02978674d2383"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "df0fdaade7152f8c169835fde1dc9350e223216411427448773437f16d89afd5"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "e1afc18ed011e985e25a5fbd0466a31076f2451e3b1c2686c067fea30cf192ce"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "e43b87327a50973297005b35991874ce618d3475c51faf7c06a750503148bbe0"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "e63ed047ae38be14f238afc0dca69a76bf37926308c9e0365922bff13d87817c"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "e67984d5f78b51159462e75efc2f2478e210ea1b4252795ad14dae8985cc85d9"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ea21b0310afc1b96842fe676e4f7a02c23073fb28b6d99d0fef61543dedc3d83"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ea69b5e8fd1479195ec807e3525d4ee6851a227d328a6db0ecb533497d1407b4"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ea8e2ec1e709e1f53b564864bb84a974630f0347ead35abae0eecf23c95fb433"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "eb8b572e136e83a9d31a1ad0618f2809f0ba2db53aa52fcc06930612d7ff2646"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ebd2c125139fa563917237e6f2d3647ac8e04b07fda156e5a50a3009e0baa0af"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "eece65105cb56e56407a2f8c00f9e2ace87ec7671cae90570876706f483e2800"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "efd75c0d688b93f4ee410a66c86506d0a0b92e410879d6d53b19c1692babbab4"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "f0f8b4505138844e6e45c2dc3cb33f5685e96d7e89ad53abdf580058745d066f"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "f1c3de7e22a89e91f1a534f7deb3b778482c0b5d332a2be967c72d2b5ef589b0"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "f736ccbb828fb397cd8d759ee8618359ba9a4735cd72a45cccad555c4024be58"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "f95f0c1fad1b6389c986eae108572129227326d278e2e5a7bdfe1767d0b244fa"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "fa9a9dde89bcac118463edbcb55e585e874ff04a913522ef21234017a01cfedc"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "fd366665fbd964f3f827461809c5fbda8a413a0a7596faeaae0f739726e17b3a"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "fec0d0bc75ddf85c8e477dfbd7e9919195c16a4fed3949e98ea912fd372b0e40"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ffe275691d5ecc96623a561c74c49c6b128c0c24eac346856d0585a45fa3949d"
+    },
     {
       "shard_id": "kr-menu-800-labels",
       "row_sha256": "095029317469f8a4ddf1e69d5056abdc56ad5e76dd94f51400b3122653be82f2"
@@ -173,6 +673,122 @@
       "row_sha256": "fb1dfc97138210ab23111007d3372009601960bc9024d3bef896c08aa630ec23"
     },
     {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "00dcf58d7b48d03c7acfcba58fe79a256c0830efca28c12c42959005401ee6d4"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "06ea1c7f9441ce1a8e69fdd437dd23e62940e6479f664e0c50f44b87be40c8ae"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "267758fe949256d1658dc3d11a5d6b29635e30e80efae734c87dff2e0dfc797d"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "402dcdd06a06c336fa8d9d407074f95713f2ea1d66ef0403433476a4c81ff95b"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "4e152e4af86ef2f8cfda599d1bc07e6b060dc44293a288a00d5676cd52714878"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "5731c8d29c57ad4d8d1101e91d7f127f93be386552bb5dd43e33496f50112029"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "5c48dc9b2e6df4c8973235508ba95f9afcca59cdc9da5e0cb1d7b8be7d5785eb"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "640ba73f87db1e40b339ee77023543fcc3d646a8073ce05044465b3cc164faaa"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "674d2dda30970fb3f20798685d0554b7a6180875c148854672fae70303ab4a6b"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "679c26dca8b59b1524677954f5cef8274f6acfe7ab37ad25c69f8449b9277f79"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "6c255eac9eb3b60aaab1a51bb039a06e45af1c8c0267c931632bcc0db257303b"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "85d4c19a8bdf11a1b5471af5091950054afcdb88885259024655d063e3b885da"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "892488ae798374959ea0ffbe35d6a72b912cecca36395e6cd42797bdcb29aed2"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "97d17b738f56e3d43598066b7c8ef4719eb6b2e5da912fb10219464b1ff2b294"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "9b04fa04058fca0583a52c202be1633e0f49f64da3aafe1dc6f1ae8380014624"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "a0cd820cd707108366eeb65f2e4f89dc854ac95b36a1c53e9265370dcde5849b"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "a452d9e9abd82f93ad52998fd4baaa7bfb199bb06ae6e5876ab1ff5109cdfcbb"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "adcc1adc5c1729770b5c955e3b64147d8ee08800bfdbb18fba3ec6cfc9eb7e3d"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "ae9a89f19a70fa1f63fff68d13850de4f6f2798f02fe0596865c4420f54edda8"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "b0e7dd51feb575e5fa822649a7d380c6ce52fb43643b4b105e4dfce4458b0d03"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "cc5065450477067c5bfb6402db82471f573339ea45c4c9a6dbfb5b8d226364ad"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "cf208865ef8b8d260642a615864b7d9f023c9e4461f89dc13ebd13e2aa6162da"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "d353cec129d733c04ca8463be51aac6c90ac0832b1a3784d23785bf263b4a5f2"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "d462725f372e238a2724620ad4a4ad00e40b299cb7aef252739663de9bcc5298"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "d9466b444fe75aa8cb4c16a31e3e4040b5a43552cd2ab8a732d8d6c3a3e78297"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "e1092b3fadc949804b63a77abf729dc9f28de07cd21476938ffd423122a881ac"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "e65c940f9253c7fc6dc3a3fb145aa6e06ec22a4f1f2b507c4382b48e45bc9ea4"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "fc032021e3ace4ecb2c59bd9abb24324d4f678e9243b211e75e51bab29ed37d9"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "fc422a7ddaa8b6779bc07b2f50ca5b7d3adf39b653a424389acfb793d0439675"
+    },
+    {
       "shard_id": "tw-north-central",
       "row_sha256": "255708bac9940aa20d955bc4de48541030821aca37c7e3622001184ca7f6d510"
     },
@@ -211,6 +827,98 @@
     {
       "shard_id": "tw-south-east-islands",
       "row_sha256": "9e59f81d0b957fe0c81e6795373724e6dd2df8841d74fd395b0f1b4e3cd98472"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "02685fefeb8ffe0f6b9a3117498d552c6a1db52d7d2dd87b8e42e176694361dd"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "0f2d7da9afd6356f61ea7c401e1eb9113f90b0b43d1d7a95ab87dcedeace4474"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "29a7430d9cfdc5dbe3516e41a35a5fa700cefcb180deb312c3c0ef44b8a50a0c"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "2b88e3026955cab0c4e05e07d2bb0f6ed37c34d05b5d4603ae48d0b889e86e7a"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "338cbb32935017dc8023370eb091e7039516cd60c2c043fd75d5312d755e2737"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "33cdd461f07ad0e4be9d868390393eed95b09f1e390f60c6e302621fe77dc6bc"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "38c85336d1477099b998e2abd096794a28e071202517eab04969192ab8f0e62a"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "3f06880785de33ada7faf828f5031a7ae2dd89afe29ac6cdd75f5e028f79209a"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "50595b1ccb8841c2cc6be08c4703c3bf576844fb8b904dd1fb68e6b6f86b417c"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "59014ee7da7316aec1eb3397d35be9233362c052b1254723b0e43684e7cd5a16"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "5ae72c994455d461830e2a6223e5078b2ca4984decfade98bf4fa29a3d2a31a8"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "618557868aef5e57b5124a11631b534f43ebe393ef4e40c109fbf2bfdb3288b1"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "74516ce189b1f5c178fdc49ef65f0f944c96daddbae620c7b97f14d55feeac18"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "750ed88a6106eb6bcc1c43c812d217d4227aa0170c3a462a525b52bb70e66737"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "7eeda5201727f1c3f020144df269b715b49b7996c777d1952d3efba999e4b8b1"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "952d4bcbd936921d7624b8d374061ecbcd369f3133b12b14dfc7470524e698ca"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "ab24efd78e34bd21f5e69c5d4bb9f651a586e449c5edc27dfb6e6e42346f0830"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "bc86de5e0f6a231e85952fb980f198c41ded66ece6ddd8336ec856c2960d9578"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "c930285500f0b16a3de7c6613ade95a570cf894927bd3f03effc75ddd2b5d058"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "cb9cbc1df12495dc8c59560a0caf0aa5d5036cd674d01d081884e05f15897ada"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "d038a333c27e157d42eaa7d609c3b8b6885cc484b1e26def934836f1041eda5f"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "dcdf705ddfece8311a713eed39204fd92da02e1c28e9940c81134b4f038a7dde"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "ee9f1a9c6205e59f873a1c6494d0a4a7be612f7108809feae6dd53c596d2322c"
     },
     {
       "shard_id": "us-east-south",
@@ -367,6 +1075,450 @@
       "locale": "zh-TW",
       "name": "炒野蓮",
       "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "seasoning:giardiniera",
+      "locale": "en",
+      "name": "giardiniera",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:wisconsin_kringle",
+      "locale": "en",
+      "name": "kringle",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "occasion:wisconsin_friday_fish_fry",
+      "locale": "en",
+      "name": "Friday night fish fry",
+      "reason": "context_or_place"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "venue_format:wisconsin_supper_club",
+      "locale": "en",
+      "name": "supper club",
+      "reason": "context_or_place"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:burnt_ends",
+      "locale": "en",
+      "name": "burnt ends",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:iowa_breaded_pork_tenderloin_sandwich",
+      "locale": "en",
+      "name": "breaded tenderloin sandwich",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "ingredient_variant:littleneck_clam",
+      "locale": "en",
+      "name": "littlenecks",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "ingredient_variant:cherrystone_clam",
+      "locale": "en",
+      "name": "cherrystones",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:rhode_island_stuffies",
+      "locale": "en",
+      "name": "stuffies",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:rhode_island_clam_cakes",
+      "locale": "en",
+      "name": "clam cakes",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_variant:kulolo",
+      "locale": "haw",
+      "name": "kūlolo",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "entity_id": "dish_family:grits",
+      "locale": "en",
+      "name": "grits",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:sundaegukbap",
+      "locale": "en",
+      "name": "Blood Sausage and Rice Soup",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:sundaegukbap",
+      "locale": "zh-CN",
+      "name": "血肠汤饭",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:sundaegukbap",
+      "locale": "zh-TW",
+      "name": "血腸湯飯",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_naejangjuk",
+      "locale": "en",
+      "name": "Abalone Intestine Porridge",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_naejangjuk",
+      "locale": "ja",
+      "name": "アワビの内臓粥",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_naejangjuk",
+      "locale": "zh-CN",
+      "name": "鲍鱼内脏粥",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_naejangjuk",
+      "locale": "zh-TW",
+      "name": "鮑魚內臟粥",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:dodari_ssukguk",
+      "locale": "en",
+      "name": "Flounder and Mugwort Soup",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:dogani_tang",
+      "locale": "en",
+      "name": "Ox Knee Soup",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:dogani_tang",
+      "locale": "ja",
+      "name": "牛の膝軟骨スープ",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:dogani_tang",
+      "locale": "zh-CN",
+      "name": "牛膝骨汤",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:dogani_tang",
+      "locale": "zh-TW",
+      "name": "牛膝骨湯",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_ttukbaegi",
+      "locale": "en",
+      "name": "Abalone Hot Pot",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_ttukbaegi",
+      "locale": "ja",
+      "name": "アワビ土鍋",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_ttukbaegi",
+      "locale": "zh-CN",
+      "name": "鲍鱼砂锅",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:jeonbok_ttukbaegi",
+      "locale": "zh-TW",
+      "name": "鮑魚砂鍋",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:agwijjim",
+      "locale": "en",
+      "name": "Braised Spicy Monkfish",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:agwijjim",
+      "locale": "zh-CN",
+      "name": "辣炖安康鱼",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:agwijjim",
+      "locale": "zh-TW",
+      "name": "辣燉鮟鱇魚",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "sauce:ssamjang",
+      "locale": "zh-CN",
+      "name": "包饭酱",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "sauce:ssamjang",
+      "locale": "zh-TW",
+      "name": "包飯醬",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:memil_jeonbyeong",
+      "locale": "ja",
+      "name": "そば粉の薄皮巻き",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:gamja_ongsimi",
+      "locale": "ja",
+      "name": "じゃがいも団子スープ",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:gamja_ongsimi",
+      "locale": "zh-CN",
+      "name": "土豆粉团汤",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "entity_id": "dish_variant:bingtteok",
+      "locale": "ja",
+      "name": "千切り大根ナムル入りそば粉のクレープ巻き",
+      "reason": "generic_translated_label_wider_than_native_identity"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:tamsui_fish_crisp",
+      "locale": "zh-TW",
+      "name": "魚酥",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:yilan_garlic_rou_geng",
+      "locale": "zh-TW",
+      "name": "蒜味肉羹",
+      "reason": "generic_label_wider_than_regional_variant"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "ingredient_variant:tw_water_cooked_rice_vermicelli",
+      "locale": "zh-TW",
+      "name": "水粉",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:tainan_beef_soup",
+      "locale": "zh-TW",
+      "name": "牛肉湯",
+      "reason": "generic_label_wider_than_regional_variant"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:tainan_rouzao_fan",
+      "locale": "zh-TW",
+      "name": "肉燥飯",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:tainan_shrimp_rice",
+      "locale": "zh-TW",
+      "name": "蝦仁飯",
+      "reason": "generic_label_wider_than_regional_variant"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:anping_shrimp_roll",
+      "locale": "zh-TW",
+      "name": "蝦捲",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "dish_variant:pingtung_fan_tang",
+      "locale": "zh-TW",
+      "name": "飯湯",
+      "reason": "identity_relation_requires_review"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "entity_id": "ingredient_variant:matsu_fish_noodles",
+      "locale": "zh-TW",
+      "name": "魚麵",
+      "reason": "identity_relation_requires_review"
+    }
+  ],
+  "reference_rows": [
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "11abd9dc11d387fba5e9f02015e73f3eb7a05a43c898af42b863c22b793c9b11"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "23efe468c07957857eee8287bec76546d912f2f236045ab9bebd6252c4dc1ead"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "70c9c4b35fd83fd4b7419cf146ba5d10a7df0e27cd875d659afb5a4c4ee6952d"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "89bdaf81abdf9e694607317a2a5b783d12b533199261818a86858a7853cbf0b5"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "a87ed148f9a1ddfeed9ac19b3fa8b53eb8ed43a4e7263e38f74d38111f7638f4"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "ae7e1fb71ab635ef10e722917b5f73b65e8b179879793c79164ae3df07d0c6f1"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "b355fe340f3373b9ae254da18c9f55d3ea5e5024814d460ff486bc9939f96b6f"
+    },
+    {
+      "shard_id": "jp-depth-20270101",
+      "row_sha256": "e797ccdceeeb46abc3e828789517d819473943344011fb6b97c8815578a0a11c"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "04ecc25ad596fe27857aa8ae32ca54f75133b8db714cbf6fa19eede65821f733"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "4aae00481a7e7d390c409b958d5d93146f5051727b8c4ff38c2f38c64a60b7ab"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "5bb695df48af44759084baea4abab6289b680c71a1bc11eb3c2c0c1c0298e63b"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "7be2d74471be7942e0f58f197539e2629f839cbe43d59c22db441d91f280f340"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "8a72e3cf2ca2300e1c840aaa69f35acc21e72af987c0dbd29aa38e28addbe464"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "b6cd000e15f60d2622a88baed1e7ec64e2b135a3a0fa194fe9619bdea838de35"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "d50b45766aae90c7d4c62f0ebdf9f154898b0f5f1b336d04fb2a3e043f3ef882"
+    },
+    {
+      "shard_id": "kr-depth-20270101",
+      "row_sha256": "ec1c5ecb416d32bf449cb257b7092837c6ce4749ebcd526f57116ac1ffd1313e"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "015087c1e4ae09d64bfc68e418970a78a9a44d1725a8fff6f555fe65fe65aa78"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "1fea935720cd9badf38cb8ca886795864b9fa355ab10155414aa295b001081e1"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "303619aa5485973dff46ac2eee34007b325cfe0b94504fd11c4e9bb295289183"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "56b65240cecf304f82351f16e166eee56bd037afc290d559155e8b66d63943ce"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "8e824118641878aa0d1d8a3052ddf2a4a711c61e2e06857324c57cfb8718c4c3"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "946e4dba5f09130cd79a1cd18e6631675f397198ff1e0c7b23ae9d8dc1daefe6"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "ad7690f0d148a95eded2a086c3ddbfdadd91cef74dcfc733afc20120b0ee9568"
+    },
+    {
+      "shard_id": "tw-depth-20270101",
+      "row_sha256": "df27ef2123c3a162238719e1d1a4f4206fda88cc0efefc44a0ea6c87d4e9049b"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "3163ef76f1ca758defcf18561ecc0eddd02cf93e91af6f46bc9bee589df9def3"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "7414c1a9bd30d08ad2b8a093ec2849cab0eea922048a627c53c8480a14fbaf58"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "bf7eb6c349876e2e36badffcef22964e1c6322d614b1935f7a71836469d4953c"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "c7f4a9c4aac3c5fef58e0fb3e68abb00217a7121f278d70129fa769eb18287e8"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "dbf6c42a819a4d5e72bc67b782c26b7c85362cebcab020c49ad29875e3576b69"
+    },
+    {
+      "shard_id": "us-depth-20270101",
+      "row_sha256": "f7d96ec6d48c46f18d89ba3ace43eb6477ef02924a6c760591265f4fcd19a4d7"
     }
   ]
 }

@@ -1,0 +1,5328 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "shard_id": "tw-depth-20270101",
+  "ledger": {
+    "schema_version": 1,
+    "status": "draft",
+    "market": "TW",
+    "sources": [
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:tamsui",
+        "kind": "official",
+        "publisher": "New Taipei City Government Tourism and Travel Department",
+        "title": "淡水八里",
+        "url": "https://newtaipei.travel/zh-tw/regional/sightseeing/18",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://newtaipei.travel/zh-tw/siteinformation/gwoia",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "New Taipei City Government Tourism and Travel Department, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Photographs and quoted articles explicitly excluded. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:yilan-food",
+        "kind": "official",
+        "publisher": "Yilan County Government",
+        "title": "必吃美食攻略",
+        "url": "https://travel.yilan.gov.tw/zh-tw/cuisines/",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://travel.yilan.gov.tw/zh-tw/government/",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Yilan County Government, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "鴨肉／在地特色（宜蘭）",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=372&local_id=373&type=AS02",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform, consulted 2027-01-01. Official source; exact page-level redistribution permission not verified. Reference-only evidence for native labels and scoped facts; hold runtime factual examples until rights review. Do not infer food-safety or storage guarantees. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-yilan-duck"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "kind": "official",
+        "publisher": "Taichung City Government Tourism Bureau",
+        "title": "臺中特產",
+        "url": "https://travel.taichung.gov.tw/zh-tw/Experience/Souvenirs",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://travel.taichung.gov.tw/zh-tw/siteinformation/gwoia",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taichung City Government Tourism Bureau, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. The declaration explicitly uses Taiwan Open Government Data License v1.0. Exclude claimed health effects. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+        "kind": "official",
+        "publisher": "Taiwan Tourism Administration",
+        "title": "地方特產",
+        "url": "https://www.tad.gov.tw/m1.aspx?sNo=0027003",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tad.gov.tw/m1.aspx?sNo=0042509",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Tourism Administration, consulted 2027-01-01. Copyright declaration is restrictive regarding protected text/media; retain only original lexical facts. No text, image or historical legend adopted. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:tad-local-specialties"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture Agricultural Knowledge Portal",
+        "title": "水粉老鄉在楓坑－漫談楓坑米粉",
+        "url": "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&id=292968&type=12718",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://kmweb.moa.gov.tw/ws.php?id=260",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Ministry of Agriculture Agricultural Knowledge Portal, consulted 2027-01-01. Portal declares CC BY 4.0 for eligible material but contributor/third-party exceptions apply. Only two named manufacturing distinctions noted; no article text or process recipe. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-fengkeng"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform (TFDA information)",
+        "title": "南粽北粽 安心吃粽",
+        "url": "https://fae.moa.gov.tw/theme_data.php?id=1725&sub_theme=hot_news&theme=news",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform (TFDA information), consulted 2027-01-01. Official source; exact page-level redistribution permission not verified. Reference-only evidence for native labels and scoped facts; hold runtime factual examples until rights review. Use only the naming/preparation distinction, not food-safety guidance. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:tfda-zongzi"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:moa-miaoli-mustard",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "大芥菜／在地特色（苗栗）",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?local_id=294&type=AS02",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform, consulted 2027-01-01. Official source; exact page-level redistribution permission not verified. Reference-only evidence for native labels and scoped facts; hold runtime factual examples until rights review. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-miaoli-mustard"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:moa-pickled-mustard",
+        "kind": "official",
+        "publisher": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform",
+        "title": "大芥菜／飲食文化",
+        "url": "https://fae.moa.gov.tw/map/food_item.php?id=42&type=AS08",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taiwan Ministry of Agriculture / Food and Agricultural Education Platform, consulted 2027-01-01. Official source; exact page-level redistribution permission not verified. Reference-only evidence for native labels and scoped facts; hold runtime factual examples until rights review. This source cites a third-party book; no quotation or source prose retained. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-pickled-mustard"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:hakka-gourmet",
+        "kind": "official",
+        "publisher": "Hakka Affairs Council, Romantic Hakka",
+        "title": "客庄好食",
+        "url": "https://romantichakka.hakka.gov.tw/zh-TW/explore/articles?a=67",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Hakka Affairs Council, Romantic Hakka, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Same evidence lineage as prior regional Hakka record; omit credited photography and ceremonial details. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:regional:tw:hakka-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:taoyuan-gourmet",
+        "kind": "official",
+        "publisher": "Taoyuan City Government Tourism Department",
+        "title": "必吃美食攻略",
+        "url": "https://travel.tycg.gov.tw/zh-tw/consume/delicious",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://travel.tycg.gov.tw/zh-tw/siteinformation/gwoia",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Taoyuan City Government Tourism Department, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Locality evidence only; no shop listing or photo. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-north-central:taoyuan-gourmet"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:hakka-qionglin",
+        "kind": "official",
+        "publisher": "Hakka Affairs Council, Romantic Hakka",
+        "title": "新竹縣芎林鄉",
+        "url": "https://romantichakka.hakka.gov.tw/attraction/HakkaVillage?a=59&id=309",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Hakka Affairs Council, Romantic Hakka, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Locality evidence only. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-qionglin"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:hakka-xinpu",
+        "kind": "official",
+        "publisher": "Hakka Affairs Council, Romantic Hakka",
+        "title": "新竹縣新埔鎮",
+        "url": "https://romantichakka.hakka.gov.tw/zh-tw/attraction/HakkaVillage?a=59&id=306",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://romantichakka.hakka.gov.tw/zh-TW/info/articles?a=986",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Hakka Affairs Council, Romantic Hakka, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Locality evidence only. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-north-central:hakka-xinpu"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "kind": "official",
+        "publisher": "Tainan City Government Tourism Bureau",
+        "title": "必吃美食小吃",
+        "url": "https://www.twtainan.net/zh-tw/shop/cuisines/",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.twtainan.net/zh-tw/gwoia/",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Tainan City Government Tourism Bureau, consulted 2027-01-01. Site digital-use terms exempt certain descriptive text from application but restrict alteration and impose attribution and rights-holder limitations. Only exact names and independently authored facts in the draft ledger; no source descriptions redistributed. Keep separate from the earlier same-URL evidence lineage. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+        "kind": "official",
+        "publisher": "Tainan City East District Office",
+        "title": "鱔魚意麵",
+        "url": "https://www.tneast.gov.tw/News_Content.aspx?n=21134&s=4361460",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.tneast.gov.tw/cp.aspx?n=37250",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Tainan City East District Office, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Official small-snack page, modified 2020-03-07. Exclude the image and health language. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:tainan-east-eel"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "kind": "official",
+        "publisher": "Pingtung County Government Transportation and Tourism Department",
+        "title": "屏東美食",
+        "url": "https://www.i-pingtung.com/pingtungfood",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.i-pingtung.com/blank-29",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Pingtung County Government Transportation and Tourism Department, consulted 2027-01-01. Site copyright and open-data notices qualify eligible government-owned materials; do not assume permission for third-party prose or commercial content. Draft native identity and narrow facts only, no runtime example proposed from this page. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:east-rift-valley",
+        "kind": "official",
+        "publisher": "East Longitudinal Valley National Scenic Area Headquarters, Tourism Administration",
+        "title": "吃什麼最道地",
+        "url": "https://www.erv-nsa.gov.tw/zh-tw/consume/cuisines",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.erv-nsa.gov.tw/zh-tw/siteinformation/gwoia",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "East Longitudinal Valley National Scenic Area Headquarters, Tourism Administration, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Explicit government data open license v1; omit imagery, shop links and community-specific ceremonial content. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:east-rift-valley"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:matsu-dongyin",
+        "kind": "official",
+        "publisher": "Lienchiang County Dongyin Township Office",
+        "title": "特產美食（魚麵）",
+        "url": "https://www.dongyin.gov.tw/chhtml/content/2519",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": null,
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Lienchiang County Dongyin Township Office, consulted 2027-01-01. Official source; exact page-level redistribution permission not verified. Reference-only evidence for native labels and scoped facts; hold runtime factual examples until rights review. Use only fish-noodle preparation identity, not medical claims or venue suitability. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:matsu-dongyin"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:penghu-food",
+        "kind": "official",
+        "publisher": "Penghu National Scenic Area Headquarters, Tourism Administration",
+        "title": "吃什麼？",
+        "url": "https://www.penghu-nsa.gov.tw/ChiHoOneLer/Food05/Eat.htm",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.penghu-nsa.gov.tw/Info/Opendata.htm",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Penghu National Scenic Area Headquarters, Tourism Administration, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. Existing source evidence group preserved; ignore vendor recommendations and health claims. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:regional:tw:penghu-food"
+      },
+      {
+        "schema_version": 2,
+        "id": "source:parallel:tw-depth-20270101:penghu-gifts",
+        "kind": "official",
+        "publisher": "Penghu National Scenic Area Headquarters, Tourism Administration",
+        "title": "買什麼？",
+        "url": "https://www.penghu-nsa.gov.tw/ChiHoOneLer/Shopping06/Gift.htm",
+        "language": "zh-TW",
+        "retrieved_at": "2027-01-01T14:29:08Z",
+        "published_at": null,
+        "content_hash": null,
+        "rights": {
+          "status": "reference_only",
+          "terms_url": "https://www.penghu-nsa.gov.tw/Info/Opendata.htm",
+          "checked_at": "2027-01-01T14:29:08Z",
+          "attribution": "Penghu National Scenic Area Headquarters, Tourism Administration, consulted 2027-01-01. The linked site declaration permits attributed reuse of eligible agency-owned material; exclusions apply to third-party, specially reserved works, marks and personal data. Only short factual terms and independently phrased examples are proposed, with source attribution and no endorsement. No brand or shop inference. Bibliographic reference and independently authored narrow food facts only; no source paragraphs, images, exact recipes, venue information, health claims or approval of redistribution."
+        },
+        "evidence_group": "source:parallel:tw-depth-20270101:penghu-gifts"
+      }
+    ],
+    "entities": [
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-tamsui",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "淡水"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-yilan",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "宜蘭"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-taichung",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "臺中"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-hsinchu-region",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "新竹"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tad-local-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-fengkeng",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "楓坑村"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-fengkeng"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "place:tw-depth-yuli",
+        "kind": "place",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "玉里"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:east-rift-valley"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_agei",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "阿給"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_iron_egg",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "鐵蛋"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tamsui_fish_crisp",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "魚酥"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_bo_rou",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "卜肉"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_gao_zha",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "糕渣"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_xilu_rou",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "西魯肉"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_duck_shang",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "鴨賞"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-yilan-duck"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_garlic_rou_geng",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "蒜味肉羹"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_filled_tapioca",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "包心粉圓"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:yilan_peanut_ice_cream_roll",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "花生捲冰淇淋"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_gongwan",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "貢丸"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": [
+            "摃丸"
+          ]
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tad-local-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:tw_steamed_rice_vermicelli",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "炊粉"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-fengkeng"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:tw_water_cooked_rice_vermicelli",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "水粉"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-fengkeng"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_northern_zongzi",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "北部粽"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_southern_zongzi",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "南部粽"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:tw_fucai",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "福菜"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-miaoli-mustard"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:tw_meigancai",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "梅乾菜"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": [
+            "梅干菜"
+          ]
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-pickled-mustard",
+          "source:parallel:tw-depth-20270101:hakka-gourmet"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:taichung_da_mian_geng",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "大麵羹"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient:taichung_mayi",
+        "kind": "ingredient",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "麻芛"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:taichung_mayi_soup",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "麻芛湯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tainan_beef_soup",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "牛肉湯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tainan_rouzao_fan",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "肉燥飯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tainan_migao",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "台南米糕"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tainan_shrimp_rice",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "蝦仁飯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:anping_shrimp_roll",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "蝦捲"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tainan_eel_yimian",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "鱔魚意麵"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-east-eel"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:pingtung_fan_tang",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "飯湯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:checheng_mung_bean_dessert",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "綠豆蒜"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:donggang_shuang_gao_run",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "雙糕潤"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": [
+            "雙哥輪"
+          ]
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:pingtung_steamed_bawan",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "屏東肉圓"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:donggang_rougui_soup",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "東港肉粿湯"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:hualien_yuli_noodles",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "玉里麵"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:east-rift-valley"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "ingredient_variant:matsu_fish_noodles",
+        "kind": "ingredient_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "魚麵"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:matsu-dongyin"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:penghu_cactus_ice",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "仙人掌冰"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:penghu-food"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "dish_variant:tw_squid_ball",
+        "kind": "dish_variant",
+        "labels": {
+          "en": null,
+          "ja": null,
+          "ko": null,
+          "zh-CN": null,
+          "zh-TW": "花枝丸"
+        },
+        "aliases": {
+          "en": [],
+          "ja": [],
+          "ko": [],
+          "zh-CN": [],
+          "zh-TW": []
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:penghu-gifts"
+        ],
+        "review_status": "draft",
+        "classification_candidates": [],
+        "legacy": null
+      }
+    ],
+    "lexical": [
+      {
+        "entity_id": "dish_variant:tw_agei",
+        "locale": "zh-TW",
+        "name": "阿給",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tamsui",
+        "locator": "地方美食／淡水／阿給"
+      },
+      {
+        "entity_id": "dish_variant:tw_iron_egg",
+        "locale": "zh-TW",
+        "name": "鐵蛋",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tamsui",
+        "locator": "地方美食／淡水／鐵蛋"
+      },
+      {
+        "entity_id": "dish_variant:tamsui_fish_crisp",
+        "locale": "zh-TW",
+        "name": "魚酥",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tamsui",
+        "locator": "伴手禮推薦／淡水／魚酥"
+      },
+      {
+        "entity_id": "dish_variant:yilan_bo_rou",
+        "locale": "zh-TW",
+        "name": "卜肉",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "卜肉、糕渣／卜肉"
+      },
+      {
+        "entity_id": "dish_variant:yilan_gao_zha",
+        "locale": "zh-TW",
+        "name": "糕渣",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "卜肉、糕渣／糕渣"
+      },
+      {
+        "entity_id": "dish_variant:yilan_xilu_rou",
+        "locale": "zh-TW",
+        "name": "西魯肉",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "西魯肉／辦桌手路菜"
+      },
+      {
+        "entity_id": "dish_variant:yilan_duck_shang",
+        "locale": "zh-TW",
+        "name": "鴨賞",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+        "locator": "在地特色／宜蘭／鴨賞（鹽醃、蔗香煙燻）"
+      },
+      {
+        "entity_id": "dish_variant:yilan_garlic_rou_geng",
+        "locale": "zh-TW",
+        "name": "蒜味肉羹",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "米粉羹、肉羹／蒜味肉羹"
+      },
+      {
+        "entity_id": "dish_variant:yilan_filled_tapioca",
+        "locale": "zh-TW",
+        "name": "包心粉圓",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "粉圓冰/包心粉圓"
+      },
+      {
+        "entity_id": "dish_variant:yilan_peanut_ice_cream_roll",
+        "locale": "zh-TW",
+        "name": "花生捲冰淇淋",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+        "locator": "花生捲冰淇淋／古早味冰品"
+      },
+      {
+        "entity_id": "dish_variant:tw_gongwan",
+        "locale": "zh-TW",
+        "name": "貢丸",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+        "locator": "地方特產／貢丸（貢丸、摃丸）"
+      },
+      {
+        "entity_id": "dish_variant:tw_gongwan",
+        "locale": "zh-TW",
+        "name": "摃丸",
+        "action": "alias",
+        "source_id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+        "locator": "地方特產／貢丸（貢丸、摃丸）"
+      },
+      {
+        "entity_id": "ingredient_variant:tw_steamed_rice_vermicelli",
+        "locale": "zh-TW",
+        "name": "炊粉",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+        "locator": "水粉老鄉在楓坑－漫談楓坑米粉／炊粉"
+      },
+      {
+        "entity_id": "ingredient_variant:tw_water_cooked_rice_vermicelli",
+        "locale": "zh-TW",
+        "name": "水粉",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+        "locator": "水粉老鄉在楓坑－漫談楓坑米粉／水粉"
+      },
+      {
+        "entity_id": "dish_variant:tw_northern_zongzi",
+        "locale": "zh-TW",
+        "name": "北部粽",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "locator": "南粽北粽／北部粽（米與配料先炒，後蒸）"
+      },
+      {
+        "entity_id": "dish_variant:tw_southern_zongzi",
+        "locale": "zh-TW",
+        "name": "南部粽",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "locator": "南粽北粽／南部粽（生米包裹、水煮）"
+      },
+      {
+        "entity_id": "ingredient_variant:tw_fucai",
+        "locale": "zh-TW",
+        "name": "福菜",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:moa-miaoli-mustard",
+        "locator": "大芥菜／苗栗在地特色／福菜"
+      },
+      {
+        "entity_id": "ingredient_variant:tw_meigancai",
+        "locale": "zh-TW",
+        "name": "梅乾菜",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:moa-pickled-mustard",
+        "locator": "大芥菜／飲食文化／梅乾(干)菜"
+      },
+      {
+        "entity_id": "ingredient_variant:tw_meigancai",
+        "locale": "zh-TW",
+        "name": "梅干菜",
+        "action": "alias",
+        "source_id": "source:parallel:tw-depth-20270101:hakka-gourmet",
+        "locator": "勤儉醃製文化／蔬菜／梅干菜"
+      },
+      {
+        "entity_id": "dish_variant:taichung_da_mian_geng",
+        "locale": "zh-TW",
+        "name": "大麵羹",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "locator": "臺中特產／大麵羹"
+      },
+      {
+        "entity_id": "ingredient:taichung_mayi",
+        "locale": "zh-TW",
+        "name": "麻芛",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "locator": "臺中特產／麻芛"
+      },
+      {
+        "entity_id": "dish_variant:taichung_mayi_soup",
+        "locale": "zh-TW",
+        "name": "麻芛湯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "locator": "臺中特產／麻芛／麻芛湯"
+      },
+      {
+        "entity_id": "dish_variant:tainan_beef_soup",
+        "locale": "zh-TW",
+        "name": "牛肉湯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "locator": "早餐推薦／牛肉湯"
+      },
+      {
+        "entity_id": "dish_variant:tainan_rouzao_fan",
+        "locale": "zh-TW",
+        "name": "肉燥飯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "locator": "午餐推薦／肉燥飯"
+      },
+      {
+        "entity_id": "dish_variant:tainan_migao",
+        "locale": "zh-TW",
+        "name": "台南米糕",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "locator": "在地下午茶／米糕／台南米糕"
+      },
+      {
+        "entity_id": "dish_variant:tainan_shrimp_rice",
+        "locale": "zh-TW",
+        "name": "蝦仁飯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "locator": "晚餐推薦／蝦仁飯"
+      },
+      {
+        "entity_id": "dish_variant:anping_shrimp_roll",
+        "locale": "zh-TW",
+        "name": "蝦捲",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+        "locator": "晚餐推薦／蝦捲"
+      },
+      {
+        "entity_id": "dish_variant:tainan_eel_yimian",
+        "locale": "zh-TW",
+        "name": "鱔魚意麵",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+        "locator": "小吃介紹／鱔魚意麵"
+      },
+      {
+        "entity_id": "dish_variant:pingtung_fan_tang",
+        "locale": "zh-TW",
+        "name": "飯湯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "在地美食／飯湯（萬丹、潮州、東港）"
+      },
+      {
+        "entity_id": "dish_variant:checheng_mung_bean_dessert",
+        "locale": "zh-TW",
+        "name": "綠豆蒜",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "在地美食／綠豆蒜（車城）"
+      },
+      {
+        "entity_id": "dish_variant:donggang_shuang_gao_run",
+        "locale": "zh-TW",
+        "name": "雙糕潤",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "在地美食／雙糕潤（東港）"
+      },
+      {
+        "entity_id": "dish_variant:donggang_shuang_gao_run",
+        "locale": "zh-TW",
+        "name": "雙哥輪",
+        "action": "alias",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "在地美食／雙糕潤／雙哥輪"
+      },
+      {
+        "entity_id": "dish_variant:pingtung_steamed_bawan",
+        "locale": "zh-TW",
+        "name": "屏東肉圓",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "在地美食／屏東肉圓"
+      },
+      {
+        "entity_id": "dish_variant:donggang_rougui_soup",
+        "locale": "zh-TW",
+        "name": "東港肉粿湯",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+        "locator": "屏東美食導言／東港肉粿湯；在地美食／古早味肉粿湯"
+      },
+      {
+        "entity_id": "dish_variant:hualien_yuli_noodles",
+        "locale": "zh-TW",
+        "name": "玉里麵",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:east-rift-valley",
+        "locator": "懷念家鄉味／玉里麵"
+      },
+      {
+        "entity_id": "ingredient_variant:matsu_fish_noodles",
+        "locale": "zh-TW",
+        "name": "魚麵",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:matsu-dongyin",
+        "locator": "炒魚麵／本地傳統魚麵原料"
+      },
+      {
+        "entity_id": "dish_variant:penghu_cactus_ice",
+        "locale": "zh-TW",
+        "name": "仙人掌冰",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:penghu-food",
+        "locator": "品小吃／仙人掌冰"
+      },
+      {
+        "entity_id": "dish_variant:tw_squid_ball",
+        "locale": "zh-TW",
+        "name": "花枝丸",
+        "action": "new",
+        "source_id": "source:parallel:tw-depth-20270101:penghu-gifts",
+        "locator": "買什麼／花枝丸"
+      }
+    ],
+    "claims": [
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:001",
+        "subject": "dish_variant:tw_agei",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-tamsui"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "地方美食／淡水／阿給"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-tamsui"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Tamsui filled fried-tofu snack; Japanese abura-age is the name origin, not the same completed dish. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:002",
+        "subject": "dish_variant:tw_agei",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:tofu"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "地方美食／淡水／阿給"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-tamsui"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:003",
+        "subject": "dish_variant:tw_iron_egg",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-tamsui"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "地方美食／淡水／鐵蛋"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-tamsui"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Repeatedly braised egg snack, distinct from a generic once-braised egg. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:004",
+        "subject": "dish_variant:tw_iron_egg",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "地方美食／淡水／鐵蛋"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-tamsui"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:005",
+        "subject": "dish_variant:tamsui_fish_crisp",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-tamsui"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "伴手禮推薦／淡水／魚酥"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-tamsui"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "This source means Tamsui crisp pieces made from fish paste; the unqualified term may have other uses, so hold broad identity. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tamsui",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:006",
+        "subject": "dish_variant:yilan_bo_rou",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "卜肉、糕渣／卜肉"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Yilan batter-fried pork strips, not generic fried pork or Japanese tempura. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:007",
+        "subject": "dish_variant:yilan_bo_rou",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "卜肉、糕渣／卜肉"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:008",
+        "subject": "dish_variant:yilan_gao_zha",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "卜肉、糕渣／糕渣"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Yilan fried set chicken-broth mixture; it is not a sweet pastry or rice cake. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:009",
+        "subject": "dish_variant:yilan_gao_zha",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:chicken"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "卜肉、糕渣／糕渣"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:010",
+        "subject": "dish_variant:yilan_xilu_rou",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "西魯肉／辦桌手路菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Yilan banquet cabbage-based thick soup with fried egg topping; do not infer a meat species from the name alone. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:011",
+        "subject": "dish_variant:yilan_xilu_rou",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:carrot"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "西魯肉／辦桌手路菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:012",
+        "subject": "dish_variant:yilan_xilu_rou",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shiitake"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "西魯肉／辦桌手路菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:013",
+        "subject": "dish_variant:yilan_xilu_rou",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "西魯肉／辦桌手路菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:014",
+        "subject": "dish_variant:yilan_duck_shang",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-yilan-duck"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+            "locator": "在地特色／宜蘭／鴨賞（鹽醃、蔗香煙燻）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Yilan salted, dried and smoked duck preparation, distinct from roast duck and ginger-duck hotpot. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:015",
+        "subject": "dish_variant:yilan_duck_shang",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:duck"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-yilan-duck"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+            "locator": "在地特色／宜蘭／鴨賞（鹽醃、蔗香煙燻）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:016",
+        "subject": "dish_variant:yilan_garlic_rou_geng",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "米粉羹、肉羹／蒜味肉羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Garlic-seasoned thickened meat soup, not the broad 肉羹 identity. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:017",
+        "subject": "dish_variant:yilan_filled_tapioca",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "粉圓冰/包心粉圓"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Filled tapioca pearls; the guide describes a red-bean-filled example, not all boba pearls. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:018",
+        "subject": "dish_variant:yilan_peanut_ice_cream_roll",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yilan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "花生捲冰淇淋／古早味冰品"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Ice cream wrapped with peanut shavings in thin roll wrapper; the source includes coriander in its example. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:019",
+        "subject": "dish_variant:yilan_peanut_ice_cream_roll",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:peanut"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "花生捲冰淇淋／古早味冰品"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:020",
+        "subject": "dish_variant:yilan_peanut_ice_cream_roll",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:coriander"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "花生捲冰淇淋／古早味冰品"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yilan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:yilan-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:021",
+        "subject": "dish_variant:tw_gongwan",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-hsinchu-region"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tad-local-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+            "locator": "地方特產／貢丸（貢丸、摃丸）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-hsinchu-region"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Pounded pork meatball associated with Hsinchu; the source mentions an old name but 肉圓 is a different current dish and must not be aliased. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tad-local-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:022",
+        "subject": "dish_variant:tw_gongwan",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tad-local-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+            "locator": "地方特產／貢丸（貢丸、摃丸）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-hsinchu-region"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tad-local-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:023",
+        "subject": "ingredient_variant:tw_steamed_rice_vermicelli",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-fengkeng"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-fengkeng"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+            "locator": "水粉老鄉在楓坑－漫談楓坑米粉／炊粉"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-fengkeng"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The rice-vermicelli manufacturing term identifies steam-cooking extruded strands; it is not a generic synonym for rice flour or 水粉. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-fengkeng",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:024",
+        "subject": "ingredient_variant:tw_water_cooked_rice_vermicelli",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-fengkeng"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-fengkeng"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+            "locator": "水粉老鄉在楓坑－漫談楓坑米粉／水粉"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-fengkeng"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The rice-vermicelli manufacturing term means boiling extruded strands, distinct from 炊粉; this is not every use of the word 水粉. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-fengkeng",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:025",
+        "subject": "dish_variant:tw_northern_zongzi",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+            "locator": "南粽北粽／北部粽（米與配料先炒，後蒸）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named northern Taiwan zongzi style; not an exact synonym of generic 肉粽, Japanese chimaki or all leaf-wrapped rice. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:026",
+        "subject": "dish_variant:tw_northern_zongzi",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+            "locator": "南粽北粽／北部粽（米與配料先炒，後蒸）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:027",
+        "subject": "dish_variant:tw_southern_zongzi",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+            "locator": "南粽北粽／南部粽（生米包裹、水煮）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Named southern Taiwan zongzi style; distinct cooking approach from the northern example, not generic 肉粽. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:028",
+        "subject": "dish_variant:tw_southern_zongzi",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tfda-zongzi"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+            "locator": "南粽北粽／南部粽（生米包裹、水煮）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tfda-zongzi",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:029",
+        "subject": "ingredient_variant:tw_fucai",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-miaoli-county"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-miaoli-mustard"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-miaoli-mustard",
+            "locator": "大芥菜／苗栗在地特色／福菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-miaoli-county"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Hakka preserved mustard greens: partly dried and fermented in a container. Distinct from wetter 酸菜, fully dried 梅乾菜, and fresh vegetable. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-miaoli-mustard",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:030",
+        "subject": "ingredient_variant:tw_meigancai",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:moa-pickled-mustard"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:moa-pickled-mustard",
+            "locator": "大芥菜／飲食文化／梅乾(干)菜"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Dried preserved mustard greens; source distinguishes its drying from 酸菜 and 福菜. Not the fresh plant. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:moa-pickled-mustard",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:031",
+        "subject": "dish_variant:taichung_da_mian_geng",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-taichung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／大麵羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-taichung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Taichung thick alkaline noodle soup, not any generic 羹 or rice noodle thick soup. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:032",
+        "subject": "dish_variant:taichung_da_mian_geng",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／大麵羹"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-taichung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:033",
+        "subject": "ingredient:taichung_mayi",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-taichung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／麻芛"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-taichung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source identifies tender leaves and shoots used locally; no scientific species or nutritional identity inferred. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:034",
+        "subject": "dish_variant:taichung_mayi_soup",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-taichung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／麻芛／麻芛湯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-taichung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Taichung traditional soup made using the named vegetable; no medical or cooling effect asserted. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:035",
+        "subject": "dish_variant:taichung_mayi_soup",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:taichung_mayi"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／麻芛／麻芛湯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-taichung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:taichung-specialties",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:036",
+        "subject": "dish_variant:tainan_beef_soup",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "早餐推薦／牛肉湯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Tainan clear hot-broth beef-slice example, not beef noodle soup; do not infer doneness or slaughter/time. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:037",
+        "subject": "dish_variant:tainan_beef_soup",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:beef"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "早餐推薦／牛肉湯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:038",
+        "subject": "dish_variant:tainan_rouzao_fan",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "午餐推薦／肉燥飯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Tainan-style chopped braised pork topping on rice; regional naming overlap with 滷肉飯 is not a verified universal synonym. Hold mapping. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:039",
+        "subject": "dish_variant:tainan_rouzao_fan",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:pork"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "午餐推薦／肉燥飯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:040",
+        "subject": "dish_variant:tainan_migao",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "在地下午茶／米糕／台南米糕"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source explicitly separates steamed sticky rice from sauce/toppings, not synonymous with 筒仔米糕 or 油飯. Use qualified display only. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:041",
+        "subject": "dish_variant:tainan_migao",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "在地下午茶／米糕／台南米糕"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:042",
+        "subject": "dish_variant:tainan_shrimp_rice",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "晚餐推薦／蝦仁飯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Tainan shrimp rice example uses fish stock and pork fat; distinct from generic shrimp fried rice. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:043",
+        "subject": "dish_variant:tainan_shrimp_rice",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "晚餐推薦／蝦仁飯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:044",
+        "subject": "dish_variant:anping_shrimp_roll",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "晚餐推薦／蝦捲"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Anping source describes shrimp-fish paste and cabbage in caul wrap; generic 蝦捲 could mean other rolls, hold unqualified mapping. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:045",
+        "subject": "dish_variant:anping_shrimp_roll",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:shrimp"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "晚餐推薦／蝦捲"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:046",
+        "subject": "dish_variant:anping_shrimp_roll",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:cabbage"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-cuisine"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+            "locator": "晚餐推薦／蝦捲"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-south-east-islands:tainan-cuisine",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:047",
+        "subject": "dish_variant:tainan_eel_yimian",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-tainan"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-east-eel"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+            "locator": "小吃介紹／鱔魚意麵"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Stir-fried eel with yi noodles, onion and sour-sweet seasoning in the district example; distinct from eel rice, Japanese unagi and generic egg noodles. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tainan-east-eel",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:048",
+        "subject": "dish_variant:tainan_eel_yimian",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:onion"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-east-eel"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+            "locator": "小吃介紹／鱔魚意麵"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-tainan"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:tainan-east-eel",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:049",
+        "subject": "dish_variant:pingtung_fan_tang",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-pingtung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "在地美食／飯湯（萬丹、潮州、東港）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Source describes rice served with a separately prepared broth in Pingtung. Generic name may cover other soups; not synonymous with porridge or Japanese zosui. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:050",
+        "subject": "dish_variant:checheng_mung_bean_dessert",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-pingtung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "在地美食／綠豆蒜（車城）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "The described dessert name refers to the appearance of peeled mung beans; do not infer garlic content or its absence for a particular menu from wording alone. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:051",
+        "subject": "dish_variant:donggang_shuang_gao_run",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-pingtung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "在地美食／雙糕潤（東港）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Steamed glutinous rice and brown-sugar cake example, also produced in different flavors; no legendary origin adopted. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:052",
+        "subject": "dish_variant:donggang_shuang_gao_run",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:rice_mochi"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "在地美食／雙糕潤（東港）"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:053",
+        "subject": "dish_variant:pingtung_steamed_bawan",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-pingtung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "在地美食／屏東肉圓"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Qualified steamed Pingtung ba-wan, source describes rice-batter wrapper and meat filling; do not apply these features to all 肉圓. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:054",
+        "subject": "dish_variant:donggang_rougui_soup",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-se-pingtung"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:pingtung-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+            "locator": "屏東美食導言／東港肉粿湯；在地美食／古早味肉粿湯"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-se-pingtung"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Rice-based steamed cake with regionally varying accompaniments and sauce/broth; source identifies East-Harbor example, not generic rice cake. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:pingtung-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:055",
+        "subject": "dish_variant:hualien_yuli_noodles",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-depth-yuli"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:east-rift-valley"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:east-rift-valley",
+            "locator": "懷念家鄉味／玉里麵"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yuli"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Yuli thin noodle dish in dry and soup presentations; not identical to generic oil noodles. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:east-rift-valley",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:056",
+        "subject": "dish_variant:hualien_yuli_noodles",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:egg"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:east-rift-valley"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:east-rift-valley",
+            "locator": "懷念家鄉味／玉里麵"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-depth-yuli"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:east-rift-valley",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:057",
+        "subject": "ingredient_variant:matsu_fish_noodles",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-matsu"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:matsu-dongyin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:matsu-dongyin",
+            "locator": "炒魚麵／本地傳統魚麵原料"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-matsu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Matsu fish-based noodle product. Generic 魚麵 may refer to other noodle dishes; no broad synonym or species-specific claim. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:matsu-dongyin",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:058",
+        "subject": "dish_variant:penghu_cactus_ice",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-penghu"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:penghu-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:penghu-food",
+            "locator": "品小吃／仙人掌冰"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-penghu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Penghu cactus-fruit ice specialty, not a general cactus preparation. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:regional:tw:penghu-food",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:059",
+        "subject": "dish_variant:tw_squid_ball",
+        "predicate": "associated_with_place",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "place:tw-penghu"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:penghu-gifts"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:penghu-gifts",
+            "locator": "買什麼／花枝丸"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-penghu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "Squid-paste ball example associated with Penghu; name is not an exclusive geographic origin. Local association only, not exclusive origin or a restaurant claim."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "documented",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:penghu-gifts",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      },
+      {
+        "schema_version": 2,
+        "id": "claim:parallel:tw-depth-20270101:060",
+        "subject": "dish_variant:tw_squid_ball",
+        "predicate": "may_use_ingredient",
+        "value": {
+          "kind": "entity_ref",
+          "entity_id": "ingredient:squid"
+        },
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:penghu-gifts"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:penghu-gifts",
+            "locator": "買什麼／花枝丸"
+          }
+        ],
+        "verified_at": null,
+        "scope": {
+          "region_ids": [
+            "place:tw-penghu"
+          ],
+          "months": [],
+          "year": null,
+          "conditions": []
+        },
+        "exceptions": [
+          "An ingredient in the explicitly described example; preparations vary. No dietary or allergen guarantee."
+        ],
+        "freshness": {
+          "layer": "static",
+          "expires_at": null,
+          "next_review_at": null
+        },
+        "confidence": "tentative",
+        "assertion": "possible",
+        "basis": "source_statement",
+        "evidence_group": "source:parallel:tw-depth-20270101:penghu-gifts",
+        "review_status": "draft",
+        "reviewer": null,
+        "reviewed_at": null,
+        "supersedes": [],
+        "legacy": null
+      }
+    ],
+    "reference_examples": [
+      {
+        "entity_id": "dish_variant:hakka_stirfry",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "客家小炒",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "豬五花",
+          "乾魷魚",
+          "豆干",
+          "辣椒",
+          "蔥",
+          "芹菜"
+        ],
+        "method": "以切條的肉料與乾海味搭配豆干快炒。",
+        "regions": [
+          "桃園"
+        ],
+        "menu_notes": [
+          "此處是客委會介紹的客家小炒做法，不代表所有店家的配料。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:hakka-gourmet",
+          "source:parallel:tw-depth-20270101:taoyuan-gourmet"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:hakka-gourmet",
+            "locator": "經典好客菜／客家小炒"
+          },
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taoyuan-gourmet",
+            "locator": "客家風情／客家料理／客家小炒（桃園）"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:ginger_pork_intestine",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "薑絲炒大腸",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "豬大腸",
+          "嫩薑",
+          "醋"
+        ],
+        "method": "大腸與薑在熱鍋短炒，醋帶來這道例子的酸味。",
+        "regions": [
+          "新竹縣芎林鄉"
+        ],
+        "menu_notes": [
+          "與一般滷大腸、其他內臟快炒分開辨識。",
+          "芎林資料證明地方菜色關聯，另提及酸菜調味；此醋味例子出自客委會一般介紹，並非芎林所有做法。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:hakka-gourmet",
+          "source:parallel:tw-depth-20270101:hakka-qionglin"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:hakka-gourmet",
+            "locator": "經典好客菜／薑絲炒大腸"
+          },
+          {
+            "source_id": "source:parallel:tw-depth-20270101:hakka-qionglin",
+            "locator": "新竹縣芎林鄉／食在客庄／薑絲炒大腸"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:hakka_ban_tiao",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "粄條",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "米製粄條",
+          "高湯",
+          "韭菜",
+          "豆芽",
+          "油蔥酥",
+          "蝦米"
+        ],
+        "method": "可用高湯煮成湯麵，另有以油蔥和蝦米炒成的版本。",
+        "regions": [
+          "新竹縣新埔鎮"
+        ],
+        "menu_notes": [
+          "湯粄條與炒粄條是不同做法；所列配料屬兩種例子，不表示同一碗都有。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:hakka-gourmet",
+          "source:parallel:tw-depth-20270101:hakka-xinpu"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:hakka-gourmet",
+            "locator": "客家粄食／粄條"
+          },
+          {
+            "source_id": "source:parallel:tw-depth-20270101:hakka-xinpu",
+            "locator": "新竹縣新埔鎮／美食／粄條"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:tw_agei",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "阿給",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "油豆腐",
+          "粉絲",
+          "魚漿",
+          "甜辣醬"
+        ],
+        "method": "粉絲作內餡，以魚漿封住油豆腐的開口後蒸製。",
+        "regions": [
+          "淡水"
+        ],
+        "menu_notes": [
+          "調味醬及內餡會因做法而異；不是日式油揚豆腐的同義詞。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tamsui"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tamsui",
+            "locator": "地方美食／淡水／阿給"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:yilan_gao_zha",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "糕渣",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "雞肉",
+          "雞湯",
+          "玉米粉",
+          "太白粉"
+        ],
+        "method": "把雞肉與雞湯形成的凝塊裹粉炸製。",
+        "regions": [
+          "宜蘭"
+        ],
+        "menu_notes": [
+          "與同頁介紹的卜肉不同，糕渣的內部是凝結的湯料。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:yilan-food"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+            "locator": "卜肉、糕渣／糕渣"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:taichung_da_mian_geng",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "大麵羹",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "大麵條",
+          "油蔥酥",
+          "蝦米",
+          "蘿蔔乾",
+          "韭菜"
+        ],
+        "method": "大麵煮成較稠的湯麵，再搭配配料，具有當地所述的鹼水麵風味。",
+        "regions": [
+          "臺中"
+        ],
+        "menu_notes": [
+          "名稱中的羹並非表示一般肉羹湯；是臺中的特定麵食。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:taichung-specialties"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+            "locator": "臺中特產／大麵羹"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:tainan_eel_yimian",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "鱔魚意麵",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "鱔魚",
+          "意麵",
+          "洋蔥",
+          "糖",
+          "醋"
+        ],
+        "method": "鱔魚與麵以快炒方式處理，區公所的例子另以糖醋調味並勾芡。",
+        "regions": [
+          "臺南"
+        ],
+        "menu_notes": [
+          "此為有芡汁的例子；不推定乾炒版配方。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:tainan-east-eel"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+            "locator": "小吃介紹／鱔魚意麵"
+          }
+        ]
+      },
+      {
+        "entity_id": "dish_variant:hualien_yuli_noodles",
+        "status": "draft_reference",
+        "scope": "typical_example",
+        "market": "TW",
+        "language": "zh-TW",
+        "source_name": "玉里麵",
+        "source_locale": "zh-TW",
+        "ingredients": [
+          "麵條",
+          "大骨高湯",
+          "滷蛋",
+          "瘦肉片",
+          "油蔥酥"
+        ],
+        "method": "細油麵樣的麵條可做湯麵或乾拌；此湯麵例子搭配骨湯與配料。",
+        "regions": [
+          "玉里"
+        ],
+        "menu_notes": [
+          "乾麵與湯麵需看實際品項，不能沿用同一組配料。"
+        ],
+        "source_ids": [
+          "source:parallel:tw-depth-20270101:east-rift-valley"
+        ],
+        "evidence": [
+          {
+            "source_id": "source:parallel:tw-depth-20270101:east-rift-valley",
+            "locator": "懷念家鄉味／玉里麵"
+          }
+        ]
+      }
+    ]
+  },
+  "mapping_candidates": [
+    {
+      "entity_id": "dish_variant:tw_agei",
+      "proposed_v2_id": "tw_agei",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-tamsui"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tamsui"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tamsui",
+          "locator": "地方美食／淡水／阿給"
+        }
+      ],
+      "ambiguity": "Tamsui filled fried-tofu snack; Japanese abura-age is the name origin, not the same completed dish. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tw_iron_egg",
+      "proposed_v2_id": "tw_iron_egg",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-tamsui"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tamsui"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tamsui",
+          "locator": "地方美食／淡水／鐵蛋"
+        }
+      ],
+      "ambiguity": "Repeatedly braised egg snack, distinct from a generic once-braised egg. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tamsui_fish_crisp",
+      "proposed_v2_id": "tamsui_fish_crisp",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-tamsui"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tamsui"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tamsui",
+          "locator": "伴手禮推薦／淡水／魚酥"
+        }
+      ],
+      "ambiguity": "This source means Tamsui crisp pieces made from fish paste; the unqualified term may have other uses, so hold broad identity. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_bo_rou",
+      "proposed_v2_id": "yilan_bo_rou",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "卜肉、糕渣／卜肉"
+        }
+      ],
+      "ambiguity": "Yilan batter-fried pork strips, not generic fried pork or Japanese tempura. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_gao_zha",
+      "proposed_v2_id": "yilan_gao_zha",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "卜肉、糕渣／糕渣"
+        }
+      ],
+      "ambiguity": "Yilan fried set chicken-broth mixture; it is not a sweet pastry or rice cake. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_xilu_rou",
+      "proposed_v2_id": "yilan_xilu_rou",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "西魯肉／辦桌手路菜"
+        }
+      ],
+      "ambiguity": "Yilan banquet cabbage-based thick soup with fried egg topping; do not infer a meat species from the name alone. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_duck_shang",
+      "proposed_v2_id": "yilan_duck_shang",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:moa-yilan-duck"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:moa-yilan-duck",
+          "locator": "在地特色／宜蘭／鴨賞（鹽醃、蔗香煙燻）"
+        }
+      ],
+      "ambiguity": "Yilan salted, dried and smoked duck preparation, distinct from roast duck and ginger-duck hotpot. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_garlic_rou_geng",
+      "proposed_v2_id": "yilan_garlic_rou_geng",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "米粉羹、肉羹／蒜味肉羹"
+        }
+      ],
+      "ambiguity": "Garlic-seasoned thickened meat soup, not the broad 肉羹 identity. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_filled_tapioca",
+      "proposed_v2_id": "yilan_filled_tapioca",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "粉圓冰/包心粉圓"
+        }
+      ],
+      "ambiguity": "Filled tapioca pearls; the guide describes a red-bean-filled example, not all boba pearls. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:yilan_peanut_ice_cream_roll",
+      "proposed_v2_id": "yilan_peanut_ice_cream_roll",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yilan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:yilan-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:yilan-food",
+          "locator": "花生捲冰淇淋／古早味冰品"
+        }
+      ],
+      "ambiguity": "Ice cream wrapped with peanut shavings in thin roll wrapper; the source includes coriander in its example. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tw_gongwan",
+      "proposed_v2_id": "tw_gongwan",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-hsinchu-region"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tad-local-specialties"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tad-local-specialties",
+          "locator": "地方特產／貢丸（貢丸、摃丸）"
+        }
+      ],
+      "ambiguity": "Pounded pork meatball associated with Hsinchu; the source mentions an old name but 肉圓 is a different current dish and must not be aliased. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "ingredient_variant:tw_water_cooked_rice_vermicelli",
+      "proposed_v2_id": "tw_water_cooked_rice_vermicelli",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-fengkeng"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:moa-fengkeng"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:moa-fengkeng",
+          "locator": "水粉老鄉在楓坑－漫談楓坑米粉／水粉"
+        }
+      ],
+      "ambiguity": "The rice-vermicelli manufacturing term means boiling extruded strands, distinct from 炊粉; this is not every use of the word 水粉. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tw_northern_zongzi",
+      "proposed_v2_id": "tw_northern_zongzi",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tfda-zongzi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+          "locator": "南粽北粽／北部粽（米與配料先炒，後蒸）"
+        }
+      ],
+      "ambiguity": "Named northern Taiwan zongzi style; not an exact synonym of generic 肉粽, Japanese chimaki or all leaf-wrapped rice. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tw_southern_zongzi",
+      "proposed_v2_id": "tw_southern_zongzi",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tfda-zongzi"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tfda-zongzi",
+          "locator": "南粽北粽／南部粽（生米包裹、水煮）"
+        }
+      ],
+      "ambiguity": "Named southern Taiwan zongzi style; distinct cooking approach from the northern example, not generic 肉粽. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:taichung_da_mian_geng",
+      "proposed_v2_id": "taichung_da_mian_geng",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-taichung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:taichung-specialties"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+          "locator": "臺中特產／大麵羹"
+        }
+      ],
+      "ambiguity": "Taichung thick alkaline noodle soup, not any generic 羹 or rice noodle thick soup. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:taichung_mayi_soup",
+      "proposed_v2_id": "taichung_mayi_soup",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-taichung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:taichung-specialties"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:taichung-specialties",
+          "locator": "臺中特產／麻芛／麻芛湯"
+        }
+      ],
+      "ambiguity": "Taichung traditional soup made using the named vegetable; no medical or cooling effect asserted. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tainan_beef_soup",
+      "proposed_v2_id": "tainan_beef_soup",
+      "proposed_parent": "soup",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+          "locator": "早餐推薦／牛肉湯"
+        }
+      ],
+      "ambiguity": "Tainan clear hot-broth beef-slice example, not beef noodle soup; do not infer doneness or slaughter/time. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tainan_rouzao_fan",
+      "proposed_v2_id": "tainan_rouzao_fan",
+      "proposed_parent": "braised_pork_rice",
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+          "locator": "午餐推薦／肉燥飯"
+        }
+      ],
+      "ambiguity": "Tainan-style chopped braised pork topping on rice; regional naming overlap with 滷肉飯 is not a verified universal synonym. Hold mapping. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tainan_migao",
+      "proposed_v2_id": "tainan_migao",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+          "locator": "在地下午茶／米糕／台南米糕"
+        }
+      ],
+      "ambiguity": "Source explicitly separates steamed sticky rice from sauce/toppings, not synonymous with 筒仔米糕 or 油飯. Use qualified display only. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tainan_shrimp_rice",
+      "proposed_v2_id": "tainan_shrimp_rice",
+      "proposed_parent": "rice_dish",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+          "locator": "晚餐推薦／蝦仁飯"
+        }
+      ],
+      "ambiguity": "Tainan shrimp rice example uses fish stock and pork fat; distinct from generic shrimp fried rice. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:anping_shrimp_roll",
+      "proposed_v2_id": "anping_shrimp_roll",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-cuisine",
+          "locator": "晚餐推薦／蝦捲"
+        }
+      ],
+      "ambiguity": "Anping source describes shrimp-fish paste and cabbage in caul wrap; generic 蝦捲 could mean other rolls, hold unqualified mapping. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tainan_eel_yimian",
+      "proposed_v2_id": "tainan_eel_yimian",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-tainan"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:tainan-east-eel"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:tainan-east-eel",
+          "locator": "小吃介紹／鱔魚意麵"
+        }
+      ],
+      "ambiguity": "Stir-fried eel with yi noodles, onion and sour-sweet seasoning in the district example; distinct from eel rice, Japanese unagi and generic egg noodles. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:pingtung_fan_tang",
+      "proposed_v2_id": "pingtung_fan_tang",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:pingtung-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+          "locator": "在地美食／飯湯（萬丹、潮州、東港）"
+        }
+      ],
+      "ambiguity": "Source describes rice served with a separately prepared broth in Pingtung. Generic name may cover other soups; not synonymous with porridge or Japanese zosui. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:checheng_mung_bean_dessert",
+      "proposed_v2_id": "checheng_mung_bean_dessert",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:pingtung-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+          "locator": "在地美食／綠豆蒜（車城）"
+        }
+      ],
+      "ambiguity": "The described dessert name refers to the appearance of peeled mung beans; do not infer garlic content or its absence for a particular menu from wording alone. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:donggang_shuang_gao_run",
+      "proposed_v2_id": "donggang_shuang_gao_run",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:pingtung-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+          "locator": "在地美食／雙糕潤（東港）"
+        }
+      ],
+      "ambiguity": "Steamed glutinous rice and brown-sugar cake example, also produced in different flavors; no legendary origin adopted. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:pingtung_steamed_bawan",
+      "proposed_v2_id": "pingtung_steamed_bawan",
+      "proposed_parent": "ba_wan",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:pingtung-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+          "locator": "在地美食／屏東肉圓"
+        }
+      ],
+      "ambiguity": "Qualified steamed Pingtung ba-wan, source describes rice-batter wrapper and meat filling; do not apply these features to all 肉圓. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:donggang_rougui_soup",
+      "proposed_v2_id": "donggang_rougui_soup",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-se-pingtung"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:pingtung-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:pingtung-food",
+          "locator": "屏東美食導言／東港肉粿湯；在地美食／古早味肉粿湯"
+        }
+      ],
+      "ambiguity": "Rice-based steamed cake with regionally varying accompaniments and sauce/broth; source identifies East-Harbor example, not generic rice cake. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:hualien_yuli_noodles",
+      "proposed_v2_id": "hualien_yuli_noodles",
+      "proposed_parent": "noodles",
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-depth-yuli"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:east-rift-valley"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:east-rift-valley",
+          "locator": "懷念家鄉味／玉里麵"
+        }
+      ],
+      "ambiguity": "Yuli thin noodle dish in dry and soup presentations; not identical to generic oil noodles. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "ingredient_variant:matsu_fish_noodles",
+      "proposed_v2_id": "matsu_fish_noodles",
+      "proposed_parent": null,
+      "proposed_relation": "related",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-matsu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:matsu-dongyin"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:matsu-dongyin",
+          "locator": "炒魚麵／本地傳統魚麵原料"
+        }
+      ],
+      "ambiguity": "Matsu fish-based noodle product. Generic 魚麵 may refer to other noodle dishes; no broad synonym or species-specific claim. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:penghu_cactus_ice",
+      "proposed_v2_id": "penghu_cactus_ice",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-penghu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:penghu-food"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:penghu-food",
+          "locator": "品小吃／仙人掌冰"
+        }
+      ],
+      "ambiguity": "Penghu cactus-fruit ice specialty, not a general cactus preparation. Draft identity proposal only; no core relation approved."
+    },
+    {
+      "entity_id": "dish_variant:tw_squid_ball",
+      "proposed_v2_id": "tw_squid_ball",
+      "proposed_parent": null,
+      "proposed_relation": "same",
+      "status": "proposed",
+      "region_ids": [
+        "place:tw-penghu"
+      ],
+      "source_ids": [
+        "source:parallel:tw-depth-20270101:penghu-gifts"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:parallel:tw-depth-20270101:penghu-gifts",
+          "locator": "買什麼／花枝丸"
+        }
+      ],
+      "ambiguity": "Squid-paste ball example associated with Penghu; name is not an exclusive geographic origin. Draft identity proposal only; no core relation approved."
+    }
+  ]
+}

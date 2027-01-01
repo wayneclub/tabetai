@@ -66,6 +66,8 @@ def add_parsers(sub, name="food"):
     p = knowledge("resolve", "find entity IDs for names in any supported language")
     vocabulary(p)
     p.add_argument("--term", action="append", required=True)
+    p.add_argument("--reference-examples", action="store_true",
+                   help="include bounded source-attributed examples for exact resolved names (unreviewed, not menu or dietary facts)")
     p = knowledge("retrieve", "ranked food directions with evidence for a structured context")
     p.add_argument("--context", required=True)
     p.add_argument("--term", action="append", default=[])

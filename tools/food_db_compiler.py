@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from food_authoring_registry import MARKETS, load_authoring
 from food_identity_registry import generate_identity_registry
+from food_reference_examples import project_reference_examples
 from build_regional_candidate_corpus import load_regional_ledgers, validate_profile_evidence
 from sync_food_names import compile_category_names, compile_names
 from tabetai.knowledge.db_schema import (APPLICATION_ID, CONTEXT_NAMES, MAX_PAYLOAD_BYTES, META_KEYS,
@@ -273,6 +274,7 @@ def compile_database(checkout=ROOT, *, channel=None, sequence=None, built_at=Non
     names = decode(_canonical(compile_names(checkout, core_entities=inputs.core["entities"], inputs=inputs)).decode("utf-8"))
     registry = generate_identity_registry(inputs.core, names, inputs.crosswalk, source_digest=inputs.source_digest)
     contexts = _contexts(checkout, inputs, names)
+    contexts.update(project_reference_examples(checkout, registry, inputs=inputs))
     with TemporaryDirectory(prefix="tabetai-food-db-") as folder:
         path = Path(folder) / "food.db"
         try:

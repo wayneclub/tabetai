@@ -81,7 +81,7 @@ class FoodPostactivationRegionalTest(unittest.TestCase):
             self.assertTrue(restricted["requires_menu_check"])
             self.assertEqual(restricted["dietary_status"], "unverified")
             preview = root / "preview"; preview.mkdir()
-            planned = compile_database(ROOT, channel="local_preview", sequence=2, built_at="2027-01-01T00:00:00Z")
+            planned = compile_database(ROOT, channel="local_preview", sequence=3, built_at="2027-01-02T00:00:00Z")
             for name in ("food.db", "food-manifest.json"):
                 (preview / name).write_bytes(planned["src/tabetai/knowledge/" + name])
             ordinary = guide("--market", "JP", "--area", "福岡", "--language", "en", "--no-memory",

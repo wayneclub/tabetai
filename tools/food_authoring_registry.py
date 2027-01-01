@@ -20,6 +20,7 @@ MARKETS = ("JP", "US", "KR", "TW", "HK", "SG", "TH", "CN", "FR", "GB", "IT", "ES
 REQUIRED_SHARDS = ("us-east-south", "us-west-midwest", "kr-north-central", "kr-south-jeju",
                    "tw-north-central", "tw-south-east-islands")
 OPTIONAL_SHARDS = ("kr-menu-800-labels",)
+DEPTH_SHARDS = tuple(f"{market}-depth-20270101" for market in ("jp", "us", "kr", "tw"))
 OLD_EDITORIAL_FOLDERS = ("drafts", "labels", "regional-candidates", "parallel-learning", "references")
 MANIFEST_FIELDS = {"schema_version", "status", "core", "profiles", "crosswalk", "categories", "legacy",
                    "regional_candidates", "parallel_learning", "references", "release", "context"}
@@ -150,7 +151,9 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
     shards = parallel["shards"]
     required_shards = [f"parallel-learning/{shard}.json" for shard in REQUIRED_SHARDS]
     optional_shards = [f"parallel-learning/{shard}.json" for shard in OPTIONAL_SHARDS]
-    _require(shards in (required_shards, required_shards + optional_shards), "Invalid ordered parallel shard list")
+    depth_shards = [f"parallel-learning/{shard}.json" for shard in DEPTH_SHARDS]
+    _require(shards in (required_shards, required_shards + optional_shards,
+                        required_shards + optional_shards + depth_shards), "Invalid ordered parallel shard list")
     references = _json_names(manifest["references"], "references", required=False)
     _require(not optional_shards[0] in shards or "references/kr-menu-800.json" in references,
              "Missing KFPI reference for label evidence")

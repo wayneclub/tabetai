@@ -23,7 +23,7 @@ from tabetai.providers import food_trend_feed
 from tabetai.knowledge.catalog import bundled_catalog
 
 LOCALES = ("en", "ja", "ko", "zh-TW", "zh-CN", "es")
-CLOCK = "2027-01-01T00:00:00Z"
+CLOCK = "2027-01-02T00:00:00Z"
 
 
 def stage(dest, *, selected=ROOT, sequence=5):

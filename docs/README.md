@@ -24,6 +24,7 @@
 - [Menu platform capability matrix](development/menu-platform-capabilities.md): verified menu and source limits across registered providers.
 - [Adding a platform](development/new-platform.md): order of work, known traps and the live audit for a new platform.
 - [Code standards](development/code-standards.md): what to reuse, and rules for modules, functions and refactors.
+- [Food identity corrections](development/food-identity-corrections.md): evidence-backed distinctions and their scope.
 - [Writing skill instructions](development/skill-authoring.md): which file owns each rule, and how to add one.
 - [Releasing](development/releasing.md): version numbers, the changelog and the steps of a release.
 - [Content and translations](development/content-i18n.md): one source per surface, generated README/about/homepage strings, and where to edit copy.
