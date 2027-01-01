@@ -16,7 +16,9 @@ does not count either.
 
 Each release also carries the install bundle `tabetai-muse-v<version>.tar.gz`
 (built by `tools/build_skill_bundle.py --host muse` in the workflow): only the
-files an install copies. `INSTALL.md` downloads that asset, so installing
+files an install copies. The developer bundle uses only selected regular
+Git-tracked install paths; stage new install files before building. Ignored
+local data and linked source files are never copied. `INSTALL.md` downloads that asset, so installing
 never clones the whole repository; releases from before the bundle fall back
 to the source tarball's install paths.
 

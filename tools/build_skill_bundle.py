@@ -3,8 +3,10 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 from json import dumps
-from pathlib import Path
-from shutil import copy2, copytree, ignore_patterns
+from pathlib import Path, PurePosixPath
+import os
+import stat
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,8 +17,8 @@ def write_manifest(out: Path) -> None:
     """Record every staged file's hash so an update can verify only changes.
 
     The manifest rides in the bundle and stays in the installed skill
-    folder; the next update compares it with the new bundle's manifest
-    and syntax-compiles only the Python files whose hash changed.
+    folder; the installer verifies the full managed inventory before
+    executing or switching the candidate skill.
     """
     files = {}
     for path in sorted(out.rglob("*")):
@@ -43,6 +45,8 @@ def _verify_food_database() -> dict[str, bytes]:
     from tabetai.knowledge.db_schema import MAX_DB_BYTES, MAX_MANIFEST_BYTES
     from food_db_compiler import check_database
     knowledge = ROOT / "src/tabetai/knowledge"
+    if any((ROOT / name).is_symlink() for name in ("src", "src/tabetai", "src/tabetai/knowledge")):
+        raise ValueError("Linked source catalogue directories are not packageable")
     db, manifest = knowledge / "food.db", knowledge / "food-manifest.json"
     if not db.is_file() or db.is_symlink() or not manifest.is_file() or manifest.is_symlink():
         raise ValueError("Missing verified bundled food database; run food_knowledge.py check/sync")
@@ -67,38 +71,118 @@ def _verify_food_database() -> dict[str, bytes]:
     return {"food.db": database_raw, "food-manifest.json": manifest_raw}
 
 
+# The developer's Git index defines the selected install inventory. Working
+# bytes may differ for reviewed edits (e.g. VERSION during a release), but
+# untracked or ignored local files, linked files and other repo trees never
+# enter this staged bundle. CI separately fences tracked source drift.
+def selected_files(host):
+    exact = {name: name for name in ("LICENSE", "requirements.txt", "VERSION")}
+    exact.update({f"integrations/{host}/{name}": name for name in ("SKILL.md", "FLOW.md", "DESIGN.md", "bin/tabelog.py")})
+    prefixes = {f"integrations/{host}/{name}/": name + "/" for name in ("references", "hooks", "assets")}
+    prefixes["src/tabetai/"] = "lib/tabetai/"
+    scope = [*exact, *(p.rstrip("/") for p in prefixes)]
+    def git(*arguments):
+        try:
+            return subprocess.run(["git", "-C", str(ROOT), *arguments], check=True,
+                                  capture_output=True).stdout
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise ValueError("Bundle staging requires the selected Git checkout") from exc
+    if Path(os.fsdecode(git("rev-parse", "--show-toplevel").strip())).resolve() != ROOT.resolve():
+        raise ValueError("Bundle staging requires the selected Git checkout root")
+    if git("ls-files", "--others", "--exclude-standard", "-z", "--", *scope):
+        raise ValueError("Stage new install files in Git before building the bundle")
+    result = {}
+    for entry in git("ls-files", "--stage", "-z", "--", *scope).split(b"\0"):
+        if not entry:
+            continue
+        record, raw = entry.split(b"\t", 1)
+        mode, _, stage = record.decode("ascii").split()
+        source = raw.decode("utf-8")
+        if stage != "0" or mode not in ("100644", "100755"):
+            raise ValueError("Nonregular or unmerged tracked install file")
+        path = PurePosixPath(source)
+        if path.as_posix() != source or path.is_absolute() or ".." in path.parts or any(
+                c.isspace() or ord(c) < 32 for c in source):
+            raise ValueError("Unsafe tracked install path")
+        target = exact.get(source)
+        if target is None:
+            for prefix, into in prefixes.items():
+                if source.startswith(prefix):
+                    target = into + source.removeprefix(prefix)
+                    break
+        if (not target or target in result or PurePosixPath(target).name == MANIFEST_NAME
+                or "__pycache__" in path.parts or path.suffix == ".pyc"):
+            raise ValueError("Unexpected tracked install file")
+        result[target] = (source, 0o755 if mode == "100755" else 0o644)
+    required = set(exact.values()) | {"lib/tabetai/knowledge/food.db", "lib/tabetai/knowledge/food-manifest.json",
+                                      "assets/tabi/tabi-inline-v3.gif.b64"}
+    if not required <= set(result) or any(not any(t.startswith(prefix) for t in result) for prefix in prefixes.values()):
+        raise ValueError("Tracked install inventory is incomplete")
+    return result
+
+
+def tracked_bytes(root_fd, source):
+    """Open every path component no-follow, read only a stable regular file."""
+    parts = PurePosixPath(source).parts
+    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+        raise ValueError("Safe Git bundle staging requires no-follow directory opens")
+    directory = os.dup(root_fd)
+    try:
+        for part in parts[:-1]:
+            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=directory)
+        with os.fdopen(fd, "rb") as handle:
+            before = os.fstat(handle.fileno())
+            if not stat.S_ISREG(before.st_mode) or before.st_size > 128 * 1024 * 1024:
+                raise ValueError("Nonregular or oversized tracked install file")
+            data = handle.read(before.st_size + 1)
+            after = os.fstat(handle.fileno())
+            if len(data) != before.st_size or (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+                    after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+                raise ValueError("Tracked install file changed during staging")
+            return data
+    except OSError as exc:
+        raise ValueError("Missing or linked tracked install path") from exc
+    finally:
+        os.close(directory)
+
+
 def build(out: Path, *, host: str) -> None:
     if host not in {"muse"}:
         raise ValueError("Unsupported skill host")
-    # Validate the immutable asset before creating an output directory.
+    # Validate the immutable asset and exact selected working bytes before
+    # creating any output. Retain this bounded snapshot through the copy.
     verified_food = _verify_food_database()
+    inventory = selected_files(host)
+    payload = {}
+    total = 0
+    if len(inventory) > 10000:
+        raise ValueError("Install inventory exceeds bundle bounds")
+    if os.open not in os.supports_dir_fd or not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+        raise ValueError("Safe Git bundle staging requires no-follow directory opens")
+    root_fd = os.open(ROOT, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for target, (source, mode) in inventory.items():
+            data = tracked_bytes(root_fd, source)
+            total += len(data)
+            if total > 128 * 1024 * 1024:
+                raise ValueError("Install inventory exceeds bundle bounds")
+            payload[target] = (data, mode)
+    finally:
+        os.close(root_fd)
+    for filename, expected in verified_food.items():
+        if payload.get("lib/tabetai/knowledge/" + filename, (None,))[0] != expected:
+            raise ValueError("Food catalogue changed while staging the bundle")
     # Refuse to touch existing skill installs or owned data.
     out.mkdir(parents=True, exist_ok=False)
-    copy2(ROOT / "LICENSE", out / "LICENSE")
-    copy2(ROOT / "requirements.txt", out / "requirements.txt")
-    # Host procedure remains separate; culinary data is only in the
-    # verified database under lib/tabetai/knowledge.
-    filenames = ("SKILL.md", "FLOW.md", "DESIGN.md")
-    for filename in filenames:
-        copy2(ROOT / "integrations" / host / filename, out / filename)
-    copytree(ROOT / "integrations" / host / "references", out / "references")
-    copytree(ROOT / "integrations" / host / "hooks", out / "hooks")
-    copy2(ROOT / "VERSION", out / "VERSION")
-    # Whole assets tree: the first-run greeting GIF (.gif.b64) lives here,
-    # and a pattern list is how it once got left out of installs.
-    copytree(ROOT / "integrations" / host / "assets", out / "assets")
-    copytree(ROOT / "src" / "tabetai", out / "lib" / "tabetai",
-             ignore=ignore_patterns("__pycache__", "*.pyc"))
-    for filename, expected in verified_food.items():
-        path = out / "lib" / "tabetai" / "knowledge" / filename
-        if not path.is_file() or path.is_symlink() or path.read_bytes() != expected:
-            raise ValueError("Food catalogue changed while staging the bundle")
-    bin_dir = out / "bin"
-    bin_dir.mkdir()
-    # The launcher ships in the repo; copy it verbatim so a bundle install
-    # and a file-copy install run exactly the same file.
-    copy2(ROOT / "integrations" / host / "bin" / "tabelog.py",
-          bin_dir / "tabelog.py")
+    for target, (data, mode) in payload.items():
+        path = out / target
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as handle:
+            handle.write(data)
+        path.chmod(mode)
     write_manifest(out)
 
 
