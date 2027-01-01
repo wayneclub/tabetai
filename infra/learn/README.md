@@ -1,6 +1,6 @@
 # Public menu learning
 
-The learning Worker owns scheduled dispatch. The Python runner reads the same catalog adapters as the CLI. D1 stores public branch evidence and daily reports. The personal food history never enters this pipeline.
+The learning Worker owns scheduled dispatch. The Python runner reads the same catalog adapters as the CLI. D1 stores aggregate daily reports, trend feeds and coverage counts. Shared restaurant/branch title evidence is withheld: the installation has no verified source-and-channel grant to retain or display those menu titles. Personal food history never enters this pipeline.
 
 |UTC|Job|
 |---|---|
@@ -11,17 +11,17 @@ The learning Worker owns scheduled dispatch. The Python runner reads the same ca
 
 ## Evidence and identity
 
-The panel covers search and recommendation separately for 27 queries across the 14 bundled food markets (54 cases). It disables the published overlay. A missing observation is keyed by market, provider, branch ID and query. IDs from recommendation summaries come from the nested place. Up to 40 distinct branches are selected by position, repeated gaps, existing evidence and discovery signals. This is a branch budget, not a network request count. Half of the budget is selected round-robin from healthy candidates in JP, US, KR and TW; the remainder follows the existing evidence and gap scores.
+The panel covers search and recommendation separately for 27 queries across the 14 bundled food markets (54 cases). It disables the published overlay. The lease advertises its exact provider and case lists, empty title source list and `aggregate_only: true` contract. The runner must negotiate that contract before platform reads; it sends only counts and provider outcome enums. Old/unrecognized leases must not trigger title capture. An already in-flight client with the exact old title-source keys may submit a count report, but the Worker discards branch IDs, title strings and source digests rather than persisting them.
 
-The local knowledge index links the original topology, multilingual catalog, V2 vocabulary and typical recipes. Weekly JP, TW, KR and US data are read using the existing freshness and validation rules. Unresolved terms are included in the private evaluation record. Graph edges, trends, categories and recipes cannot confirm a dish.
+The local knowledge index links the original topology, multilingual catalog, search vocabulary and typical recipes. Weekly JP, TW, KR and US data are read using the existing freshness and validation rules. Graph edges, trends, categories, typical examples and aggregate coverage cannot confirm an individual dish or restaurant menu. On-demand selected-restaurant menu evidence stays source-linked and local.
 
-Automatic evidence comes from Naver and Kakao menu panels, Google Maps branch websites and supported catalog menu readers, with branch ID and canonical URL checks. The runner skips readers without verifiable evidence. Do not use a rating, a review, an option or a plain drink to assert an exact menu variant. A failed or incomplete read does not count as a removed item. An explicitly denied or unavailable dish and a flavored snack named after a dish cannot promote that dish. Existing evidence expires after seven days; only positive title observations refresh it. A lease advertises its exact panel cases; the Python runner also supports the previous 46-case lease protocol during rollout. Unknown case sets stop rather than submitting an incompatible report.
+## Shared title publication withheld
 
-## Promotion and recovery
+The previous title-panel evaluator remains an offline quality fixture only. Its title matches and independent replay were not a source-specific grant. No automatic branch-title recheck, title revision write, cross-user title overlay, learned source cache read or public release is active in the new source. An environment opt-in cannot supply rights. The authored directory's narrow outbound-link permission in [the directory storage review](../pool/rights.md) does not grant LEARN menu bodies, title extracts or marketplace branch membership.
 
-The Python client replays the same ordered branch IDs with and without proposed observations. The Worker checks an independent title pattern, the original report, per-market counts and agreement with that replay. One improvement and no losses on a complete panel are required to add evidence. A missing confirmed dish withdraws the affected observations and blocks additions for that cycle. Other observations remain in place. The Worker supports that withdrawal contract, but the current runner does not infer removals from rereads: the saved entry carries the branch, term, title and date, not the source/channel that supplied the original observation. The runner would need same-branch, same-source/channel provenance and a verified complete current scope to report a missing title; loaded or empty results alone are not that proof. Until then, old entries expire after seven days unless positively reconfirmed. The decision concerns exact menu coverage only. It cannot measure satisfaction or change rankings.
+For deployment compatibility, `GET /menus` returns an empty entries map with `scope: source_rights_unverified` and private/no-store; `GET /learning` preserves only historical release revision/day metadata, zero active entries and withheld status. `GET /health` exposes daily aggregate probe health. Authenticated `GET /report` selects only the allowed numeric/enum fields, not branch/title data, including for reports written before this gate; `GET /changes` returns an empty list. Study/evaluate/withdrawal/retry return a withheld decision without dispatch, title processing or writing a new revision. The caller retains ordinary live discovery and on-demand menu readers.
 
-The public GET /menus endpoint serves one bounded release. The CLI sends no search terms or IDs, caches the response for two minutes and falls back to bundled data on failure. GET /learning exposes paired totals and GET /health exposes daily probe health. Detailed reports, the planned study and the withdrawal simulation require the runner secret. POST /simulate-withdrawal evaluates one missing item against the current panel without writing a revision. Revisions are append-only within the 90-day retention window. An expected revision and unique day prevent concurrent publication.
+Existing D1 rows are **not** purged by this code. The preexisting scheduled expiry policy is unchanged; separately authorize a scoped historical-retention remediation after reviewing actual source grants, including old `menus`, `revisions`, `candidates`, title-bearing reports and `learning_release` entries. Do not export these raw records or restore an older Worker to make them visible again.
 
 ## Knowledge V3 public views
 
@@ -31,11 +31,18 @@ The authenticated `POST /v3/scan` records bounded counts of platform coverage, m
 
 ## Verification
 
-Run node infra/learn/check.mjs and python3 tools/run_tests.py test_menu_release.py test_daily_learning.py. Apply schema.sql to the configured D1 binding before deployment. Keep the Python panel, manifest.json and Worker patterns aligned. The prior lease protocol remains supported during a main-first rollout. Apply the configured schema locally and deploy the Worker before expecting the expanded panel or menuDetails to be served. The application release workflow does not deploy a Worker. The scheduled runner needs LEARN_KEY and the Worker also needs APP_PKCS8 for scoped installation tokens.
+Run `node infra/learn/check.mjs` and `python3 tools/run_tests.py test_menu_release.py test_daily_learning.py`. Use `schema.sql` for a new local fixture; the aggregate-only gate requires no additional columns or tables on an existing matching installation. Keep the Python panel and Worker manifest aligned. The application release workflow does not deploy a Worker. The scheduled runner needs LEARN_KEY and the Worker also needs APP_PKCS8 for scoped installation tokens; check only binding presence, not their values.
+
+### Deployment preflight (operator authorization required)
+
+1. Verify the remote main commit, actual deployed Worker version, the three configured D1 bindings and existing table schemas with read-only metadata queries. Record current public `/health` and `/v3/knowledge` responses, not title payloads. The source change is not a deployment receipt.
+2. Verify the count-only lease, rights denial and old-response suppression against isolated fixtures, including the actual deployed client's contract. Before a separately authorized deployment, record the current D1 Time Travel bookmark and aggregate counts; do not export unlicensed title bodies. D1's [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) recovery window depends on the plan. Code rollback does not roll back connected D1 resources.
+3. Deploy the fail-closed Worker and matching aggregate-only runner together only when authorized, then check public health, metadata, empty title feed and aggregate report completion. Verify independently that the official-link Pool/Index directory and local food catalogue still function. No R2 binding, new D1 database, new remote knowledge artifact route or title grant is required.
+4. If a replacement fails, prefer a corrected forward version or roll back to a version carrying the same deny gate. A pre-gate version would expose historical data again; do not use it as a normal rollback. No schema/data restore or historical purge is part of this deployment. Always confirm the final version and public statuses after propagation.
 
 Muse uses the verified local SQLite database for food knowledge. The public SQLite release is inactive; the old culinary JSON endpoints are not served by the new source. `food_db_projection.mjs` is generated from the same authoring authority, not independently editable. `check_food_db_artifact.mjs` tests the exact database/manifest wire protocol locally; no artifact route is activated.
 GET /trends/{jp,tw,kr,us} serves unexpired D1 feeds. Authenticated POST /trends updates one market and
-rejects invalid data. Older dates cannot replace newer data. GET /menus serves verified branch titles.
+rejects invalid data. Older dates cannot replace newer data. The historical /menus path is denial-only.
 The topology and lexical catalog remain local references for discovery.
 
 ## On-demand Muse menu review

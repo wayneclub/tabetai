@@ -28,9 +28,11 @@ const request=(path,data={},auth=env.LEARN_KEY)=>{
 };
 const make=(keys,value)=>Object.fromEntries(keys.map(k=>[k,value]));
 const menu=titles=>({titles,digest:createHash("sha256").update(JSON.stringify(titles)).digest("hex")});
-const panel={providers:make(manifest.providers,"ok"),menus:make(manifest.sources,menu(["Steak","Pie"])),
+const prohibitedTitle="UNLICENSED_TITLE_SENTINEL";
+const prohibitedBranch="UNLICENSED_BRANCH_SENTINEL";
+const panel={providers:make(manifest.providers,"ok"),menus:make(manifest.sources,menu([prohibitedTitle])),
   quality:make(manifest.cases,{count:5,base:1,menu_titles:1,delivery:0,options:1,location:4,distinct_urls:5,
-    branches:[{provider:"kakao",id:"123",title:"Pie",basis:"menu",rank:1}]})};
+    branches:[{provider:"kakao",id:prohibitedBranch,title:prohibitedTitle,basis:"menu",rank:1}]})};
 assert.equal((await request("claim",{},"bad")).status,401);
 await plan(env,now,true,async(url,opts)=>{
   if(url.endsWith("/access_tokens")) {
@@ -49,31 +51,38 @@ panel.providers.kakao="timeout";
 const job=await (await request("claim")).json();
 assert.ok(job.lease);
 assert.deepEqual(job.cases,manifest.cases);
+assert.deepEqual(job.providers,manifest.providers);
+assert.deepEqual(job.sources,[]);
+assert.deepEqual(job.prior,{});
+assert.equal(job.aggregate_only,true);
 assert.equal((await (await request("claim")).json()).pending,false);
 assert.equal((await request("complete",{...job,...panel,providers:{}})).status,400);
 assert.equal((await request("complete",{...job,...panel})).status,200);
 assert.equal((await request("complete",{...job,...panel})).status,409);
-assert.equal(db.prepare("SELECT count(*) n FROM candidates").get().n,manifest.cases.length/2);
-assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,7);
+for(const table of ["candidates","menus","revisions","learning_release"])
+  assert.equal(db.prepare("SELECT count(*) n FROM "+table).get().n,0);
+const persisted=db.prepare("SELECT report FROM daily").get().report;
+assert.ok(!persisted.includes(prohibitedTitle)&&!persisted.includes(prohibitedBranch)&&!persisted.includes('"branches"'));
 const report=JSON.parse(db.prepare("SELECT report FROM daily").get().report);
 assert.equal(report.providers.kakao,"timeout");
 assert.equal(report.errors,1);
 panel.providers.kakao="ok";
 assert.ok(report.gaps.some(g=>g.reason==="temperature"));
 assert.equal(report.gaps.filter(g=>g.reason==="missing_title").length,manifest.cases.length);
-db.exec("UPDATE daily SET day='2000-01-01'; UPDATE revisions SET day='2000-01-01'");
+assert.equal(report.titleEvidence,"source_rights_unverified");
+assert.equal(report.candidates,0);
+assert.equal(report.quality[manifest.cases[0]].menu_titles,1);
+db.exec("UPDATE daily SET day='2000-01-01'");
 await plan(env,now,false);
 const again=await (await request("claim")).json();
-panel.menus=make(manifest.sources,{digest:menu(["Steak","Pie"]).digest});
-panel.menus[manifest.sources[0]]=menu(["Steak","Tart"]);
-panel.menus[manifest.sources[1]]={error:"review"};
+panel.menus={}; // The new client never requests or sends title source data.
 const result=await (await request("complete",{...again,...panel})).json();
-assert.equal(result.errors,1);
-assert.equal(result.sources[manifest.sources[0]].added,1);
-assert.equal(result.sources[manifest.sources[0]].removed,1);
-assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,8);
-assert.equal(db.prepare("SELECT titles FROM menus WHERE source=?").get(manifest.sources[1]).titles,'["Steak","Pie"]');
-console.log("Dispatch, lease, report, candidate and delta checks passed");
+assert.equal(result.errors,0);
+assert.equal(result.sources[manifest.sources[0]].state,"withheld_rights");
+assert.equal(result.totals[manifest.cases[0].split("/")[0]+"/search"].titles,3);
+for(const table of ["candidates","menus","revisions","learning_release"])
+  assert.equal(db.prepare("SELECT count(*) n FROM "+table).get().n,0);
+console.log("Dispatch, lease, count-only report and denied title retention checks passed");
 
 const {evaluate,release}=await import("./release.mjs");
 const day=new Date(now).toISOString().slice(0,10);
@@ -125,17 +134,42 @@ for(const [market,provider,term,title,invalid] of [
   assert.deepEqual(evaluate(test,{[key]:{title:invalid,day}},
     {day,verified:{},missing:[]}).entries,{});
 }
+// Seed historical pre-gate rows only in the isolated in-memory fixture.
+sample.quality["KR/삼계탕/search"].branches=[{branch:prohibitedBranch,title:prohibitedTitle,rank:1}];
+sample.unknown=prohibitedTitle;
+sample.sources={[manifest.sources[0]]:{titles:[prohibitedTitle]}};
 db.prepare("UPDATE daily SET report=? WHERE day=?").run(JSON.stringify(sample),day);
-const publish=await release("/evaluate",env.DB,day,{...positive,revision:0});
-assert.equal((await publish.json()).decision,"publish");
-assert.equal((await (await release("/menus",env.DB,day)).json()).entries[id].title,"土俗村参鸡汤");
-const tomorrow=new Date(now+86400000).toISOString().slice(0,10);
-delete sample.day;
-db.prepare("INSERT INTO daily(day,scheduled,completed,report) VALUES (?,?,?,?)").run(tomorrow,now,now,JSON.stringify(sample));
-const back=await release("/evaluate",env.DB,tomorrow,{day:tomorrow,revision:1,verified:{},missing:[id]});
-assert.equal((await back.json()).decision,"rollback");
-assert.deepEqual((await (await release("/menus",env.DB,tomorrow)).json()).entries,{});
-console.log("Paired panel, promotion, rejection, withdrawal and restored serving checks passed");
+db.prepare("INSERT INTO learning_release(day,decision,entries,evaluation) VALUES(?,?,?,?)")
+  .run(day,"publish",JSON.stringify({[id]:{title:prohibitedTitle,day}}),JSON.stringify({unknown:prohibitedTitle}));
+db.prepare("INSERT INTO revisions(source,day,digest,added,removed) VALUES(?,?,?,?,?)")
+  .run(manifest.sources[0],day,"0".repeat(64),JSON.stringify([prohibitedTitle]),"[]");
+const publish=await release("/evaluate",env.DB,day,{...positive,revision:1});
+assert.equal((await publish.json()).reason,"source_rights_unverified");
+const publicFeed=await release("/menus",env.DB,day);
+assert.equal(publicFeed.headers.get("Cache-Control"),"private, no-store");
+assert.deepEqual((await publicFeed.json()).entries,{});
+const learning=await (await release("/learning",env.DB,day)).json();
+assert.equal(learning.count,0);
+assert.equal(learning.decision,"withheld_rights");
+for(const path of ["study","simulate-withdrawal","retry-learning","evaluate"]) {
+  const response=await request(path,positive);
+  const body=await response.json();
+  assert.equal(body.pending,false,path);
+  assert.equal(body.reason,"source_rights_unverified",path);
+  assert.ok(!JSON.stringify(body).includes(prohibitedTitle),path);
+}
+const historical=await worker.fetch(new Request("https://example.org/report",
+  {headers:{Authorization:"Bearer "+env.LEARN_KEY}}),env);
+const historicalBody=await historical.text();
+assert.equal(historical.status,200);
+assert.ok(!historicalBody.includes(prohibitedTitle)&&!historicalBody.includes(prohibitedBranch)&&!historicalBody.includes('"branches"'));
+assert.ok(JSON.parse(historicalBody).some(row=>row.quality[manifest.cases[0]].menu_titles===1));
+const changes=await worker.fetch(new Request("https://example.org/changes",
+  {headers:{Authorization:"Bearer "+env.LEARN_KEY}}),env);
+assert.deepEqual(await changes.json(),[]);
+assert.equal(db.prepare("SELECT count(*) n FROM learning_release").get().n,1);
+assert.equal(db.prepare("SELECT count(*) n FROM revisions").get().n,1);
+console.log("Offline evaluator and historical rights-denied release/read gates passed");
 const getFeed=(path,headers={})=>worker.fetch(new Request("https://example.org/"+path,{headers}),env);
 assert.equal((await getFeed("v2/food")).status,401);
 assert.equal((await getFeed("v3/recipes")).status,404);
@@ -181,6 +215,8 @@ assert.equal(knowledge.foods,226);
 assert.equal(knowledge.recipes,202);
 assert.equal(Object.hasOwn(knowledge.feeds,"food"),false);
 assert.equal(Object.hasOwn(knowledge.feeds,"recipes"),false);
+assert.equal(Object.hasOwn(knowledge.feeds,"menus"),false);
+assert.equal(knowledge.menuTitleEvidence,"source_rights_unverified");
 assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/samgyetang":[1]},areas:{"CA/toronto":[1,1]}})).status,200);
 assert.equal((await request("v3/scan",{platforms:{resy:[1,1,0,1,0]},foods:{"KR/not_a_core_id":[1]},areas:{"CA/toronto":[1,1]}})).status,400);
 const scoped={platforms:{resy:[1,1,3,0,0]},foods:{},areas:{"CA/toronto":[1,1]},

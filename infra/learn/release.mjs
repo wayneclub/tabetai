@@ -1,4 +1,5 @@
 import manifest from "./manifest.json" with {type:"json"};
+import {TITLE_SCOPE,AGGREGATE_ONLY} from "./source-rights.mjs";
 
 const rules={
   "寿司": /^(?:握り寿司|寿司|鮨|sushi)$/i,
@@ -119,36 +120,22 @@ export function evaluate(report,old,input) {
     reads:input.reads,coverage:input.coverage}};
 }
 
+// The pure evaluator above remains an offline quality fixture. It cannot
+// authorize a production release, and no title-bearing payload is accepted
+// by these routes without a separately verified grant contract.
 export async function latest(db) {
-  const row=await db.prepare("SELECT * FROM learning_release ORDER BY revision DESC LIMIT 1").first();
-  return row?{...row,entries:JSON.parse(row.entries),evaluation:JSON.parse(row.evaluation)}:{revision:0,entries:{}};
+  const row=await db.prepare("SELECT revision,day,decision FROM learning_release ORDER BY revision DESC LIMIT 1").first();
+  return row??{revision:0};
 }
 
-export async function release(path,db,day,input) {
+export async function release(path,db,day) {
   const old=await latest(db);
-  if(path==="/menus") return Response.json({schema:1,revision:old.revision,entries:current(old.entries,day)},
-    {headers:{"Cache-Control":"public, max-age=120"}});
-  if(path==="/learning") return Response.json({revision:old.revision,day:old.day,decision:old.decision,
-    count:Object.keys(current(old.entries,day)).length,metrics:old.evaluation?.metrics});
-  const row=await db.prepare("SELECT report FROM daily WHERE day=? AND completed IS NOT NULL").bind(day).first();
-  if(path==="/simulate-withdrawal" && row && old.day===day) {
-    const keys=Object.keys(old.entries);
-    if(!keys.length) return Response.json({empty:true});
-    const simulated=evaluate({day,...JSON.parse(row.report)},old.entries,
-      {day,verified:{},missing:[keys[0]]});
-    return Response.json({dryRun:true,revision:old.revision,decision:simulated.decision,
-      before:keys.length,after:Object.keys(simulated.entries).length});
-  }
-  if(!row || old.day===day) return Response.json({pending:false,revision:old.revision});
-  const report={day,...JSON.parse(row.report)};
-  if(path==="/study") return Response.json({revision:old.revision,active:current(old.entries,day),report});
-  if(input.revision!==old.revision) return Response.json({error:"stale revision"},{status:409});
-  const candidate=evaluate(report,old.entries,input);
-  if(!candidate || JSON.stringify(candidate.evaluation).length>30000)
-    return Response.json({error:"invalid candidate"},{status:400});
-  const result=await db.prepare(`INSERT OR IGNORE INTO learning_release(day,decision,entries,evaluation)
-    SELECT ?,?,?,? WHERE (SELECT coalesce(max(revision),0) FROM learning_release)=? RETURNING revision`)
-    .bind(day,candidate.decision,JSON.stringify(candidate.entries),JSON.stringify(candidate.evaluation),old.revision).first();
-  if(!result) return Response.json({error:"concurrent update"},{status:409});
-  return Response.json({revision:result.revision,decision:candidate.decision,metrics:candidate.evaluation.metrics});
+  const headers={"Cache-Control":"private, no-store"};
+  if(path==="/menus")
+    return Response.json({schema:1,revision:old.revision,entries:{},scope:TITLE_SCOPE},{headers});
+  if(path==="/learning")
+    return Response.json({revision:old.revision,day:old.day,decision:"withheld_rights",
+      count:0,scope:TITLE_SCOPE},{headers});
+  return Response.json({pending:false,revision:old.revision,reason:TITLE_SCOPE,
+    aggregate_only:AGGREGATE_ONLY},{headers});
 }

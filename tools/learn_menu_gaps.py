@@ -237,11 +237,10 @@ def study(report, active, today, reader=read_menus):
 
 
 def run():
-    job = call("/study", {})
-    if not job.get("report"):
-        return
-    result = study(job["report"], job["active"], datetime.now(timezone.utc).date())
-    print(json.dumps(call("/evaluate", {**result, "revision": job["revision"]}), ensure_ascii=False))
+    # The installed Worker may still be on the previous title-feed version.
+    # Do not fetch its historical branch payload or recrawl marketplace
+    # menus before a source-specific retention/display grant is verified.
+    print(json.dumps({"status": "withheld_rights", "reads": 0}))
 
 
 if __name__ == "__main__":

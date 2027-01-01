@@ -144,12 +144,25 @@ class ReleaseTest(unittest.TestCase):
         apply([foreign], "JP", "ラーメン", entries, provider="tabelog")
         self.assertNotIn("food_match", foreign)
 
-    def test_feed_failure_leaves_bundled_data_usable(self):
+    def test_shared_title_feed_denied_even_if_legacy_cache_or_env_enabled(self):
+        import os
         query = SimpleNamespace(market="KR", keyword="삼계탕")
-        with patch.object(learned_menu.CACHE, "read_json", return_value=None), \
-                patch.object(learned_menu, "urlopen", side_effect=TimeoutError) as get:
+        with patch.dict(os.environ, {"TABETAI_MENU_RELEASE": "1"}), \
+                patch("tabetai.providers.transport.disk_cache.DiskCache.read_json",
+                      side_effect=AssertionError("legacy cache must not be read")) as cache, \
+                patch("tabetai.providers.venue_index.urlopen",
+                      side_effect=AssertionError("legacy feed must not be requested")) as get:
             self.assertEqual(learned_menu.read(query), {})
-            self.assertEqual(get.call_args.args[0].full_url, learned_menu.URL)
+            cache.assert_not_called()
+            get.assert_not_called()
+
+    def test_scheduled_branch_title_recheck_denied_before_loading_legacy_study(self):
+        from learn_menu_gaps import run
+        with patch("learn_menu_gaps.call", side_effect=AssertionError("no shared title API")) as call, \
+                patch("learn_menu_gaps.study", side_effect=AssertionError("no marketplace recheck")) as study:
+            run()
+            call.assert_not_called()
+            study.assert_not_called()
 
     def test_paired_replay_excludes_failed_reads_and_direct_hits(self):
         from collections import Counter

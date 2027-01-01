@@ -25,3 +25,14 @@ personal preferences, profiles, party plans, cookies or visit history.
 The destination tag identifies where a link points. It does not claim approval
 by that platform. Do not collect arbitrary user URLs. Review any removal request
 at the source and disable the entry in D1 before editing the manifest.
+
+## Separate LEARN title scope
+
+This directory review does not grant retention or cross-user display of
+restaurant menu titles, including first-party pages or platform menu panels.
+The LEARN Worker accepts aggregate counters only, discards branch/title
+payloads, withholds its historical public title feed and stops automatic
+branch-title rechecks. The ordinary per-request source-linked menu workflow
+and official outbound-link directory remain independent. Historic D1 title
+rows are not deleted by this change; review their exact source grants and
+authorize any retention remediation separately.
