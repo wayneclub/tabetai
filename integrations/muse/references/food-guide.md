@@ -14,6 +14,7 @@ Drop refused or unsuitable dishes and companions' restrictions first. For a late
 ## Food facts and local timing
 
 - `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints local specialties, the season and relevant festivals; only use what fits the actual place/date.
+- An explicit Japan market or reader language may include `regional_context`: the original English historical regional or unique-topic reference, `legacy_unreviewed`. Use it for general local orientation only; verify current facts independently and never treat it as dietary, venue or availability evidence. Keep the returned directions and their search values separate.
 - `tabelog.py food guide --area 福岡 --topic 宵夜` returns local wish directions first. `--topic 流行` is bundled trend information, not a shop claim.
 - `tabelog.py food guide --topic light` returns one section. Other topics include `Meal-time`, `Humidity` and `Walk-in`. Don't load a whole guide in the host; the command already selects what is useful.
 - For city-specific recent trends, use one focused public web check if requested; cross-check two recent independent sites. Do not silently refresh the knowledge database. The reviewed public database channel is inactive.

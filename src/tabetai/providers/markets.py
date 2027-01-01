@@ -114,15 +114,20 @@ def resolve_destination(area, given=None):
     from tabetai.providers.geography.tabelog_areas import area_path, require_one_place
     require_one_place(area)
     path = area_path(area)
+    japan_paths = ()
     if area and not path:
         # Recognize a JP locality even when followed by a contradictory country.
+        # If two exact Japanese components are unrelated the domain must
+        # clarify rather than silently select the first.
         import re
-        path = area_path(re.split("[,、]", area, maxsplit=1)[0].strip())
+        parts = [part.strip() for part in re.split("[,、]", area)]
+        path = area_path(parts[0])
+        japan_paths = tuple(found for part in parts if (found := area_path(part)))
     japanese = area in ("富士山", "Mt Fuji", "Mount Fuji")
     if area and not path and not japanese:
         from tabetai.providers.geography.places import PLACES, exact_point
         japanese = area in PLACES or bool(exact_point(area))
-    return resolve(area, given, japan_path=path, japanese=japanese)
+    return resolve(area, given, japan_path=path, japanese=japanese, japan_paths=japan_paths)
 
 
 def covers(name, market):

@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 import os
 from pathlib import Path
+import re
 
 from tabetai.domain.platforms import DEFAULT
 from tabetai.application.food import (
@@ -253,15 +254,18 @@ def _world_answer(options, destination, catalog, source, provenance):
         rules = store.constraints(tuple(people), options.override_dislike)
         if "user" in people:
             taste = food_memory.taste(_history(options), food_memory.Feedback(options.feedback_file))
-    # Japan has its own trends and situations. With a restriction they stay out:
-    # an example does not establish that a venue excludes an ingredient.
+    # Japan has an existing local knowledge context and its own wishes.
+    # With a restriction, neither unfiltered regional prose nor trends can
+    # establish that a venue excludes an ingredient.
+    regional = {}
     if market == "JP" and not rules and not any(event["direction"] == "avoid" for event in events):
+        regional = _japan_regional_context(options, catalog)
         answer = _japan_wish(options, catalog=catalog)
         if answer:
             return result | {"status": "ok" if answer["directions"] else "no_match", "requires_menu_check": True,
                              "dietary_status": "unverified", **answer,
                              "directions": world.with_names(answer["directions"], market, language,
-                                                            disclose_label_fallback=True, catalog=catalog)}
+                                                            disclose_label_fallback=True, catalog=catalog)} | regional
     trends = []
     if market in market_trends.MARKETS and options.topic:
         today = datetime.now(timezone(timedelta(hours=9))).date()
@@ -269,7 +273,40 @@ def _world_answer(options, destination, catalog, source, provenance):
                                       catalog=catalog)
     return result | world.suggestions(book, destination, language, events=events, rules=rules,
                                       taste=taste, topic=options.topic, trends=trends, profile_view=profile_view,
-                                      disclose_label_fallback=True, catalog=catalog)
+                                      disclose_label_fallback=True, catalog=catalog) | regional
+
+
+def _japan_regional_context(options, catalog):
+    """One already-bundled Japan locality/month or topic, not a new food fact.
+
+    The original historical reference is English and was not editorially
+    reviewed. Keep it separate from search identities, recipe examples and
+    restriction evaluation. No untrusted local preview can supply this prose.
+    """
+    if (getattr(catalog, "trusted_dietary_policy", False) is not True
+            or not (options.area or options.topic) or food_trends.asked(options.topic)):
+        return {}
+    text = catalog.japan_knowledge()
+    try:
+        if options.topic:
+            context = food_guide.topic(text, options.topic, require_unique=True)
+        else:
+            area = options.area
+            # The world route has already validated the market and entire
+            # destination. Use the first exact known JP locality for the
+            # regional reference when it has an explicit country qualifier.
+            if not area_path(area):
+                parts = [part.strip() for part in re.split(r"[,、]", area)]
+                first, *qualifiers = parts
+                if area_path(first) and all(area_path(part) or part.casefold() in {"jp", "japan", "日本", "일본"}
+                                            for part in qualifiers):
+                    area = first
+            context = _japan_local(options, text, area)
+    except food_guide.GuideError:
+        return {}  # Unknown locality/topic is not a regional claim.
+    return {"regional_context": {"source": "bundled_japan_knowledge", "scope": "legacy_regional_context",
+                                 "evidence": "legacy_unreviewed", "language": "en", "translation_status": "original",
+                                 "dietary_status": "unverified", "confirm_with_venue": True, **context}}
 
 
 def _japan_wish(options, *, catalog):
@@ -315,12 +352,16 @@ def _japan_guide(options, text, catalog):
         except food_guide.GuideError:
             section = {}
         return {**wish, **section}
-    day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
     require_one_place(options.area)
-    prefecture = (area_path(options.area) or "").split("/")[0] or None
+    return _japan_local(options, text, options.area)
+
+
+def _japan_local(options, text, area):
+    day = date.fromisoformat(options.date) if options.date else datetime.now(timezone(timedelta(hours=9))).date()
+    prefecture = (area_path(area) or "").split("/")[0] or None
     places = {prefecture, *(name for path, names in AREA_NAMES.items() if path.split("/")[0] == prefecture
                             for name in names if name.isascii())} - {None}
-    return food_guide.local(text, day.month, area=options.area, prefecture=prefecture, places=places)
+    return food_guide.local(text, day.month, area=area, prefecture=prefecture, places=places)
 
 
 def _index(options, as_of):

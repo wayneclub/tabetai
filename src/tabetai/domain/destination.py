@@ -308,7 +308,7 @@ _LOCAL_ALIASES = {
     "chiayi": "嘉義", "austin": "奧斯汀", "philadelphia": "費城", "atlanta": "亞特蘭大",
     "new orleans": "紐奧良|新奥尔良|ニューオーリンズ|뉴올리언스", "suwon": "수원",
     "changhua": "彰化", "jiufen": "九份", "nashville": "納許維爾", "buffalo": "水牛城",
-    "chuncheon": "春川|춘천", "jeonju": "전주", "uijeongbu": "議政府|의정부",
+    "chuncheon": "春川|춘천|춘천시", "jeonju": "전주", "uijeongbu": "議政府|의정부",
     "melbourne": "墨爾本|墨尔本|メルボルン|멜버른",
     "sydney": "雪梨|悉尼|シドニー|시드니",
     "new york": "nyc|manhattan|brooklyn|紐約|纽约|ニューヨーク|뉴욕",
@@ -371,7 +371,7 @@ _GUIDE_ROWS = (
     ("chiayi", ("TW", None, "Chiayi", "Asia/Taipei"), False, False,
      "嘉义|嘉义县|嘉义市"),
     ("taoyuan", ("TW", None, "Taoyuan", "Asia/Taipei"), False, False,
-     "桃园市"),
+     "taoyuan city|桃園市|桃园市"),
     ("minxiong", ("TW", None, "Chiayi", "Asia/Taipei"), False, True,
      "minxiong|minxiong township|minsyong|minsyong township|民雄|民雄鄉|民雄乡"),
     ("dounan", ("TW", None, "Yunlin", "Asia/Taipei"), True, True,
@@ -518,22 +518,55 @@ def _clarify(reason, message):
     raise error
 
 
-def resolve(area, given=None, *, japan_path=None, japanese=False):
+def resolve(area, given=None, *, japan_path=None, japanese=False, japan_paths=()):
     """Build a JSON-safe run context. The country hint alone never authorizes a call."""
     parts = _parts(area)
+    # Explicit known JP components must be the same locality or an
+    # ancestor/descendant, not two different cities/prefectures. The
+    # provider supplies exact area codes, never substring guesses.
+    for i, path in enumerate(japan_paths):
+        for other in japan_paths[i + 1:]:
+            if path != other and not (path.startswith(other + "/") or other.startswith(path + "/")):
+                _clarify("destination_conflict", "More than one Japanese locality was given")
+    # The bare postal/market abbreviation LA can mean Los Angeles,
+    # Louisiana, or Laos. A market alone does not specify the US city.
+    if parts == ["la"]:
+        _clarify("ambiguous_area", "LA is ambiguous; specify Los Angeles, Louisiana or Laos")
     if guide := _guide_choice(parts, given):
         if _guide_conflicts(parts, guide, given) or (guide[1][0] != "US" and _state(area)):
             _clarify("destination_conflict", "The locality and parent region do not agree")
     local = _locality(area, given)
     known = _known(area)
-    rest = ", ".join(part for part in parts if not (known and part in PLACES))  # Venice Beach is not in Italy
+    city_parts = parts
+    # For a known US city with its exact postal subdivision, interpret
+    # the following token as a state only in that qualified position. This
+    # distinguishes New Orleans, LA from two cities without relabeling LA
+    # globally. An optional explicit US country qualifier is independent.
+    if local and local[0] == "US" and local[1]:
+        qualifier = len(parts) - 1
+        if (qualifier and _STATE_NAMES.get(parts[-1], parts[-1]) not in _US_STATES
+                and (parts[-1].upper() == "US" or _COUNTRY.get(parts[-1]) == "US")):
+            qualifier -= 1
+        if qualifier > 0:
+            named_city, state_word = parts[qualifier - 1:qualifier + 1]
+            state = _STATE_NAMES.get(state_word, state_word)
+            # A district may precede the known city, but the state must be
+            # immediately after that *exact* city, not an unrelated token.
+            exact_city = (_LOCALITIES.get(named_city) == local
+                          or _LOCALITIES.get(", ".join((named_city, state_word))) == local
+                          or _QUALIFIED.get((named_city, state)) == local)
+            if exact_city and state in _US_STATES and (state_word != "georgia" or named_city in _GEORGIA_US):
+                if state.upper() != local[1]:
+                    _clarify("destination_conflict", "The city and subdivision do not agree")
+                city_parts = parts[:qualifier] + parts[qualifier + 1:]
+    rest = ", ".join(part for part in city_parts if not (known and part in PLACES))  # Venice Beach is not in Italy
     detected = {country for country, pattern in _CITY.items() if pattern.search(rest)}
     # The country the guest names decides between two places of one name.
     if local and local[0] == "US" and len(parts) > 1 and parts[0] not in _LOCALITIES or not local and _in_a_state(area):
         detected = {"US"}  # Rome, New York and Naples, FL
     elif known and (given or known[0]) == known[0] and not any(_COUNTRY.get(part, known[0]) != known[0] for part in parts):
         detected.add(known[0])
-    if len({_LOCALITIES[p][0:3] for p in parts if p in _LOCALITIES}) > 1:
+    if len({_LOCALITIES[p][0:3] for p in city_parts if p in _LOCALITIES}) > 1:
         _clarify("destination_conflict", "More than one city was given")
     if local:
         if local[2] in ("Paris", "London"):
@@ -544,7 +577,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
         if len(parts) > 1 and local[1] and parts[1] in {"tx", "ny", "ca", "or", "me", "on", "nsw", "qld", "vic", "wa"}:
             if parts[1].upper() != local[1] and not (parts[1] == "ca" and local[0] == "CA"):
                 _clarify("destination_conflict", "The city and subdivision do not agree")
-    for part in parts:
+    for part in city_parts:
         if part.upper() in _AREA_CODES:
             detected.add(part.upper())
         if part in _COUNTRY:
@@ -554,7 +587,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     for (hinted, named), city in _NAMESAKES.items():
         if city in parts and (given == named or any(_COUNTRY.get(part) == named for part in parts)):
             detected.discard(hinted)
-    if japanese or japan_path:
+    if japanese or japan_path or japan_paths:
         detected.add("JP")
     if given and given not in _CURRENCY:
         _clarify("unsupported_market", "Unsupported destination market")
@@ -575,7 +608,14 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     if parts[0] == "manchester" and market == "GB":
         city = "Manchester"
     if not city and market == "JP" and japan_path:
-        city = {"tokyo": "Tokyo", "osaka": "Osaka", "kyoto": "Kyoto"}.get(japan_path.split("/")[0])
+        # Use the existing exact Tabelog locality codes, never an entire
+        # Aichi/Kagawa prefecture as Nagoya/Takamatsu.
+        if japan_path == "aichi/A2301" or japan_path.startswith("aichi/A2301/"):
+            city = "Nagoya"
+        elif japan_path == "kagawa/A3701/A370101":
+            city = "Takamatsu"
+        else:
+            city = {"tokyo": "Tokyo", "osaka": "Osaka", "kyoto": "Kyoto"}.get(japan_path.split("/")[0])
     if not city and market in _CITY and (match := _CITY[market].search(", ".join(parts))):
         city = _CITY_NAME.get(match.group(), match.group().title())
     return {"market": market, "subdivision": local[1] if local else None, "city": city,

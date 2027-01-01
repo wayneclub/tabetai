@@ -62,13 +62,19 @@ def _region(regions, area, prefecture):
                  if wanted & {fold(word) for word in re.split(r"\s*[(:,)]\s*", title) if word}), None)
 
 
-def topic(text, wanted):
-    """One section by any word of its heading."""
+def topic(text, wanted, *, require_unique=False):
+    """One section by any word of its heading; optional exact unique match."""
     sections = {title: body for title, body in _sections(text)[0].items() if body}
     key = fold(wanted)
-    title = next((title for title in sections if key and key in fold(title)), None)
-    if not title:
+    matches = [title for title in sections if key and key in fold(title)]
+    if require_unique:
+        exact = [title for title in matches if fold(title) == key]
+        matches = exact or matches
+        if len(matches) > 1:
+            raise GuideError(f"More than one topic matches {wanted!r}", "Use a full topic heading.", topics=matches)
+    if not matches:
         raise GuideError(f"No topic is called {wanted!r}", "Use a word from `topics`.", topics=list(sections))
+    title = matches[0]
     return {"topic": title, "text": sections[title]}
 
 
