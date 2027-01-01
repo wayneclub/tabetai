@@ -44,6 +44,12 @@ def profile(key, *, view=None):
                        **({"profile_source": provenance} if provenance else {})}}
 
 
+def restriction_eligible(key, *, view=None):
+    """New source examples never substitute for exclusion coverage."""
+    row, _ = _entry(key, view)
+    return bool(row) and row.get("check_scope") != "example_only"
+
+
 def concerns(key, *, view=None):
     """Expand possible ingredients for exclusion only, never for positive preference matches."""
     row, _ = _entry(key, view)

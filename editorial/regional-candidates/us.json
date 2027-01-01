@@ -154,6 +154,196 @@
         "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Dataset is CC0 and source attribution requested. Only licensing and dataset scope checked, no specific food record acquired. Only short identifiers and original factual paraphrases; no media, recipes or source prose copied."
       },
       "evidence_group": "source:regional:us:fdc"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-taco-burrito",
+      "kind": "official",
+      "publisher": "USDA Agricultural Research Service",
+      "title": "Dietary Data Brief 64: Mexican food consumption by adults",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/DBrief/64_Mexican_Food_Consumption_by_Adults_1720.pdf#page=8",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Federal ARS survey authorship; p. 8 named foods and ingredients only. No nutrition values copied; source describes consumption in the US, not US origin."
+      },
+      "evidence_group": "source:regional:us:depth-taco-burrito"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-fish-taco",
+      "kind": "official",
+      "publisher": "USDA Food and Nutrition Service",
+      "title": "Alaska Pollock",
+      "url": "https://www.fna.usda.gov/sites/default/files/resource-files/AlaskaPollock.pdf#page=2",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Food and Nutrition Service, consulted 2027-01-01. USDA food information sheet includes an adapted recipe. Reference only; no recipe instructions or third-party material reproduced."
+      },
+      "evidence_group": "source:regional:us:depth-fish-taco"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-burrito-product",
+      "kind": "official",
+      "publisher": "USDA Agricultural Marketing Service",
+      "title": "Commercial Item Description: Prepared Frozen Burritos",
+      "url": "https://www.ams.usda.gov/sites/default/files/media/CID%20Burrito%2C%20Prepared%2C%20Frozen.pdf#page=6",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Agricultural Marketing Service, consulted 2027-01-01. Federal product-description example only; applies to prepared frozen product, not universal restaurant requirements."
+      },
+      "evidence_group": "source:regional:us:depth-burrito-product"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-fried-chicken",
+      "kind": "official",
+      "publisher": "USDA Agricultural Research Service",
+      "title": "Nutritive Value of Foods, Home and Garden Bulletin 72",
+      "url": "https://www.ars.usda.gov/ARSUserFiles/oc/np/NutritiveValueofFoods/NutritiveValueofFoods.pdf",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. Federal ARS Nutrient Data Laboratory publication (Gebhardt and Thomas). Table 9 printed p. 66 identifies flour-coated/batter-dipped fried chicken. No nutrition values or safety claims."
+      },
+      "evidence_group": "source:regional:us:depth-fried-chicken"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-fried-coating",
+      "kind": "official",
+      "publisher": "USDA Agricultural Research Service",
+      "title": "Agricultural Research magazine, food coating article",
+      "url": "https://agresearchmag.ars.usda.gov/2006/mar/foods/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Agricultural Research Service, consulted 2027-01-01. ARS employee magazine discussion describes battered deep-fried chicken and rice flour coating; only technique identity, no recipe copy."
+      },
+      "evidence_group": "source:regional:us:depth-fried-coating"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-doughnuts",
+      "kind": "official",
+      "publisher": "Library of Congress",
+      "title": "Feast your eyes on doughnuts today",
+      "url": "https://blogs.loc.gov/picturethis/2014/09/feast-your-eyes-on-doughnuts-today/",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://blogs.loc.gov/about/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Library of Congress, consulted 2027-01-01. LOC staff author Kristi Finefield. Staff-authored blog text reuse with credit, photographs excluded. Identifies fried-dough and shape/filling variants; no recipe text copied."
+      },
+      "evidence_group": "source:regional:us:depth-doughnuts"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-doughnut-mix",
+      "kind": "official",
+      "publisher": "USDA Agricultural Marketing Service",
+      "title": "Commercial Item Description: Bakery Mixes, Prepared",
+      "url": "https://www.ams.usda.gov/sites/default/files/media/AA_20181C_Bakery_Mixes_Prepared.pdf",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://uscode.house.gov/us/usc/t17/s105/",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "USDA Agricultural Marketing Service, consulted 2027-01-01. Federal product examples identify cake and yeast doughnut mixes, not all bakery recipes."
+      },
+      "evidence_group": "source:regional:us:depth-doughnut-mix"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-san-francisco-burrito",
+      "kind": "official",
+      "publisher": "San Francisco Office of Small Business",
+      "title": "Legacy Business Registry staff report LBR-2023-24-045",
+      "url": "https://www.sf.gov/sites/default/files/2024-07/Item%202c.%20LBR-2023-24-045%20El%20Faro.pdf#page=1",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "San Francisco Office of Small Business, consulted 2027-01-01. p. 1 notes San Francisco Mission and San Diego California burrito subtypes; competing origins not asserted. Reference-only locality identity; no report prose or business-specific facts reproduced."
+      },
+      "evidence_group": "source:regional:us:depth-san-francisco-burrito"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-los-angeles-tacos",
+      "kind": "official",
+      "publisher": "Los Angeles City Planning",
+      "title": "Historic-cultural monument staff report CHC-2025-5720-HCM",
+      "url": "https://planning.lacity.gov/plndoc/Staff_Reports/2026/02-05-2026/CHC_2025_5720_HCM_King_Taco_Final.pdf#page=5",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Los Angeles City Planning, consulted 2027-01-01. p. 5 named local taco styles and historical association; no brand/venue evidence. Reference-only locality identity; no report prose or business-specific facts reproduced."
+      },
+      "evidence_group": "source:regional:us:depth-los-angeles-tacos"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:depth-san-diego-tacos",
+      "kind": "official",
+      "publisher": "San Diego City Council",
+      "title": "Councilmember newsletter, May 2016",
+      "url": "https://www.sandiego.gov/sites/default/files/may2016finalfinal_0.pdf#page=1",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "San Diego City Council, consulted 2027-01-01. p. 1 food proclamation and named fish taco history; no origin or venue availability claim. Reference-only locality identity; no report prose or business-specific facts reproduced."
+      },
+      "evidence_group": "source:regional:us:depth-san-diego-tacos"
     }
   ],
   "entities": [
@@ -220,6 +410,93 @@
       },
       "source_ids": [
         "source:regional:us:dungeness-crab"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us",
+      "kind": "place",
+      "labels": {
+        "en": "United States"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "technique:deep_frying",
+      "kind": "technique",
+      "labels": {
+        "en": "Deep frying"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:depth-fried-coating",
+        "source:regional:us:depth-doughnuts"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-los-angeles",
+      "kind": "place",
+      "labels": {
+        "en": "Los Angeles"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:depth-los-angeles-tacos"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-san-francisco",
+      "kind": "place",
+      "labels": {
+        "en": "San Francisco"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:depth-san-francisco-burrito"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us-san-diego",
+      "kind": "place",
+      "labels": {
+        "en": "San Diego"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:depth-san-francisco-burrito",
+        "source:regional:us:depth-san-diego-tacos"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -782,6 +1059,827 @@
       "reviewer": null,
       "supersedes": [],
       "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:may_use_ingredient:ingredient-corn:place-us",
+      "subject": "dish_family:tacos",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:corn"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 varied tortilla bases"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:may_use_ingredient:ingredient-wheat:place-us",
+      "subject": "dish_family:tacos",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 varied tortilla bases"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:may_use_ingredient:ingredient-cabbage:place-us",
+      "subject": "dish_family:tacos",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:cabbage"
+      },
+      "source_ids": [
+        "source:regional:us:depth-fish-taco"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-fish-taco",
+          "locator": "p. 2 fish taco with vegetable accompaniment"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-fish-taco",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:may_use_ingredient:ingredient-wheat:place-us",
+      "subject": "dish_variant:burrito",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 beef, bean and cheese example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:may_use_ingredient:ingredient-beef:place-us",
+      "subject": "dish_variant:burrito",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:beef"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 beef, bean and cheese example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:may_use_ingredient:ingredient-cheese:place-us",
+      "subject": "dish_variant:burrito",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:cheese"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 beef, bean and cheese example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:fried_chicken_us:may_use_ingredient:ingredient-chicken:place-us",
+      "subject": "dish_variant:fried_chicken_us",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicken"
+      },
+      "source_ids": [
+        "source:regional:us:depth-fried-chicken"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-fried-chicken",
+          "locator": "Table 9 flour-coated chicken"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-fried-chicken",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:fried_chicken_us:may_use_ingredient:ingredient-wheat:place-us",
+      "subject": "dish_variant:fried_chicken_us",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:us:depth-fried-chicken"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-fried-chicken",
+          "locator": "Table 9 flour-coated chicken"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-fried-chicken",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:fried_chicken_us:uses_technique:technique-deep_frying:place-us",
+      "subject": "dish_variant:fried_chicken_us",
+      "predicate": "uses_technique",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "technique:deep_frying"
+      },
+      "source_ids": [
+        "source:regional:us:depth-fried-coating"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-fried-coating",
+          "locator": "battered deep-fried chicken example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "typical",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-fried-coating",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:donut:may_use_ingredient:ingredient-wheat:place-us",
+      "subject": "dish_family:donut",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:us:depth-doughnut-mix"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-doughnut-mix",
+          "locator": "cake and yeast doughnut mix example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-doughnut-mix",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:associated_with_place:place-us:place-us",
+      "subject": "dish_family:tacos",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "US survey food category"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed regional search association; no exclusive origin, current venue or recipe claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:associated_with_place:place-us:place-us",
+      "subject": "dish_variant:burrito",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us"
+      },
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "US survey food category"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed regional search association; no exclusive origin, current venue or recipe claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-taco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:associated_with_place:place-us-los-angeles:place-us-los-angeles",
+      "subject": "dish_family:tacos",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-los-angeles"
+      },
+      "source_ids": [
+        "source:regional:us:depth-los-angeles-tacos"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-los-angeles-tacos",
+          "locator": "p. 5 local taco family examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-los-angeles"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local subtype or family association; not an exact subtype alias, a universal recipe or a venue fact."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-los-angeles-tacos",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:associated_with_place:place-us-san-francisco:place-us-san-francisco",
+      "subject": "dish_variant:burrito",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-san-francisco"
+      },
+      "source_ids": [
+        "source:regional:us:depth-san-francisco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-san-francisco-burrito",
+          "locator": "p. 1 Mission-style local subtype"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-san-francisco"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local subtype or family association; not an exact subtype alias, a universal recipe or a venue fact."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:burrito:associated_with_place:place-us-san-diego:place-us-san-diego",
+      "subject": "dish_variant:burrito",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-san-diego"
+      },
+      "source_ids": [
+        "source:regional:us:depth-san-francisco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-san-francisco-burrito",
+          "locator": "p. 1 California burrito local subtype"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-san-diego"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local subtype or family association; not an exact subtype alias, a universal recipe or a venue fact."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-san-francisco-burrito",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:depth:tacos:associated_with_place:place-us-san-diego:place-us-san-diego",
+      "subject": "dish_family:tacos",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-san-diego"
+      },
+      "source_ids": [
+        "source:regional:us:depth-san-diego-tacos"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-san-diego-tacos",
+          "locator": "p. 1 fish-taco local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-san-diego"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed local subtype or family association; not an exact subtype alias, a universal recipe or a venue fact."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:depth-san-diego-tacos",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ],
+  "typical_examples": [
+    {
+      "id": "tacos",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "US",
+      "profile_sha256": "5c332ee7ca1b3ce8065b9373be30fbc628df8ec7c7d2abfef4b4b1d566324dce",
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito",
+        "source:regional:us:depth-fish-taco",
+        "source:regional:us:depth-los-angeles-tacos",
+        "source:regional:us:depth-san-diego-tacos"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 taco category and variable tortillas/fillings"
+        },
+        {
+          "source_id": "source:regional:us:depth-fish-taco",
+          "locator": "p. 2 fish taco example"
+        },
+        {
+          "source_id": "source:regional:us:depth-los-angeles-tacos",
+          "locator": "p. 5 local taco family examples"
+        },
+        {
+          "source_id": "source:regional:us:depth-san-diego-tacos",
+          "locator": "p. 1 fish-taco local association"
+        }
+      ]
+    },
+    {
+      "id": "burrito",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "US",
+      "profile_sha256": "e1b2d172e52f3a4eb3be38916dd8d95c2c22b983229a637f04801eed47dd54f3",
+      "source_ids": [
+        "source:regional:us:depth-taco-burrito",
+        "source:regional:us:depth-burrito-product",
+        "source:regional:us:depth-san-francisco-burrito"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-taco-burrito",
+          "locator": "p. 8 beef/bean/cheese burrito example"
+        },
+        {
+          "source_id": "source:regional:us:depth-burrito-product",
+          "locator": "§ 5.3 wrapped flour tortilla"
+        },
+        {
+          "source_id": "source:regional:us:depth-san-francisco-burrito",
+          "locator": "p. 1 Mission-style local subtype"
+        }
+      ]
+    },
+    {
+      "id": "fried_chicken",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "US",
+      "profile_sha256": "f9e6f4f10621b2fc5202c04fbed353344e6a8d0d1c7486987b015c14bec68f75",
+      "source_ids": [
+        "source:regional:us:depth-fried-chicken",
+        "source:regional:us:depth-fried-coating"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-fried-chicken",
+          "locator": "Table 9, printed p. 66 flour-coated and batter-dipped chicken"
+        },
+        {
+          "source_id": "source:regional:us:depth-fried-coating",
+          "locator": "rice-flour and battered fried chicken examples"
+        }
+      ]
+    },
+    {
+      "id": "donuts",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "US",
+      "profile_sha256": "069c996fd22ce6aa9e3347a4ea34b046164b9a709c09dfe5ece00672ad9cf522",
+      "source_ids": [
+        "source:regional:us:depth-doughnuts",
+        "source:regional:us:depth-doughnut-mix"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:depth-doughnuts",
+          "locator": "fried dough and shape/filling variants"
+        },
+        {
+          "source_id": "source:regional:us:depth-doughnut-mix",
+          "locator": "§ 3 and § 5 cake and yeast doughnut mixes"
+        }
+      ]
     }
   ]
 }

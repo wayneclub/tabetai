@@ -227,7 +227,7 @@ _CITY_ZONES = {zone: _city(_words(text)) for zone, text in _CITY_ZONES.items()}
 
 def time_zone(area, country):
     """The IANA time zone of a place, or None when its name does not settle it."""
-    if local := _locality(area):
+    if local := _locality(area, country):
         return local[3] if country == local[0] else None
     if country == "US" and _in_a_state(area):
         return (known[1] if (known := _known(area)) and known[0] == "US" else None) or STATE_ZONES[_state(area)]
@@ -346,13 +346,113 @@ _CITY_NAME = {name: key.replace("_", " ").title() for market, names in _ROUTING.
 _CITY_NAME.update({"kowloon": "Hong Kong", "尖沙咀": "Hong Kong"})
 
 
+# Exact food-guide locality names, not substring country hints. Districts and
+# townships retain the original area while using their parent city/region for
+# guide selection. The two common romanized names require Taiwan qualification.
+_GUIDE_PARENT_ALIASES = {
+    "Seoul": frozenset(_words("seoul|서울|서울특별시|首爾|首尔|ソウル")),
+    "Changhua": frozenset(_words("changhua|changhua city|changhua county|彰化|彰化市|彰化縣|彰化县")),
+    "Chiayi": frozenset(_words("chiayi|chiayi city|chiayi county|嘉義|嘉义|嘉義縣|嘉义县|嘉義市|嘉义市")),
+    "Yunlin": frozenset(_words("yunlin|yunlin county|雲林|云林|雲林縣|云林县")),
+    "Taoyuan": frozenset(_words("taoyuan|taoyuan city|桃園|桃园|桃園市|桃园市")),
+}
+# Locality sources: Visit Seoul ENP029047/ENP001999, Taiwan Tax Bureau
+# 966d2eb75191481693f02cd5d3b2dc8a, Dounan Township n=6290, Taoyuan
+# Xinwu n=968 and Changhua City Office. Dounan in Kunming and the romanized
+# Xinwu in Wuxi are distinct, so their bare names do not select Taiwan.
+# (id, destination tuple, requires qualification, is sublocality, aliases)
+_GUIDE_ROWS = (
+    ("jangchung", ("KR", None, "Seoul", "Asia/Seoul"), False, True,
+     "jangchung-dong|jangchung dong|장충동|獎忠洞|奖忠洞"),
+    ("dongdaemun", ("KR", None, "Seoul", "Asia/Seoul"), False, True,
+     "dongdaemun|동대문|東大門|东大门"),
+    ("changhua", ("TW", None, "Changhua", "Asia/Taipei"), False, False,
+     "changhua county|changhua city|彰化縣|彰化县|彰化市"),
+    ("chiayi", ("TW", None, "Chiayi", "Asia/Taipei"), False, False,
+     "嘉义|嘉义县|嘉义市"),
+    ("taoyuan", ("TW", None, "Taoyuan", "Asia/Taipei"), False, False,
+     "桃园市"),
+    ("minxiong", ("TW", None, "Chiayi", "Asia/Taipei"), False, True,
+     "minxiong|minxiong township|minsyong|minsyong township|民雄|民雄鄉|民雄乡"),
+    ("dounan", ("TW", None, "Yunlin", "Asia/Taipei"), True, True,
+     "dounan|斗南|斗南镇"),
+    ("dounan", ("TW", None, "Yunlin", "Asia/Taipei"), False, True,
+     "dounan township|斗南鎮"),
+    ("xinwu", ("TW", None, "Taoyuan", "Asia/Taipei"), True, True,
+     "xinwu|xinwu district|新屋"),
+    ("xinwu", ("TW", None, "Taoyuan", "Asia/Taipei"), False, True,
+     "新屋區|新屋区"),
+)
+_GUIDE_NAMES = {name:(key, locality, qualified, child)
+                for key, locality, qualified, child, names in _GUIDE_ROWS for name in _words(names)}
+_GUIDE_AMBIGUOUS = {name for name, (_, _, qualified, _) in _GUIDE_NAMES.items() if qualified}
+_GUIDE_LOCALITY_LABELS = {"jangchung": "Jangchung-dong", "dongdaemun": "Dongdaemun",
+                          "minxiong": "Minxiong", "dounan": "Dounan", "xinwu": "Xinwu"}
+# Actual namesakes, not general city heuristics.
+_GUIDE_OTHER_PARENTS = {
+    "dounan": frozenset(_words("kunming|昆明|yunnan|雲南|云南|chenggong|呈貢|呈贡")),
+    "xinwu": frozenset(_words("wuxi|無錫|无锡|jiangsu|江蘇|江苏|新吳區|新吴区")),
+    "minxiong": frozenset(_words("chiayi city|嘉義市|嘉义市")),
+}
+
+
+def _guide_choices(parts, given=None):
+    choices = []
+    for part in parts:
+        rule = _GUIDE_NAMES.get(part)
+        if not rule:
+            continue
+        _, locality, qualified, _ = rule
+        if qualified and not (given == locality[0] or any(
+                p.upper() == locality[0] or _COUNTRY.get(p) == locality[0] or
+                p in _GUIDE_PARENT_ALIASES[locality[2]] for p in parts)):
+            continue
+        if rule not in choices:
+            choices.append(rule)
+    return choices
+
+
+def _guide_choice(parts, given=None):
+    choices = _guide_choices(parts, given)
+    return next((rule for rule in choices if rule[3]), choices[0] if choices else None)
+
+
+def _guide_conflicts(parts, chosen, given=None):
+    """A qualified known parent must agree with the exact guide locality."""
+    key, locality, _, _ = chosen
+    market, _, city, _ = locality
+    choices = _guide_choices(parts, given)
+    if (any(rule[1] != locality for rule in choices)
+            or len({rule[0] for rule in choices if rule[3]}) > 1):
+        return True
+    for part in parts:
+        if part in _GUIDE_OTHER_PARENTS.get(key, ()):
+            return True
+        if part in _GUIDE_NAMES:
+            other = _GUIDE_NAMES[part]
+            if other[1] != locality or (other[3] and chosen[3] and other[0] != key):
+                return True
+            continue
+        if part in _GUIDE_PARENT_ALIASES[city]:
+            continue
+        known = _LOCALITIES.get(part)
+        if known and (known[0] != market or known[2] != city):
+            return True
+        # A different known city or district is not the selected parent.
+        if _CITY.get(market) and _CITY[market].fullmatch(part):
+            return True
+    return False
+
+
 def _parts(area):
     text = " ".join(unicodedata.normalize("NFKC", area or "").casefold().split())
     return re.split(r"\s*[,、/]\s*", text)
 
 
-def _locality(area):
+def _locality(area, given=None):
     parts = _parts(area)
+    if guide := _guide_choice(parts, given):
+        return guide[1]
     if len(parts) >= 2:
         key = ", ".join(parts[:2])
         if key in _LOCALITIES:
@@ -421,7 +521,10 @@ def _clarify(reason, message):
 def resolve(area, given=None, *, japan_path=None, japanese=False):
     """Build a JSON-safe run context. The country hint alone never authorizes a call."""
     parts = _parts(area)
-    local = _locality(area)
+    if guide := _guide_choice(parts, given):
+        if _guide_conflicts(parts, guide, given) or (guide[1][0] != "US" and _state(area)):
+            _clarify("destination_conflict", "The locality and parent region do not agree")
+    local = _locality(area, given)
     known = _known(area)
     rest = ", ".join(part for part in parts if not (known and part in PLACES))  # Venice Beach is not in Italy
     detected = {country for country, pattern in _CITY.items() if pattern.search(rest)}
@@ -464,7 +567,7 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     if (parts[0] in ("portland", "springfield") or parts[0] == "manchester" and "GB" not in detected) and not local and not _state(area):
         _clarify("ambiguous_area", "A state or province is needed for this city")
     if not detected and area:
-        _clarify("ambiguous_area" if parts[0] in _AMBIGUOUS | _SHARED_NAMES else "unknown_area",
+        _clarify("ambiguous_area" if parts[0] in _AMBIGUOUS | _SHARED_NAMES | _GUIDE_AMBIGUOUS else "unknown_area",
                  "The area does not identify a unique market")
     market = next(iter(detected), "JP")
     zone = time_zone(area, market)
@@ -476,7 +579,8 @@ def resolve(area, given=None, *, japan_path=None, japanese=False):
     if not city and market in _CITY and (match := _CITY[market].search(", ".join(parts))):
         city = _CITY_NAME.get(match.group(), match.group().title())
     return {"market": market, "subdivision": local[1] if local else None, "city": city,
-            "area": area, "timezone": zone, "currency": _CURRENCY[market]}
+            "area": area, "timezone": zone, "currency": _CURRENCY[market],
+            **({"locality": _GUIDE_LOCALITY_LABELS[guide[0]]} if guide and guide[3] else {})}
 
 
 def visit_instant(day, clock, zone, offset=None):

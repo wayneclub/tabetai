@@ -62,7 +62,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py render-summarie
 
 ## Cuisine
 
-Draft lookup only: `food resolve --allow-draft --term NAME`. Never infer allergy safety.
+Draft lookup: `food resolve --allow-draft --term NAME`. `example_only`: unverified recipe example; `requires_menu_check`: check menu. Never infer dietary safety or seats.
 
 - Similar cuisines stay separate: yakiniku, yakitori, Korean barbecue, gyutan and
   churrasco. Search the one the user asked for.

@@ -136,15 +136,16 @@
       "虱目魚",
       "薑絲"
     ],
-    "method": "魚肚煎香或入湯煮熟",
-    "flavor": "細嫩、油脂豐富",
+    "method": "以魚肉或魚肚入清湯煮製的版本為例，加薑絲調味；煎魚及虱目魚粥是其他作法。",
+    "flavor": "清鮮、魚肉細嫩，隨湯底而異。",
     "check": [
       "fish",
       "soy",
       "alliums",
       "alcohol",
       "sesame"
-    ]
+    ],
+    "check_scope": "example_only"
   },
   "pepper_bun": {
     "market": "TW",
@@ -3551,5 +3552,150 @@
       "soy",
       "alliums"
     ]
+  },
+  "tacos": {
+    "market": "US",
+    "ingredients": [
+      "玉米或小麥餅皮",
+      "魚肉",
+      "高麗菜"
+    ],
+    "method": "以魚塔可為例，餅皮夾入魚肉及配菜後對折；其他餡料另有款式。",
+    "flavor": "鹹香，隨餡料與醬汁變化。",
+    "check": [
+      "wheat",
+      "fish"
+    ],
+    "check_scope": "example_only"
+  },
+  "burrito": {
+    "market": "US",
+    "ingredients": [
+      "小麥餅皮",
+      "牛肉",
+      "豆類",
+      "起司"
+    ],
+    "method": "以牛肉豆類起司版本為例，餅皮包餡後捲起。",
+    "flavor": "鹹香，餡料與醬汁依款式變化。",
+    "check": [
+      "wheat",
+      "beef",
+      "milk"
+    ],
+    "check_scope": "example_only"
+  },
+  "fried_chicken": {
+    "market": "US",
+    "ingredients": [
+      "雞肉",
+      "麵粉或麵糊裹層",
+      "炸油"
+    ],
+    "method": "以裹粉或麵糊油炸的雞肉為例，裹層可有其他做法。",
+    "flavor": "外層酥香，隨裹層與調味變化。",
+    "check": [
+      "chicken",
+      "wheat"
+    ],
+    "check_scope": "example_only"
+  },
+  "donuts": {
+    "market": "US",
+    "ingredients": [
+      "麵粉",
+      "膨鬆劑或酵母",
+      "糖霜或內餡（視款式）"
+    ],
+    "method": "麵糰或麵糊成形後油炸；蛋糕式與發酵式質地不同。",
+    "flavor": "甜香，隨麵糰與內餡變化。",
+    "check": [
+      "wheat"
+    ],
+    "check_scope": "example_only"
+  },
+  "gamjatang": {
+    "market": "KR",
+    "ingredients": [
+      "帶肉豬脊骨",
+      "馬鈴薯",
+      "乾蘿蔔葉",
+      "紫蘇籽",
+      "蔥",
+      "大醬",
+      "辣椒"
+    ],
+    "method": "以豬骨湯和菜葉、馬鈴薯、紫蘇籽粉煮成的版本為例。",
+    "flavor": "骨湯濃香，辛香程度依配方而異。",
+    "check": [
+      "pork",
+      "soy",
+      "alliums"
+    ],
+    "check_scope": "example_only"
+  },
+  "jokbal": {
+    "market": "KR",
+    "ingredients": [
+      "豬腳",
+      "醬油",
+      "薑",
+      "蒜"
+    ],
+    "method": "以醬香滷汁燉煮後切片的版本為例，另有辣味款。",
+    "flavor": "醬香、Q彈，隨調味而異。",
+    "check": [
+      "pork",
+      "soy",
+      "alliums"
+    ],
+    "check_scope": "example_only"
+  },
+  "dakhanmari": {
+    "market": "KR",
+    "ingredients": [
+      "全雞",
+      "馬鈴薯",
+      "年糕",
+      "清雞湯",
+      "刀切麵（可加）"
+    ],
+    "method": "整雞以清湯煮食並另配蘸醬，有些版本最後加麵。",
+    "flavor": "雞湯清鮮，蘸醬另外調味。",
+    "check": [
+      "chicken",
+      "wheat"
+    ],
+    "check_scope": "example_only"
+  },
+  "kong_rou_fan": {
+    "market": "TW",
+    "ingredients": [
+      "白飯",
+      "帶皮豬肉",
+      "醬油"
+    ],
+    "method": "大塊豬肉慢滷後盛在飯上；全塊肉與碎肉燥分別，部位依店家款式。",
+    "flavor": "滷香濃、肉汁甘鹹，依滷汁而異。",
+    "check": [
+      "pork",
+      "soy"
+    ],
+    "check_scope": "example_only"
+  },
+  "goose_tw": {
+    "market": "TW",
+    "ingredients": [
+      "鵝肉",
+      "薑",
+      "蔥"
+    ],
+    "method": "以白斬鵝肉為例，鵝肉煮熟後分切，另佐蔥薑或沾醬；亦有其他作法。",
+    "flavor": "白斬例保留肉香，風味依作法而異。",
+    "check": [
+      "poultry",
+      "alliums"
+    ],
+    "check_scope": "example_only"
   }
 }

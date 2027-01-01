@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "revision": 7,
+  "revision": 8,
   "status": "search_only",
   "entities": {
     "hot_pot": {
@@ -3847,8 +3847,7 @@
       "parents": [],
       "tags": [],
       "aliases": [
-        "剉冰",
-        "雪花冰"
+        "剉冰"
       ]
     },
     "donuts": {
@@ -3953,7 +3952,9 @@
         "soy_milk",
         "black_sugar_milk",
         "fruit_tea",
-        "taiwan_beer"
+        "taiwan_beer",
+        "kong_rou_fan",
+        "goose_tw"
       ],
       "cities": {
         "Taipei": [
@@ -3993,10 +3994,12 @@
           "winter_melon_tea"
         ],
         "Chiayi": [
-          "turkey_rice"
+          "turkey_rice",
+          "goose_tw"
         ],
         "嘉義": [
-          "turkey_rice"
+          "turkey_rice",
+          "goose_tw"
         ],
         "Taichung": [
           "bubble_tea",
@@ -4017,16 +4020,54 @@
           "papaya_milk"
         ],
         "Changhua": [
-          "ba_wan"
+          "ba_wan",
+          "kong_rou_fan"
         ],
         "彰化": [
-          "ba_wan"
+          "ba_wan",
+          "kong_rou_fan"
         ],
         "Jiufen": [
           "taro_balls"
         ],
         "九份": [
           "taro_balls"
+        ],
+        "Minxiong": [
+          "goose_tw"
+        ],
+        "民雄": [
+          "goose_tw"
+        ],
+        "Yunlin": [
+          "goose_tw"
+        ],
+        "雲林": [
+          "goose_tw"
+        ],
+        "云林": [
+          "goose_tw"
+        ],
+        "Dounan": [
+          "goose_tw"
+        ],
+        "斗南": [
+          "goose_tw"
+        ],
+        "Taoyuan": [
+          "goose_tw"
+        ],
+        "桃園": [
+          "goose_tw"
+        ],
+        "桃园": [
+          "goose_tw"
+        ],
+        "Xinwu": [
+          "goose_tw"
+        ],
+        "新屋": [
+          "goose_tw"
         ]
       },
       "defaults": {
@@ -4155,7 +4196,10 @@
         "iced_latte",
         "vanilla_latte",
         "caffe_mocha",
-        "einspanner"
+        "einspanner",
+        "gamjatang",
+        "jokbal",
+        "dakhanmari"
       ],
       "cities": {
         "Busan": [
@@ -4192,7 +4236,9 @@
           "seolleongtang",
           "iced_latte",
           "vanilla_latte",
-          "einspanner"
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
         ],
         "首爾": [
           "tteokbokki",
@@ -4201,7 +4247,9 @@
           "seolleongtang",
           "iced_latte",
           "vanilla_latte",
-          "einspanner"
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
         ],
         "首尔": [
           "tteokbokki",
@@ -4210,7 +4258,9 @@
           "seolleongtang",
           "iced_latte",
           "vanilla_latte",
-          "einspanner"
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
         ],
         "서울": [
           "tteokbokki",
@@ -4219,7 +4269,9 @@
           "seolleongtang",
           "iced_latte",
           "vanilla_latte",
-          "einspanner"
+          "einspanner",
+          "jokbal",
+          "dakhanmari"
         ],
         "Chuncheon": [
           "dakgalbi"
@@ -4250,6 +4302,30 @@
         ],
         "의정부": [
           "budae_jjigae"
+        ],
+        "Jangchung-dong": [
+          "jokbal"
+        ],
+        "장충동": [
+          "jokbal"
+        ],
+        "獎忠洞": [
+          "jokbal"
+        ],
+        "奖忠洞": [
+          "jokbal"
+        ],
+        "Dongdaemun": [
+          "dakhanmari"
+        ],
+        "동대문": [
+          "dakhanmari"
+        ],
+        "東大門": [
+          "dakhanmari"
+        ],
+        "东大门": [
+          "dakhanmari"
         ]
       },
       "defaults": {
@@ -4408,7 +4484,11 @@
         "lemonade",
         "egg_cream",
         "old_fashioned",
-        "sazerac"
+        "sazerac",
+        "tacos",
+        "burrito",
+        "fried_chicken",
+        "donuts"
       ],
       "cities": {
         "Boston": [
@@ -4420,7 +4500,8 @@
           "lobster_roll"
         ],
         "波士顿": [
-          "clam_chowder"
+          "clam_chowder",
+          "lobster_roll"
         ],
         "Austin": [
           "american_bbq",
@@ -4471,6 +4552,7 @@
           "ny_cheesecake"
         ],
         "纽约": [
+          "bagel",
           "ny_pizza",
           "egg_cream",
           "pastrami_rye",
@@ -4493,6 +4575,39 @@
         ],
         "亞特蘭大": [
           "sweet_tea"
+        ],
+        "Los Angeles": [
+          "tacos"
+        ],
+        "洛杉磯": [
+          "tacos"
+        ],
+        "洛杉矶": [
+          "tacos"
+        ],
+        "San Francisco": [
+          "burrito"
+        ],
+        "舊金山": [
+          "burrito"
+        ],
+        "旧金山": [
+          "burrito"
+        ],
+        "三藩市": [
+          "burrito"
+        ],
+        "San Diego": [
+          "tacos",
+          "burrito"
+        ],
+        "聖地牙哥": [
+          "tacos",
+          "burrito"
+        ],
+        "圣地亚哥": [
+          "tacos",
+          "burrito"
         ]
       },
       "defaults": {}

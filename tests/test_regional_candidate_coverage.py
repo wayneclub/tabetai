@@ -38,6 +38,20 @@ def names_before_secondary():
     for key, (locale, label) in SECONDARY_LABELS.items():
         if previous[key]["labels"].pop(locale) != label:
             raise AssertionError("Missing exact source-backed additive label: " + key)
+    # The depth tranche separately repairs the approved taco/burrito
+    # distinction. Restore exactly those old rows before checking both
+    # earlier-wave fingerprints; all other bytes remain constrained.
+    tacos = previous["dish_family:tacos"]
+    burrito = previous["dish_variant:burrito"]
+    if (tacos["labels"]["zh-TW"] != "墨西哥塔可" or tacos["labels"]["zh-CN"] != "墨西哥塔可饼"
+            or tacos["aliases"] != {"en": ["Taco"], "ja": [], "ko": [], "zh-CN": [], "zh-TW": ["塔可"]}
+            or burrito["aliases"]["zh-TW"] != ["墨西哥捲餅"]
+            or burrito["aliases"]["zh-CN"] != ["墨西哥卷饼"]):
+        raise AssertionError("Depth lexical correction changed")
+    tacos["labels"].update({"zh-TW": "墨西哥捲餅", "zh-CN": "墨西哥卷饼"})
+    tacos["aliases"].update({"en": ["Mexican food", "Taco"], "ja": ["メキシコ料理"],
+                             "ko": ["멕시코 요리"], "zh-TW": ["墨西哥料理", "塔可", "墨西哥塔可"]})
+    burrito["aliases"].update({"zh-TW": [], "zh-CN": []})
     return previous, ids
 
 

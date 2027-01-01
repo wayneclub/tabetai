@@ -1,8 +1,10 @@
 """Independent pilot acceptance through public compiler and food CLI entry points.
 
 The legacy digests pin the unmodified 6cbf9e1a baseline, all 14 markets and
-all five supported display locales. Local pack fixtures are generated in a
-temporary directory from the existing sources, never installed or published.
+all five supported display locales. The public revision field advances when
+vocabulary changes; separately validate it and normalize only that field to
+compare unchanged default outputs against the original digests. Local pack
+fixtures are generated from existing sources, never installed or published.
 """
 from contextlib import ExitStack, redirect_stdout
 import hashlib
@@ -66,7 +68,7 @@ def run_food(*args):
 
 
 class LegacyFoodParityTest(unittest.TestCase):
-    def test_every_existing_market_and_locale_has_byte_equivalent_json(self):
+    def test_every_existing_market_and_locale_has_byte_equivalent_json_except_revision(self):
         from tabetai.domain.market_food import BUNDLED
         self.assertEqual(set(LEGACY), set(BUNDLED.markets))
         for market, (term, digest) in LEGACY.items():
@@ -76,6 +78,10 @@ class LegacyFoodParityTest(unittest.TestCase):
                             run_food("resolve", "--market", market, "--language", language,
                                      "--term", term, "--term", "火鍋", "--term", "日式火鍋",
                                      "--term", "麻辣牛肉火鍋", "--term", "柚子")) for language in LOCALES]
+                for _, guide, resolve in outputs:
+                    for result in (guide, resolve):
+                        self.assertEqual(result["revision"], BUNDLED.revision)
+                        result["revision"] = 7  # Original pinned vocabulary revision.
                 self.assertEqual(hashlib.sha256(canonical(outputs)).hexdigest(), digest)
 
 

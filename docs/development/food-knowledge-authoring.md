@@ -134,7 +134,8 @@ ingredient evidence or new v2 search identity.
 
 The following coverage snapshot distinguishes packaged v2 search picks and
 typical recipe examples from newly admitted names-only IDs and draft factual
-claims. The first two columns are unchanged by both regional candidate waves.
+claims. The first two columns are the historical baseline before the deeper three-market
+profile tranche; both earlier lexical candidate waves left them unchanged.
 Some existing IDs gained source locators or exact source-language labels, but
 are not counted as new IDs. The shared Taiwan/US dolphinfish identity is counted
 once under Taiwan.
@@ -501,7 +502,23 @@ Use `food resolve --market KR --term 甜米露` or
 Search the Traditional Chinese field text. The recipe language stays explicit
 when the name or local search term is in another language.
 
-These 193 examples are editorial drafts. A check is a possible concern
+The original 193 examples are editorial drafts. The 2027-01-01 depth
+tranche adds nine independent examples (US +4, KR +3, TW +2), corrects
+the existing milkfish soup example, and adds source-grounded city/locality
+picks. There are now 202 examples; US, KR and TW have 38, 44 and 36
+picks/profiles. All remain search/discovery examples, not reviewed facts.
+Every new or corrected example has explicit example-only check scope,
+an exact canonical profile digest and source locators in its market's
+regional evidence ledger. The builder rejects missing or mismatched
+evidence. Restrictive queries exclude these examples even if a concern
+is absent from their check list; non-restrictive guide and ingredient/method
+queries can show them as unverified and requiring menu confirmation.
+
+The next substantive identity expansion is documented in the
+[unapproved food-depth review queue](food-depth-review-queue.md). It does not
+change the approved core crosswalk.
+
+A check is a possible concern
 across variants. It only helps exclude suggestions. It cannot establish
 presence, absence, cross-contact, medical suitability or religious certification.
 Check the actual menu and preparation with the venue. Keep the source of a

@@ -5,6 +5,7 @@ This merges existing authoring records; it does not review, publish, install,
 fetch, translate or promote them into the search vocabulary.
 """
 from argparse import ArgumentParser
+from hashlib import sha256
 import json
 from pathlib import Path
 from shutil import copytree
@@ -14,7 +15,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tabetai.storage.food_import import import_topology, write_corpus
-from tabetai.storage.food_knowledge import decode, load_corpus, validate_corpus, validate_record
+from tabetai.storage.food_knowledge import canonical, decode, load_corpus, validate_corpus, validate_record
 
 MARKETS = ("JP", "US", "KR", "TW", "HK", "SG", "TH", "CN", "FR", "GB", "IT", "ES", "CA", "AU")
 
@@ -39,8 +40,8 @@ def merge(records, ledgers):
     by_id = {record["id"]: record for rows in records.values() for record in rows}
     entities = {row["id"]: row for row in records["entity"]}
     for ledger in ledgers:
-        if (not isinstance(ledger, dict) or set(ledger) != {
-                "schema_version", "status", "market", "sources", "entities", "lexical", "claims"}
+        fields = {"schema_version", "status", "market", "sources", "entities", "lexical", "claims"}
+        if (not isinstance(ledger, dict) or set(ledger) not in (fields, fields | {"typical_examples"})
                 or ledger["schema_version"] != 1 or ledger["status"] != "draft" or ledger["market"] not in MARKETS):
             raise ValueError("Invalid regional candidate ledger")
         # An open-data catalogue grant is not proof of an acquired record.
@@ -82,6 +83,40 @@ def merge(records, ledgers):
     return records
 
 
+def validate_profile_evidence(ledgers, profiles):
+    """Every example-only packaged profile has one exact source-backed draft record."""
+    seen = set()
+    for ledger in ledgers:
+        rows = ledger.get("typical_examples", [])
+        if not isinstance(rows, list):
+            raise ValueError("Invalid typical example ledger")
+        sources = {row["id"]: row for row in _rows(ledger, "source")}
+        for row in rows:
+            if (not isinstance(row, dict) or set(row) != {"id", "status", "scope", "origin", "profile_sha256",
+                    "source_ids", "evidence"} or row["status"] != "draft"
+                    or row["scope"] != "typical_example" or row["origin"] != ledger["market"]):
+                raise ValueError("Invalid typical example provenance")
+            key = row["id"]
+            profile = profiles.get(key)
+            if (key in seen or not profile or profile.get("market") != row["origin"]
+                    or profile.get("check_scope") != "example_only"
+                    or row["profile_sha256"] != sha256(canonical(profile).encode()).hexdigest()):
+                raise ValueError("Typical example identity, scope or digest mismatch")
+            ids = row["source_ids"]
+            evidence = row["evidence"]
+            if (not isinstance(ids, list) or not ids or len(set(ids)) != len(ids)
+                    or not set(ids) <= sources.keys() or not isinstance(evidence, list)
+                    or any(not isinstance(e, dict) or set(e) != {"source_id", "locator"}
+                           or not isinstance(e["locator"], str) or not e["locator"].strip() for e in evidence)
+                    or set(ids) != {e["source_id"] for e in evidence}
+                    or any(sources[source]["rights"]["status"] == "redistribution_approved"
+                           and not sources[source]["content_hash"] for source in ids)):
+                raise ValueError("Typical example source or locator mismatch")
+            seen.add(key)
+    if seen != {key for key, profile in profiles.items() if profile.get("check_scope") == "example_only"}:
+        raise ValueError("Missing typical example provenance")
+
+
 def build(out, *, as_of, checkout=ROOT):
     checkout, out = Path(checkout), Path(out)
     if out.exists() or out.is_symlink():
@@ -94,6 +129,8 @@ def build(out, *, as_of, checkout=ROOT):
         if ledger.get("market") != market:
             raise ValueError("Regional ledger filename and scope mismatch")
         ledgers.append(ledger)
+    profiles = decode((checkout / "src/tabetai/knowledge/regional-profiles.json").read_text(encoding="utf-8"))
+    validate_profile_evidence(ledgers, profiles)
     with TemporaryDirectory(prefix="tabetai-regional-") as tmp:
         imported, staged = Path(tmp) / "imported", Path(tmp) / "staged"
         import_topology(muse / "FOOD-TOPOLOGY.json", [muse / "FOOD-KNOWLEDGE.md", muse / "FOOD-TOPOLOGY.md"],

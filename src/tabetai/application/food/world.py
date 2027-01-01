@@ -1,6 +1,6 @@
 """Destination food suggestions. Search terms never certify a menu or an allergy."""
 from tabetai.domain import food_policy, food_situations, food_trends, market_trends
-from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic
+from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic, restriction_eligible
 from tabetai.domain.market_food import BUNDLED, Vocabulary
 from tabetai.storage.food_knowledge import decode, validate_search_pack
 from tabetai.storage.food_catalog import entity_labels, exact_label, lexical_fallback, lexical_matches
@@ -96,6 +96,11 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         return {"status": "unsupported_market", "directions": []}
     area = {str(destination.get(field) or "").casefold() for field in ("area", "city")}
     local = {key for city, ids in pack["cities"].items() if city.casefold() in area for key in ids}
+    # Only the destination resolver may identify an explicit qualified
+    # locality. Its exact mapped picks rank ahead of the parent city.
+    locality = str(destination.get("locality") or "").casefold()
+    specific = {key for city, ids in pack["cities"].items() if city.casefold() == locality for key in ids}
+    local.update(specific)
     topics = {"飲品": "drink", "飲料": "drink", "饮品": "drink", "饮料": "drink", "drinks": "drink",
               "beverages": "drink", "음료": "drink", "甜點": "dessert", "甜點心": "dessert", "디저트": "dessert",
               "早餐": "breakfast", "小吃": "snack", "咖啡": "coffee", "茶飲": "tea", "酒類": "alcohol"}
@@ -146,8 +151,8 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     ranked = []
     for key in fitting or pack["picks"]:
         features = book.features(key)
-        if strict and not profile(key, view=profile_view):
-            continue  # Nobody has written down what is in it.
+        if strict and (not profile(key, view=profile_view) or not restriction_eligible(key, view=profile_view)):
+            continue  # No profile, or source example without exclusion coverage.
         if any(names(key, food, view=profile_view) for food in unknown):
             continue
         if recipe_query and not recipe_topic(key, recipe_query, view=profile_view):
@@ -156,7 +161,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
             continue
         if "alcohol" in features and topic not in (key, "alcohol", "cocktail"):
             continue
-        score = 1 if key in local else 0
+        score = 2 if key in specific else 1 if key in local else 0
         if taste:
             score += taste.bonus(sorted(book.lineage[key]))[0]
         rejected = False
@@ -179,6 +184,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     if wish:
         directions = with_names(market_trends.join(wish, directions, trends, market), market, language,
                                 disclose_label_fallback=disclose_label_fallback)
+    pending = pending or any(row.get("recipe", {}).get("check_scope") == "example_only" for row in directions)
     return {"status": "ok" if directions else "no_match", "requires_menu_check": pending,
             "dietary_status": "unverified", **({"situation": situation} if situation else {}),
             **({"not_filtered": unknown} if unknown else {}),

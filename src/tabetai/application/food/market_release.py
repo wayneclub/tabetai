@@ -194,7 +194,11 @@ def _profile_map(profiles, entities, market=None):
     baseline = {key: row for key, row in _profiles().items() if market is None or row["market"] == market}
     _require(profiles == baseline, "canary changes or omits typical examples")
     for row in profiles.values():
-        _fields(row, "market ingredients method flavor check")
+        if type(row) is dict and "check_scope" in row:
+            _fields(row, "market ingredients method flavor check check_scope")
+            _require(row["check_scope"] == "example_only", "example check scope")
+        else:
+            _fields(row, "market ingredients method flavor check")
         _require(row["market"] in BUNDLED.markets and (market is None or row["market"] == market),
                  "profile origin")
         for field in ("method", "flavor"):

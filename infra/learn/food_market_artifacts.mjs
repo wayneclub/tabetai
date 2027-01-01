@@ -152,7 +152,8 @@ function marketShape(value,market,entities) {
     value.recipes_scope==="typical_example"&&value.dietary_status==="unverified"&&configShape(value.config,entities)&&record(value.profiles)&&
     value.config.picks.every(id=>Object.hasOwn(value.profiles,id))&&
     Object.entries(value.profiles).every(([id,row])=>Object.hasOwn(entities,id)&&
-      keys(row,["market","ingredients","method","flavor","check"])&&row.market===market&&profileList(row.ingredients)&&
+      keys(row,["market","ingredients","method","flavor","check"],["check_scope"])&&
+      (!Object.hasOwn(row,"check_scope")||row.check_scope==="example_only")&&row.market===market&&profileList(row.ingredients)&&
       printable(row.method,1000)&&printable(row.flavor,1000)&&profileList(row.check)&&row.check.every(check=>PRECAUTIONS.has(check)));
 }
 function status(code,headers={}) {

@@ -134,6 +134,35 @@ async function exact(handler,path,expected) {
   }
 }
 {
+  // Existing profiles need no marker. New example-only rows carry an exact
+  // marker in their canonical bytes and therefore obtain a distinct digest.
+  const {manifest,objects}=fixture(),previous=manifest.markets.TW,marked=pack("TW");
+  marked.profiles.green_tea.check_scope="example_only";
+  const previousBytes=objects.get(previous.key),markedPart=add(objects,marked,[manifest.global.sha256]);
+  assert.notEqual(markedPart.sha256,previous.sha256);
+  manifest.markets.TW=markedPart;
+  const handler=createArtifactHandler(canon(manifest),objects);
+  await exact(handler,pathFor(markedPart),objects.get(markedPart.key));
+  assert.equal((await handler(request(pathFor(previous),{"If-None-Match":'"'+hash(previousBytes)+'"'}))).status,404);
+  // A malformed marker must not become a verified/complete claim or be
+  // hidden behind a correct hash and a matching conditional validator.
+  for(const invalid of [null,false,true,0,1,[],{},["example_only"],"","verified","complete","EXAMPLE_ONLY","example_only "]) {
+    const bad=pack("TW");
+    bad.profiles.green_tea.check_scope=invalid;
+    manifest.markets.TW=add(objects,bad,[manifest.global.sha256]);
+    const part=manifest.markets.TW,badHandler=createArtifactHandler(canon(manifest),objects);
+    for(const headers of [{},{"If-None-Match":'"'+part.sha256+'"'}]) {
+      const response=await badHandler(request(pathFor(part),headers));
+      assert.equal(response.status,503);assert.equal((await body(response)).length,0);
+    }
+  }
+  const unrelated=pack("TW");
+  unrelated.profiles.green_tea.check_scope="example_only";
+  unrelated.profiles.green_tea.certified=true;
+  manifest.markets.TW=add(objects,unrelated,[manifest.global.sha256]);
+  assert.equal((await createArtifactHandler(canon(manifest),objects)(request(pathFor(manifest.markets.TW)))).status,503);
+}
+{
   for(const bad of [
     {...pack("TW"),market:"JP"},{...pack("TW"),dietary_status:"verified"},
     {...pack("TW"),status:"reviewed"},{...pack("TW"),claims:[]},

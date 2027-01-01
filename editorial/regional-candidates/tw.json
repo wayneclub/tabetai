@@ -192,6 +192,177 @@
         "attribution": "TFDA dataset 8452 catalogue, consulted 2027-01-01. Government Open Data License 1.0 at dataset listing; exact raw data unavailable in this pass. No source rows or dietary claims acquired."
       },
       "evidence_group": "source:regional:tw:tfda-open-ingredients"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-kong-rou-fan",
+      "kind": "official",
+      "publisher": "Changhua County Government",
+      "title": "Changhua braised pork rice",
+      "url": "https://tourism.chcg.gov.tw/KhongBahPng.aspx?l=TW",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://tourism.chcg.gov.tw/Copyright.aspx?l=TW",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Changhua County Government, consulted 2027-01-01. County tourism separate copyright terms; reference only. Named whole-piece braised pork preparation, distinction from minced pork rice, possible cut variation."
+      },
+      "evidence_group": "source:regional:tw:depth-kong-rou-fan"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-goose-example",
+      "kind": "official",
+      "publisher": "Taoyuan City Government",
+      "title": "High-risk food management reference",
+      "url": "https://food-safetyws.tycg.gov.tw/Download.ashx?n=MTE1MDIyNiDpq5jpoqjpmqrpo5%2Flk4HmiYvlhoot5Lit5paHLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvMS9yZWxmaWxlLzExMTg1LzY3OTIvZWMwMDhmNzMtMWVjYS00MGFlLThhMWUtMTc4Nzg2YjBiNjgyLnBkZg%3D%3D#page=23",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://webopenapi.tycg.gov.tw/cp.aspx?n=3423",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Taoyuan City Government, consulted 2027-01-01. Agency terms may exclude commissioned works; reference-only named white-cut goose example. No source safety or cooking-management instructions reproduced."
+      },
+      "evidence_group": "source:regional:tw:depth-goose-example"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-goose-preps",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture Taiwan",
+      "title": "Goose cooking preparations",
+      "url": "https://www.moa.gov.tw/ws.php?id=4456",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Ministry of Agriculture Taiwan, consulted 2027-01-01. Official reference identifies multiple preparations; no universal recipe."
+      },
+      "evidence_group": "source:regional:tw:depth-goose-preps"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-goose-dounan",
+      "kind": "official",
+      "publisher": "Dounan Township Office, Yunlin County",
+      "title": "Local agricultural specialties",
+      "url": "https://dounan.yunlin.gov.tw/cp.aspx?n=6289",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Dounan Township Office, Yunlin County, consulted 2027-01-01. Local white-cut goose food context; no venue fact."
+      },
+      "evidence_group": "source:regional:tw:depth-goose-dounan"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-goose-minxiong",
+      "kind": "official",
+      "publisher": "Chiayi County Government",
+      "title": "Minxiong local food scene record",
+      "url": "https://chiayicamera.cyhg.gov.tw/scenes_content.aspx?cityid=&classid=7&sid=260",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Chiayi County Government, consulted 2027-01-01. Local goose-food association only, not a current venue claim."
+      },
+      "evidence_group": "source:regional:tw:depth-goose-minxiong"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-milkfish-soup",
+      "kind": "official",
+      "publisher": "Fisheries Research Institute, Ministry of Agriculture Taiwan",
+      "title": "魚肚湯",
+      "url": "https://www.tfrin.gov.tw/theme_data.php?id=75&theme=recipe",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.tfrin.gov.tw/ws.php?id=523",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Fisheries Research Institute, Ministry of Agriculture Taiwan, consulted 2027-01-01. Eligible government data OGL1 with attribution/exceptions; reference only short dish identity and original soup example, no recipe text or photo."
+      },
+      "evidence_group": "source:regional:tw:depth-milkfish-soup"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-milkfish-preps",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture Taiwan",
+      "title": "虱目魚食農教育資料",
+      "url": "https://fae.moa.gov.tw/map/food_item.php?id=2&type=AS07",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Ministry of Agriculture Taiwan, consulted 2027-01-01. Official reference distinguishes soup, porridge and pan-fried preparation; no nutrition or recipe claims."
+      },
+      "evidence_group": "source:regional:tw:depth-milkfish-preps"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-milkfish-porridge",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture Taiwan",
+      "title": "虱目魚粥",
+      "url": "https://fae.moa.gov.tw/theme_data.php?id=2944&sub_theme=recipe",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Ministry of Agriculture Taiwan, consulted 2027-01-01. Independent porridge identity; not an exact soup synonym."
+      },
+      "evidence_group": "source:regional:tw:depth-milkfish-porridge"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:depth-goose-xinwu",
+      "kind": "official",
+      "publisher": "Taoyuan City Department of Agriculture",
+      "title": "Xinwu goose food promotion",
+      "url": "https://agriculture.tycg.gov.tw/News_Content.aspx?n=10607&s=1895925&sms=14308",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-01T02:05:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Taoyuan City Department of Agriculture, consulted 2027-01-01. Local goose culinary association reference only; no event, venue, recipe, price or availability claims."
+      },
+      "evidence_group": "source:regional:tw:depth-goose-xinwu"
     }
   ],
   "entities": [
@@ -258,6 +429,58 @@
       },
       "source_ids": [
         "source:regional:tw:penghu-food"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw-changhua",
+      "kind": "place",
+      "labels": {
+        "en": "Changhua"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:tw:depth-kong-rou-fan"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "dish_variant:white_cut_goose_tw",
+      "kind": "dish_variant",
+      "labels": {
+        "zh-TW": "白斬鵝肉"
+      },
+      "aliases": {
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:depth-goose-example",
+        "source:regional:tw:depth-goose-dounan"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw-dounan",
+      "kind": "place",
+      "labels": {
+        "en": "Dounan, Yunlin"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:tw:depth-goose-dounan"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1167,6 +1390,266 @@
       "reviewed_at": null,
       "supersedes": [],
       "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:depth:kong_rou_fan:may_use_ingredient:ingredient-pork:place-tw-changhua",
+      "subject": "dish_variant:kong_rou_fan",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:tw:depth-kong-rou-fan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-kong-rou-fan",
+          "locator": "whole-piece braised pork rice example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-changhua"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:depth-kong-rou-fan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:depth:kong_rou_fan:may_use_ingredient:ingredient-shoyu:place-tw-changhua",
+      "subject": "dish_variant:kong_rou_fan",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:shoyu"
+      },
+      "source_ids": [
+        "source:regional:tw:depth-kong-rou-fan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-kong-rou-fan",
+          "locator": "whole-piece braised pork rice example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-changhua"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:depth-kong-rou-fan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:depth:kong_rou_fan:associated_with_place:place-tw-changhua:place-tw-changhua",
+      "subject": "dish_variant:kong_rou_fan",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-changhua"
+      },
+      "source_ids": [
+        "source:regional:tw:depth-kong-rou-fan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-kong-rou-fan",
+          "locator": "local dish introduction"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-changhua"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed regional search association; no exclusive origin, current venue or recipe claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:depth-kong-rou-fan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:depth:white_cut_goose_tw:associated_with_place:place-tw-dounan:place-tw-dounan",
+      "subject": "dish_variant:white_cut_goose_tw",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-dounan"
+      },
+      "source_ids": [
+        "source:regional:tw:depth-goose-dounan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-goose-dounan",
+          "locator": "local named white-cut goose"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-dounan"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Local example only; not proof of the availability of a particular vendor."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:depth-goose-dounan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ],
+  "typical_examples": [
+    {
+      "id": "kong_rou_fan",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "TW",
+      "profile_sha256": "4e4b56a10ba3a20746530b2fe739ca3b4867806826918d81d5b4a9d85a3fcb6d",
+      "source_ids": [
+        "source:regional:tw:depth-kong-rou-fan"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-kong-rou-fan",
+          "locator": "Changhua whole-piece braised pork rice introduction and examples"
+        }
+      ]
+    },
+    {
+      "id": "goose_tw",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "TW",
+      "profile_sha256": "179354f3df0e02d8330c055625e5ff668871b22d9725a78d386d3e26ec0e190a",
+      "source_ids": [
+        "source:regional:tw:depth-goose-example",
+        "source:regional:tw:depth-goose-preps",
+        "source:regional:tw:depth-goose-dounan",
+        "source:regional:tw:depth-goose-minxiong",
+        "source:regional:tw:depth-goose-xinwu"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-goose-example",
+          "locator": "p. 22–23 white-cut goose example"
+        },
+        {
+          "source_id": "source:regional:tw:depth-goose-preps",
+          "locator": "white-cut, smoked, braised and salted goose preparations"
+        },
+        {
+          "source_id": "source:regional:tw:depth-goose-dounan",
+          "locator": "local named white-cut goose"
+        },
+        {
+          "source_id": "source:regional:tw:depth-goose-minxiong",
+          "locator": "local goose food association"
+        },
+        {
+          "source_id": "source:regional:tw:depth-goose-xinwu",
+          "locator": "Xinwu goose cuisine and local agriculture"
+        }
+      ]
+    },
+    {
+      "id": "milkfish",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "TW",
+      "profile_sha256": "a47115e598f25ace722920599c91d6e87d65860d39abc81bc74bea384edb370f",
+      "source_ids": [
+        "source:regional:tw:depth-milkfish-soup",
+        "source:regional:tw:depth-milkfish-preps",
+        "source:regional:tw:depth-milkfish-porridge"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:depth-milkfish-soup",
+          "locator": "魚肚湯 example identifies milkfish"
+        },
+        {
+          "source_id": "source:regional:tw:depth-milkfish-preps",
+          "locator": "separate soup, porridge and pan-fry preparations"
+        },
+        {
+          "source_id": "source:regional:tw:depth-milkfish-porridge",
+          "locator": "separate named porridge"
+        }
+      ]
     }
   ]
 }

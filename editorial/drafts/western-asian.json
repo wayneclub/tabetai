@@ -31,7 +31,7 @@
   "dish_family:fondue": {"labels": {"ja": "チーズフォンデュ", "en": "Cheese fondue", "zh-TW": "起司火鍋", "zh-CN": "芝士火锅", "ko": "치즈 퐁뒤"}, "aliases": {"ja": [], "en": [], "zh-TW": ["起司鍋"], "zh-CN": [], "ko": []}},
   "dish_family:hamburger": {"labels": {"ja": "ハンバーガー", "en": "Hamburger", "zh-TW": "漢堡", "zh-CN": "汉堡包", "ko": "햄버거"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:hot_dog": {"labels": {"ja": "ホットドッグ", "en": "Hot dog", "zh-TW": "熱狗", "zh-CN": "热狗", "ko": "핫도그"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
-  "dish_family:tacos": {"labels": {"ja": "タコス", "en": "Tacos", "zh-TW": "墨西哥捲餅", "zh-CN": "墨西哥卷饼", "ko": "타코"}, "aliases": {"ja": ["メキシコ料理"], "en": ["Mexican food"], "zh-TW": ["墨西哥料理"], "zh-CN": [], "ko": ["멕시코 요리"]}},
+  "dish_family:tacos": {"labels": {"ja": "タコス", "en": "Tacos", "zh-TW": "墨西哥塔可", "zh-CN": "墨西哥塔可饼", "ko": "타코"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_variant:taco_rice": {"labels": {"ja": "タコライス", "en": "Okinawan taco rice", "zh-TW": "塔可飯", "zh-CN": "塔可饭", "ko": "타코라이스"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:hawaiian_food": {"labels": {"ja": "ハワイ料理", "en": "Hawaiian food", "zh-TW": "夏威夷料理", "zh-CN": "夏威夷料理", "ko": "하와이 요리"}, "aliases": {"ja": [], "en": [], "zh-TW": [], "zh-CN": [], "ko": []}},
   "dish_family:brazilian": {"labels": {"ja": "ブラジル料理", "en": "Brazilian food", "zh-TW": "巴西料理", "zh-CN": "巴西烤肉", "ko": "브라질 요리"}, "aliases": {"ja": ["シュラスコ"], "en": ["churrasco"], "zh-TW": ["巴西窯烤"], "zh-CN": [], "ko": ["슈하스코"]}},

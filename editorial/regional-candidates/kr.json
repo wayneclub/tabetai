@@ -211,6 +211,101 @@
         "attribution": "Andong City, consulted 2027-01-01. Unmarked page requires consent; reference only. No source prose, recipe, images or translated descriptions reproduced."
       },
       "evidence_group": "source:regional:kr:heotjesabap"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:depth-gamjatang",
+      "kind": "official",
+      "publisher": "Rural Development Administration, National Institute of Crop Science",
+      "title": "Gamjatang traditional food example",
+      "url": "https://www.nics.go.kr/food/kfi/tfSrch08/view?menuId=PS03520&tfcode=90170",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nics.go.kr/food/kfi/eng/fct/fctTranditionalSrch/tranditionalOverview",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Rural Development Administration, National Institute of Crop Science, consulted 2027-01-01. KOGL4 reference only; source recipe independently summarized as factual example, no procedure or ingredients quantities copied."
+      },
+      "evidence_group": "source:regional:kr:depth-gamjatang"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:depth-jokbal",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "Jokbal",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=178577",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Korea Tourism Organization, consulted 2027-01-01. KTO article 4 restricts commercial reproduction/processing. Exact food concept and original brief example, not copied prose or recipe."
+      },
+      "evidence_group": "source:regional:kr:depth-jokbal"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:depth-jangchung-jokbal",
+      "kind": "official",
+      "publisher": "Seoul Jung-gu District",
+      "title": "Jangchung-dong jokbal street",
+      "url": "https://www.junggu.seoul.kr/tour/content.do?cmsid=14934",
+      "language": "ko",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Seoul Jung-gu District, consulted 2027-01-01. Footer KOGL4, reference only. Local food association, not store availability."
+      },
+      "evidence_group": "source:regional:kr:depth-jangchung-jokbal"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:depth-dakhanmari",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "Dakhanmari",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=179275",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Korea Tourism Organization, consulted 2027-01-01. KTO restrictive terms, reference only; representative dish identity and preparation."
+      },
+      "evidence_group": "source:regional:kr:depth-dakhanmari"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:depth-dongdaemun-dakhanmari",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "Seoul food guide: Dakhanmari",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=1591808",
+      "language": "en",
+      "retrieved_at": "2027-01-01T02:01:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1589650",
+        "checked_at": "2027-01-01T02:01:00Z",
+        "attribution": "Korea Tourism Organization, consulted 2027-01-01. Local food association only; no restaurant or copied text."
+      },
+      "evidence_group": "source:regional:kr:depth-dongdaemun-dakhanmari"
     }
   ],
   "entities": [
@@ -362,6 +457,57 @@
       },
       "source_ids": [
         "source:regional:kr:andong-jjimdak"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr",
+      "kind": "place",
+      "labels": {
+        "en": "South Korea"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:kr:depth-gamjatang"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-seoul-jangchung-dong",
+      "kind": "place",
+      "labels": {
+        "en": "Jangchung-dong, Seoul"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jangchung-jokbal"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:kr-seoul-dongdaemun",
+      "kind": "place",
+      "labels": {
+        "en": "Dongdaemun, Seoul"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:kr:depth-dongdaemun-dakhanmari"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1398,6 +1544,516 @@
       "reviewed_at": null,
       "supersedes": [],
       "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:gamjatang:may_use_ingredient:ingredient-pork:place-kr",
+      "subject": "dish_variant:gamjatang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-gamjatang"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-gamjatang",
+          "locator": "tfcode 90170 example ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-gamjatang",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:gamjatang:may_use_ingredient:ingredient-potato:place-kr",
+      "subject": "dish_variant:gamjatang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:potato"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-gamjatang"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-gamjatang",
+          "locator": "tfcode 90170 example ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-gamjatang",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:jokbal:may_use_ingredient:ingredient-pork:place-kr",
+      "subject": "dish_variant:jokbal",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pork"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jokbal",
+          "locator": "braised trotter example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-jokbal",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:jokbal:may_use_ingredient:ingredient-shoyu:place-kr",
+      "subject": "dish_variant:jokbal",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:shoyu"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jokbal",
+          "locator": "braised trotter example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-jokbal",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:jokbal:may_use_ingredient:ingredient-ginger:place-kr",
+      "subject": "dish_variant:jokbal",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:ginger"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jokbal",
+          "locator": "braised trotter example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-jokbal",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:jokbal:may_use_ingredient:ingredient-garlic:place-kr",
+      "subject": "dish_variant:jokbal",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:garlic"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jokbal",
+          "locator": "braised trotter example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-jokbal",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:dakhanmari:may_use_ingredient:ingredient-chicken:place-kr",
+      "subject": "dish_family:dakhanmari",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicken"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-dakhanmari"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-dakhanmari",
+          "locator": "whole chicken and potato example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-dakhanmari",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:dakhanmari:may_use_ingredient:ingredient-potato:place-kr",
+      "subject": "dish_family:dakhanmari",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:potato"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-dakhanmari"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-dakhanmari",
+          "locator": "whole chicken and potato example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source documents a representative preparation; other variants differ. No dietary, ingredient absence or venue claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-dakhanmari",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:jokbal:associated_with_place:place-kr-seoul-jangchung-dong:place-kr-seoul-jangchung-dong",
+      "subject": "dish_variant:jokbal",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-seoul-jangchung-dong"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-jangchung-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jangchung-jokbal",
+          "locator": "Jangchung-dong jokbal street association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-seoul-jangchung-dong"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed regional search association; no exclusive origin, current venue or recipe claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-jangchung-jokbal",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:depth:dakhanmari:associated_with_place:place-kr-seoul-dongdaemun:place-kr-seoul-dongdaemun",
+      "subject": "dish_family:dakhanmari",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:kr-seoul-dongdaemun"
+      },
+      "source_ids": [
+        "source:regional:kr:depth-dongdaemun-dakhanmari"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-dongdaemun-dakhanmari",
+          "locator": "Dakhanmari local association"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr-seoul-dongdaemun"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Observed regional search association; no exclusive origin, current venue or recipe claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:depth-dongdaemun-dakhanmari",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    }
+  ],
+  "typical_examples": [
+    {
+      "id": "gamjatang",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "KR",
+      "profile_sha256": "db54a9676517d11d19df6ae3bc12af04f2fcd615e2d947d2b5c9c288e247bb09",
+      "source_ids": [
+        "source:regional:kr:depth-gamjatang"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-gamjatang",
+          "locator": "tfcode 90170 食材 / 조리법"
+        }
+      ]
+    },
+    {
+      "id": "jokbal",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "KR",
+      "profile_sha256": "641e1574eed13505e1863ce0ed3f663ff7ed8f54502225b4d3b475af60958144",
+      "source_ids": [
+        "source:regional:kr:depth-jokbal",
+        "source:regional:kr:depth-jangchung-jokbal"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-jokbal",
+          "locator": "named pork-trotter preparation"
+        },
+        {
+          "source_id": "source:regional:kr:depth-jangchung-jokbal",
+          "locator": "Jangchung-dong district association"
+        }
+      ]
+    },
+    {
+      "id": "dakhanmari",
+      "status": "draft",
+      "scope": "typical_example",
+      "origin": "KR",
+      "profile_sha256": "df20623b8246cef5b8ef35f4fde3eda931ccdada528396753a3b2440a81f3408",
+      "source_ids": [
+        "source:regional:kr:depth-dakhanmari",
+        "source:regional:kr:depth-dongdaemun-dakhanmari"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:depth-dakhanmari",
+          "locator": "whole-chicken soup example and optional noodle finish"
+        },
+        {
+          "source_id": "source:regional:kr:depth-dongdaemun-dakhanmari",
+          "locator": "Dakhanmari regional section"
+        }
+      ]
     }
   ]
 }
