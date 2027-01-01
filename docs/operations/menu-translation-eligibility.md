@@ -75,7 +75,7 @@ denominator are null (not applicable).
 
 ## Measured local result
 
-On the isolated 2027-01-01 developer checkout at `d30bdd44`, each cohort
+In the current isolated offline replay, each cohort
 contained 1,280 field occurrences, 720 distinct per-request translation fields,
 80 explicit official prefills, 128 same-locale fields, 64 exact known-name
 fields, 112 L1 hits, and 336 residual pending IDs. Of those residual IDs, 252
@@ -86,11 +86,14 @@ work. The synthetic overlap experiment returned:
 | Design overlap | All residual hits | Eligible residual hits | Baseline → projected batches | Serialized prompt UTF-8 bytes saved | Original pending text characters saved |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0% | 0/336 (0%) | 0/252 (0%) | 48 → 48 | 0 | 0 |
-| 25% | 42/336 (12.50%) | 42/252 (16.67%) | 48 → 42 | 20,078 | 332 |
-| 60% | 112/336 (33.33%) | 112/252 (44.44%) | 48 → 32 | 53,594 | 1,306 |
+| 25% | 42/336 (12.50%) | 42/252 (16.67%) | 48 → 42 | 20,606 | 332 |
+| 60% | 112/336 (33.33%) | 112/252 (44.44%) | 48 → 32 | 55,002 | 1,306 |
 
-The baseline serialized pending JSON across each cohort was 161,232 UTF-8
-bytes. The projected batch counts include the actual existing field, character
+The baseline serialized pending JSON across each cohort is 165,456 UTF-8
+bytes (previously 161,232). The extra 4,224 bytes are the nested option locale
+policy discriminator: 44 bytes on two option fields in each of 48 batches.
+It separates keys previously eligible for an incorrect inherited source
+language; the number of fields and batches is unchanged. The projected batch counts include the actual existing field, character
 and UTF-8 byte limits, not a deduction from a nominal number of fields. Byte
 counts are not model tokens or traffic measurements. Under these particular
 fictional cohorts, 0%, 7.5% and 20% of all selected requests avoided at least one

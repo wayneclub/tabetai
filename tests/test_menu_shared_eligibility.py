@@ -22,7 +22,7 @@ class MenuSharedEligibilityTests(unittest.TestCase):
         self.assertEqual(self.result["actual_model_calls"],0)
         self.assertEqual(self.result["locales"],list(bench.LOCALES))
         self.assertEqual(set(self.result["markets"]),set(bench.MARKETS))
-        for scenario,expected_hits,projected_batches,expected_bytes in zip(self.result["scenarios"],(0,42,112),(48,42,32),(0,20078,53594),strict=True):
+        for scenario,expected_hits,projected_batches,expected_bytes in zip(self.result["scenarios"],(0,42,112),(48,42,32),(0,20606,55002),strict=True):
             with self.subTest(overlap=scenario["fixture_overlap_pct"]):
                 row=scenario["totals"]
                 self.assertEqual(row["requests"],80)
@@ -36,6 +36,10 @@ class MenuSharedEligibilityTests(unittest.TestCase):
                 self.assertEqual(row["shadow_key_builds"],252)
                 self.assertEqual(row["baseline_batches"],48)
                 self.assertEqual(row["projected_batches"],projected_batches)
+                # Nested options carry a 44-byte locale-policy discriminator
+                # (two option fields × 48 baseline batches). Field/batch
+                # counts and rights outcomes above must remain identical.
+                self.assertEqual(row["baseline_prompt_bytes"],165456)
                 self.assertEqual(row["saved_prompt_bytes"],expected_bytes)
                 self.assertEqual(row["oracle_conflicts"],0)
                 self.assertEqual(scenario["phases"]["warm"]["residual"],0)
