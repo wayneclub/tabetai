@@ -20,8 +20,8 @@ Correcting that with an ever-growing enumeration dictionary does not scale.
    (seed_translations.json, generic vocabulary, read-only, ships with
    the skill so every install starts warm) with a local overlay on top
    (user's own Muse only, never pushed; local wins).
-   `export-translations` dumps local additions in seed format so they
-   can be contributed back to the repo and grow the shared seed.
+   Local additions are private, unreviewed source-derived text and are
+   never exported into the shared seed.
 3. A generic linter (kana residue, simplified characters, known
    machine-translation patterns, untranslated Japanese terms) flags
    anything suspicious instead of silently putting it on a card.
@@ -34,9 +34,13 @@ import re
 import unicodedata
 import json
 import os
+import stat
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
+
+from tabetai.storage.food_knowledge import decode
+from tabetai.storage.private_file import MAX_BYTES, save
 
 from tabetai.localization.access import parse_access as parse_access
 from tabetai.localization.access import place_label as place_label
@@ -62,6 +66,7 @@ from tabetai.localization.menu_language import (
 # ------------------------------------------------- seed + local overlay
 _seed_cache = None  # seed = glossary.json exact entries (single source)
 _local_cache = None
+_local_cache_key = None
 
 
 def cache_path():
@@ -85,22 +90,71 @@ def _load_seed():
     return _seed_cache
 
 
+def _cache_enabled():
+    return os.environ.get("TABETAI_NO_CACHE") != "1"
+
+
+def _clean_text(value):
+    if not isinstance(value, str) or not value.strip() or len(value) > 8000:
+        return None
+    if any((ord(c)<32 and c not in "\n\t") or 0xD800<=ord(c)<=0xDFFF for c in value):
+        return None
+    return value.strip()
+
+
+def _echo(source, translated):
+    return unicodedata.normalize("NFC", source) == unicodedata.normalize("NFC", translated)
+
+
+def _private_overlay(path):
+    """Read only bounded owner-private regular files; unsafe entries are misses."""
+    try:
+        if path.is_symlink() or path.parent.is_symlink():
+            return {}
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(fd, "rb") as handle:
+            info = os.fstat(handle.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES or info.st_mode & 0o077
+                    or hasattr(os, "getuid") and info.st_uid != os.getuid()):
+                return {}
+            raw = handle.read(MAX_BYTES + 1)
+        if len(raw) > MAX_BYTES:
+            return {}
+        value = decode(raw)
+        if type(value) is not dict or any(type(bucket) is not dict for bucket in value.values()):
+            return {}
+        clean = {}
+        for lang, bucket in value.items():
+            if not isinstance(lang, str) or not lang:
+                return {}
+            rows = {}
+            for source, translated in bucket.items():
+                text, rendered = _clean_text(source), _clean_text(translated)
+                if text and rendered and not _echo(text, rendered):
+                    if text in rows and rows[text] != rendered:
+                        return {}
+                    rows[text] = rendered
+            if rows:
+                clean[lang] = rows
+        return clean
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+        return {}
+
+
 def _load_local():
-    global _local_cache
-    known = _local_cache  # reload_local may clear it meanwhile
-    if known is None:
-        try:
-            known = json.loads(cache_path().read_text(encoding="utf-8"))
-        except Exception:
-            known = {}
-        _local_cache = known
-    return known
+    global _local_cache, _local_cache_key
+    path, enabled = cache_path().absolute(), _cache_enabled()
+    key = (path, enabled)
+    if _local_cache is None or _local_cache_key != key:
+        _local_cache_key = key
+        _local_cache = _private_overlay(path) if enabled else {}
+    return _local_cache
 
 
 def reload_local():
-    """Read the local additions again. Another command may have added some."""
-    global _local_cache
-    _local_cache = None
+    """Drop per-command state. The next command reads its own cache path."""
+    global _local_cache, _local_cache_key
+    _local_cache = _local_cache_key = None
 
 
 def _key(source, lang):
@@ -108,15 +162,18 @@ def _key(source, lang):
 
 
 _preserved = ContextVar("preserved_labels", default=frozenset())
+_rendered = ContextVar("rendered_translations", default={})
 
 
 @contextmanager
-def preserve_labels(labels):
-    """Keep host confirmations scoped to this render, even on failure."""
+def preserve_labels(labels, translations=None):
+    """Keep host confirmations and current answers scoped to this render."""
     token = _preserved.set(labels)
+    rendered = _rendered.set(translations or {})
     try:
         yield
     finally:
+        _rendered.reset(rendered)
         _preserved.reset(token)
 
 
@@ -127,9 +184,13 @@ def lookup(source, lang):
     source = source.strip()
     if (lang, source) in _preserved.get():
         return source
-    local = _load_local().get(lang, {})
-    if source in local:
-        return local[source]
+    current = _rendered.get().get((lang, source))
+    if current:
+        return current
+    if _cache_enabled():
+        local = _load_local().get(lang, {})
+        if source in local:
+            return local[source]
     return _load_seed().get(lang, {}).get(source)
 
 
@@ -268,30 +329,48 @@ def collect_pending(items, lang):
 
 
 def save_translations(mapping, lang):
-    """Write agent translations into the LOCAL overlay only; the seed is
-    read-only and never overwritten at runtime."""
+    """Update the current render and, if enabled, the private atomic overlay."""
+    if type(mapping) is not dict or not isinstance(lang, str) or not lang:
+        raise ValueError("Invalid local translation batch")
+    accepted = {}
+    for source, translation in mapping.items():
+        text, rendered = _clean_text(source), _clean_text(translation)
+        if not text or not rendered:
+            raise ValueError("Invalid local translation text")
+        if _echo(text, rendered):
+            continue
+        if text in accepted and accepted[text] != rendered:
+            raise ValueError("Conflicting local translation source")
+        accepted[text] = rendered
+    if not accepted or not _cache_enabled():
+        return 0
     local = _load_local()
     bucket = local.setdefault(lang, {})
     n = 0
-    for source, translation in mapping.items():
-        if source and translation and bucket.get(source) != translation:
+    for source, translation in accepted.items():
+        if bucket.get(source) != translation:
             bucket[source] = translation
             n += 1
-    path = cache_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(local, ensure_ascii=False, indent=2),
-                    encoding="utf-8")
-    return n
+    if not n or not _cache_enabled():
+        return 0
+    path = cache_path().absolute()
+    try:
+        if path.is_symlink() or path.parent.is_symlink():
+            return 0
+        if path.exists():
+            info = path.lstat()
+            if not stat.S_ISREG(info.st_mode) or hasattr(os, "getuid") and info.st_uid != os.getuid():
+                return 0
+        data = (json.dumps(local, ensure_ascii=False, indent=2, allow_nan=False)+"\n").encode("utf-8")
+        if len(data) > MAX_BYTES:
+            return 0
+        save(path,local)
+        return n
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+        # An unwritable optional cache must not discard a current render.
+        return 0
 
 
 def export_local_additions():
-    """Local entries not already in the seed, in seed format: contribute
-    these back to the repo (PR) to grow the shared seed for everyone."""
-    seed, local = _load_seed(), _load_local()
-    out = {}
-    for lang, bucket in local.items():
-        extra = {s: t for s, t in bucket.items()
-                 if seed.get(lang, {}).get(s) != t}
-        if extra:
-            out[lang] = extra
-    return out
+    """Unreviewed private translations have no public seed export authority."""
+    return {}

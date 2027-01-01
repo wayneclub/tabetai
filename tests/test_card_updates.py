@@ -71,6 +71,42 @@ class CardUpdates(TestCase):
         self.assertEqual(embed_images(self.manifest, fetch_image=self.offline)["cards"], [])
         self.assertEqual(stale.read_text(), '<img src="old">')
 
+    def test_unknown_duplicate_and_wrong_language_batch_fail_before_any_update(self):
+        before=self.manifest.read_bytes(),self.card.read_bytes()
+        self.args.summaries=None
+        for raw in ('{"meal":"Lunch"}','{"s1":"Lunch","unknown":"Bad"}','{"s1":"Lunch","s1":"Other"}',
+                    '{"s1":null}','{"s1":"Lunch","extra":{}}'):
+            self.args.translations.write_text(raw)
+            with patch("tabetai.application.host.updates.save_translations") as save:
+                with self.assertRaises(ValueError):
+                    update_cards(self.args, fetch_image=self.offline, edit_card=edit_card, write_compare=_write_compare)
+                save.assert_not_called()
+            self.assertEqual((self.manifest.read_bytes(),self.card.read_bytes()),before)
+        self.args.translations.write_text('{"s1":"Lunch"}')
+        (self.root/"strings-to-translate.json").write_text(json.dumps(
+            {"lang":"ja","strings":[{"id":"s1","source":"meal"}]}))
+        with self.assertRaisesRegex(ValueError,"language"):
+            self.update()
+        self.assertEqual((self.manifest.read_bytes(),self.card.read_bytes()),before)
+
+    def test_echo_is_unresolved_and_conflicting_fallback_cannot_change_cards(self):
+        self.args.summaries=None
+        self.args.translations.write_text('{"s1":"meal"}')
+        with patch("tabetai.application.host.updates.save_translations",return_value=0) as save:
+            result=update_cards(self.args,fetch_image=self.offline,edit_card=edit_card,write_compare=_write_compare)
+            save.assert_called_once_with({},"en")
+        self.assertEqual(result["remaining_pending"],["meal"])
+        self.assertEqual(result["translated"],0)
+        self.assertIn("<b>meal</b>",self.card.read_text())
+        (self.root/"strings-to-translate.json").write_text(json.dumps(
+            {"strings":[{"id":"s1","source":"meal","fallback":"meal"},
+                         {"id":"s2","source":"other","fallback":"meal"}]}))
+        for answers in ({"s1":"Lunch","s2":"Dinner"},{"s1":"Lunch"}):
+            self.args.translations.write_text(json.dumps(answers))
+            with self.assertRaises(ValueError):
+                self.update()
+        self.assertIn("<b>meal</b>",self.card.read_text())
+
     def test_empty_translation_batch_has_no_pending_error(self):
         self.args.summaries = None
         self.args.translations.write_text("{}")

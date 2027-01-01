@@ -1,6 +1,5 @@
 """Prepare selected cards, overlapping menu, text, photo and availability reads."""
 
-import json
 import os
 import time
 from concurrent.futures import Future, ThreadPoolExecutor, wait
@@ -40,6 +39,7 @@ from tabetai.localization.translate import (
     render_access,
 )
 from tabetai.storage.summaries import _load_summaries
+from tabetai.storage.private_file import save
 
 from .branch_menus import supplement
 from .candidates import Candidates
@@ -62,6 +62,7 @@ class Cards:
     stats: dict
     lint: list
     pending_path: str
+    translations: dict = field(default_factory=dict)
 
 
 def _ready(future: Future | None) -> bool:
@@ -324,22 +325,16 @@ def _write_pending(args, items):
     SKILL.md requires that before full cards are presented. A provider's machine translation is never trusted."""
     pending, stats = collect_pending(items, _lang(args))
     path = os.path.join(args.out_dir, "strings-to-translate.json")
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(
-            {
-                "lang": _lang(args),
-                "glossary": glossary(_lang(args)),
-                "instructions": "Translate every source into lang in one batch; "
-                "proper nouns (place/station/line/restaurant names) stay in "
-                "original kanji. Return {source: translation} or {id: translation} "
-                "and run render-translations before presenting full cards.",
-                "stats": stats,
-                "strings": pending,
-            },
-            file,
-            ensure_ascii=False,
-            indent=2,
-        )
+    save(path,{
+        "lang": _lang(args),
+        "glossary": glossary(_lang(args)),
+        "instructions": "Translate every pending source into lang in one batch; "
+        "proper nouns (place/station/line/restaurant names) stay in original kanji. "
+        "Return {id: translation} using only the pending IDs, and run render-translations "
+        "before presenting full cards.",
+        "stats": stats,
+        "strings": pending,
+    })
     return pending, stats, path
 
 
@@ -444,7 +439,10 @@ class _HostText:
             translated=len(self.offered) - len(preserved),
             host_kept=len(preserved),
         )
-        return summaries, warnings, preserved
+        translations = {(_lang(self.run.args), self.request["translations"][key][1]): value.strip()
+                        for key, value in reply["translations"].items()
+                        if self.request["translations"][key][1] != value.strip()}
+        return summaries, warnings, preserved, translations
 
 
 def _in_parallel(work, items):
@@ -457,7 +455,7 @@ def _in_parallel(work, items):
 def prepare(run: Run, candidates: Candidates, selection: Selection):
     args, assist, google = run.args, run.assist, run.google
     summary, plan, enriched = candidates.summary, candidates.plan, selection.enriched
-    summaries, preserved = _load_summaries(getattr(args, "review_summaries", None)), set()
+    summaries, preserved, translated = _load_summaries(getattr(args, "review_summaries", None)), set(), {}
     os.makedirs(args.out_dir, exist_ok=True)
     summary["expected"] = min(args.limit, len(enriched)) if needs(args) else args.limit
     emitted = enriched[: plan.output_count]
@@ -503,7 +501,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
         "photos_availability": photos_elapsed,
     }
     if text:
-        summaries, warnings, preserved = text.take(summary["timings_s"], stats)
+        summaries, warnings, preserved, translated = text.take(summary["timings_s"], stats)
         lint.extend(warnings)
     if run.selector:
         summary["timings_s"]["host_selection"] = round(selection.selection_time, 3)
@@ -540,4 +538,4 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
                     return run.catalog.matched_menu(page, args.locale)
             if supplement(row, info, matches, market_of(args), args.locale, dish, read if cold else None):
                 cold = False
-    return Cards(emitted, prefetched, summaries, preserved, stats, lint, pending_path)
+    return Cards(emitted, prefetched, summaries, preserved, stats, lint, pending_path, translated)

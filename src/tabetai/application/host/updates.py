@@ -1,27 +1,83 @@
 """Apply a single agent batch to the generated recommendation artifacts."""
 import json
+import os
+import stat
 from pathlib import Path
 from types import SimpleNamespace
 
 from tabetai.application.host.media import card_path, card_rows, inline_files
 from tabetai.localization.i18n import DEFAULT_LANG
-from tabetai.localization.translate import lint_text, save_translations
+from tabetai.localization.translate import _clean_text, _echo, lint_text, save_translations
+from tabetai.storage.food_knowledge import decode
+from tabetai.storage.private_file import MAX_BYTES
 from tabetai.storage.summaries import _load_summaries
 
 
-def _translation_batch(path, root, summary):
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    raw = raw.get("translations", raw)
+def _batch_json(path):
+    path=Path(path)
+    if path.is_symlink():
+        raise ValueError("Translation batch must be a regular file")
+    fd=os.open(path,os.O_RDONLY|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0))
+    with os.fdopen(fd,"rb") as handle:
+        info=os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size>MAX_BYTES:
+            raise ValueError("Translation batch must be a bounded regular file")
+        raw=handle.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:
+        raise ValueError("Translation batch exceeds byte limit")
+    result = decode(raw)
+    if type(result) is not dict:
+        raise ValueError("Expected a translation JSON object")
+    return result
+
+
+def _translation_batch(path, root, summary, lang):
+    raw = _batch_json(path)
+    if "translations" in raw:
+        if set(raw) != {"translations"} or type(raw["translations"]) is not dict:
+            raise ValueError("Invalid translation batch wrapper")
+        raw = raw["translations"]
     pending = root / "strings-to-translate.json"
     entries = []
     if pending.exists() or summary.get("translation", {}).get("pending"):
-        entries = json.loads(pending.read_text(encoding="utf-8")).get("strings") or []
-    sources = {entry["id"]: entry["source"] for entry in entries}
-    mapping = {sources.get(key, key): value for key, value in raw.items()
-               if isinstance(value, str) and value.strip()}
-    fallbacks = {entry["source"]: entry.get("fallback") for entry in entries}
-    changes = {(fallbacks.get(key) or key): value for key, value in mapping.items() if key}
-    return mapping, changes, [key for key in fallbacks if key not in mapping]
+        task = _batch_json(pending)
+        if task.get("lang") not in (None, lang):
+            raise ValueError("Translation batch language differs from pending task")
+        entries = task.get("strings")
+        if type(entries) is not list:
+            raise ValueError("Invalid pending translation task")
+    sources, fallbacks, display_groups = {}, {}, {}
+    for entry in entries:
+        if type(entry) is not dict or not _clean_text(entry.get("id")) or not _clean_text(entry.get("source")):
+            raise ValueError("Invalid pending translation entry")
+        key, source = entry["id"], entry["source"].strip()
+        if key in sources or source in fallbacks:
+            raise ValueError("Duplicate pending translation identity")
+        sources[key] = source
+        fallback = entry.get("fallback")
+        if fallback is not None and not isinstance(fallback, str):
+            raise ValueError("Invalid pending fallback")
+        fallbacks[source] = fallback
+        display_groups.setdefault(fallback or source,set()).add(source)
+    if not set(raw) <= sources.keys():
+        raise ValueError("Translation batch contains unknown pending IDs")
+    mapping, changes = {}, {}
+    for key, value in raw.items():
+        rendered = _clean_text(value)
+        if rendered is None:
+            raise ValueError("Invalid translated text")
+        source = sources[key]
+        if _echo(source, rendered):
+            continue  # unchanged text is not a validated translation
+        mapping[source] = rendered
+        displayed = fallbacks[source] or source
+        previous = changes.setdefault(displayed, rendered)
+        if previous != rendered:
+            raise ValueError("Conflicting translations for one displayed string")
+    for displayed in changes:
+        if not display_groups[displayed] <= mapping.keys():
+            raise ValueError("Ambiguous displayed fallback requires all matching pending IDs")
+    return mapping, changes, [source for source in fallbacks if source not in mapping]
 
 
 def update_cards(args, *, fetch_image, edit_card, write_compare):
@@ -34,7 +90,7 @@ def update_cards(args, *, fetch_image, edit_card, write_compare):
     translations = getattr(args, "translations", None)
     changes, done, missing, updated = {}, [], [], 0
     if translations:
-        mapping, changes, remaining = _translation_batch(translations, root, summary)
+        mapping, changes, remaining = _translation_batch(translations, root, summary, lang)
     writes = {}
     for row in card_rows(summary):
         rank = row["rank"]

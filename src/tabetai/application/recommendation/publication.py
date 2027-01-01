@@ -441,18 +441,19 @@ def _file_size(path):
 
 def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards, render_card, write_compare):
     args, assist, first_rank, summary = run.args, run.assist, run.first_rank, candidates.summary
-    match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
-                            getattr(args, "market", "JP"))
-    for rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
-        card = _shown(args, match, cards.summaries, rank, item, prefetched)
-        with preserve_labels(cards.preserved if assist else ()), open(card.path, "w", encoding="utf-8") as f:
-            f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
-                                card.review, card.days))
-        card.honours = held(card.row, card.info)
-        shown = "restaurants" if rank < first_rank + args.limit else "more_restaurants"
-        summary[shown].append(_record(args, candidates, card, assist))
-    _finish(run, candidates, selection, cards, write_compare)
-    return summary
+    with preserve_labels(cards.preserved if assist else (), cards.translations if assist else {}):
+        match = listing_matcher(getattr(args, "keyword", None) or getattr(args, "genre", None),
+                                getattr(args, "market", "JP"))
+        for rank, (item, prefetched) in enumerate(zip(cards.emitted, cards.prefetched), first_rank):
+            card = _shown(args, match, cards.summaries, rank, item, prefetched)
+            with open(card.path, "w", encoding="utf-8") as f:
+                f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
+                                    card.review, card.days))
+            card.honours = held(card.row, card.info)
+            shown = "restaurants" if rank < first_rank + args.limit else "more_restaurants"
+            summary[shown].append(_record(args, candidates, card, assist))
+        _finish(run, candidates, selection, cards, write_compare)
+        return summary
 
 
 def _finish(run, candidates, selection, cards, write_compare):

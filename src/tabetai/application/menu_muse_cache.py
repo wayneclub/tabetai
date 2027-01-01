@@ -44,7 +44,7 @@ def _text(value, name, limit=1000, nullable=False):
     if value is None and nullable:
         return None
     if (type(value) is not str or not value.strip() or len(value) > limit
-            or any(ord(c) < 32 and c not in "\n\t" for c in value)):
+            or any((ord(c) < 32 and c not in "\n\t") or 0xD800<=ord(c)<=0xDFFF for c in value)):
         raise ValueError(f"invalid {name}")
     return value
 

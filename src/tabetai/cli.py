@@ -310,10 +310,11 @@ class _Commands:
         from tabetai.localization.translate import export_local_additions
         data = export_local_additions()
         if options.out:
-            with open(options.out, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
+            from tabetai.storage.private_file import save
+            save(options.out,data)
         return {"exported_entries": sum(len(v) for v in data.values()),
-                "out": options.out, "translations": data}
+                "out": options.out, "translations": data,
+                "note": "Private unreviewed local translations are not exported."}
 
     def _points(self, options):
         from tabetai.providers.accounts.points import points

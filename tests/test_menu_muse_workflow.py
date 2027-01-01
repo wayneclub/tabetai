@@ -64,10 +64,21 @@ class WorkflowTest(unittest.TestCase):
         self.assertTrue(all(x["name_translation"]=="Beef noodles" for x in updated["result"]["items"]))
         locale=self.prepare("ja");self.assertEqual(locale["status"],"translation_required");self.assertNotIn("assets",locale)
 
+    def test_visual_prefilled_translation_is_not_an_attested_text_answer(self):
+        first=self.prepare()
+        pending=finish(first["run"],response(first,[item("s1",translation="Invented label"),item("s2","150",translation="Other label")]),cache=self.cache)
+        self.assertEqual(pending["status"],"translation_required")
+        self.assertEqual({entry["field"] for entry in pending["translation_pending"].values()},
+                         {"name_original","category_original"})
+        self.assertEqual(list(self.cache.directory.rglob("translation-*.json")),[])
+        done=self.translate(pending)
+        self.assertTrue(all(row["name_translation"]=="Beef noodles" for row in done["result"]["items"]))
+        self.assertEqual(self.prepare()["status"],"cache_hit")
+
     def test_url_change_same_content_and_partial_failure(self):
         first=self.prepare()
         pending=finish(first["run"],response(first,[item("s1",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
-        self.assertEqual([entry["field"] for entry in pending["translation_pending"].values()], ["category_original"])
+        self.assertEqual({entry["field"] for entry in pending["translation_pending"].values()}, {"name_original", "category_original"})
         self.translate(pending)
         new_url="https://example.com/new.png";self.data[new_url]=self.data[self.one];self.write([new_url,self.two])
         hit=self.prepare();self.assertEqual(hit["status"],"validated");self.assertNotIn("assets",hit)
@@ -117,7 +128,7 @@ class WorkflowTest(unittest.TestCase):
     def test_authoritative_removed_page_vs_advertised_failed_page(self):
         first=self.prepare()
         pending=finish(first["run"],response(first,[item("s1","100",translation="Noodles"),item("s2","150",translation="Noodles")]),cache=self.cache)
-        self.assertEqual([entry["field"] for entry in pending["translation_pending"].values()], ["category_original"])
+        self.assertEqual({entry["field"] for entry in pending["translation_pending"].values()}, {"name_original", "category_original"})
         done=self.translate(pending)
         self.assertEqual(len(done["result"]["items"]),2)
         self.write([self.one])

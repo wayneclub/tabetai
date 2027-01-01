@@ -28,7 +28,7 @@ MAX_JSON = 4 * 1024 * 1024
 MAX_SOURCES = 16
 MAX_BYTES = 12 * 1024 * 1024
 CONTRACT = "muse-menu-v1"
-TRANSLATION_POLICY = "menu-text-v4"
+TRANSLATION_POLICY = "menu-text-v5"
 MAX_TRANSLATION_FIELDS = 100
 MAX_TRANSLATION_CHARS = 12_000
 MAX_TRANSLATION_BYTES = 64_000
@@ -675,7 +675,7 @@ def _cache_text(cache,request,entry,value=None):
     return (result[field][0] if note else result[field]) if result is not None else None
 
 
-def _translate_items(items,request,source,cache,*,attribution=None,accept_prefilled=True,
+def _translate_items(items,request,source,cache,*,attribution=None,
                      typed_source=False,native_ids=(),unresolved=()):
     pending={}
     memo={}
@@ -689,7 +689,7 @@ def _translate_items(items,request,source,cache,*,attribution=None,accept_prefil
         text,locale=entry["text"],entry["source_locale"]
         key=_text_id(entry,target)
         trusted=typed_source or id(item) in native_ids
-        supplied=_text(_slot_value(item,field,index)) if accept_prefilled or trusted else None
+        supplied=_text(_slot_value(item,field,index)) if trusted else None
         # Official/current-run values outrank any cache hit. Memoization only
         # reuses deterministic decisions or a cache lookup for the exact key.
         if trusted and supplied:
@@ -709,16 +709,12 @@ def _translate_items(items,request,source,cache,*,attribution=None,accept_prefil
                         food_memo[label_key]=exact_food_label(text,locale,target)
                     known=food_memo[label_key]
                 chosen=known if known is not None else _cache_text(cache,request,entry)
-                # Old visual hosts may supply a translation in extraction.
-                # An unattested source echo is not an explicit translation.
-                if chosen is None and supplied and exact_text(supplied)!=text:
-                    chosen=_cache_text(cache,request,entry,supplied)
             memo[key]=chosen
         _set_slot(item,field,index,chosen)
-        if chosen is None and key not in unresolved:
+        if (chosen is None and key not in unresolved and key not in pending
+                and len(pending)<MAX_TRANSLATION_FIELDS and chars+len(text)<=MAX_TRANSLATION_CHARS):
             entry_bytes=len(json.dumps({key:entry},ensure_ascii=False,separators=(",",":")).encode("utf-8"))+1
-            if (key not in pending and len(pending)<MAX_TRANSLATION_FIELDS
-                    and chars+len(text)<=MAX_TRANSLATION_CHARS and size+entry_bytes<=MAX_TRANSLATION_BYTES):
+            if size+entry_bytes<=MAX_TRANSLATION_BYTES:
                 pending[key]=entry
                 chars+=len(text)
                 size+=entry_bytes
@@ -738,7 +734,17 @@ def _native_item(item,target):
     for collection in ("options","choices","variations"):
         value.pop(collection+"_translation",None)
     official=locale_matches(item.get("translation_locale"),target)
-    if not official: value.pop("section_note_translation",None)
+    source_is_target=locale_matches(item.get("source_locale"),target)
+    declared_fields=item.get("translation_fields")
+
+    def official_value(field,original,candidate):
+        declared="translation_fields" not in item or isinstance(declared_fields,list) and field in declared_fields
+        return (candidate if official and declared and _text(original) and _text(candidate)
+                and (exact_text(candidate.strip())!=exact_text(original.strip()) or source_is_target) else None)
+
+    note=official_value("section_note_translation",value.get("section_note"),value.get("section_note_translation"))
+    if note is None: value.pop("section_note_translation",None)
+    else: value["section_note_translation"]=note
     for original,translated in zip(TRANSLATABLE_FIELDS,TRANSLATION_FIELDS):
         original_names=_NATIVE_ORIGINALS[original]
         source=value.get(original)
@@ -750,7 +756,9 @@ def _native_item(item,target):
             raw_notes=source if isinstance(source,list) else value.get("notes") or []
             value[original]=[note for note in raw_notes if _text(note)] if isinstance(raw_notes,list) else []
             provided=item.get(translated)
-            value[translated]=provided if official and isinstance(provided,list) and len(provided)==len(value[original]) and all(_text(note) for note in provided) else None
+            value[translated]=[official_value(translated,original_note,translated_note)
+                               for original_note,translated_note in zip(value[original],provided)] if (
+                                   isinstance(provided,list) and len(provided)==len(value[original])) else None
             continue
         value[original]=_text(source) or next((_text(value.get(name)) for name in original_names if _text(value.get(name))),None)
         candidate=_text(item.get(translated))
@@ -758,9 +766,8 @@ def _native_item(item,target):
             candidate=next((_text(item.get(name)) for name in _NATIVE_LOCALIZED.get(translated,()) if _text(item.get(name))),None)
         # A provider fallback that simply repeats another language is not a
         # localized source field. Identity in the same language needs no cache.
-        declared_fields=item.get("translation_fields")
-        field_declared=not isinstance(declared_fields,list) or translated in declared_fields
-        value[translated]=candidate if official and field_declared and candidate and (candidate!=value[original] or locale_matches(value.get("source_locale"),target)) else None
+        paired=_text(explicit) or canonical_locale(item.get("source_locale"))!="und"
+        value[translated]=official_value(translated,value[original],candidate) if paired else None
     return value
 
 
@@ -821,7 +828,7 @@ def _localized(run,state,payload,cache,*,status="validated",current_translations
     # Keep native and visual evidence in separate result collections while
     # sharing exactly one bounded localization pass and continuation.
     pending=_translate_items([*payload["items"],*native_items],request,state["source_locale"],cache,
-                             attribution=state.get("source_attribution"),accept_prefilled=status!="cache_hit",
+                             attribution=state.get("source_attribution"),
                              typed_source=current_translations,native_ids={id(item) for item in native_items},unresolved=unresolved)
     valid=validate_muse_menu(request,payload)
     result=valid.to_dict()
@@ -925,7 +932,7 @@ def _translation_answers(payload,pending):
             answers[key]=entry["text"]
         elif _text(value):
             # A bare source echo is not confirmation that it is target-readable.
-            answers[key]=value if exact_text(value)!=entry["text"] else None
+            answers[key]=value if exact_text(value.strip())!=exact_text(entry["text"].strip()) else None
         else:
             raise ValueError("invalid translated menu text")
     return answers

@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -121,13 +122,14 @@ class AccessTemplateTest(unittest.TestCase):
 class BatchCacheTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        os.environ["TABETAI_TRANSLATION_CACHE"] = str(
-            Path(self.tmp.name) / "overlay.json")
-        tr._local_cache = None
+        env=patch.dict(os.environ, {"TABETAI_TRANSLATION_CACHE": str(Path(self.tmp.name)/"overlay.json"),
+                                    "TABETAI_NO_CACHE":"0"})
+        env.start()
+        self.addCleanup(env.stop)
+        tr.reload_local()
 
     def tearDown(self):
-        os.environ.pop("TABETAI_TRANSLATION_CACHE", None)
-        tr._local_cache = None
+        tr.reload_local()
         self.tmp.cleanup()
 
     def test_seed_hit_first_install(self):
@@ -149,14 +151,62 @@ class BatchCacheTest(unittest.TestCase):
         pending2, stats2 = tr.collect_pending(items, "zh-TW")
         self.assertEqual(pending2, [])
         self.assertEqual(stats2["cache_hits"], 1)
-        # export contains only local additions, seed untouched
-        extra = tr.export_local_additions()
-        self.assertEqual(extra["zh-TW"]["特製濃厚つけ麺大盛り"], "特製濃郁沾麵大份")
-        self.assertNotIn("煮干", extra.get("zh-TW", {}))
+        self.assertEqual(tr.export_local_additions(), {})
+        path=tr.cache_path()
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        tr.reload_local()
+        self.assertEqual(tr.lookup("特製濃厚つけ麺大盛り", "zh-TW"),"特製濃郁沾麵大份")
 
     def test_local_overlay_wins_over_seed(self):
         tr.save_translations({"煮干": "煮干魚乾"}, "zh-TW")
         self.assertEqual(tr.lookup("煮干", "zh-TW"), "煮干魚乾")
+
+
+    def test_no_cache_never_reads_or_writes_private_overlay_and_render_scope_is_ephemeral(self):
+        source="Fixture private source"
+        tr.save_translations({source:"Private saved text"},"en")
+        before=tr.cache_path().read_bytes()
+        with patch.dict(os.environ, {"TABETAI_NO_CACHE":"1"}), patch.object(tr,"_private_overlay",side_effect=AssertionError("private read")):
+            self.assertIsNone(tr.lookup(source,"en"))
+            self.assertEqual(tr.lookup("煮干","zh-TW"),"小魚乾")
+            self.assertEqual(tr.save_translations({source:"Current translated text"},"en"),0)
+            self.assertIsNone(tr.lookup(source,"en"))
+            with tr.preserve_labels((),{("en",source):"Current translated text"}):
+                self.assertEqual(tr.lookup(source,"en"),"Current translated text")
+            self.assertIsNone(tr.lookup(source,"en"))
+        self.assertEqual(tr.cache_path().read_bytes(),before)
+
+    def test_unsafe_or_echo_overlay_is_never_reused_or_exported(self):
+        path=tr.cache_path()
+        path.write_text(json.dumps({"en":{"Fixture":"Unsafe public text"}}))
+        path.chmod(0o644)
+        tr.reload_local()
+        self.assertIsNone(tr.lookup("Fixture","en"))
+        self.assertEqual(tr.export_local_additions(),{})
+        self.assertEqual(tr.save_translations({"Cafe\u0301":"Café"},"en"),0)
+        self.assertEqual(path.stat().st_mode & 0o777,0o644)
+        tr.save_translations({"Fixture":"New private answer"},"en")
+        self.assertEqual(path.stat().st_mode & 0o777,0o600)
+        tr.reload_local()
+        self.assertEqual(tr.lookup("Fixture","en"),"New private answer")
+
+    def test_overlay_cache_path_change_does_not_reuse_another_owner_scope(self):
+        tr.save_translations({"Fixture":"Private A"},"en")
+        with patch.dict(os.environ, {"TABETAI_TRANSLATION_CACHE":str(Path(self.tmp.name)/"other.json")}):
+            self.assertIsNone(tr.lookup("Fixture","en"))
+            tr.save_translations({"Fixture":"Private B"},"en")
+        self.assertEqual(tr.lookup("Fixture","en"),"Private A")
+
+    def test_symlink_target_is_never_read_or_overwritten(self):
+        path=tr.cache_path()
+        outside=Path(self.tmp.name)/"other.json"
+        outside.write_text('{"en":{"Fixture":"Secret"}}')
+        outside.chmod(0o600)
+        path.symlink_to(outside)
+        tr.reload_local()
+        self.assertIsNone(tr.lookup("Fixture","en"))
+        self.assertEqual(tr.save_translations({"Fixture":"Current render"},"en"),0)
+        self.assertEqual(outside.read_text(),'{"en":{"Fixture":"Secret"}}')
 
 
 class LinterTest(unittest.TestCase):

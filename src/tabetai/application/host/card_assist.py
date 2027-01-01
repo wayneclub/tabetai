@@ -16,7 +16,7 @@ from tabetai.domain.ranking import _query_meal
 from tabetai.domain.spend import budget_fields, budget_observation
 from tabetai.domain.signals import _ayce_offer, guests_say_ayce
 from tabetai.storage.dish_mentions import card_dishes
-from tabetai.localization.translate import address_gloss, collect_pending, lint_text, save_translations
+from tabetai.localization.translate import _clean_text, _echo, address_gloss, collect_pending, lint_text, save_translations
 
 NO_BUFFET = "No page here confirms all-you-can-eat. Say so, and offer to search without that condition"
 
@@ -100,10 +100,12 @@ def apply_text(request, reply):
         raise ValueError("Expected summaries and translations")
     for field, values in reply.items():
         if (not isinstance(values, dict) or values.keys() != request[field].keys()
-                or not all(isinstance(v, str) and v.strip() for v in values.values())):
+                or not all(_clean_text(v) for v in values.values())):
             raise ValueError("Missing, empty or unexpected entries in " + field)
     # Never publish a completed claim from a clipped review headline.
     for key, (context, source) in request["translations"].items():
+        if _echo(source, reply["translations"][key].strip()):
+            reply["translations"][key]=source
         if context == "venue_address" and not address_gloss(source, reply["translations"][key]):
             reply["translations"][key] = source
         if (context == "review_title" and source.endswith(("...", "…"))

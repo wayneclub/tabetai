@@ -483,14 +483,14 @@ def _render_translations_options(sub, command_name):
         help="inject the agent's one batch translation of strings-to-translate.json into cards + local overlay cache (mandatory before presenting full cards)",
     )
     rt.add_argument("--summary", required=True, help="path to recommend-summary.json")
-    rt.add_argument("--translations", required=True, help="translations JSON: {source or id: translation}")
+    rt.add_argument("--translations", required=True, help="translations JSON: {pending id: translation}")
     rt.add_argument("--lang", default=None, choices=["zh-TW", "zh-CN", "en", "ja", "ko", "es"])
 
 
 def _export_translations_options(sub, command_name):
     et = sub.add_parser(
         command_name,
-        help="export local overlay additions in seed format, to contribute back to the repo seed cache",
+        help="report public seed additions (private unreviewed local translations are excluded)",
     )
     et.add_argument("--out", help="output JSON path (default: stdout only)")
 

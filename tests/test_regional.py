@@ -1,6 +1,7 @@
 """Regional knowledge influences discovery only when explicitly enabled."""
 from argparse import Namespace
 import json
+import os
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -243,6 +244,26 @@ class RegionalTest(TestCase):
             self.assertIn("醬汁好。&lt;unsafe&gt;", html)
             self.assertNotIn("醬湯汁", html)
         self.assertIn("醬汁好", Path(result["compare_html"]).read_text())
+
+    def test_no_cache_assist_answers_render_but_do_not_survive_the_run(self):
+        from tabetai.localization import translate
+        class Host:
+            def publish(self,name,request): self.request=request
+            def receive(self,name,limit):
+                return {"summaries":{key:"試驗摘要" for key in self.request["summaries"]},
+                        "translations":{key:("試驗店名"+source.split()[-1] if context=="venue_name" else "試驗文字")
+                                        for key,(context,source) in self.request["translations"].items()}}
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"TABETAI_NO_CACHE":"1",
+                "TABETAI_TRANSLATION_CACHE":str(Path(tmp)/"no-overlay.json")}), \
+                patch.object(translate,"_private_overlay",side_effect=AssertionError("private cache read")):
+            host=Host()
+            result=self.pipeline(assist=host,selector=lambda batch:[0,1,2,3,4])
+            names=[source for context,source in host.request["translations"].values() if context=="venue_name"]
+            self.assertTrue(names)
+            self.assertIn("試驗店名",Path(result["restaurants"][0]["card_html"]).read_text())
+            self.assertIn("試驗店名",Path(result["compare_html"]).read_text())
+            self.assertFalse((Path(tmp)/"no-overlay.json").exists())
+            self.assertIsNone(translate.lookup(names[0],"zh-TW"))
 
     def test_clipped_review_does_not_become_a_schedule_claim(self):
         from tabetai.application.host.card_assist import apply_text

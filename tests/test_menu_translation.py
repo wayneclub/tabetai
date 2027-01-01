@@ -71,6 +71,33 @@ class MenuTranslationTests(unittest.TestCase):
         self.assertEqual(result["items"][0]["name_translation"], "拉麵")
         self.assertEqual(result["items"][0]["price"], 100)
 
+    def test_official_notes_require_field_attestation_and_do_not_trust_echo(self):
+        item={"name":"Official name","name_original":"原文料理","source_locale":"ja","translation_locale":"en",
+              "translation_fields":["name_translation"],"notes_original":["原文注意","別の注意"],
+              "notes_translation":["Native note","別の注意"],"section_note":"税込",
+              "section_note_translation":"Native section note"}
+        result=self.run_menu([item])
+        self.assertEqual(result["status"],"translation_required")
+        self.assertEqual({entry["text"] for entry in result["translation_pending"].values()},
+                         {"原文注意","別の注意","税込"})
+        item["translation_fields"] += ["notes_translation","section_note_translation"]
+        result=self.run_menu([item])
+        self.assertEqual([entry["text"] for entry in result["translation_pending"].values()],["別の注意"])
+        done=self.translate(result)
+        row=done["items"][0]
+        self.assertEqual(row["name_translation"],"Official name")
+        self.assertEqual(row["notes_translation"],["Native note","Translated 別の注意"])
+        self.assertEqual(row["section_note_translation"],"Native section note")
+
+    def test_official_locale_without_original_pair_or_valid_field_scope_is_not_trusted(self):
+        for item in ({"name":"架空料理","name_translation":"Invented label","translation_locale":"en",
+                      "translation_fields":["name_translation"]},
+                     {"name":"Invented label","name_original":"架空料理","translation_locale":"en",
+                      "translation_fields":"name_translation"}):
+            result=self.run_menu([item])
+            self.assertEqual(result["status"],"translation_required")
+            self.assertEqual([entry["text"] for entry in result["translation_pending"].values()],["架空料理"])
+
     def test_unknown_source_locale_is_not_market_or_target(self):
         result = self.run_menu([{"name": "ラーメン"}], "ja")
         self.assertEqual(result["status"], "translation_required")

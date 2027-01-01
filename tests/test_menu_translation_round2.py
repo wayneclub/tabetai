@@ -51,7 +51,7 @@ class MenuTranslationRoundTwoTest(unittest.TestCase):
     def test_unknown_source_echo_and_null_do_not_create_target_cache_hit(self):
         rows = [{"name": "未知料理"}, {"name": "未確認"}]
         result = self.native(rows)
-        values = {key: entry["text"] if entry["text"] == "未知料理" else None
+        values = {key: entry["text"] + " " if entry["text"] == "未知料理" else None
                   for key, entry in result["translation_pending"].items()}
         done = self.save(result, values)
         self.assertEqual(done["status"], "native")
@@ -69,9 +69,9 @@ class MenuTranslationRoundTwoTest(unittest.TestCase):
         def request_from(result):
             state = json.loads((Path(result["run"]) / "request.json").read_text())
             return _request(state["request"])
-        self.cache.put_translation(request_from(first), {"name_original": entry["text"]}, "und", "en", "menu-text-v3",
-                                   {"name_original": "stale v3"}, context=entry["context"])
-        self.assertEqual(TRANSLATION_POLICY, "menu-text-v4")
+        self.cache.put_translation(request_from(first), {"name_original": entry["text"]}, "und", "en", "menu-text-v4",
+                                   {"name_original": "stale v4"}, context=entry["context"])
+        self.assertEqual(TRANSLATION_POLICY, "menu-text-v5")
         for locale in ("en", "ja", "ko", "zh-TW", "zh-CN"):
             result = self.native(items, locale)
             self.assertEqual(result["status"], "translation_required")
