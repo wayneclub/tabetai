@@ -541,64 +541,100 @@ def _text(value):
     return value
 
 
-def _translation_context(item, field, request, attribution):
-    # Use stable provenance, never an asset digest, a current price or an
-    # unverified assumption that two source books represent one menu.
-    assets={asset.asset_id:asset for asset in request.assets}
+def _translation_base_context(item, request, attribution, assets):
+    # Stable provenance is shared by all actual text slots in this row.
+    # Never use image content digests, current prices or guessed equivalence.
     referenced=[assets[ref["asset_id"]] for ref in item.get("sources",[]) if isinstance(ref,dict) and ref.get("asset_id") in assets]
     scopes={asset.scope_sha256 for asset in referenced if asset.scope_sha256}
     metadata=[attr for asset in referenced if isinstance(attr:=attribution.get(asset.source_url),dict)]
-    if not referenced and isinstance(item.get("source_url"),str):
-        attr=attribution.get(item["source_url"])
+    if not referenced and _text(url:=item.get("source_url")):
+        # Native menu pages without asset references still have an exact
+        # source boundary. No URL or potentially sensitive query text goes
+        # into a translation entry; the scope digest is enough. A verified
+        # attribution cannot collapse separate native menu URLs.
+        scopes.add(source_scope(url,{}))
+        attr=attribution.get(url)
         if isinstance(attr,dict):
             metadata.append(attr)
-            scopes.add(source_scope(item["source_url"],attr))
+            scopes.add(source_scope(url,attr))
+
     def single(key):
         choices={entry[key] for entry in metadata if _text(entry.get(key))}
         return next(iter(choices)) if len(choices)==1 else None
+
     provider=item.get("source_provider") or single("provider") or request.source_provider
     scope=(next(iter(scopes)) if len(scopes)==1 else hashlib.sha256(json.dumps(sorted(scopes)).encode()).hexdigest()) if scopes else None
     groups={json.dumps(group,ensure_ascii=False,sort_keys=True):group
             for attr in metadata for group in schedule_groups(attr.get("schedule_groups"))}
     schedule=json.dumps([groups[key] for key in sorted(groups)],ensure_ascii=False,separators=(",",":")) if groups else None
+    book_order=item.get("menu_book_order")
     values={"provider":provider,"source_scope":scope,"source_kind":item.get("source"),
             "channel":item.get("channel_original") or single("channel") or item.get("menu_group"),
             "menu_scope":item.get("menu_scope") or single("menu_scope"),"menu":item.get("menu") or single("label"),
-            "service":item.get("meal"),"schedule":schedule}
-    if field!="category_original": values["section"]=item.get("category_original")
-    if field=="name_original": values["description"]=item.get("description_original")
-    elif field not in ("category_original","channel_original"): values["name"]=item.get("name_original")
+            "service":item.get("meal"),"schedule":schedule,
+            "menu_group":item.get("menu_group"),
+            "menu_book_order":str(book_order) if type(book_order) is int and 1<=book_order<=10000 else None,
+            "variant_group":item.get("variant_group")}
     return {key:exact_text(value) for key,value in values.items() if _text(value)}
+
+
+def _field_context(item, field, base):
+    # Copy the normalized base; every slot owns an independent context.
+    values=dict(base)
+    if field!="category_original" and _text(section:=item.get("category_original")):
+        values["section"]=exact_text(section)
+    if field=="name_original" and _text(description:=item.get("description_original")):
+        values["description"]=exact_text(description)
+    elif field not in ("name_original","category_original","channel_original") and _text(name:=item.get("name_original")):
+        values["name"]=exact_text(name)
+    return values
+
+
+def _translation_context(item, field, request, attribution):
+    return _field_context(item,field,_translation_base_context(
+        item,request,attribution,{asset.asset_id:asset for asset in request.assets}))
 
 
 def _translation_slots(items,request,source,attribution):
     """Yield one independently cacheable original field or note, not entire rows."""
+    assets={asset.asset_id:asset for asset in request.assets}
     for item in items:
-        locale=canonical_locale(item.get("source_locale") or source)
+        # Null/empty explicitly means unknown; only an absent field inherits
+        # the caller's attested source locale.
+        locale=canonical_locale(item.get("source_locale",source))
+        base=None
+
+        def context(field):
+            nonlocal base
+            if base is None:
+                base=_translation_base_context(item,request,attribution,assets)
+            return _field_context(item,field,base)
+
         for field,translation in zip(TRANSLATABLE_FIELDS,TRANSLATION_FIELDS):
             value=item.get(field)
-            context=_translation_context(item,field,request,attribution)
             if field=="notes_original":
                 if not isinstance(value,list) or not value: continue
                 if not isinstance(item.get(translation),list) or len(item[translation])!=len(value):
                     item[translation]=[None]*len(value)
                 for index,note in enumerate(value):
-                    if _text(note): yield item,translation,index,{"field":field,"text":exact_text(note),"source_locale":locale,"context":context}
+                    if _text(note):
+                        yield item,translation,index,{"field":field,"text":exact_text(note),"source_locale":locale,"context":context(field)}
             elif _text(value):
-                yield item,translation,None,{"field":field,"text":exact_text(value),"source_locale":locale,"context":context}
+                yield item,translation,None,{"field":field,"text":exact_text(value),"source_locale":locale,"context":context(field)}
         if _text(note:=item.get("section_note")):
-            context=_translation_context(item,"category_original",request,attribution)
-            if _text(section:=item.get("category_original")): context["section"]=exact_text(section)
-            yield item,"section_note_translation",None,{"field":"notes_original","text":exact_text(note),"source_locale":locale,"context":context}
-        yield from _option_slots(item,request,locale,attribution)
+            sense=context("category_original")
+            if _text(section:=item.get("category_original")): sense["section"]=exact_text(section)
+            yield item,"section_note_translation",None,{"field":"notes_original","text":exact_text(note),"source_locale":locale,"context":sense}
+        yield from _option_slots(item,locale,context)
 
 
-def _option_slots(item,request,locale,attribution):
+def _option_slots(item,locale,context_for):
     """Localize native options separately, retaining every original and price."""
-    base=_translation_context(item,"variant_original",request,attribution)
+    base=None
     for collection in ("options","choices","variations"):
         options=item.get(collection)
         if not isinstance(options,list) or not options: continue
+        if base is None: base=context_for("variant_original")
         translated=collection+"_translation"
         collection_context={**base,"option_collection":collection}
         if not isinstance(item.get(translated),list) or len(item[translated])!=len(options):
@@ -613,7 +649,8 @@ def _option_slots(item,request,locale,attribution):
             for key,field in (("name","variant_original"),("description","description_original"),("group","category_original")):
                 value=option.get(key)
                 if not _text(value): continue
-                sense={**context,**({"option":exact_text(option["name"])} if key=="description" and _text(option.get("name")) else {})}
+                sense={**context,**({"option":exact_text(option["name"])} if key=="description" and _text(option.get("name")) else {}),
+                       **({"option_description":exact_text(option["description"])} if key=="name" and _text(option.get("description")) else {})}
                 yield localized,key,None,{"field":field,"text":exact_text(value),"source_locale":locale,"context":sense}
 
 

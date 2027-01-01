@@ -209,7 +209,7 @@ def run_translation(case,cache,*,projected=None):
     unique={residual_key(case,e):e for _,_,_,e in presented}
     trusted={id(items[case.official_index])} if case.official_index is not None else set()
     pending=flow._translate_items(items,case.request,case.source,cache,attribution=case.attribution,
-                                  accept_prefilled=False,native_ids=trusted)
+                                  native_ids=trusted)
     if projected:
         # Only residual None slots may be filled; never override an exact
         # Food, locale, official or L1 value even if another slot matches.
