@@ -9,7 +9,7 @@ import re
 import unicodedata
 
 from tabetai.domain.food import parse_instant
-from tabetai.domain.signals.allergen_words import without_lookalikes
+from tabetai.domain.signals.allergen_words import gluten_pattern, without_lookalikes, without_wheat_lookalikes
 from tabetai.domain.signals.diet import (
     _ALLERGENS,
     _ALLERGY_ALIASES,
@@ -157,14 +157,14 @@ def whole_word(name, text):
     return re.search(before + re.escape(name) + after, text)
 
 
-def word_hit(text, words):
+def word_hit(text, words, *, gluten=False):
     """Return (snippet, stated_exclusion) for the first affirmative mention."""
     value, excluded = plain(without_lookalikes(text or "")), None
     for word in words:
         needle = plain(word)
         if not needle:
             continue
-        for match in re.finditer(re.escape(needle), value):
+        for match in re.finditer(gluten_pattern(needle) if gluten else re.escape(needle), value):
             snippet = value[max(0, match.start() - 20) : match.end() + 20].strip()
             if _NEGATED.match(value[match.end() :]):
                 excluded = excluded or snippet
@@ -335,14 +335,17 @@ def check_text(rule, item_text, venue_text=""):
         item_text, venue_text = (_LOOKALIKES[rule["key"]].sub("", plain(t)) for t in (item_text, venue_text))
     if rule["key"] in {"no_alcohol", "pregnancy_guidance", "halal"}:
         item_text = _ALCOHOL_FREE.sub("", _NOT_ALCOHOL.sub("", plain(item_text)))
-    hit, excluded = word_hit(item_text, (*rule["words"], *rule["primary_words"]))
+    if rule["key"] in {"wheat", "gluten"}:
+        item_text, venue_text = (without_wheat_lookalikes(plain(t)) for t in (item_text, venue_text))
+    gluten = rule["key"] == "gluten"
+    hit, excluded = word_hit(item_text, (*rule["words"], *rule["primary_words"]), gluten=gluten)
     if (not hit or excluded) and rule["key"] in {"no_alcohol", "pregnancy_guidance", "halal"}:
         named = _alcohol_in(item_text)
         hit, excluded = (named, False) if named else (hit, excluded)
     base = {"type": rule["type"], "key": rule["key"], "person": rule["person"], "source": rule["source"]}
     if hit and not excluded:
         return {**base, "outcome": "conflict", "reason": "named_in_item", "evidence": hit}
-    focus, focus_excluded = word_hit(venue_text, rule["primary_words"] or rule["words"])
+    focus, focus_excluded = word_hit(venue_text, rule["primary_words"] or rule["words"], gluten=gluten)
     if focus and not focus_excluded and rule["type"] != "religious_ethical":
         if rule["key"] == "no_raw":
             return {**base, "outcome": "requires_confirmation", "reason": "venue_focus", "evidence": focus}

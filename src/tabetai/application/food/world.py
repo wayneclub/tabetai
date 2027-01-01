@@ -1,6 +1,7 @@
 """Destination food suggestions. Search terms never certify a menu or an allergy."""
 from tabetai.domain import food_policy, food_situations, food_trends, market_trends
-from tabetai.domain.regional_profiles import concerns, kind_of, names, profile, recipe_topic, restriction_eligible
+from tabetai.domain.regional_profiles import (concerns, kind_of, mentions_ingredient_label, names, profile,
+                                               recipe_topic, restriction_eligible)
 from tabetai.storage.food_catalog import display_label, exact_label, resolve_identity
 
 
@@ -149,6 +150,12 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     blocked = {avoid.get(key) or (None if key in mild else kind_of(key)) or key for key in strict}
     unknown = [key for key in dict.fromkeys(rule["key"] for rule in rules)
                if key in mild or key not in avoid and key not in food_policy.RESTRICTIONS and not kind_of(key)]
+    # A specific ingredient outside the precaution list can still have one
+    # exact names-only label in the language of the example prose. Use that
+    # positive text evidence only to exclude, not to claim the absence of an
+    # allergen or to remove the original not_filtered/confirmation notice.
+    translated_unknown = tuple(dict.fromkeys(label for key in unknown
+        if (label := exact_label(key, "ingredient", "zh-TW", catalog=catalog, allow_ref_id=True)) and label != key))
     if blocked & {"vegetarian", "vegan"}:
         blocked.update({"meat", "beef", "chicken", "pork", "seafood", "grilled_meat"})
     if "vegan" in blocked:
@@ -188,7 +195,8 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         features = book.features(key)
         if strict and (not profile(key, view=profile_view) or not restriction_eligible(key, view=profile_view)):
             continue  # No profile, or source example without exclusion coverage.
-        if any(names(key, food, view=profile_view) for food in unknown):
+        if (any(names(key, food, view=profile_view) for food in unknown)
+                or any(mentions_ingredient_label(key, label, view=profile_view) for label in translated_unknown)):
             continue
         if recipe_query and not recipe_topic(key, recipe_query, view=profile_view):
             continue

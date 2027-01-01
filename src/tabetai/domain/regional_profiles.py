@@ -1,6 +1,8 @@
 """Typical recipe examples. Never use these to attest to a restaurant's ingredients."""
 from copy import deepcopy
 from dataclasses import dataclass, field
+import re
+import unicodedata
 
 
 def _profiles(market=None):
@@ -106,6 +108,35 @@ def names(key, food, *, view=None):
     """Whether the recipe itself names the food. Its absence says nothing."""
     row, _ = _entry(key, view)
     return any(str(food) in part for part in (row or {}).get("ingredients", ()))
+
+
+def mentions_ingredient_label(key, label, *, view=None):
+    """A stored exact label in a structured example ingredient, for exclusion only.
+
+    Accept the named component or transparent preparation forms (for example
+    番茄醬 or 薑絲). Do not turn a mere substring into an ingredient: 薑黃 is
+    not a match for 薑, nor is a flavor/negation a named ingredient. No match
+    is still unknown, not evidence of exclusion or venue safety.
+    """
+    def norm(value):
+        return unicodedata.normalize("NFKC", value).casefold().strip()
+
+    wanted = norm(label)
+    if not wanted:
+        return False
+    forms = {wanted}
+    # The authored example prose uses these explicit cuts/condiments. Only
+    # extend the actual stored Chinese label, never an unreviewed synonym.
+    if re.search(r"[一-鿿]", wanted):
+        forms.update(prefix + wanted + suffix for prefix in ("", "辣")
+                     for suffix in ("醬", "辣醬", "醬汁", "絲", "片", "末", "粉", "乾", "汁"))
+    row, _ = _entry(key, view)
+    for ingredient in (row or {}).get("ingredients", ()):
+        value = norm(ingredient)
+        if value in forms or any(norm(part) in forms for part in
+                                 re.split(r"[、,，;；/／]|或|與|及", value)):
+            return True
+    return False
 
 
 def recipe_topic(key, topic, *, view=None):

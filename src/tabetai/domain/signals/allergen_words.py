@@ -46,3 +46,17 @@ NOT_THE_FOOD = re.compile(
 def without_lookalikes(text):
     """The text with such words blanked out. Its length stays, so a position still points at the original."""
     return NOT_THE_FOOD.sub(lambda found: " " * len(found[0]), text)
+
+# Buckwheat is not a named wheat or gluten ingredient. Keep it visible to
+# the independent buckwheat allergy rule; only these grain rules mask it.
+_WHEAT_LOOKALIKES = re.compile(r"buckwheat|buchweizen", re.I)
+
+
+def without_wheat_lookalikes(text):
+    return _WHEAT_LOOKALIKES.sub(lambda found: " " * len(found[0]), text)
+
+
+def gluten_pattern(word):
+    """Explicit gluten/grain name; English 'fryer' is not rye."""
+    needle = re.escape(word)
+    return rf"(?<![a-z]){needle}(?:s)?(?![a-z])" if word.isascii() else needle

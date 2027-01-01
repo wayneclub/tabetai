@@ -4,7 +4,7 @@ import re
 from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
-from .allergen_words import ABROAD, without_lookalikes
+from .allergen_words import ABROAD, gluten_pattern, without_lookalikes, without_wheat_lookalikes
 from .preferences import _HALAL_WORDS, _VEG_WORDS
 from .text import _info_blob, _word_hit
 
@@ -21,7 +21,11 @@ _ALLERGENS = {
  "peanut": ("peanut", "落花生", ("落花生", "ピーナッツ", "花生", "peanut"), None),
  "egg": ("egg", "卵", ("卵", "玉子", "たまご", "雞蛋", "蛋", "egg"), None),
  "milk": ("milk", "乳", ("牛乳", "ミルク", "乳製品", "チーズ", "牛奶", "起司", "milk", "cheese", "dairy"), None),
- "wheat": ("wheat", "小麦", ("小麦", "小麥", "うどん", "麺", "麵", "パン", "wheat", "gluten", "麩質"), None),
+ "wheat": ("wheat", "小麦", ("小麦", "小麥", "うどん", "麺", "麵", "パン", "wheat"), None),
+ # Named grains are positive evidence; generic bread/noodles need confirmation.
+ "gluten": ("gluten", "グルテン", ("麩質", "麸质", "グルテン", "글루텐", "gluten",
+                                      "小麥", "小麦", "wheat", "밀가루", "大麥", "大麦", "barley", "보리",
+                                      "黑麥", "黑麦", "ライ麦", "rye", "호밀"), None),
  "soy": ("soy", "大豆", ("大豆", "豆腐", "醤油", "醬油", "soy", "tofu"), None),
  "sesame": ("sesame", "ごま", ("ごま", "ゴマ", "胡麻", "芝麻", "sesame"), None),
  "nuts": ("nuts", "ナッツ", ("ナッツ", "くるみ", "アーモンド", "堅果", "核桃", "杏仁", "almond", "walnut", "cashew"), None),
@@ -46,7 +50,7 @@ _ALLERGY_ALIASES = {"蝦": "shrimp", "虾": "shrimp", "海老": "shrimp", "shrim
  "蟹": "crab", "螃蟹": "crab", "crab": "crab", "貝": "shellfish", "貝類": "shellfish", "贝类": "shellfish", "shellfish": "shellfish",
  "魚": "fish", "鱼": "fish", "fish": "fish", "花生": "peanut", "peanut": "peanut",
  "蛋": "egg", "雞蛋": "egg", "egg": "egg", "牛奶": "milk", "乳": "milk", "milk": "milk", "dairy": "milk",
- "小麥": "wheat", "小麦": "wheat", "麩質": "wheat", "wheat": "wheat", "gluten": "wheat",
+ "小麥": "wheat", "小麦": "wheat", "wheat": "wheat", "麩質": "gluten", "gluten": "gluten",
  "大豆": "soy", "soy": "soy", "芝麻": "sesame", "sesame": "sesame",
  "堅果": "nuts", "nuts": "nuts", "nut": "nuts", "牛肉": "beef", "beef": "beef",
  "豬肉": "pork", "猪肉": "pork", "pork": "pork", "雞肉": "chicken", "鸡肉": "chicken", "chicken": "chicken"}
@@ -56,7 +60,7 @@ _ALLERGY_ALIASES.update({alias: key for key, aliases in {
     "seafood": "海鮮 海鲜 魚介 魚介類 해산물 seafood",
     "shellfish": "조개 조개류 패류", "fish": "魚類 鱼类 さかな 생선",
     "peanut": "落花生 ピーナッツ 땅콩 peanuts", "egg": "卵 玉子 たまご 鸡蛋 계란 달걀 eggs",
-    "milk": "牛乳 乳製品 乳制品 奶製品 奶 우유 유제품", "wheat": "麵粉 面粉 麸质 グルテン 밀 밀가루 글루텐",
+    "milk": "牛乳 乳製品 乳制品 奶製品 奶 우유 유제품", "wheat": "麵粉 面粉 밀 밀가루", "gluten": "麸质 グルテン 글루텐",
     "soy": "黃豆 黄豆 콩 대두 soybean soybeans", "sesame": "ごま ゴマ 胡麻 참깨 깨",
     "nuts": "ナッツ 坚果 견과 견과류", "beef": "소고기 쇠고기", "pork": "豚肉 돼지고기", "chicken": "鶏肉 닭고기",
     "lamb": "羊 羊肉 ラム ラム肉 マトン 양고기 lamb mutton",
@@ -85,7 +89,13 @@ def _allergy_warnings(info, course, allergies):
             label, label_ja, words, cat_words = _ALLERGENS[key]
         else:
             label, label_ja, words, cat_words = key, key, (key,), None
-        ev = _word_hit(texts, words)
+        grain_texts = [without_wheat_lookalikes(t) for t in texts] if key in {"wheat", "gluten"} else texts
+        if key == "gluten":
+            ev = next((t[max(0, m.start()-20):m.end()+20].strip()
+                       for t in grain_texts for word in words
+                       if (m := re.search(gluten_pattern(word), t, re.I))), None)
+        else:
+            ev = _word_hit(grain_texts, words)
         if ev:
             out.append({"allergen": key, "label": label, "label_ja": label_ja,
                         "level": "direct", "evidence": ev})

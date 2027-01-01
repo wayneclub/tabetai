@@ -2052,6 +2052,17 @@
       "key": "wheat"
     },
     {
+      "source": "グルテン",
+      "category": "food_label",
+      "why": "過敏/忌口食材標籤，與小麥分開",
+      "zh-TW": "麩質",
+      "en": "gluten",
+      "es": "gluten",
+      "ja": "グルテン",
+      "ko": "글루텐",
+      "key": "gluten"
+    },
+    {
       "source": "羊肉",
       "category": "food_label",
       "why": "過敏/忌口食材標籤，四語固定譯法",

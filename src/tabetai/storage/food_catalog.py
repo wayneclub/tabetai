@@ -201,9 +201,19 @@ def entity_labels(key, *, catalog=None):
     return ref["payload"]["labels"]
 
 
-def exact_label(term, kind, language, *, catalog=None):
-    """Unique whole explicit ingredient label for example-prose search only."""
+def exact_label(term, kind, language, *, catalog=None, allow_ref_id=False):
+    """Unique whole label; exclusion may also name an explicit typed ref ID.
+
+    A ref ID opts into its own exact stored label, not an inferred alias or
+    another canonical identity's translation. Ordinary text lookup remains
+    collision-aware and never treats a search synonym as an exact label.
+    """
     catalog = _catalog(catalog)
+    if allow_ref_id and isinstance(term, str) and term.startswith(kind + ":"):
+        ref = catalog.by_ref(term)
+        if ref and ref["id"] == term and ref["tier"] == "names_only" and _kind(ref) == kind:
+            return ref["payload"]["labels"].get(language)
+        return None
     matches = resolve_identity(term, catalog=catalog, folded=False)
     if len(matches) != 1:
         return None
