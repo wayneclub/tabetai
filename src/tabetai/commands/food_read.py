@@ -124,6 +124,13 @@ def _guide_context(options, destination, catalog, language, *, constrained=False
 
     if constrained:
         return output(no_guidance("explicit_constraints_preserved"))
+    # An explicitly selected local preview can demonstrate lexical and
+    # dossier changes, but has no installed authority for actionable
+    # reviewed or provisional directions. Never mix another release's
+    # contextual evidence into a preview or imply that its empty advisory
+    # set is a verified absence of local evidence.
+    if catalog.trusted_provisional_claims is not True:
+        return output(no_guidance("context_preview_untrusted", release_sha256=catalog.db_sha256))
     scope, regions = context_scope(getattr(options, "area", None), destination,
                                    scope_resolver=verified_context_scope)
     # Do not inherit an implicit Japan default without actual place or an

@@ -114,7 +114,49 @@ class FoodMarketRuntimeTest(unittest.TestCase):
                         baseline = run(operation, *flags, *extra)
                         local = run(operation, *flags, *extra, "--knowledge-db", self.base)
                         self.assertEqual(local["source"], "local_preview")
-                        self.assertEqual(semantics(local), semantics(baseline))
+                        if operation == "resolve":
+                            self.assertEqual(semantics(local), semantics(baseline))
+                            continue
+                        # All preexisting guide fields retain exact semantic
+                        # parity. Advisory context is separately checked:
+                        # immutable-installed trust is deliberately absent
+                        # from a local preview, even with the same evidence
+                        # ledger embedded, and database digests must differ.
+                        extra_context = {"context_guidance", "context_directions"}
+                        self.assertEqual({k: v for k, v in semantics(local).items() if k not in extra_context},
+                                         {k: v for k, v in semantics(baseline).items() if k not in extra_context})
+                        self.assertEqual(local["context_directions"], [])
+                        preview = local["context_guidance"]
+                        self.assertEqual(preview, {
+                            "status": "fallback", "enabled": False,
+                            "unknowns": ["context_preview_untrusted"],
+                            "reviewed_directions": 0, "provisional_directions": 0,
+                            "rank_impact": "none",
+                            "release_sha256": local["knowledge"]["db_sha256"],
+                        })
+                        trusted = baseline["context_guidance"]
+                        self.assertEqual(baseline["context_directions"], [])
+                        self.assertEqual(trusted["status"], "fallback")
+                        self.assertEqual(trusted["rank_impact"], "none")
+                        self.assertEqual((trusted["reviewed_directions"],trusted["provisional_directions"]),(0,0))
+                        if "release_sha256" in trusted:
+                            self.assertEqual(trusted["release_sha256"], baseline["knowledge"]["db_sha256"])
+                            self.assertNotEqual(trusted["release_sha256"], preview["release_sha256"])
+
+    def test_preview_cannot_admit_an_applicable_installed_direction(self):
+        flags = ("guide", "--market", "JP", "--area", "Tokyo", "--date", "2027-01-05",
+                 "--occasion-id", "occasion:new_year", "--language", "en", "--no-memory")
+        with patch("tabetai.application.food.context_guidance.now_utc", return_value="2027-01-03T00:00:00Z"):
+            installed = run(*flags)
+            local = run(*flags, "--knowledge-db", self.base)
+        self.assertEqual([d["claim_id"] for d in installed["context_directions"]],
+                         ["claim:regional:jp:p8-tokyo-ozoni-new-year"])
+        self.assertTrue(all(d["evidence_tier"] == "provisional" and d["rank_impact"] == "none"
+                            for d in installed["context_directions"]))
+        self.assertEqual(local["context_directions"], [])
+        self.assertEqual(local["context_guidance"]["unknowns"], ["context_preview_untrusted"])
+        self.assertEqual(local["context_guidance"]["release_sha256"], local["knowledge"]["db_sha256"])
+        self.assertFalse(local["context_guidance"]["enabled"])
 
     def test_spanish_display_uses_actual_label_or_attributed_fallback(self):
         for extra in ((), ("--knowledge-db", self.base)):
