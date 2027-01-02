@@ -56,12 +56,17 @@ def add_parsers(sub, name="food"):
         p.add_argument("--knowledge-cache", type=Path,
                        help="optional explicit private preview cache and trust ledger; requires --knowledge-db")
 
-    p = actions.add_parser("guide", help="local food suggestions, with seasonal notes for Japan")
+    p = actions.add_parser("guide", help="local food suggestions and scoped source-backed cultural context")
     vocabulary(p)
     personal(p)
     p.add_argument("--personalize", action="store_true", help="apply local preferences and consented taste history")
     p.add_argument("--area", help="city, prefecture or region, e.g. 福岡 or 九州; omit for the season alone")
-    p.add_argument("--date", help="YYYY-MM-DD of the meal (default: today in Japan)")
+    p.add_argument("--date", help="actual destination-local meal date YYYY-MM-DD; no invented seasonal context")
+    from tabetai.commands.parsing import occasion_id as _occasion_id
+    p.add_argument("--occasion-id", type=_occasion_id, action="append",
+                   help="exact typed occasion explicitly requested by the user; does not prove its date or venue supply")
+    p.add_argument("--context-mode", choices=("apply", "off"), default="apply",
+                   help="off preserves the previous guide without contextual advice")
     p.add_argument("--topic", help="one section instead, by a word of its heading, e.g. ramen, crab, light")
     p = knowledge("resolve", "find entity IDs for names in any supported language")
     vocabulary(p)
@@ -200,6 +205,8 @@ def parse_read_args(argv):
     parser = JsonArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     add_parsers(parser.add_subparsers(dest="cmd", required=True))
     options = parser.parse_args(argv)
+    if getattr(options, "context_mode", None) == "off" and getattr(options, "occasion_id", None):
+        parser.error("Remove --occasion-id when using --context-mode off")
     area, market = getattr(options, "area", None), options.market
     options.resolved_market = market_of(area, market)
     if day := getattr(options, "date", None):

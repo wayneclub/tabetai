@@ -79,6 +79,8 @@ def _world_answer(options, destination, catalog, source, provenance):
         if "user" in people:
             taste = food_memory.taste(food_memory.History(options.consent_file, options.profile_file),
                                       food_memory.Feedback(options.feedback_file))
+    guidance = _guide_context(options, destination, catalog, language,
+                              constrained=bool(rules or events or taste))
     # Japan has an existing local knowledge context and its own wishes.
     # With a restriction, neither unfiltered regional prose nor trends can
     # establish that a venue excludes an ingredient.
@@ -90,7 +92,7 @@ def _world_answer(options, destination, catalog, source, provenance):
             return result | {"status": "ok" if answer["directions"] else "no_match", "requires_menu_check": True,
                              "dietary_status": "unverified", **answer,
                              "directions": world.with_names(answer["directions"], market, language,
-                                                            disclose_label_fallback=True, catalog=catalog)} | regional
+                                                            disclose_label_fallback=True, catalog=catalog)} | regional | guidance
     trends = []
     if market in market_trends.MARKETS and options.topic:
         today = datetime.now(timezone(timedelta(hours=9))).date()
@@ -98,7 +100,53 @@ def _world_answer(options, destination, catalog, source, provenance):
                                       catalog=catalog)
     return result | world.suggestions(book, destination, language, events=events, rules=rules,
                                       taste=taste, topic=options.topic, trends=trends, profile_view=profile_view,
-                                      disclose_label_fallback=True, catalog=catalog) | regional
+                                      disclose_label_fallback=True, catalog=catalog) | regional | guidance
+
+
+def _guide_context(options, destination, catalog, language, *, constrained=False):
+    """Same pinned context advice as ordinary recommend; no provider access.
+
+    Named food topics only receive exactly matching context. The old guide's
+    directions, recipe cautions and user preference behavior are untouched.
+    """
+    if getattr(options, "context_mode", None) == "off":
+        return {}
+    from tabetai.application.food.context_guidance import (
+        context_scope, exact_subject, no_guidance, now_utc, read_context_guidance)
+    from tabetai.domain.meal_context import MealContext
+    from tabetai.providers.markets import verified_context_scope
+    from tabetai.storage.food_repository import FoodRepository
+    from tabetai.knowledge.db_schema import CatalogError
+    import sqlite3
+
+    def output(guidance):
+        return {"context_guidance": guidance.summary(), "context_directions": list(guidance.directions)}
+
+    if constrained:
+        return output(no_guidance("explicit_constraints_preserved"))
+    scope, regions = context_scope(getattr(options, "area", None), destination,
+                                   scope_resolver=verified_context_scope)
+    # Do not inherit an implicit Japan default without actual place or an
+    # explicitly requested market; only proven scopes can retrieve rows.
+    if not destination.get("timezone") or not (scope or getattr(options, "market", None)):
+        return output(no_guidance("context_destination_unknown"))
+    repository = FoodRepository(catalog)
+    topic = getattr(options, "topic", None)
+    try:
+        subject = exact_subject(repository, topic) if topic else None
+    except (CatalogError, sqlite3.Error, OSError):
+        return output(no_guidance("context_catalog_unavailable"))
+    given_date = getattr(options, "date", None)
+    context = MealContext.from_validated({
+        "market": destination["market"], "timezone": destination["timezone"],
+        "destination_id": scope, "meal_period": "unknown",
+        "occasion_ids": tuple(dict.fromkeys(getattr(options, "occasion_id", None) or ())),
+        "preferences": [], "restriction_ids": [],
+    }, as_of=now_utc(), region_ids=regions, explicit_food=bool(topic),
+        local_date=date.fromisoformat(given_date) if given_date else None)
+    guidance = read_context_guidance(repository, context=context, language=language,
+                                    subject_filter=(subject,) if subject else () if topic else None)
+    return output(guidance)
 
 
 def _japan_regional_context(options, catalog):
@@ -159,6 +207,18 @@ def _guide(options):
     with _catalog_view(options) as (catalog, source, provenance):
         text = catalog.japan_knowledge()
         answer = _japan_guide(options, text, catalog)
+        if getattr(options, "occasion_id", None):
+            from tabetai.providers.markets import resolve_destination
+            from tabetai.application.food.context_guidance import no_guidance
+            try:
+                resolved = resolve_destination(options.area, getattr(options, "market", None))
+            except ValueError:
+                missing = no_guidance("context_destination_unknown")
+                guidance = {"context_guidance": missing.summary(), "context_directions": []}
+            else:
+                guidance = _guide_context(options, resolved, catalog, getattr(options, "language", None) or "ja")
+            if getattr(options, "context_mode", None) != "off":
+                answer = {**answer, **guidance}
         if getattr(options, "knowledge_db", None) is not None or options.refresh:
             return {**answer, "source": source, "knowledge": provenance}
         return answer

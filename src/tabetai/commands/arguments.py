@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from tabetai.commands.parsing import JsonArgumentParser as _Parser, calendar_day
+from tabetai.commands.parsing import JsonArgumentParser as _Parser, calendar_day, occasion_id as _occasion_id
 from tabetai.domain.cuisines import CUISINES
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.ports.catalog import SUPPORTED_LOCALES
@@ -125,13 +125,6 @@ def _country(text):
     if len(text) != 2 or not (text.isascii() and text.isalpha()):
         raise argparse.ArgumentTypeError("use a two-letter country code, e.g. JP")
     return text.upper()
-
-
-def _occasion_id(text):
-    import re
-    if not isinstance(text, str) or len(text) > 180 or not re.fullmatch(r"occasion:[a-z0-9_][a-z0-9_.:-]*", text):
-        raise argparse.ArgumentTypeError("use an exact typed occasion: identifier, only if requested or verified")
-    return text
 
 
 def _search_options(sub, command_name):

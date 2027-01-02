@@ -26,3 +26,10 @@ def calendar_day(value, field, *, today, there, error):
         error(f"{flag} {value} is in the past {there} "
               f"(today {there} is {today.isoformat()}); confirm the date")
     return parsed
+
+
+def occasion_id(text):
+    """Exact typed theme identifier, not a calendrical occurrence."""
+    if not isinstance(text, str) or len(text) > 180 or not re.fullmatch(r"occasion:[a-z0-9_][a-z0-9_.:-]*", text):
+        raise argparse.ArgumentTypeError("use an exact typed occasion: identifier, only if requested or verified")
+    return text
