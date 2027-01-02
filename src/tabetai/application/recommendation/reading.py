@@ -8,6 +8,7 @@ from time import monotonic, sleep
 from tabetai.application.recommendation import review_stats
 from tabetai.domain.local_calendar import market_of
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import start_mentions, words_of
 from tabetai.domain.platforms import DEFAULT, facts
@@ -285,8 +286,15 @@ class Reader:
             pages = {key: found for key, found in pages.items() if key[0] != own}  # older ones alone mislead
         names = {name for (name, _), found in pages.items() if found}
         integrity = dict(info.get("review_integrity") or {})
+        topics = []
         for name in sorted(names):
             records = [r for (provider, _), batch in pages.items() if provider == name for r in batch]
+            # Count only the received list of the exact own/matched branch.
+            # Never combine syndicated feeds or the small selected display sample.
+            listed = row if name == own else self._review_sources.get((row["url"], name))
+            if listed:
+                if summary := venue_topics(name, listed, info if name == own else {}, records):
+                    topics.append(summary)
             if name == own and records and records[0].get("review_counts_by_rating"):
                 info = dict(info, review_counts_by_rating=records[0]["review_counts_by_rating"])
             if name == DEFAULT:
@@ -295,6 +303,7 @@ class Reader:
                 integrity[name] = audit
                 if name != own and (listed := self._review_sources.get((row["url"], name))):
                     review_stats.remember(market_of(self._run.args), listed, dict(review_integrity={name: audit}))
+        info = dict(info, review_topics=topics)
         if integrity:
             info = dict(info, review_integrity=integrity)
         if integrity or info.get("review_counts_by_rating"):

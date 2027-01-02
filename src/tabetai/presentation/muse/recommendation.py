@@ -64,7 +64,7 @@ from tabetai.presentation.muse.common import (
     share_button,
     cancel_terms,
 )
-from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon
+from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon, review_topic_rows
 from tabetai.presentation.muse.ratings import GOOGLE, MAIN, distribution_notes, home, missing_text, rating_cell, ratings
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
@@ -304,6 +304,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
         return face_row(face, shown)
     pills_html = (_row("smile", [t for t in pills if t not in WARN_PILLS], "tag")
                   + _row("frown", [t for t in pills if t in WARN_PILLS], "caution"))
+    pills_html += review_topic_rows(args, info.get("review_topics"))
     google = info.get("google") or {}
     notes = distribution_notes(args, review_evidence(r, info))
     pills_html += "".join(info_note(note) for note in notes)

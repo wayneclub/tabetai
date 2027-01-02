@@ -8,6 +8,7 @@ import time
 
 from tabetai.application.recommendation import review_stats
 from tabetai.domain.review_food import sushi_review_hint
+from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
@@ -404,6 +405,7 @@ def _visit_fields(args, candidates, card, assist):
         "distance_m": _dist(r),
         "hero_photo_url": next(iter(restaurant_photos(info, r.get("photo_url"))), None),
         "pills": _review_pills(info, course, candidates.summary["query"]["preferences"], r.get("name")),
+        **({"review_topics": info["review_topics"]} if info.get("review_topics") else {}),
         "view": _view_info(info, course),
         "vegetarian": _veg_info(info, course),
         "preferences_matched": card.pref_matches,
@@ -468,6 +470,12 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             rank += 1
             texts = cards.summaries if rank == source_rank else {str(rank): cards.summaries.get(str(source_rank)) or cards.summaries.get(row["name"])}
             card = _shown(args, match, texts, rank, item, prefetched)
+            # Non-assisted paths can bring a whole list in the detail page.
+            # Do not derive a denominator from the five display excerpts.
+            source = card.row.get("provider") or candidates.primary_name
+            if "review_topics" not in card.info and card.info.get("reviews_read"):
+                topics = venue_topics(source, card.row, card.info, card.info["reviews_read"])
+                card.info["review_topics"] = [topics] if topics else []
             with open(card.path, "w", encoding="utf-8") as f:
                 f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
                                     card.review, card.days))

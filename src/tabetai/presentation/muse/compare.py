@@ -5,6 +5,8 @@ import re
 
 from tabetai.presentation.muse.common import is_price_tier, over_budget_text
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
+from tabetai.domain.platforms import facts
+from tabetai.domain.review_topics import strong_topics
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
@@ -306,6 +308,19 @@ def _compare_pill(text, variant="tag", icon=None):
             f'box-sizing:border-box">{_PILL_ICONS.get(icon, "")}<span>{_esc(text)}</span></span>')
 
 
+def review_topic_rows(args, evidence):
+    """One shared renderer for the card and comparison, with independent +/- caps."""
+    rows = {"positive": [], "negative": []}
+    for item in strong_topics(evidence):
+        label = _t(args, "review_topic_" + item["topic"] + "_" + item["polarity"])
+        source = facts(item["source"]).rating or facts(item["source"]).badge or item["source"]
+        text = _t(args, "review_topic_count", label=label, source=source,
+                  k=item["count"], n=item["sample_size"])
+        good = item["polarity"] == "positive"
+        rows[item["polarity"]].append(_compare_pill(text, "tag" if good else "caution", "smile" if good else "frown"))
+    return face_row("smile", "".join(rows["positive"])) + face_row("frown", "".join(rows["negative"]))
+
+
 def _comparison_features(best, r, cp, pill, args):
     _mark_icons = {"cheapest": "tag_price", "nearest": "pin", "most_reviews": "chat"}
     marks = "".join(pill(_t(args, k), "tag", _mark_icons.get(k, "crown"))
@@ -372,7 +387,7 @@ def _comparison_tags(r, args, best, cp, pill):
     if over:
         cons.insert(0, _compare_pill(over_budget_text(args, over, r.get("budget_evidence", {}).get("currency")), "warn", "tag_price"))
     return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons))
-                   ) + "".join(info_note(note) for note in distribution_notes(args, r.get("rating_distributions") or []))
+                   ) + review_topic_rows(args, r.get("review_topics")) + "".join(info_note(note) for note in distribution_notes(args, r.get("rating_distributions") or []))
 
 
 def _over_budget(args, r):

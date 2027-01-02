@@ -42,14 +42,9 @@ class StatedPreferenceTest(unittest.TestCase):
 
 
 class TouristLabelTest(unittest.TestCase):
-    def test_the_label_needs_many_and_not_a_denial(self):
-        def labelled(text):
-            return "Many tourists" in _review_pills({"reviews_recent": [{"excerpt": text}]})
-
-        for text in ("店裡有不少觀光客。", "幾乎都是外國客人。", "外國遊客特別多。"):
-            self.assertTrue(labelled(text), text)
-        for text in ("不受觀光客影響。", "觀光客很少，很安靜。", "沒有很多觀光客。", "遇到一位外國客人。"):
-            self.assertFalse(labelled(text), text)
+    def test_nationality_or_tourism_is_not_a_quality_claim(self):
+        for text in ("店裡有不少觀光客。", "幾乎都是外國客人。", "不受觀光客影響。", "觀光客很少，很安靜。"):
+            self.assertNotIn("Many tourists", _review_pills({"reviews_recent": [{"excerpt": text}]}), text)
 
 
 if __name__ == "__main__":

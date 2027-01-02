@@ -216,3 +216,46 @@ of rows with text, history, histogram and enough ordered publication dates.
 Keep unobserved rows out of false-positive denominators. A recurring search
 tends to have the most evidence for its previously selected venues. Compare
 coverage inside and outside the top five before testing score adjustments.
+
+### Review opinion pills (display-only)
+
+The reader counts opinions in the source's already-fetched review list before
+`domain/reviews.py` selects the five display excerpts. The review display
+samples, sampling policy, request budget, rank components and preferences
+used in ranking are unchanged. Non-assisted paths may use the whole review
+list already present in a detail page; selected/featured excerpts alone do not
+establish a denominator. The existing platform `mine_reviews` capability is
+honored; disabled or unknown sources get no derived opinion pills.
+
+`domain/review_topics.py` recognizes explicit praise and complaints about
+freshness, taste, service, service speed, noise, cleanliness, value, portions
+and waiting. English, Traditional and Simplified Chinese, Japanese, Korean
+and Spanish rules are conservative: an ambiguous or quoted/attributed
+statement can remain unclassified. Opposite observations in one review count
+as mixed for that topic. Native review IDs distinguish page duplicates and
+different views of the same review; an explicitly identified original takes
+priority over translations. Known translated-only records without an original
+are omitted. For records without native IDs, exact normalized body text is a
+conservative fallback; identical independent texts can collapse. No author
+identity, text fingerprint or review body is saved by the new aggregate.
+Existing provider-supplied localized or truncated review excerpts are
+observations of that text, not a claim about complete original reviews.
+
+The count-only `review_topics` field records each verified source separately,
+including its deduplicated text sample size, received rows, rows with at least
+one recognized opinion, and per-topic positive/negative/mixed counts. Never
+combine denominators across providers, count a repeated word twice, or infer
+opinion from the star score. No-match or unsupported text contributes only to
+the sample denominator, never to a positive or negative count. Evidence from
+a conflicting branch, rating feed or provider is excluded. Missing evidence
+is unknown.
+
+Both the recommendation and comparison use the same source-labeled renderer.
+A polarity needs at least 10 sampled texts, three distinct supporting
+observations and a Wilson 95% lower endpoint of at least 0.10. At most two
+positive and two negative pills are shown independently, so a supported
+complaint does not disappear behind praise. These are conservative display
+thresholds, not population confidence claims: the received text sample is
+not random or exhaustive. No derived opinion alters a score, a booking fact,
+a food safety claim, or a fraud diagnosis. Ranking with aspect evidence and
+temporal changes require separate evaluation and are outside this change.

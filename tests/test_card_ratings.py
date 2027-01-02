@@ -102,10 +102,11 @@ class CardRatingsTest(TestCase):
             self.assertIn("Yelp 4.30", card)
             self.assertNotIn("Tabelog", card)
 
-    def test_a_review_is_not_a_view(self):
+    def test_selected_reviews_are_not_verified_facility_labels(self):
         from tabetai.domain.signals import _review_pills
-        for text, tags in (("My honest review of the noodles", []), ("Lovely view over the bay", ["View"]), ("view was great", ["View"])):
-            self.assertEqual(_review_pills({"reviews_recent": [{"excerpt": text}]}), tags, text)
+        for text in ("My honest review of the noodles", "Lovely view over the bay", "view was great"):
+            self.assertEqual(_review_pills({"reviews_recent": [{"excerpt": text}]}), [], text)
+        self.assertIn("View", _review_pills({"view_text": "海が見える"}))
 
     def test_only_one_place_is_the_cheapest(self):
         from tabetai.presentation.muse.compare import _compare_marks
@@ -115,19 +116,31 @@ class CardRatingsTest(TestCase):
         self.assertEqual(marked(4500, 4500, 4500, 5500), [])
         self.assertEqual(marked(4500, 3500, 5500), [2])
 
-    def test_english_and_korean_reviews_give_tags(self):
+    def test_lone_english_and_korean_reviews_do_not_give_frequency_tags(self):
         from tabetai.domain.signals import _review_pills
-        for text, tags in (("Delicious noodles and friendly staff", {"Delicious", "Friendly service"}), ("The fish was not fresh.", set()),
-                           ("It isn't clean, and not very friendly", set()), ("so fresh, great for groups", {"Fresh ingredients", "Good for groups"}),
-                           ("정말 맛있고 직원분들도 친절해요", {"Delicious", "Friendly service"}), ("안 친절하고 맛있지 않아요", set()),
-                           ("웨이팅이 길어요", {"Crowded at peak"})):
-            self.assertEqual(set(_review_pills({"reviews_recent": [{"excerpt": text}]})), tags, text)
+        from tabetai.domain.review_topics import classify
+        for text, tags in (("Delicious noodles and friendly staff", {"taste": "positive", "service": "positive"}),
+                           ("The fish was not fresh.", {"freshness": "negative"}),
+                           ("It isn't clean, and not very friendly", {"cleanliness": "negative", "service": "negative"}),
+                           ("정말 맛있고 직원분들도 친절해요", {"taste": "positive", "service": "positive"}),
+                           ("안 친절하고 맛있지 않아요", {"service": "negative", "taste": "negative"}),
+                           ("웨이팅이 길어요", {"wait": "negative"})):
+            self.assertEqual(classify(text), tags, text)
+            self.assertEqual(_review_pills({"reviews_recent": [{"excerpt": text}]}), [], text)
+
+    def test_whole_cards_and_comparison_share_source_sample_counts(self):
+        from tabetai.domain.review_topics import summarize
+        evidence = summarize("tabelog", [{"excerpt": "Friendly staff at table " + str(i)} for i in range(6)] +
+                            [{"excerpt": "Slow service at table " + str(i)} for i in range(4)])
+        for card in self.cards({**TABELOG, "review_topics": [evidence]}, review_topics=[evidence]):
+            self.assertIn("Friendly service · Tabelog: 6/10 sampled reviews", card)
+            self.assertIn("Slow service · Tabelog: 4/10 sampled reviews", card)
 
     def test_every_tag_has_an_icon(self):
         from tabetai.domain.signals import preferences
         from tabetai.localization.i18n import PILL_I18N
         from tabetai.presentation.muse.compare import _PILL_ICONS, _tag_icon
-        tags = {*PILL_I18N, *(tag for tag, _ in preferences.REVIEW_PILL_RULES), *(tag for tag, *_ in preferences._PREF_DEFS.values())}
+        tags = {*PILL_I18N, *(tag for tag, *_ in preferences._PREF_DEFS.values())}
         self.assertEqual([tag for tag in sorted(tags) if _tag_icon(tag) not in _PILL_ICONS], [])
 
     def test_praise_wording_counts_no_dish_abroad_but_a_dish_name_does(self):

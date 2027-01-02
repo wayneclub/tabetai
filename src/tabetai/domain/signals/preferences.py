@@ -5,48 +5,9 @@ from tabetai.domain.platforms import five_point
 from .offers import _AYCE_BOTH_WORDS, _AYCE_DRINK_WORDS, _ayce_info, _ayce_pill
 from .text import _info_blob, _word_hit
 
-# Review-keyword pills: fixed rules extract short tags from review excerpts
-# (ingredients/vibe/service/portions/occasion/cautions), sorted by hit count,
-# top 2-4; omit when nothing fits, never invent. Keys are canonical English;
-# detection words match the source review language.
-REVIEW_PILL_RULES = [
-    ("Fresh ingredients", ["新鮮"]),
-    ("Quality ingredients", ["高級食材", "食材優良", "食材原味", "食材都非常濃郁", "原味濃郁"]),
-    ("Delicious", ["美味", "好吃", "出色", "盛讚"]),
-    ("Generous portions", ["份量足", "分量也很足", "分量足", "吃不完", "份量適中"]),
-    ("Quiet vibe", ["寧靜", "安靜"]),
-    ("Lively vibe", ["熱鬧", "喧鬧", "歡樂", "活力十足"]),
-    ("Bright interior", ["明亮"]),
-    ("Clean", ["乾淨"]),
-    ("Great vibe", ["氛圍很好", "氛圍不錯", "氣氛好"]),
-    ("Friendly service", ["關心周到", "態度也很好", "態度很好", "服務都非常出色", "服務親切"]),
-    ("Fast service", ["服務速度", "動作迅速", "服務快速", "上菜快"]),
-    ("Good value", ["性價比高", "相對便宜", "划算", "CP值"]),
-    ("Good for dates", ["約會"]),
-    ("Good for groups", ["聚餐", "女子聚", "媽媽聚會"]),
-    ("Good for celebrations", ["紀念日", "生日", "慶祝"]),
-    ("Spacious private rooms", ["包廂也很寬敞", "包廂寬敞"]),
-    ("Repeat visitors", ["再來的", "第二次來", "回訪", "半年來第一次"]),
-    ("Crowded at peak", ["擁擠", "擠滿", "都滿了"]),
-    ("Many tourists", []),  # see _MANY_TOURISTS
-    ("Local favourite", ["在地人", "本地人愛去", "日本人愛去", "常連客", "地元客",
-                          "觀光客很少", "觀光客不多", "很少觀光客", "地元の常連"]),
-    ("Service could improve", ["服務不夠周到", "服務待加強"]),
-    ("View", ["夜景", "景觀", "景色", "眺望", "眺め", " view", "高樓", "高層"]),
-    ("Vegetarian", ["素食", "蔬食", "ベジタリアン", "ヴィーガン", "vegetarian", "vegan"]),
-    ("Private room", ["包廂", "個室"]),
-    ("Pricey", ["酒的價格", "酒價", "價格偏高"]),
-]
-
-# Caution pills: always rendered after the positive pills, never before.
+# Legacy saved preference/feature tags still use the established pill styles.
+# Review sentiment now lives in review_topics, with a sample denominator.
 WARN_PILLS = {"Crowded at peak", "Many tourists", "Service could improve", "Pricey"}
-
-
-# One mention proves nothing: 不受觀光客影響 and 觀光客很少 say the opposite.
-_TOURISTS = r"(?:觀光客|外國客人|外國人|外國遊客|海外的?客人)"
-_MANY_TOURISTS = re.compile(
-    rf"(?<!沒有)(?<!不是)(?:很多|許多|不少|大多是|大部分是|幾乎都是|全是|都是|擠滿)(?:來自)?{_TOURISTS}"
-    rf"|{_TOURISTS}(?:也)?(?:很多|眾多|特別多|非常多|相當多)")
 
 
 _VIEW_WORDS = ("夜景", "風景優美", "景色", "眺望", "眺め", "夜景が見", "景色が見", "眺望が", "海が見", "庭園を望", "花園",
@@ -244,43 +205,13 @@ def _pref_bonus(matches):
     return round(min(PREF_BONUS_CAP, sum(m["bonus"] for m in matches)), 2)
 
 
-# The same tags in English and Korean reviews. "Not fresh" and "not very friendly" say the opposite.
-_NOT = r"(?<!not )(?<!n't )(?<!not very )(?<!n't very )(?<!not so )(?<!n't so )(?<!never )(?<!no )"
-_FOREIGN_WORDS = {
-    pill: re.compile(rf"{_NOT}\b(?:{english})\b|(?<!안 )(?:{korean})(?!지 ?(?:않|못))", re.I)
-    for pill, english, korean in (
-        ("Fresh ingredients", "fresh ingredients|(?:so|very|super|really|always|incredibly) fresh|fresh(?:est)?(?: and\\b| seafood| fish|(?=[,.!]))", "신선"),
-        ("Delicious", "delicious|tasty|amazing food|excellent food", "맛있|맛나|존맛"),
-        ("Generous portions", "(?:generous|huge|large|big) portions?", "양[이도] 많(?!다는)|푸짐"),
-        ("Quiet vibe", "quiet|peaceful", "조용(?:하고|하게|하니|한)"),
-        ("Lively vibe", "lively|vibrant", "활기"),
-        ("Clean", "(?<!to )clean(?! up)", "깨끗|깔끔한 매장|매장이 깔끔|청결"),
-        ("Great vibe", "(?:great|good|nice|lovely|cozy) (?:atmosphere|vibes?|ambian?ce)", "분위기(?:가|도)? (?:너무 |정말 |아주 )?(?:좋|세련)"),
-        ("Friendly service", "friendly|attentive|(?:great|excellent|wonderful) service", "친절"),
-        ("Fast service", "(?:fast|quick|prompt) service", "빨리 나|빠르게 나"),
-        ("Good value", "(?:good|great|excellent) value|reasonabl[ey] pric(?:ed?|es|ing)", "가성비(?:가|도)? ?(?:너무 |정말 )?(?:좋(?!은 편도)|괜찮|최고|굿)"),
-        ("Good for dates", "date night", "데이트"),
-        ("Good for groups", "(?:great|good|perfect|ideal) for (?:large |big |a )?(?:group|part(?:y|ies))s?", "(?:회식|모임)(?:하기|하시기| ?장소)|단체 ?(?:모임|회식)"),
-        ("Good for celebrations", "birthday|anniversary", "생일|기념일"),
-        ("Private room", "private (?:dining )?room", "룸이 있|개별 ?룸|프라이빗"),
-        ("Crowded at peak", "crowded|packed", "붐비|웨이팅이 (?:길|많)"),
-        ("Pricey", "overpriced|pricey", "비싸|비싼"),
-    )
-}
-
-
 def _review_pills(info, course=None, prefs=None, name=None):
-    texts = []
-    for x in info.get("reviews_recent") or []:
-        texts.append((x.get("title") or "") + " " + (x.get("excerpt") or ""))
-    blob = " ".join(texts)
-    scored = []
-    for idx, (pill, keys) in enumerate(REVIEW_PILL_RULES):
-        hits = sum(blob.count(k) for k in keys) + len(_FOREIGN_WORDS[pill].findall(blob) if pill in _FOREIGN_WORDS else ()) or (pill == "Many tourists" and len(_MANY_TOURISTS.findall(blob)))
-        if hits:
-            scored.append((-hits, idx, pill))
-    scored.sort()
-    pills = [pill for _, _, pill in scored[:4]]
+    """Keep feature/preference labels; observed review opinions have their own rows.
+
+    Existing preference/ranking behavior is unchanged. These labels represent
+    listing/menu facts, not a count of guest opinions.
+    """
+    info = {**(info or {}), "reviews_recent": []}
     # user-preference pills first (importance order); vegetarian/view are
     # tagged whenever detected, whether or not the user asked
     front = [m["pill"] for m in _pref_matches(info, course, prefs or [])]
@@ -293,10 +224,7 @@ def _review_pills(info, course=None, prefs=None, name=None):
         if _ap == "All-you-can-eat & drink":  # says both, so the single ones would repeat it
             front = [x for x in front if x not in ("All-you-can-eat", "All-you-can-drink")]
         front.append(_ap)
-    pills = front + [x for x in pills if x not in front]
-    # Positive pills first, cautions/weaknesses last (stable within each group).
-    pills = [x for x in pills if x not in WARN_PILLS] + [x for x in pills if x in WARN_PILLS]
-    return pills[:max(4, len(front))]
+    return front
 
 
 def heat_score(r):

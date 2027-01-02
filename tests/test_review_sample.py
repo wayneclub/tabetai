@@ -136,6 +136,27 @@ class ReadingTest(TestCase):
     def test_every_page_that_arrives_is_used(self):
         self.assertEqual(self.read(Catalog())["review_basis"]["read"], 40)
 
+    def test_topic_evidence_uses_arrived_pages_not_the_five_selected_snippets(self):
+        from tabetai.domain.review_topics import strong_topics
+
+        class Topics(Catalog):
+            def reviews_on(self, venue, locale, page):
+                rows = super().reviews_on(venue, locale, page)
+                for n, row in enumerate(rows):
+                    row["excerpt"] += "。服務很親切。" if n < 10 else "。上菜真的慢。"
+                return rows
+
+        catalog = Topics()
+        info = self.read(catalog)
+        self.assertEqual(info["review_basis"]["read"], 40)
+        self.assertLessEqual(len(info["reviews_recent"]), 5)
+        self.assertEqual(info["review_topics"][0]["sample_size"], 40)
+        self.assertEqual(catalog.asked.count("place"), 1)
+        self.assertCountEqual([page for page in catalog.asked if isinstance(page, int)], [1, 2])
+        self.assertEqual([(t["topic"], t["polarity"], t["count"]) for t in strong_topics(info["review_topics"])],
+                         [("service", "positive", 20), ("speed", "negative", 20)])
+        self.assertNotIn("親切", str(info["review_topics"]))
+
     def test_the_first_page_can_ask_for_the_second(self):
         self.assertEqual(self.read(Catalog(at_once=1))["review_basis"]["read"], 40)
 
