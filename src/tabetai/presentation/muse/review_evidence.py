@@ -41,6 +41,10 @@ def review_rows(args, row, info, pill):
                       sources=" / ".join(f"{_source(s)}: {n}" for s, n in zip(sources, ns)),
                       peers=item["matched_n"], calibration=item["calibration_n"],
                       date=item["as_of"])
+        elif kind == "review_frequency":
+            line = _t(args, "review_signal_frequency", source=source,
+                      prior=item["prior_start"], recent=item["recent_start"], end=item["end"],
+                      a=ns[0], b=ns[1])
         else:
             if len(ns) != 2 or len(sources) != 1:
                 continue
@@ -72,3 +76,15 @@ def price_rows(args, item):
               tax=_t(args, "comparable_tax_" + item["tax"]),
               fee=_t(args, "comparable_fee_" + item["fee"]), date=item["observed_on"])
     return _details(args, _t(args, "comparable_price_details"), [line])
+
+
+def provisional_context_row(args, info, pill):
+    """Unreviewed context is a direction for discovery, never a venue fact."""
+    context = info.get("provisional_context")
+    if (not isinstance(context, dict)
+            or context.get("basis") != "provisional_context_direction_not_menu_or_seat_confirmation"
+            or not isinstance(context.get("matches"), list)
+            or not any(isinstance(m, dict) and m.get("evidence_tier") == "provisional"
+                       for m in context["matches"])):
+        return ""
+    return face_row("", pill(_t(args, "provisional_context_label"), "tag", "chat"))

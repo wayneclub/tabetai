@@ -55,7 +55,7 @@ Only one evidence family is eligible per studied policy:
   A baseline already using a recent-review term does not receive another
   trend contribution. This excludes the current ordinary live baseline.
 - `aspect:<topic>`: a single explicit user preference, currently noise,
-  service, speed, waiting, or portions. The existing branch-bound,
+  service, speed, waiting (`wait`), or portions (`portion`). The existing branch-bound,
   source-local, rights-gated opinion aggregate must be verified by its
   caller. At least 30 sampled texts per venue, existing strong-topic
   evidence, opposite unambiguous directions, matching native source,

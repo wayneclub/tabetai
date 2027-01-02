@@ -12,7 +12,7 @@ MIN_PEERS, MIN_VOTES = 200, 30
 P_LIMIT, GAP_FLOOR = .05, .20
 
 
-def _record(raw, cohort, as_of):
+def _record(raw, cohort, as_of, *, schema=None, date_cache=None):
     if (not isinstance(raw, dict) or raw.get("verified_branch") is not True
             or raw.get("cohort") != cohort or not token(raw.get("branch"))):
         return None
@@ -24,17 +24,29 @@ def _record(raw, cohort, as_of):
         if not isinstance(r, dict):
             return None
         source, origin, method = r.get("source"), r.get("origin"), r.get("method")
-        if not token(source) or source not in PLATFORMS or not token(origin) or not token(method):
-            return None
         score, step, n, maximum = r.get("rating"), r.get("step"), r.get("n"), r.get("maximum")
-        if (not number(score) or not number(step) or not number(maximum)
-                or maximum != facts(source).rating_max or not 0 < score <= maximum
+        signature = (source, origin, method, maximum)
+        # Peer source/method/scale must equal the already validated candidate
+        # schema. Avoid a repeated platform lookup and token validation per peer.
+        if schema is not None:
+            if signature not in schema:
+                return None
+        elif (not token(source) or source not in PLATFORMS or not token(origin) or not token(method)
+                or not number(maximum) or maximum != facts(source).rating_max):
+            return None
+        if (not number(score) or not number(step) or not 0 < score <= maximum
                 or not 0 <= step <= maximum or type(n) is not int or not MIN_VOTES <= n <= 10**10):
             return None
-        stamp = exact_date(r.get("as_of"))
-        if not stamp or stamp > as_of or stamp.isoformat()[:7] != cohort["period"]:
+        raw_date = r.get("as_of")
+        if date_cache is not None and isinstance(raw_date, str):
+            if raw_date not in date_cache:
+                date_cache[raw_date] = exact_date(raw_date)
+            stamp = date_cache[raw_date]
+        else:
+            stamp = exact_date(raw_date)
+        if not stamp or stamp > as_of or stamp.year != as_of.year or stamp.month != as_of.month:
             return None
-        out.append(((source, origin, method, maximum), (score-step/2, score+step/2, n)))
+        out.append((signature, (score-step/2, score+step/2, n)))
     out.sort()
     if out[0][0][0] == out[1][0][0] or out[0][0][1] == out[1][0][1]:
         return None
@@ -63,9 +75,9 @@ def _delta(pair, refs):
 def _fit(peers, schema, cohort, anchor, as_of):
     if not isinstance(peers, list) or len(peers) < MIN_PEERS:
         return None
-    unique = {}
+    unique, date_cache = {}, {}
     for peer in peers:
-        item = _record(peer, cohort, as_of)
+        item = _record(peer, cohort, as_of, schema=schema, date_cache=date_cache)
         if not item or item[0] != schema:
             # Reject the supplied stratum rather than silently change its denominator.
             return None

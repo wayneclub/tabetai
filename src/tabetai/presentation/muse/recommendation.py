@@ -64,7 +64,7 @@ from tabetai.presentation.muse.common import (
 )
 from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon, review_topic_rows
 from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, ratings
-from tabetai.presentation.muse.review_evidence import review_rows
+from tabetai.presentation.muse.review_evidence import provisional_context_row, review_rows
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import (
@@ -306,6 +306,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
     pills_html += review_topic_rows(args, info.get("review_topics"))
     google = info.get("google") or {}
     pills_html += review_rows(args, r, info, _compare_pill)
+    pills_html += provisional_context_row(args, info, _compare_pill)
     google_note = _google_note(args, google, share_shown)
     google_entries = [
         {"rating": x.get("rating"), "text": x["text"]}

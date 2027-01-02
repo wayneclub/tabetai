@@ -8,7 +8,7 @@ from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.platforms import facts
 from tabetai.domain.review_topics import strong_topics
 from tabetai.domain.spend import comparable_price_positions
-from tabetai.presentation.muse.review_evidence import review_rows, price_rows
+from tabetai.presentation.muse.review_evidence import provisional_context_row, review_rows, price_rows
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
@@ -362,7 +362,7 @@ def _comparison_tags(r, args, best, price_position, pill):
     if over:
         cons.insert(0, _compare_pill(over_budget_text(args, over, r.get("budget_evidence", {}).get("currency")), "warn", "tag_price"))
     return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons))
-                   ) + review_topic_rows(args, r.get("review_topics")) + review_rows(args, r, r, pill) + price_rows(args, price_position(r))
+                   ) + review_topic_rows(args, r.get("review_topics")) + review_rows(args, r, r, pill) + price_rows(args, price_position(r)) + provisional_context_row(args, r, pill)
 
 
 def _over_budget(args, r):

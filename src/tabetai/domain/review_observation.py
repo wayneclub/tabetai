@@ -1,6 +1,5 @@
 """Shared validation and evidence output for source-local rating comparisons."""
 from datetime import date
-from math import isfinite
 
 from tabetai.domain.platforms import PLATFORMS
 
@@ -14,13 +13,12 @@ def result(kind, basis, *, reason, status="insufficient", label=None, sources=()
 def exact_date(value):
     if type(value) is date:
         return value
-    if not isinstance(value, str) or len(value) != 10:
+    if not isinstance(value, str) or len(value) != 10 or value[4] != "-" or value[7] != "-":
         return None
     try:
-        d = date.fromisoformat(value)
+        return date.fromisoformat(value)
     except ValueError:
         return None
-    return d if d.isoformat() == value else None
 
 
 def token(value):
@@ -28,7 +26,7 @@ def token(value):
 
 
 def number(value):
-    return type(value) in (float, int) and -10**10 <= value <= 10**10 and isfinite(value)
+    return type(value) in (float, int) and -10**10 <= value <= 10**10
 
 
 def branch_key(row):

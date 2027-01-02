@@ -32,6 +32,17 @@ def wilson_lower(n, total, z=1.96):
 _lower = wilson_lower  # Existing opinion and offline audit readers use the 95% default.
 
 
+def shape_signal(low, high, top, total):
+    """One source's full histogram, after validation of its vote total."""
+    if total < 30:
+        return None
+    if wilson_lower(low, total) >= .15 and wilson_lower(high, total) >= .15 and low+high >= .8*total:
+        return "split"
+    if total >= 100 and wilson_lower(top, total) >= .90:
+        return "concentrated"
+    return None
+
+
 def distribution(source, raw, reviews=None, *, bands=False, strict_totals=False):
     maximum = facts(source).rating_max
     bins = counts(raw, 9 if bands else maximum)
@@ -50,12 +61,10 @@ def distribution(source, raw, reviews=None, *, bands=False, strict_totals=False)
         return result
     if type(reviews) is int and reviews > 0 and abs(total-reviews) > (0 if strict_totals else max(2, reviews*.05)):
         result["different_total"] = True
-    if total < 30 or result.get("different_total"):
+    if result.get("different_total"):
         return result
-    if wilson_lower(low, total) >= .15 and wilson_lower(high, total) >= .15 and low+high >= .8*total:
-        result["signal"] = "split"
-    elif total >= 100 and wilson_lower(bins[-1], total) >= .90:
-        result["signal"] = "concentrated"
+    if signal := shape_signal(low, high, bins[-1], total):
+        result["signal"] = signal
     return result
 
 

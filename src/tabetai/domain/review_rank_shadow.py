@@ -19,7 +19,7 @@ POLICY = "review_adjacent_tiebreak_v1"
 # A supported opinion is relevant only to the explicitly requested preference.
 # Freshness/cleanliness are not safety evidence; taste/value/reputation are
 # already correlated with existing score components.
-TOPICS = frozenset(("noise", "service", "speed", "waiting", "portions"))
+TOPICS = frozenset(("noise", "service", "speed", "wait", "portion"))
 
 
 def _digest(value):

@@ -4,6 +4,12 @@ from datetime import date, timedelta
 from unicodedata import normalize
 
 
+def trailing_counts(dates, day):
+    """Count calendar-day posting activity in adjacent 7- and 28-day intervals."""
+    ages = [(day-d).days for d in dates]
+    return sum(0 <= a < 7 for a in ages), sum(7 <= a < 35 for a in ages)
+
+
 def audit(items, *, newest=False, today=None):
     """Compare complete trailing windows only on a contiguous newest-first feed."""
     texts, histories, dates, seen = Counter(), {}, [], set()
@@ -54,9 +60,7 @@ def audit(items, *, newest=False, today=None):
         flags.append("limited_history")
     if (newest and complete and today and len(dates) == len(seen) and dates == sorted(dates, reverse=True)
             and dates[0] <= today and dates[-1] <= today - timedelta(days=35)):
-        ages = [(today - d).days for d in dates]
-        week = sum(a < 7 for a in ages)
-        prior = sum(7 <= a < 35 for a in ages)
+        week, prior = trailing_counts(dates, today)
         out.update(week=week, prior_28=prior)
         if week >= 8 and week >= prior:
             flags.append("burst")

@@ -86,6 +86,46 @@ not correct unknown seasonal selection or establish causality. Preserve
 only aggregate counts, bounds and date ranges in output; no review IDs or
 text escape.
 
+## Default five-mechanism analysis and posting frequency
+
+Publication calls `review_analysis(args, row, info)` once for each completed
+card. It returns observed statistical DTOs plus an explicit coverage status
+for platform comparison, histogram, aspects, posting frequency and 90-day
+trend. Source-local sampled opinions and authorized source-native aspect
+ratings retain their existing rendering lanes; availability of either is
+recorded as aspect evidence. Only a valid observed signal becomes a chip.
+Neutral and insufficient are distinct diagnostic values, never negative
+score inputs or an assertion of trustworthy reviews.
+
+A `frequency` input under the same comparison specification is a complete
+source-backed population for the **35 completed calendar days** before
+`as_of`: exact `start` / `end`, same verified branch and market, registered
+native `source` and `origin`, `method: "all_published_ratings"`,
+`date_basis: "published"`, `complete: true`, `comparable: true`, and
+`known_seasonal_or_method_break: false`. `population_n` must equal the
+number of `votes` with distinct native review IDs and exact publication
+days. The source's existing review-mining capability must allow derivation.
+Alternatively reuse the verified recent 90-day population when the two
+90-day windows passed all checks; no second request is needed.
+
+The 28-day and 7-day counts use the shared review-integrity calendar
+counting routine, excluding the unfinished current day. Require at
+least 30 total and 8 prior posts. A frequency change needs a rate ratio
+of at least 2 (or at most 0.5) and a Wilson 95% interval for the recent
+share that excludes 7/35, as an approximate conditional constant-rate
+comparison. An increase also requires 8 recent posts. This describes
+posting activity only, not a cause, deceptive activity, guest identity or
+restaurant quality. No additional review retention, source calls or
+permissions are introduced.
+
+The normal Tabelog visit-month list, the language-prioritized OpenTable
+review sample and the map-provider sample do not establish complete
+publication windows. The existing aggregate audit/cache's diagnostic
+burst alone is not a verified publication population. Missing peer
+cohorts or coverage abstain rather than extrapolating. The only visible
+frequency data is the source, two period counts and date ranges. Stored
+summary labels are checked against the original statistical thresholds.
+
 ## Validation and limits
 
 The fixture tests include a large raw-star gap with matched percentiles, a

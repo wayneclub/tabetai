@@ -38,6 +38,14 @@ def _read_window(w, first, last, anchor, market):
     return (source, maximum, w["origin"]), seen, high
 
 
+def trend_label(delta, lo, hi):
+    if delta >= EFFECT and lo > 0:
+        return "recent_higher"
+    if delta <= -EFFECT and hi < 0:
+        return "recent_lower"
+    return None
+
+
 def compare_windows(spec, anchor, market, as_of):
     def missing(reason):
         return result(KIND, BASIS, reason=reason)
@@ -56,9 +64,7 @@ def compare_windows(spec, anchor, market, as_of):
     delta = b/nb-a/na
     lo = wilson_lower(b, nb, Z) - (1-wilson_lower(na-a, na, Z))
     hi = (1-wilson_lower(nb-b, nb, Z)) - wilson_lower(a, na, Z)
-    label = None
-    if abs(delta) >= EFFECT and (lo > 0 or hi < 0):
-        label = "recent_higher" if delta > 0 else "recent_lower"
+    label = trend_label(delta, lo, hi)
     return result(KIND, BASIS, reason="change_in_observed_share" if label else "within_uncertainty",
                   status="observed" if label else "neutral", label=label,
                   sources=[earlier[0][0]], n=[na, nb], high=[a, b], maximum=earlier[0][1],

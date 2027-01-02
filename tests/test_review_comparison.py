@@ -200,7 +200,7 @@ class ShapeAndIsolation(TestCase):
         self.assertEqual(detail["rating"], 4.6)
         result = review_signals(row, detail, as_of=DAY)
         self.assertFalse(any(x["status"] == "observed" for x in result))
-        self.assertEqual({x["kind"] for x in result}, {"platform_difference","trend_90d"})
+        self.assertEqual({x["kind"] for x in result}, {"platform_difference","trend_90d","review_frequency"})
 
     def test_anchor_conflicts_and_outputs_contain_no_identifiers(self):
         spec = {"platforms":platforms(),"windows":windows()}

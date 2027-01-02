@@ -1,6 +1,10 @@
 {
   "I18N": {
     "zh-TW": {
+      "review_signal_frequency_higher": "近期每日發布評論較多",
+      "review_signal_frequency_lower": "近期每日發布評論較少",
+      "review_signal_frequency": "{source}：{prior} 起的 28 天共 {a} 則，{recent} 至 {end} 的 7 天共 {b} 則；比較每日發布數量，不代表原因或品質。",
+      "provisional_context_label": "暫定飲食情境，非店家或飲食限制已確認",
       "review_signal_platform_difference": "不同來源的評分有落差",
       "review_signal_distribution_split": "評分集中在高低兩端",
       "review_signal_distribution_concentrated": "評分多集中在最高分",
@@ -426,6 +430,10 @@
       "seats_behind_login": "登入看日期"
     },
     "en": {
+      "review_signal_frequency_higher": "More reviews published per day recently",
+      "review_signal_frequency_lower": "Fewer reviews published per day recently",
+      "review_signal_frequency": "{source}: {a} reviews in 28 days from {prior}; {b} in 7 days from {recent} to {end}. Compares daily publication rates, not reasons or quality.",
+      "provisional_context_label": "Provisional food context — not a venue or dietary confirmation",
       "review_signal_platform_difference": "Ratings differ across sources",
       "review_signal_distribution_split": "Ratings cluster at both ends",
       "review_signal_distribution_concentrated": "Mostly top ratings",
@@ -851,6 +859,10 @@
       "seats_behind_login": "Log in for days"
     },
     "ja": {
+      "review_signal_frequency_higher": "最近の1日あたり投稿数が増加",
+      "review_signal_frequency_lower": "最近の1日あたり投稿数が減少",
+      "review_signal_frequency": "{source}：{prior} から28日間で {a} 件、{recent} から {end} まで7日間で {b} 件。1日あたりの投稿件数を比較したもので、理由や品質は示しません。",
+      "provisional_context_label": "暫定的な食の文脈：店舗や食事制限の確認ではありません",
       "review_signal_platform_difference": "情報源によって評価に差",
       "review_signal_distribution_split": "高評価と低評価に集中",
       "review_signal_distribution_concentrated": "最高評価が大半",
@@ -1276,6 +1288,10 @@
       "seats_behind_login": "日付はログインで"
     },
     "ko": {
+      "review_signal_frequency_higher": "최근 일평균 게시 리뷰 증가",
+      "review_signal_frequency_lower": "최근 일평균 게시 리뷰 감소",
+      "review_signal_frequency": "{source}: {prior}부터 28일간 {a}건, {recent}부터 {end}까지 7일간 {b}건. 일평균 게시 빈도이며 원인이나 품질을 뜻하지 않습니다.",
+      "provisional_context_label": "잠정 음식 맥락 — 매장 또는 식이 제한 확인 아님",
       "review_signal_platform_difference": "출처별 평점 차이",
       "review_signal_distribution_split": "높은 평점과 낮은 평점에 집중",
       "review_signal_distribution_concentrated": "최고점이 대부분",
@@ -1701,6 +1717,10 @@
       "seats_behind_login": "로그인 후 날짜 확인"
     },
     "zh-CN": {
+      "review_signal_frequency_higher": "近期每日发布评论较多",
+      "review_signal_frequency_lower": "近期每日发布评论较少",
+      "review_signal_frequency": "{source}：{prior} 起的 28 天共 {a} 条，{recent} 至 {end} 的 7 天共 {b} 条；比较每日发布数量，不代表原因或品质。",
+      "provisional_context_label": "暂定饮食情境，并非确认店家或饮食限制",
       "review_signal_platform_difference": "不同来源的评分有差异",
       "review_signal_distribution_split": "评分集中在高低两端",
       "review_signal_distribution_concentrated": "评分多集中在最高分",
@@ -2126,6 +2146,10 @@
       "seats_behind_login": "登录看日期"
     },
     "es": {
+      "review_signal_frequency_higher": "Más reseñas publicadas al día recientemente",
+      "review_signal_frequency_lower": "Menos reseñas publicadas al día recientemente",
+      "review_signal_frequency": "{source}: {a} reseñas en 28 días desde {prior}; {b} en 7 días de {recent} a {end}. Compara la frecuencia diaria, no causas ni calidad.",
+      "provisional_context_label": "Contexto gastronómico provisional — no confirma el local ni restricciones alimentarias",
       "review_signal_platform_difference": "Las puntuaciones difieren entre fuentes",
       "review_signal_distribution_split": "Las valoraciones se concentran en los extremos",
       "review_signal_distribution_concentrated": "Predominan las puntuaciones máximas",
