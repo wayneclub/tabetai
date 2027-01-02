@@ -32,5 +32,9 @@ jobs:
         env:
           LEARN_KEY: ${{ secrets.TABETAI_LEARN_KEY }}
         run: python tools/publish_food_trends.py "$RUNNER_TEMP/learned"
+      - name: Report bundled evidence quality
+        if: always()
+        # Offline aggregate inventory; no reviewer claims or provider traffic.
+        run: python tools/food_culture_audit.py --learning-report --as-of "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
       - name: Report a market that failed
         run: test ! -e "$RUNNER_TEMP/failed" || { cat "$RUNNER_TEMP/failed"; exit 1; }

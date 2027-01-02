@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline developer audit for a frozen, explicitly non-gold culture case pack."""
+from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
 import json
@@ -177,5 +178,21 @@ def measure_runtime(pack=PACK, authoring=AUTHORING):
 
 
 if __name__ == "__main__":
-    print(json.dumps({"validation": validate_pack(), "runtime": measure_runtime()},
-                     ensure_ascii=False, indent=2, sort_keys=True))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--learning-report", action="store_true", help="Read-only evidence-tier inventory")
+    parser.add_argument("--as-of", help="Explicit offset-aware audit instant")
+    parser.add_argument("--review-queue-limit", type=int, default=0,
+                        help="Include at most 40 source-frame review candidates in the developer report")
+    parser.add_argument("--review-queue-offset", type=int, default=0, help="Review queue page offset")
+    options = parser.parse_args()
+    if options.learning_report:
+        if not options.as_of:
+            parser.error("--learning-report requires --as-of")
+        from food_learning_quality import learning_report
+        result = learning_report(options.as_of, queue_limit=options.review_queue_limit,
+                                 queue_offset=options.review_queue_offset)
+    else:
+        if options.as_of or options.review_queue_limit or options.review_queue_offset:
+            parser.error("--as-of and --review-queue-limit require --learning-report")
+        result = {"validation": validate_pack(), "runtime": measure_runtime()}
+    print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
