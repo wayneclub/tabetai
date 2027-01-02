@@ -257,13 +257,17 @@ def _japan_local(options, text, area):
 
 def uses_catalog(options):
     """Validate mutually exclusive read modes before selecting a knowledge engine."""
-    if options.food_cmd not in ("guide", "resolve"):
+    if options.food_cmd not in ("guide", "resolve", "paths"):
         return False
     local = getattr(options, "knowledge_db", None)
     if getattr(options, "knowledge_cache", None) is not None and local is None:
         raise ValueError("--knowledge-cache requires --knowledge-db")
     if local is not None and options.refresh:
         raise ValueError("--knowledge-db cannot be combined with --refresh")
+    if options.food_cmd == "paths":
+        if options.refresh or getattr(options, "knowledge_cache", None) is not None:
+            raise ValueError("Food paths is offline and read-only; no refresh or cache writes")
+        return True
     if options.food_cmd == "guide":
         return True
     explicit_catalog = (options.market or options.language or options.refresh or local is not None
@@ -276,4 +280,35 @@ def uses_catalog(options):
 
 def read_food(options):
     """Read one already-validated bundled/local-preview operation."""
+    if options.food_cmd == "paths":
+        return _paths(options)
     return _guide(options) if options.food_cmd == "guide" else _world(options)
+
+
+def _paths(options):
+    """Read-only explicit graph entry sharing the verified catalog and geography."""
+    from tabetai.application.food.context_guidance import context_scope, now_utc
+    from tabetai.application.food.paths import paths
+    from tabetai.domain.meal_context import MealContext
+    from tabetai.providers.markets import resolve_destination, verified_context_scope
+    from tabetai.storage.food_repository import FoodRepository
+
+    destination = resolve_destination(options.area, options.market)
+    scope, regions = context_scope(options.area, destination, scope_resolver=verified_context_scope)
+    # An unknown local scope must not become an invented city or hemisphere.
+    with _catalog_view(options) as (catalog, source, provenance):
+        if options.date and not destination.get("timezone"):
+            return {"schema_version": 1, "operation": "paths", "mode": "shadow", "rank_impact": "none",
+                    "status": "unsupported", "paths": [], "provisional_directions": [],
+                    "knowledge": provenance, "unknowns": ["graph_destination_timezone_unknown"]}
+        context = MealContext.from_validated({
+            "market": destination["market"], "timezone": destination.get("timezone") or "UTC",
+            "destination_id": scope, "occasion_ids": options.occasion_id or (),
+        }, as_of=options.as_of or now_utc(), region_ids=regions,
+           local_date=date.fromisoformat(options.date) if options.date else None)
+        config = catalog.market_config(context.market) or {}
+        result = paths(FoodRepository(catalog), context=context, term=options.term,
+                       intent=options.intent, language=options.language or config.get("language", "en"),
+                       dimension=options.dimension, maximum=options.max_level)
+        result["catalog_selection"] = provenance
+        return result

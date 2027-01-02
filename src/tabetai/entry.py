@@ -102,7 +102,7 @@ def _food_read(argv):
 
 
 def main():
-    if sys.argv[1:3] in (["food", "guide"], ["food", "resolve"]):
+    if sys.argv[1:3] in (["food", "guide"], ["food", "resolve"], ["food", "paths"]):
         _food_read(sys.argv[1:])
         return
     if os.environ.get("TABETAI_WORKER") == "1":

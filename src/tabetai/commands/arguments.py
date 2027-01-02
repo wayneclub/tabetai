@@ -15,7 +15,7 @@ def parse_args(argv=None):
     if argv is None:
         import sys
         argv = sys.argv[1:]
-    if list(argv[:2]) in (["food", "guide"], ["food", "resolve"]):
+    if list(argv[:2]) in (["food", "guide"], ["food", "resolve"], ["food", "paths"]):
         from tabetai.commands.food_arguments import parse_read_args
         return parse_read_args(argv)
     ap = _Parser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")

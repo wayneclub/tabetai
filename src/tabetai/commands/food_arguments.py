@@ -73,6 +73,18 @@ def add_parsers(sub, name="food"):
     p.add_argument("--term", action="append", required=True)
     p.add_argument("--reference-examples", action="store_true",
                    help="include bounded source-attributed examples for exact resolved names (unreviewed, not menu or dietary facts)")
+    p = actions.add_parser("paths", help="opt-in local reviewed food paths (shadow; no rank or venue effect)")
+    vocabulary(p)
+    p.add_argument("--term", required=True, help="one exact typed food name or canonical identity")
+    p.add_argument("--intent", choices=("explain", "seasonal", "alternative"), default="explain")
+    p.add_argument("--area", help="exact destination; unknown cities are not inferred")
+    p.add_argument("--date", help="actual destination-local meal date YYYY-MM-DD")
+    p.add_argument("--occasion-id", type=_occasion_id, action="append",
+                   help="explicit occasion for separate provisional advice")
+    p.add_argument("--as-of", help="explicit offset-aware evaluation clock")
+    from tabetai.domain.food_policy import DIMENSIONS
+    p.add_argument("--dimension", choices=DIMENSIONS, help="soft sensory preference for alternative paths")
+    p.add_argument("--max-level", type=int, choices=range(5), help="maximum sensory level (0–4; not a dietary rule)")
     p = knowledge("retrieve", "ranked food directions with evidence for a structured context")
     p.add_argument("--context", required=True)
     p.add_argument("--term", action="append", default=[])
@@ -207,6 +219,8 @@ def parse_read_args(argv):
     options = parser.parse_args(argv)
     if getattr(options, "context_mode", None) == "off" and getattr(options, "occasion_id", None):
         parser.error("Remove --occasion-id when using --context-mode off")
+    if options.food_cmd == "paths" and not options.market:
+        parser.error("--market is required for food paths")
     area, market = getattr(options, "area", None), options.market
     options.resolved_market = market_of(area, market)
     if day := getattr(options, "date", None):

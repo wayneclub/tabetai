@@ -39,6 +39,7 @@ print(json.dumps({"answer": json.loads(output.getvalue()), "network": attempts,
         for args in (
             ["guide", "--market", "KR", "--area", "Seoul", "--topic", "rainy day", "--no-memory"],
             ["resolve", "--market", "KR", "--term", "막국수", "--reference-examples"],
+            ["paths", "--market", "KR", "--term", "떡국"],
         ):
             with self.subTest(args=args), TemporaryDirectory() as home:
                 result = subprocess.run([sys.executable, "-c", program, "food", *args], cwd=ROOT,
