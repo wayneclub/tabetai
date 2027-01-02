@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.2.0] - 2027-01-02
+
 Summary (zh-TW): 餐飲情境知識有明確來源與證據狀態，暫定建議不等同已審核的餐廳或菜單事實；只有符合審核與店家證據門檻的情境才可能影響排名，缺少證據則維持原推薦。現在去只將確認營業的店家列入排名，候補另行呈現；評價與價格比較顯示可驗證的依據。隱私政策自動選擇語言，GitHub 發版頁以英文呈現，六語通知與網站更新紀錄保留。
 Summary (zh-CN): 餐饮情境知识明确标注来源和证据状态，暂定建议不等同已审核的餐厅或菜单事实；只有符合审核和商家证据门槛的情境才可能影响排名，缺少证据则保持原推荐。现在去仅将确认营业的商家列入排名，候补另行展示；评价与价格比较显示可验证的依据。隐私政策自动选择语言，GitHub 发布页以英文呈现，六语通知和网站更新记录保留。
 Summary (en): Meal-context guidance identifies its source and evidence status; provisional guidance is not a reviewed restaurant or menu fact. Only eligible reviewed context can influence ranking, with ordinary recommendations preserved when evidence is missing. Going-now leads stay separate; reviews and price comparisons disclose qualified evidence. Privacy follows the browser language, and English GitHub release notes retain localized notices and website history.
