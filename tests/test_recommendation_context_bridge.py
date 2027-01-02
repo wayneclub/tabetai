@@ -243,7 +243,7 @@ class ContextBridgeTest(TestCase):
     def test_actual_menu_evidence_without_guessed_selected_offer(self):
         ranker = self.direct()
         listing = row(area_genre="Sydney / burgers")
-        info = {"menu": [menu_item("ramen")]}
+        info = {"id": "1", "provider": "opentable", "menu": [menu_item("ramen")]}
         self.assertEqual(ranker.assess(listing, info)["matches"][0]["basis"], "provider_menu_item")
         self.assertEqual(ranker.assess(listing, info, {"name": "ramen", "source": "menu_fallback"})["matches"][0]["basis"],
                          "selected_menu_item")

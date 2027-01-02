@@ -91,7 +91,7 @@ class QueryCatalog:
         self.details.append(row["id"])
         if row.get("_fixture_query_matched") and row["id"] in {"1", "2", "3", "4"}:
             title = "House pumpkin pie"
-            return {"online_booking": False,
+            return {"id": row["id"], "provider": "opentable", "online_booking": False,
                     "menu": [{"name": title, "source": "menu",
                              **native_menu_title("opentable", row["id"], "restaurantProfile.menus.menuData", title)}],
                     **({"menu_hints_only": True} if row["id"] == "2" else {})}
