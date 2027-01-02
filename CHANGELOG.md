@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.2.4] - 2027-01-02
+
 Summary (zh-TW): 彈性選餐會依既有來源設定尋找可驗證的一般備選；改善指定料理的分店證據查詢與日本、韓國的實際地點核對。 即時驗收尚未涵蓋全部地區：東京、台南已有初步實測；台北僅重播既有資料、洛杉磯即時驗收未完成、首爾受來源限流。
 Summary (zh-CN): 灵活选餐会按现有来源设置寻找可核实的普通备选；改善指定菜品的门店证据查询及日本、韩国实际地点核对。 实时验收尚未覆盖全部地区：东京、台南已有初步实测；台北仅重放已有数据、洛杉矶实时验收未完成、首尔受来源限流。
 Summary (en): Flexible searches use the existing source route for eligible general alternatives. Improve branch-specific named-dish checks and location verification in Japan and Korea. Live validation remains partial: Tokyo and Tainan had preliminary live results; Taipei was verified by replay only, Los Angeles live validation is incomplete, and Seoul was rate-limited.
