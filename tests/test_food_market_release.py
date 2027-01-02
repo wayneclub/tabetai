@@ -1,5 +1,6 @@
 """One immutable local-preview SQLite release, never a publication grant."""
 from copy import deepcopy
+from datetime import datetime, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -14,20 +15,22 @@ from food_db_compiler import DB_PATH, MANIFEST_PATH, WORKER_PATH, compile_databa
 from food_authoring_registry import load_authoring
 from tabetai.knowledge.db_schema import canonical_bytes, parse_manifest, MAX_DB_BYTES, MAX_MANIFEST_BYTES, semantic_hash
 
-CLOCK = "2027-01-02T00:00:00Z"
 
 
 class MarketReleaseTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.outputs = compile_database(ROOT, channel="local_preview", sequence=3, built_at=CLOCK)
+        authored = load_authoring(ROOT).release
+        cls.sequence = authored["sequence"] + 1
+        clock = (datetime.fromisoformat(authored["built_at"].replace("Z", "+00:00")) + timedelta(hours=1)).isoformat().replace("+00:00", "Z")
+        cls.outputs = compile_database(ROOT, channel="local_preview", sequence=cls.sequence, built_at=clock)
         cls.raw = cls.outputs[MANIFEST_PATH]
         cls.manifest = parse_manifest(cls.raw)
 
     def test_reproducible_local_preview_with_all_fourteen_market_origins(self):
         manifest = self.manifest
         self.assertEqual(manifest["channel"], "local_preview")
-        self.assertEqual(manifest["sequence"], 3)
+        self.assertEqual(manifest["sequence"], self.sequence)
         self.assertEqual(set(self.outputs), {DB_PATH, MANIFEST_PATH, WORKER_PATH})
         self.assertEqual(sha256(self.outputs[DB_PATH]).hexdigest(), manifest["db"]["sha256"])
         inputs = load_authoring(ROOT)
@@ -46,7 +49,7 @@ class MarketReleaseTest(unittest.TestCase):
                 self.assertEqual(list(profiles), list(inputs.profiles))
                 self.assertTrue(all(set(config["picks"]) <= profiles.keys() for config in rows.values()))
                 self.assertEqual(json.loads(db.execute("SELECT value FROM meta WHERE key='channel'").fetchone()[0]), "local_preview")
-                self.assertEqual(json.loads(db.execute("SELECT value FROM meta WHERE key='sequence'").fetchone()[0]), 3)
+                self.assertEqual(json.loads(db.execute("SELECT value FROM meta WHERE key='sequence'").fetchone()[0]), self.sequence)
             finally:
                 db.close()
 
@@ -90,7 +93,7 @@ class MarketReleaseTest(unittest.TestCase):
                        {"channel": "local_preview", "sequence": "2"}, {"channel": "local_preview", "sequence": 2**53},
                        {"channel": "local_preview", "built_at": "2026-12-31T00:00:00Z"},
                        {"channel": "local_preview", "built_at": "2027-02-30T00:00:00Z"},
-                       {"channel": "bundled", "sequence": 3}):
+                       {"channel": "bundled", "sequence": self.sequence}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 compile_database(ROOT, **kwargs)
 

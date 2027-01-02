@@ -17,7 +17,7 @@ from food_db_compiler import DB_PATH, MANIFEST_PATH, compile_database, check_dat
 from test_food_claim_projection import ledger, enable_fixture
 from tabetai.knowledge import catalog as catalog_module
 from tabetai.knowledge.catalog import KnowledgeCatalog
-from tabetai.knowledge.db_schema import CatalogError, canonical_bytes, parse_manifest
+from tabetai.knowledge.db_schema import CatalogError, canonical_bytes, parse_manifest, semantic_hash
 from tabetai.knowledge.provisional import project_ledgers, validate_payload
 from tabetai.storage.food_repository import FoodRepository
 
@@ -168,3 +168,21 @@ class ProvisionalTest(TestCase):
                 withdrawn.add(cat.db_sha256)
                 with self.assertRaisesRegex(CatalogError,"withdrawn"):
                     cat.provisional_context_claims("JP",NOW)
+
+    def test_preview_recomputed_blob_and_semantic_hash_cannot_forge_projection(self):
+        # Neither an internally consistent manifest nor external bytes can
+        # make a changed draft or forged canonical binding trustworthy.
+        with sqlite3.connect(":memory:") as db:
+            db.deserialize(self.v2[DB_PATH])
+            key = "provisional_context:JP"
+            payload = json.loads(db.execute("SELECT payload FROM context WHERE name=?", (key,)).fetchone()[0])
+            payload["records"][0]["canonical_subject"] = "sushi"
+            db.execute("UPDATE context SET payload=? WHERE name=?", (json.dumps(payload),key))
+            semantic = semantic_hash(db)
+            db.execute("UPDATE meta SET value=? WHERE key='semantic_sha256'", (json.dumps(semantic),))
+            db.commit()
+            raw = db.serialize()
+        manifest = parse_manifest(self.v2[MANIFEST_PATH])
+        manifest["db"].update(size=len(raw),sha256=sha256(raw).hexdigest(),semantic_sha256=semantic)
+        with self.assertRaisesRegex(CatalogError,"provisional projection"):
+            KnowledgeCatalog.from_bytes(canonical_bytes(manifest),raw,expected_channel="bundled")
