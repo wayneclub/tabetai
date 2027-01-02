@@ -13,6 +13,27 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+
+Summary (zh-TW): 修正情境料理的原生搜尋、分店地點與店家套餐證據；相容的料理類型可同時篩選，只有明確允許彈性選餐時才另外顯示一般備選，不冒充已驗證的情境料理。評論使用同一來源快照的有效票數與分布並說明不足原因；未確認的飲食限制提示也保留在零結果與主機交付。
+Summary (zh-CN): 修正情境菜品的原生搜索、分店地点和商家套餐证据；兼容的菜系可同时筛选，仅在明确允许灵活选餐时另列普通备选，不冒充已验证的情境菜品。评价使用同一来源快照的有效票数与分布并说明不足原因；未确认的饮食限制提示也保留在零结果与主机交付。
+Summary (en): Repair native contextual food search and same-branch locality/course evidence. A compatible venue genre can coexist; separately labeled general leads are offered only for explicit flexible food choices, never as verified contextual matches. Review histograms use their own native population and explain missing evidence; dietary confirmation persists even on empty results and host delivery.
+Summary (ja): 食事コンテキストの実際の料理検索、支店の所在地とコースの出典を修正しました。適合する料理ジャンルを同時に指定でき、明示的に柔軟な選択を希望した場合だけ一般候補を別枠で提示します。口コミ分布は同じ出典の母数を使用し、不足の理由を表示します。食事制限の未確認警告は結果がない場合やホストへの引き渡しでも保持します。
+Summary (ko): 상황별 음식의 현지 검색과 동일 지점 위치·코스 근거를 수정합니다. 호환되는 음식점 유형을 함께 지정할 수 있으며 음식 선택이 유연한 경우에만 일반 후보를 별도로 제시합니다. 리뷰 분포는 같은 출처의 실제 모집단을 사용하고 근거 부족 이유를 표시하며, 확인되지 않은 식이 제한 안내는 결과가 없거나 호스트에게 전달할 때도 유지됩니다.
+Summary (es): Corrige la búsqueda local de platos contextuales y la evidencia de ubicación y menú de la misma sucursal. Permite un tipo de restaurante compatible y ofrece alternativas generales por separado solo cuando la elección es expresamente flexible. Los histogramas usan su propia población nativa y explican la falta de evidencia; la confirmación dietética persiste aunque no haya resultados o se entregue al anfitrión.
+
+Fixed (zh-TW): 指定的同一道情境料理使用原生搜尋詞，驗證分店及實際套餐名稱，保持相容料理類型篩選並分離彈性備選; 評論星等分布使用同來源有效母數並提供資料不足診斷，不推算排名; 飲食限制提示與記憶狀態貫穿推薦、比較、無結果、錯誤及主機交付
+Fixed (zh-CN): 指定的同一道情境菜品使用原生搜索词，验证分店与实际套餐名称，保持兼容菜系筛选并分离灵活备选; 评分分布使用同一来源有效母数并说明不足，不推算排名; 饮食限制提示和记忆状态贯穿推荐、比较、无结果、错误及主机交付
+Fixed (en): Search the same contextual dish by its native term, verify branch locality and linked course titles, preserve compatible venue filters and separate flexible leads; Use coherent native review populations and show evidence gaps without estimating ranks; Preserve dietary confirmation across active memory, recommendations, comparisons, empty results, errors and host delivery
+Fixed (ja): 同じ指定料理を現地の検索語で調べ、支店の所在地とリンクされたコース名を確認し、適合するジャンル制約と柔軟な代替候補を分離; 口コミ分布は同じ出典の母数を使い不足の根拠を表示し、順位を推定しない; 食事制限の確認状態を記憶、おすすめ、比較、結果なし、エラー、ホスト引き渡しでも保持
+Fixed (ko): 같은 지정 상황 음식은 현지 검색어를 사용하고 지점 위치와 연결된 코스명을 확인하며 호환 유형 필터 및 유연한 후보를 분리; 리뷰 분포는 동일 출처 모집단을 사용하고 근거 부족을 표시하되 순위를 추정하지 않음; 활성 기억, 추천, 비교, 결과 없음, 오류, 호스트 전달 전체에서 식이 제한 확인 안내 유지
+Fixed (es): Busca el mismo plato contextual por su término local, verifica la sucursal y los títulos vinculados del menú, respeta los filtros compatibles y separa las alternativas flexibles; Usa poblaciones nativas coherentes para las reseñas y explica la evidencia faltante sin estimar rangos; Conserva la confirmación dietética en memoria activa, recomendaciones, comparaciones, resultados vacíos, errores y entrega al anfitrión
+
+### Fixed
+
+- Keep named/contextual dish queries native and separate explicit flexible general leads from fully source-qualified contextual results. Retain same-branch locality contradictions and qualify linked native course titles only with exact branch proof.
+- Use source-local, same-snapshot rating histogram denominators and explain eligible or missing review evidence without inventing a temporal cohort or changing ranking.
+- Retain unverified dietary confirmation from active typed memory through recommendation, comparison, empty/error responses and host delivery, including companion restrictions.
+
 ## [2.2.1] - 2027-01-02
 
 Summary (zh-TW): 修正已選定的用餐情境未進入實際搜尋的問題，提供附來源的暫定方向，由使用者明確選擇後才查相應料理。保留指定料理，仍須店家與分店證據。評論分析說明資料不足的原因，不憑空推算評價。未確認的過敏與必要飲食限制會在推薦卡及比較卡提醒向餐廳確認。

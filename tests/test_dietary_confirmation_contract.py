@@ -222,6 +222,15 @@ assert observations and not any("test_error" in x for x in observations),observa
 for doc in observations:cue(doc,"allergy")
 cue(assisted,"allergy");cue(assisted["restaurants"][0],"allergy")
 cue(json.loads((work/"host/delivery.json").read_text()),"allergy")
+# Ordinary exact named food uses native finished delivery even when the
+# detached Muse host supplies its usual flexible slate switches. An empty
+# menu-proof result must not error or silently fill with the base cuisine.
+named,cat,work,_=run("named-empty",additional=["--dish","お雑煮","--allergy","peanut"],assisted=True)
+cue(named,"allergy");assert named["restaurants"]==[] and not named.get("error"),named
+assert len(cat.searches)==1 and cat.searches[0].keyword=="雑煮" and not cat.details
+assert named["named_food_recommendation"]["status"]=="no_verified_menu_matches",named
+cue(json.loads((work/"host/delivery.json").read_text()),"allergy")
+assert not (work/"host/error.json").exists()
 # Pre-source selected-context failure publishes the same cue in error.json.
 selected,cat,work,_=run("before-source",additional=["--allergy","peanut","--context-direction",
     "claim:regional:jp:p8-tokyo-ozoni-new-year"],assisted=True)

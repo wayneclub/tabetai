@@ -282,7 +282,7 @@ def _delivery(options, result, catalog, others, labels, started):
                                               if ctx.get("mode") == "shadow" else ctx)
     if result.get("context_directions"):
         delivery["context_directions"] = result["context_directions"]
-    for key in ("context_alternatives","context_next_action"):
+    for key in ("context_alternatives","context_next_action","named_food_recommendation"):
         if key in result:
             delivery[key] = result[key]
     if result.get("review_recommendation"):
@@ -372,10 +372,21 @@ def _run_recommend(options):
     # The normal entry now prepares reviewed context from the explicitly
     # known ordinary request. No new provider call; opt-out is local.
     from tabetai.application.recommendation.context import apply_context_direction, prepare_context
+    from tabetai.application.search.dish import prepare_named_food_query
     from tabetai.providers.markets import verified_context_scope
-    context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
+    repository = prepare_named_food_query(options)
+    context_ranker = prepare_context(options, scope_resolver=verified_context_scope, repository=repository)
     apply_context_direction(options, context_ranker)
-    if any(getattr(options,key,None) for key in ("context_direction","occasion_id","meal_context")):
+    if getattr(options,"strict_named_food",False):
+        if options.select_stdin or options.muse_exchange:
+            raise ValueError("Named food uses evidence-checked finished delivery; remove explicit candidate-slate selection")
+        # Ordinary detached Muse injects flexible slate switches. An exact
+        # named food uses the same bounded final delivery as selected context,
+        # not a pre-menu host selection or an unrelated regional fill.
+        for key in ("muse_once","next_batch","regional_alternatives","all_candidates","also_courses"):
+            setattr(options,key,False)
+    if (any(getattr(options,key,None) for key in ("context_direction","occasion_id","meal_context"))
+            or any((getattr(options,"requested_food",{}) or {}).get(key) for key in ("dish","keyword"))):
         # Exactly one cache lookup, after explicit context is validated and
         # the native term fixed. No generic prewarm followed by target warm.
         from tabetai.providers.knowledge_index import start

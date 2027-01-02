@@ -19,6 +19,7 @@ from contextlib import ExitStack,redirect_stdout
 from datetime import date,datetime,timezone
 from pathlib import Path
 from types import SimpleNamespace
+from threading import Lock
 from unittest.mock import patch
 installed,output=map(Path,sys.argv[1:3])
 sys.path.insert(0,str(installed/"lib"))
@@ -65,6 +66,7 @@ class Catalog:
         self.market,self.area,self.provider,self.food,*_=case
         self.asked,self.details=[],[]
         self.raw={}
+        self.transport_lock=Lock()
     def _jp_raw(self,i,target):
         n=13001000+i+(100 if target else 0)
         label=f"Fictional {'Target' if target else 'Generic'} {i}"
@@ -85,7 +87,12 @@ class Catalog:
              "primaryCuisine":{"name":"American"},"neighborhood":{"name":"Downtown"},
              "statistics":{"reviews":{"allTimeTextReviewCount":300,
                                        "ratings":{"overall":{"rating":4.5}}}}}
-        row=opentable._parse_multi_search_restaurants({"data":{"restaurantSearchV2":{"searchResults":{"restaurants":[raw]}}}},"www.opentable.com")[0]
+        listing={**raw}
+        if target and i==1:
+            # The native shortlist must recover typed city from same-rid SSR,
+            # rather than assume a query-derived city from the listing.
+            listing["address"]={"line1":"Fixture street"}
+        row=opentable._parse_multi_search_restaurants({"data":{"restaurantSearchV2":{"searchResults":{"restaurants":[listing]}}}},"www.opentable.com")[0]
         self.raw[row["id"]]=(i,target,raw)
         return row
     def _tw_raw(self,i,target):
@@ -128,6 +135,12 @@ class Catalog:
             return [parser(int(ordinal),kind=="Target")]
         return [parser(i,target) for i in range(1,4 if target else 6)]
     def enrich(self,row,locale,**kw):
+        # Per-branch synthetic transport patches must not replace another
+        # candidate's concurrent mock. The actual adapter still exercises
+        # its native detail/course/review reader and internal concurrency.
+        with self.transport_lock:
+            return self._enrich(row,locale)
+    def _enrich(self,row,locale):
         self.details.append(row["id"])
         i,target,raw=self.raw[row["id"]]
         # Target 1 is truly matching if the native provider has actual menu
@@ -143,10 +156,20 @@ class Catalog:
                   "address":{"@type":"PostalAddress","addressLocality":city,"addressRegion":region,
                              "addressCountry":"JP"}}
             page='<script type="application/ld+json">'+json.dumps(node,ensure_ascii=False)+'</script>'
-            with patch.object(tabelog,"fetch",return_value=page):
-                info=tabelog.detail(argparse.Namespace(url=url,locale="en"))
-            menu='<div class="rstdtl-menu-lst__info-inner"><p class="rstdtl-menu-lst__menu-title">'+dish+'</p><p class="rstdtl-menu-lst__price">1200円</p></div>'
-            return {**info,**tabelog._menu_material(info,"",menu,allow_external=False),"online_booking":False}
+            # Actual Tabelog shortlist reads a linked native course solely
+            # on the party page; there is no fabricated a-la-carte title.
+            party='<div class="rstdtl-course-list"><a href="'+url+'party/123/"><p class="rstdtl-course-list__course-title-text">'+dish+'</p></a><span data-real-price="1200"></span></div>'
+            def fetch_native(target, _locale):
+                if target.endswith("/party/"):
+                    return party
+                if target==url:
+                    return page
+                return ""  # real empty review/menu response
+            adapter=tabelog.TabelogCatalog()
+            with patch.object(tabelog,"fetch",side_effect=fetch_native):
+                info=adapter.enrich_shortlist(row,"en")
+                info.update(adapter.menus(row,"en",info))
+            return {**info,"online_booking":False}
         if self.market=="US":
             r={**raw}
             if target and i==3:
@@ -159,16 +182,20 @@ class Catalog:
             page=profile_html({"restaurant":r,"menus":{"menuData":[{"title":"Dinner",
                  "currency":"USD","sections":[{"title":"Dessert","items":[{"title":dish,"price":"12"}]}]}]}})
             session=SimpleNamespace(fetch_text=lambda *a:(row["url"],page))
-            with patch.object(opentable.browser_http,"get_session",return_value=session):
-                info=opentable.OpenTableCatalog().detail(row["url"],locale,include_reviews=False)
-            return {**info,"online_booking":False}
+            adapter=opentable.OpenTableCatalog()
+            with patch.object(opentable.browser_http,"get_session",return_value=session),                  patch.object(adapter,"reviews",return_value={"reviews":[]}):
+                info=adapter.enrich_shortlist(row,locale)
+            return {**info,"online_booking":False,"_photos_deferred":False}
         if self.market=="TW":
             # Maps supplies a raw place and free-form text, not a current
             # owner menu or audited structured city. Do not invent either.
             return {**google_maps._row(raw,self.area),"online_booking":False}
         base={**raw}
-        detail=naver._detail_row({"base":base,"visitorReviewStats":{"review":{"avgRating":4.5,"totalCount":300}},
-              "placeMenus":{"items":[{"name":dish,"price":{"displayText":"10000원"}}]}})
+        business={"base":base,"visitorReviewStats":{"review":{"avgRating":4.5,"totalCount":300}},
+                  "placeMenus":{"items":[{"name":dish,"price":{"displayText":"10000원"}}]}}
+        adapter=naver.NaverCatalog()
+        with patch.object(naver.client,"place_page",return_value=(business,{"items":[]},None)),              patch.object(naver.client,"local_identity",return_value=None):
+            detail=adapter.enrich_shortlist(row,locale)
         return {**detail,"online_booking":False}
 def common(stack):
     for target,kw in (
@@ -204,13 +231,17 @@ def run(case,mode,folder,*,additional=()):
     args=["recommend","--area",area,"--market",market,"--provider",provider,
           "--people","2","--search-pages","1","--limit","5","--lang","en",
           "--with-compare","--out-dir",str(folder)]
-    args += extra if mode!="off" or extra[0]=="--date" else []
+    args += extra if mode!="ordinary_named" and (mode!="off" or extra[0]=="--date") else []
     if mode=="off":
         args+=["--context-mode","off","--review-mode","off"]
-    elif mode=="selected":
+    elif mode in ("selected","flexible"):
         args+=["--context-direction",claim]
+        if mode=="flexible":
+            args+=["--context-flexible"]
     elif mode=="explicit":
         args+=["--keyword",food]
+    elif mode=="ordinary_named":
+        args+=["--dish", "お雑煮" if market=="JP" else food]
     args+=list(additional)
     stdout=io.StringIO()
     def prepare(options,**kw):
@@ -270,16 +301,40 @@ for case in CASES:
     # Explicit matching term remains the actual native query; it is never
     # replaced by the contextual food, and no generic card receives advice.
     explicit,explicit_counts,explicit_queries=run(case,"explicit",output/(key+"-explicit"))
-    assert explicit_queries and all(q["keyword"].casefold()==food.casefold() or
-               any(d.casefold()==food.casefold() for d in q["dish"]) for q in directory_queries(explicit_queries)),(key,explicit_queries)
+    assert explicit_queries and all(q["keyword"].casefold()==food.casefold()
+                                    for q in directory_queries(explicit_queries)),(key,explicit_queries)
     assert selected_counts[0]<=max(counts[0],explicit_counts[0]),(key,selected_counts,counts,explicit_counts)
     assert explicit["context_recommendation"]["rank_mode"]=="ordinary"
-    assert all(not x.get("provisional_context") or x["name"]=="Fictional Target 1" for x in explicit.get("restaurants",[]))
+    assert explicit["context_recommendation"]["selection_source"]=="explicit_food"
+    assert {r["name"] for r in explicit["restaurants"]}=={r["name"] for r in selected["restaurants"]}
+    assert explicit["context_alternatives"]==[] and selected["context_alternatives"]==[]
+    ordinary_named,named_counts,named_queries=run(case,"ordinary_named",output/(key+"-ordinary-named"))
+    assert named_queries and all(q["transport_term"].casefold()==food.casefold()
+                                for q in directory_queries(named_queries)),(key,named_queries)
+    assert all(row["name"].startswith("Fictional Target") and row["name"]!="Fictional Target 2"
+               for row in ordinary_named.get("restaurants",[])),(key,ordinary_named)
+    if market in ("JP","US"):
+        assert {r["name"] for r in ordinary_named["restaurants"]}=={"Fictional Target 1"},(key,ordinary_named)
+    if market=="TW":
+        assert ordinary_named["restaurants"]==[],(key,ordinary_named)
+    assert ordinary_named["named_food_recommendation"]["matched"]==named_counts[2]
+    flexible,flex_counts,flex_queries=run(case,"flexible",output/(key+"-flexible"))
+    assert flex_counts[:2]==selected_counts[:2] and query_counts(flex_queries)==query_counts(selected_queries)
+    assert [r["name"] for r in flexible["restaurants"]]==[r["name"] for r in selected["restaurants"]]
+    general=flexible["context_alternatives"]
+    assert 1<=len(general)<=min(3,5-len(flexible["restaurants"])),(key,flexible)
+    assert all(g["context_status"]=="unverified" and g["requires_restaurant_confirmation"] for g in general)
+    if positive:
+        assert "Fictional Target 3" not in {r["name"] for r in general} # contradictory locality
+    if flexible.get("compare_html"):
+        assert all(g["name"] not in Path(flexible["compare_html"]).read_text() for g in general)
     assert default["review_recommendation"]["rank_mode"]=="neutral"
     assert selected["review_recommendation"]["points_changed_candidates"]==0
     report.append({"market":market,"area":area,"claim":claim,"guide_native_query":leads[0]["search"],
                    "context_status":ctx["status"],"selected_status":ctx["selected_context_status"],
-                   "candidate_coverage":ctx["context_candidate_coverage"],"review_rank_mode":selected["review_recommendation"]["rank_mode"],
+                   "candidate_coverage":ctx["context_candidate_coverage"],"proof_stages":ctx["context_stage_counts"],
+                   "ordinary_named_provider_calls":named_counts,"ordinary_named_status":ordinary_named["named_food_recommendation"]["status"],
+                   "flexible_general_leads":len(general),"flexible_provider_calls":flex_counts,"review_rank_mode":selected["review_recommendation"]["rank_mode"],
                    "review_coverage":explicit["review_recommendation"]["coverage"],
                    "provisional_matches":len(matched),"ordinary_off_provider_calls":off_counts,
                    "default_provider_calls":counts,"selected_provider_calls":selected_counts,

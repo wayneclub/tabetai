@@ -188,3 +188,124 @@ def found_in(row, info, names):
         return "menu"
     reviews = info.get("reviews_recent") or []
     return "reviews" if any(_named(names, r.get(key)) for r in reviews for key in ("title", "excerpt")) else None
+
+
+def prepare_named_food_query(args):
+    """Preserve a genuinely named food independently of seasonal context.
+
+    Raw --dish is an item request except for a recognized broad cuisine
+    without a dish identity. A raw keyword is strict only when the pinned
+    lexical index resolves it as a specific variant/ingredient, or the
+    Japanese parser already recognized a dish. No cultural claim is added.
+    """
+    raw = getattr(args,"requested_food",{}) or {}
+    requested = raw.get("dish") or raw.get("keyword")
+    if not isinstance(requested,str) or not requested.strip():
+        return None
+    from tabetai.storage.food_repository import FoodRepository, _forms
+    from tabetai.knowledge.db_schema import CatalogError
+    import sqlite3
+    repository = None
+    terms = tuple(getattr(args,"dish",()) or ())
+    native = terms[0] if terms else requested.strip()
+    exact_item = False
+    try:
+        repository = FoodRepository()
+        rows = repository.resolve_identity(requested,folded=False)
+        if len(rows)==1:
+            subject = rows[0]["id"]
+            refs = repository.catalog.by_canonical(subject)
+            exact_item = any(ref["id"].partition(":")[0] in ("dish_variant","ingredient","ingredient_variant")
+                             for ref in refs)
+            if exact_item:
+                market = getattr(args,"market",None)
+                language = (repository.catalog.market_config(market) or {}).get("language")
+                if language:
+                    label = repository.display_label(subject,language)
+                    hits = repository.resolve_identity(label["name"],folded=False)
+                    if not label["name_fallback"] and len(hits)==1 and hits[0]["id"]==subject:
+                        native = label["name"]
+                aliases = [text for ref in refs for _,text,_ in _forms(ref)
+                           if isinstance(text,str) and 1<len(text)<=180]
+                exact = []
+                for term in dict.fromkeys(aliases):
+                    if len(exact)>=48:
+                        break
+                    hits = repository.resolve_identity(term,folded=False)
+                    if len(hits)==1 and hits[0]["id"]==subject:
+                        exact.append(term)
+                terms = tuple(dict.fromkeys((native, requested.strip(), *exact)))
+    except (CatalogError,sqlite3.Error,OSError,ValueError):
+        repository = None  # a named raw dish still retains its actual word
+    # A broad cuisine is not a specific menu item. A generic keyword may
+    # be a restaurant name or wish; do not turn it into a hard food filter.
+    if not (exact_item or terms and (raw.get("dish") or raw.get("keyword"))):
+        return repository
+    if not raw.get("dish") and raw.get("genre") and not exact_item:
+        return repository
+    args.keyword = native
+    args.dish = tuple(dict.fromkeys((native,*terms)))
+    args.strict_named_food = True
+    return repository
+
+
+def named_food_evidence(row,info,names,*,args,scope_resolver=None):
+    """Actual positive printed title, without a review or category shortcut.
+
+    For an ordinary named item use a verified native marker/branch link
+    where present, or a menu explicitly returned by the same verified
+    branch's ordinary native adapter. Never use recommended-items, photo
+    descriptions, generic sections, delivery or inferred ingredients.
+    """
+    from tabetai.domain.context_evidence import source_menu_title, menu_matches
+    from tabetai.knowledge.db_schema import normalize
+    from tabetai.domain.course_rules import exclusion
+    from tabetai.domain.ranking import course_meal
+    from tabetai.domain.venue import identity_conflict
+    if (not isinstance(row,dict) or not isinstance(info,dict)
+            or identity_conflict(row,info)
+            or any(value.get(flag) for value in (row,info) for flag in
+                   ("link_status","_enrich_failed","identity_conflict","_identity_conflict"))
+            or info.get("_menu_failed") or info.get("menu_hints_only")
+            or info.get("menu_source") in ("popular_dishes", "booking_upgrades")
+            or info.get("menu_provider") not in (None,row.get("provider"),"official")):
+        return None
+    if any(row.get(k) and info.get(k) and str(row[k])!=str(info[k]) for k in ("id","provider_id","provider","branch_id")):
+        return None
+    # An independently known contradictory locality is never an ordinary
+    # named place either. Missing typed locality remains a weaker ordinary
+    # result, not a contextual geographic proof.
+    from tabetai.domain.context_evidence import branch_locality
+    market = getattr(args, "market", None) or "JP"
+    locality = branch_locality(row, info, scope_resolver, market)
+    requested_scope = scope_resolver(getattr(args, "area", None), market) if callable(scope_resolver) else None
+    if (locality.reason in ("source_identity_conflict", "source_locality_conflict")
+            or (row.get("_branch_locality") or info.get("_branch_locality")) and not locality.regions
+            or requested_scope and locality.regions and requested_scope not in locality.regions):
+        return None
+    mapping = {normalize(term):"requested" for term in names[:64] if isinstance(term,str) and len(term)<=180}
+    same = bool(row.get("id") and info.get("id") and str(row["id"])==str(info["id"]))
+    native_scope = info.get("menu_scope") in ("provider_menu", "listed_items", "courses_and_menu", "online_courses", "official_items")
+    day,clock = getattr(args,"date",None),getattr(args,"time",None)
+    for field in ("menu","lunch_menu","courses"):
+        if field=="lunch_menu" and (getattr(args,"meal",None)=="dinner" or clock and clock>="16:00"):
+            continue
+        for item in (info.get(field) or ())[:180]:
+            if (not isinstance(item,dict) or item.get("source") in
+                    ("review","dish_hint","delivery","pickup","section","menu_link","option","menu_file","document","booking_upgrade","order_menu")
+                    or item.get("sold_out") or item.get("serving") is False
+                    or exclusion(item,day,clock,getattr(args,"people",None),market=getattr(args,"destination",None))):
+                continue
+            meal = item.get("meal") or course_meal(item.get("name") or "")
+            if getattr(args, "meal", None) and meal in ("lunch", "dinner") and meal != args.meal:
+                continue
+            title = source_menu_title(row,info,item)
+            if (title is None and same and native_scope and not item.get("_native_menu_title")
+                    and not item.get("source_url") and field!="courses"):
+                # Existing direct native menu adapters without contextual
+                # marker capability may still establish an ordinary named
+                # menu match, but not the stronger regional context claim.
+                title = item.get("name_original") or item.get("name")
+            if menu_matches(title,mapping):
+                return {"basis":"provider_menu_named_title","requires_restaurant_confirmation":True}
+    return None

@@ -139,7 +139,7 @@ def main():
         # Context may narrow a named dish after the full CLI validates
         # custody and intent. Do not prewarm a generic cuisine in advance.
         context_pending = cmd == "recommend" and any(
-            _value(sys.argv, flag) for flag in ("--context-direction","--occasion-id","--meal-context"))
+            _value(sys.argv, flag) for flag in ("--context-direction","--occasion-id","--meal-context","--dish","--keyword"))
         if not context_pending and (
                 cmd != "search" or not _value(sys.argv, "--name") or "--live" in sys.argv):
             warm(sys.argv[1:])

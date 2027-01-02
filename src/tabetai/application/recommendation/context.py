@@ -610,7 +610,7 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
     def fallback(reason, *, mode=mode):
         if selected:
             raise _invalid("The selected context direction cannot be verified: " + reason)
-        return ContextRanking(args, None, mode=mode, enabled=False, unknowns=(reason,), origin=origin)
+        return ContextRanking(args, None, mode=mode, enabled=False, unknowns=(reason,), origin=origin, resolver=scope_resolver)
     if mode not in ("off", "shadow", "apply"):
         raise _invalid("Unknown context mode")
     if selected and mode != "apply":

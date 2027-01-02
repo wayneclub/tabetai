@@ -485,6 +485,11 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             card = _shown(args, match, texts, proposed_rank, item, prefetched)
             if getattr(run.context_ranker,"selected",False) and not run.context_ranker.selected_match(card.row,card.info,card.course):
                 continue
+            if getattr(args,"strict_named_food",False) and not getattr(run.context_ranker,"selected",False):
+                from tabetai.application.search.dish import named_food_evidence
+                if not named_food_evidence(card.row,card.info,args.dish,args=args,
+                                          scope_resolver=getattr(run.context_ranker,"resolver",None)):
+                    continue
             rank = proposed_rank
             if callable(record_match := getattr(run.context_ranker,"record_candidate_match",None)):
                 record_match(card.row,card.info,card.course)
@@ -519,7 +524,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             summary[shown].append(_record(args, candidates, card, assist))
             published.append((row, info))
         if getattr(args, "now", False):
-            selected = bool(getattr(run.context_ranker,"selected",False))
+            selected = bool(getattr(run.context_ranker,"selected",False) or getattr(args,"strict_named_food",False))
             leads = [] if selected else [*selection.visit_leads,*late_leads]
             rejected = [] if selected else [*selection.rejected_visits,*late_rejected]
             summary["alternatives"], summary["visit_metrics"] = alternatives(
@@ -572,6 +577,13 @@ def _finish(run, candidates, selection, cards, write_compare):
             emitted=confirmed)
         if confirmed < args.limit:
             summary["context_next_action"] = "offer_verify_or_broader_food_search"
+    if getattr(args,"strict_named_food",False):
+        summary["named_food_recommendation"]={"status":"matched" if summary["restaurants"] else "no_verified_menu_matches",
+                                              "matched":len(summary["restaurants"]),
+                                              "requires_restaurant_confirmation":True}
+        summary["expected"]=len(summary["restaurants"])
+        if not summary["restaurants"]:
+            summary["context_next_action"]="offer_verify_or_broader_food_search"
     context = summary.get("context_recommendation",{})
     if run.context_ranker and context.get("mode") != "shadow" and (directions := context.get("context_directions")):
         summary["context_directions"] = directions
@@ -600,7 +612,7 @@ def _finish(run, candidates, selection, cards, write_compare):
     }
     if run.assist:
         summary["translation"]["note"] = "Host text applied before rendering."
-    if run.others and not candidates.ranks_ten and run.first_rank == 1 and not selected_context:
+    if run.others and not candidates.ranks_ten and run.first_rank == 1 and not (selected_context or getattr(args,"strict_named_food",False)):
         summary.update(run.others.preview(listed + _known_places(cards.emitted), getattr(args, "skip_urls", ())))
     summary["elapsed_s"] = round(time.monotonic() - run.started, 3)
     artifacts = [item.get("card_html") for item in summary["restaurants"]]
@@ -614,8 +626,8 @@ def _finish(run, candidates, selection, cards, write_compare):
     # The comparison is generated when the user asks for it. The pick is needed at once.
     summary["pick"] = pick_for_me(summary["restaurants"])
     summary["compare_html"] = None
-    if selected_context and len(summary["restaurants"]) < args.limit:
-        summary["next_step"] = ("Only show places whose actual evidence matches the chosen context direction. "
+    if (selected_context or getattr(args,"strict_named_food",False)) and len(summary["restaurants"]) < args.limit:
+        summary["next_step"] = ("Only show places whose actual evidence matches the chosen food. "
                                 "If none match, say so; ask whether to widen or choose another direction.")
     elif getattr(args, "now", False) and len(summary["restaurants"]) < args.limit:
         summary["next_step"] = ("Show the independent checkable alternatives, if any. Offer to verify one, change the time, "

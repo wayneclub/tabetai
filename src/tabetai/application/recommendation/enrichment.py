@@ -141,6 +141,14 @@ class _Enrichment:
                 if (lead:=context.general_alternative(row,info,course)):
                     self.context_alternatives.append(lead)
             self.enriched = strict
+        if getattr(self.args,"strict_named_food",False) and not (context and context.selected):
+            from tabetai.application.search.dish import named_food_evidence
+            verified = []
+            for item in self.enriched:
+                if named_food_evidence(*item[:2],self.args.dish,args=self.args,
+                                       scope_resolver=getattr(context,"resolver",None)):
+                    verified.append(item)
+            self.enriched = verified
         self.choose()
         return self.result()
 

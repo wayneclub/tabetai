@@ -252,11 +252,14 @@ class PlatformDishTest(TestCase):
             self.assertEqual(others.report()["seller"], "ok")
 
     def test_a_few_shops_filed_under_the_dish_lead_and_the_rest_compete(self):
+        # Exercise the existing normalized internal flexible slate. The
+        # public raw --dish route now requires native menu proof and finished
+        # delivery; its distinct contract is covered by installed CLI tests.
         case = test_combined.WholeRunTest()
         self.addCleanup(case.doCleanups)
         rows = [{**test_combined.row("tablecheck", f"居酒屋{i}", test_combined.HERE), "area_genre": "上野 / 居酒屋", "dish_listed": True}
                 for i in range(6)]
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, patch("tabetai.application.search.dish.prepare_named_food_query", return_value=None):
             _, _, root = case.go(tmp, "a", case.Other(rows), "--dish", "親子丼")
             asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
         self.assertEqual([c.get("provider") == "tablecheck" for c in asked[:4]], [True, True, True, False])
@@ -310,11 +313,13 @@ class OrderTest(TestCase):
         self.assertEqual([c.get("provider") == "tablecheck" for c in asked[:3]], [True, True, False])
 
     def test_a_specialist_leads_and_another_cuisine_waits(self):
+        # Flexible discovery can rank specialists before generic rows;
+        # strict --dish is tested separately with actual native menu proof.
         case = test_combined.WholeRunTest()
         self.addCleanup(case.doCleanups)
         rows = [{**test_combined.row("tablecheck", name, test_combined.HERE), "area_genre": f"上野 / {label}", "dish_listed": True}
                 for name, label in (("居酒屋A", "居酒屋"), ("居酒屋B", "居酒屋"), ("焼鳥C", "焼鳥"))]
-        with TemporaryDirectory() as tmp:
+        with TemporaryDirectory() as tmp, patch("tabetai.application.search.dish.prepare_named_food_query", return_value=None):
             _, _, root = case.go(tmp, "a", case.Other(rows), "--dish", "親子丼")
             asked = json.loads((root / "host/decision.json").read_text(encoding="utf-8"))["candidates"]
         self.assertEqual(asked[0]["name"], "焼鳥C")

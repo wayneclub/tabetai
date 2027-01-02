@@ -665,7 +665,9 @@ def main(argv=None):
             if args.cmd in ("recommend", "search"):
                 args.provider = chosen
                 if not (args.cmd=="recommend" and any(getattr(args,key,None)
-                        for key in ("context_direction","occasion_id","meal_context"))):
+                        for key in ("context_direction","occasion_id","meal_context"))
+                        or args.cmd=="recommend" and any((getattr(args,"requested_food",{}) or {}).get(key)
+                                                        for key in ("dish","keyword"))):
                     from tabetai.providers.knowledge_index import start
                     start(args)
             if args.cmd == "recommend":

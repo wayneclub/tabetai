@@ -70,8 +70,9 @@ direction with its claim ID, using the same date, place and occasion.
 This supplies the existing SearchQuery once, before discovery, and does
 not overwrite an explicit user food or constraints. An ingredient or
 dessert association is not a verified complete meal; do not automatically
-substitute it for the requested meal. A matching explicit named food may
-receive source-linked advisory context without changing its query or score.
+substitute it for the requested meal. A matching explicit named food may use the native exact search term and
+the same strict source-qualified candidate path without changing its subject
+or receiving draft points.
 
 For selected directions, actual source menu/category evidence governs
 candidate relevance through the existing pipeline, without draft points
@@ -120,6 +121,17 @@ coexist with the exact same named food, and a matching explicit contextual
 dish uses the guide's native query label. This is not a new ranking bonus.
 Names-only subjects without known category taxonomy must not be classified
 by guesswork; the explicit venue filter must be observed at the actual branch.
+
+Explicit named `--dish` and exact lexical item `--keyword` also preserve the
+native term without a seasonal/occasion claim. Broad cuisine searches retain
+their existing route. Ordinary named-food results require a positive printed
+same-branch menu title or native offer title; review or list-category mentions
+cannot fill the official slate. Where typed source locality is unavailable,
+an ordinary menu match does not prove a regional-context claim; contradictory
+locality is excluded. The host receives finished evidence-checked delivery
+instead of a generic pre-menu slate. Existing menu reads are made once within
+the bounded discovery path, and an empty result offers verification or a
+broader search rather than unrelated cards.
 
 A selected direction still requires exact source identity, branch scope,
 actual printed menu/course name, and any requested visit evidence. OpenTable
