@@ -19,7 +19,9 @@
 - [US, Korea and Taiwan food-depth review queue](development/food-depth-review-queue.md): proposed identities, evidence and review gates; not approved or promoted.
 - [Food knowledge releases](architecture/food-knowledge-releases.md) defines the single SQLite runtime, canonical authoring, preview and publication gates.
 - [Knowledge release acceptance](development/knowledge-release-acceptance.md): exact candidate freeze, installed bundle scenarios, publication and post-release verification.
-- [Reviewed recommendation context bridge](architecture/recommendation-context-bridge.md): opt-in reviewed signals in the ordinary pipeline.
+- [Recommendation context bridge](architecture/recommendation-context-bridge.md): scoped signals and selected directions in the ordinary pipeline.
+- [Context guidance](architecture/context-guidance.md): shared local guidance, native search leads and evidence tiers.
+- [Provider context evidence](development/provider-context-evidence.md): source-bound locality and printed menu title proof.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
 - [Structured meal context](architecture/meal-context.md): scoped context inference, provenance and legacy compatibility.
 - [Booking records](architecture/booking-records.md): identity, selection and safe writes for the local booking list.

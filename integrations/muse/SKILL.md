@@ -74,7 +74,8 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-If context selection returns finished delivery, skip call 2. Otherwise follow `task` promptly; do not choose again later.
+If context selection returns finished delivery, skip call 2.
+If `task` says to send at once, do it with no thinking or message before it. Do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2 again. With `stage: text`, follow its
 `task` and send that JSON with the same command. Keys in `leave_out` are replaced by spares.
