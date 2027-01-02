@@ -1,0 +1,67 @@
+{
+  "status": "pending_adjudication",
+  "policy": "Do not promote these legacy wheat ingredient relations; never infer absence/safety. Existing source lineage retained. Other sake identities need validating independently.",
+  "entries": [
+    {
+      "claim_id": "claim:draft:02a77bb01715f240dce8dbd1",
+      "subject": "beverage:junmai_ginjo",
+      "source_ids": [
+        "source:draft:1f966bfbbd43fd4332f49df2"
+      ],
+      "evidence": [
+        {
+          "locator": "/claims/270",
+          "source_id": "source:draft:1f966bfbbd43fd4332f49df2"
+        }
+      ],
+      "reason": "NTA junmai-ginjo reference lists rice, koji, water, yeast; exact claim conflicts with described type.",
+      "direct_contradiction": true
+    },
+    {
+      "claim_id": "claim:draft:605089f6d5420a7ea6c26dc2",
+      "subject": "beverage:namazake",
+      "source_ids": [
+        "source:draft:1f966bfbbd43fd4332f49df2"
+      ],
+      "evidence": [
+        {
+          "locator": "/claims/276",
+          "source_id": "source:draft:1f966bfbbd43fd4332f49df2"
+        }
+      ],
+      "reason": "Related legacy wheat assertion lacks authoritative type-specific validation; candidate review only.",
+      "direct_contradiction": false
+    },
+    {
+      "claim_id": "claim:draft:b4d4329b9398aaf75e274284",
+      "subject": "beverage:junmaishu",
+      "source_ids": [
+        "source:draft:1f966bfbbd43fd4332f49df2"
+      ],
+      "evidence": [
+        {
+          "locator": "/claims/268",
+          "source_id": "source:draft:1f966bfbbd43fd4332f49df2"
+        }
+      ],
+      "reason": "Related legacy wheat assertion lacks authoritative type-specific validation; candidate review only.",
+      "direct_contradiction": false
+    },
+    {
+      "claim_id": "claim:draft:cea9fa4d57591f9ec031d0be",
+      "subject": "beverage:daiginjo",
+      "source_ids": [
+        "source:draft:1f966bfbbd43fd4332f49df2"
+      ],
+      "evidence": [
+        {
+          "locator": "/claims/272",
+          "source_id": "source:draft:1f966bfbbd43fd4332f49df2"
+        }
+      ],
+      "reason": "Related legacy wheat assertion lacks authoritative type-specific validation; candidate review only.",
+      "direct_contradiction": false
+    }
+  ],
+  "counterevidence_source": "source:regional:jp:p5-nta-junmai-ginjo"
+}

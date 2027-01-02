@@ -306,6 +306,101 @@
         "attribution": "Korea Tourism Organization, consulted 2027-01-01. Local food association only; no restaurant or copied text."
       },
       "evidence_group": "source:regional:kr:depth-dongdaemun-dakhanmari"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:p5-kto-drinks",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "Beverages & Desserts",
+      "url": "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?menuSn=206&vcontsId=140731",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:kr:p5-kto-drinks"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:p5-kto-weather",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "Do Koreans Eat Based on the Weather and Their Feelings?",
+      "url": "https://english.visitkorea.or.kr/svc/sp/HallyuNew/contentsView.do?dataSetId=70&vcontsId=230364",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:kr:p5-kto-weather"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:p5-koreanet-sambok",
+      "kind": "official",
+      "publisher": "Ministry of Culture, Sports and Tourism / Korea.net",
+      "title": "Korean recipes: samgyetang",
+      "url": "https://www.korea.net/NewsFocus/Culture/view?articleId=138749",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:p5-kto-holidays",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "6 Signature Foods Made for Traditional Korean Holidays",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=231916",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:kr:p5-kto-holidays"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:kr:p5-kto-chuseok",
+      "kind": "official",
+      "publisher": "Korea Tourism Organization",
+      "title": "An Autumn Culinary Journey through Korea’s Seasonal Flavors",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=231126",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:kr:p5-kto-chuseok"
     }
   ],
   "entities": [
@@ -508,6 +603,253 @@
       },
       "source_ids": [
         "source:regional:kr:depth-dongdaemun-dakhanmari"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:rice",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Rice (grain)",
+        "ko": "쌀"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:cinnamon",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Cinnamon",
+        "ko": "계피"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:pine_nut",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Pine nut",
+        "ko": "잣"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:nuruk",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Nuruk fermentation starter",
+        "ko": "누룩"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:sikhye",
+      "kind": "beverage",
+      "labels": {
+        "en": "Sikhye",
+        "ko": "식혜"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:sujeonggwa",
+      "kind": "beverage",
+      "labels": {
+        "en": "Sujeonggwa",
+        "ko": "수정과"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:kr_boknal",
+      "kind": "occasion",
+      "labels": {
+        "en": "Boknal / Sambok",
+        "ko": "복날"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:ginseng",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Ginseng",
+        "ko": "인삼"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:jujube",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Jujube",
+        "ko": "대추"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:kr_seollal",
+      "kind": "occasion",
+      "labels": {
+        "en": "Seollal",
+        "ko": "설날"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "dish_variant:tteokguk",
+      "kind": "dish_variant",
+      "labels": {
+        "en": "Tteokguk",
+        "ko": "떡국"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:kr_chuseok",
+      "kind": "occasion",
+      "labels": {
+        "en": "Chuseok",
+        "ko": "추석"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-chuseok"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "dish_variant:songpyeon",
+      "kind": "dish_variant",
+      "labels": {
+        "en": "Songpyeon",
+        "ko": "송편"
+      },
+      "aliases": {
+        "en": [],
+        "ko": []
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-chuseok"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1989,6 +2331,816 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:kr:depth-dongdaemun-dakhanmari",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-sikhye-rice",
+      "subject": "beverage:sikhye",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Sikhye"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-sujeonggwa-cinnamon",
+      "subject": "beverage:sujeonggwa",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:cinnamon"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Sujeonggwa"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-makgeolli-rice",
+      "subject": "beverage:makgeolli",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Makgeolli"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-makgeolli-nuruk",
+      "subject": "beverage:makgeolli",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:nuruk"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Makgeolli"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-sujeonggwa-pine-nut",
+      "subject": "beverage:sujeonggwa",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pine_nut"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Sujeonggwa"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-sujeonggwa-persimmon",
+      "subject": "beverage:sujeonggwa",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:persimmon"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-drinks"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-drinks",
+          "locator": "Traditional Beverages / Sujeonggwa"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-drinks",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-jeon-rain",
+      "subject": "dish_variant:jeon",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:rain"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-weather"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-weather",
+          "locator": "Weather and food / rainy-day jeon"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association only; no sales-rate or universal personal-preference inference."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-weather",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-samgyetang-boknal",
+      "subject": "dish_variant:samgyetang",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:kr_boknal"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-koreanet-sambok",
+          "locator": "Summer observance and recipe ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Traditional observance/recipe, not physiological effect, fixed annual dates or allergy safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-samgyetang-summer",
+      "subject": "dish_variant:samgyetang",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:summer"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-koreanet-sambok",
+          "locator": "Summer observance and recipe ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Traditional observance/recipe, not physiological effect, fixed annual dates or allergy safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-samgyetang-ginseng",
+      "subject": "dish_variant:samgyetang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:ginseng"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-koreanet-sambok",
+          "locator": "Summer observance and recipe ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Traditional observance/recipe, not physiological effect, fixed annual dates or allergy safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-samgyetang-jujube",
+      "subject": "dish_variant:samgyetang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:jujube"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-koreanet-sambok",
+          "locator": "Summer observance and recipe ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Traditional observance/recipe, not physiological effect, fixed annual dates or allergy safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-samgyetang-glutinous-rice",
+      "subject": "dish_variant:samgyetang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice_mochi"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-koreanet-sambok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-koreanet-sambok",
+          "locator": "Summer observance and recipe ingredients"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Traditional observance/recipe, not physiological effect, fixed annual dates or allergy safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-koreanet-sambok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-tteokguk-seollal",
+      "subject": "dish_variant:tteokguk",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:kr_seollal"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-holidays",
+          "locator": "Tteokguk / Seollal observance"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Lunar holiday; not a fixed Gregorian date."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-tteokguk-beef",
+      "subject": "dish_variant:tteokguk",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:beef"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-holidays",
+          "locator": "Tteokguk / typical broth and garnish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-tteokguk-egg",
+      "subject": "dish_variant:tteokguk",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:egg"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-holidays",
+          "locator": "Tteokguk / typical broth and garnish"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-songpyeon-chuseok",
+      "subject": "dish_variant:songpyeon",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:kr_chuseok"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-chuseok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-chuseok",
+          "locator": "Autumn holiday food examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Lunar holiday, no fixed Gregorian date or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-chuseok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-jeon-chuseok",
+      "subject": "dish_variant:jeon",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:kr_chuseok"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-chuseok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-chuseok",
+          "locator": "Autumn holiday food examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Lunar holiday, no fixed Gregorian date or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-chuseok",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:kr:p5-namul-chuseok",
+      "subject": "dish_variant:namul",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:kr_chuseok"
+      },
+      "source_ids": [
+        "source:regional:kr:p5-kto-chuseok"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:kr:p5-kto-chuseok",
+          "locator": "Autumn holiday food examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:kr"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Lunar holiday, no fixed Gregorian date or universal recipe."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:kr:p5-kto-chuseok",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

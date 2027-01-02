@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "kind": "bounded_source_coverage_not_population",
+  "observed_date": "2027-01-02",
+  "baseline_git_sha": "7a6e8e160e206894d3136a7da0e672e3ecdeeb1a",
+  "baseline_catalog_db_sha256": "cd77ff827a4c1787f48e47b564d6051891916f0a03d15f726828a89d5e6e31d1",
+  "baseline_authoring": {
+    "claims": 4231,
+    "entities": 3624,
+    "sources": 332,
+    "draft_claims": 3551,
+    "reference_only_claims": 643,
+    "quarantined_claims": 37,
+    "human_reviewed_claims": 0
+  },
+  "candidate_authoring": {
+    "claims": 4301,
+    "entities": 3670,
+    "sources": 352,
+    "draft_claims": 3621,
+    "reference_only_claims": 643,
+    "quarantined_claims": 37,
+    "human_reviewed_claims": 0
+  },
+  "baseline_market_scoped_draft_claims": {
+    "JP": 137,
+    "KR": 74,
+    "TW": 136,
+    "US": 128
+  },
+  "source_denominators": {
+    "KR": {
+      "status": "acquired_preexisting_reference",
+      "catalog_url": "https://www.data.go.kr/data/15129784/fileData.do",
+      "workbook_sha256": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+      "bytes": 490220,
+      "native_rows": 800,
+      "unique_native_names": 800,
+      "item_codes": 800,
+      "rights": "portal record unrestricted; existing factual name-only relational audit",
+      "scope": "finite KFPI menu translation guide, not all Korean cuisine"
+    },
+    "TW": {
+      "status": "acquired_in_memory_aggregate_only",
+      "catalog_url": "https://data.gov.tw/en/datasets/6037",
+      "download_url": "https://data.moa.gov.tw/Service/OpenData/ODwsv/ODwsvTravelFood.aspx?FOTT=CSV&IsTransData=1&UnitId=193",
+      "download_sha256": "d5252f00475cca0fcaa34a311ce0b18f95b71dc0e3b6d2ac43c240ba2ddcc31c",
+      "bytes": 235670,
+      "rows": 107,
+      "nonempty_food_feature_rows": 107,
+      "nonempty_food_months_rows": 0,
+      "rights_url": "https://data.gov.tw/en/license",
+      "scope": "rural specialty venue rows, not dish identities; no row content or contact field retained"
+    },
+    "JP": {
+      "status": "no_exhaustive_population",
+      "scope": "MAFF regional dishes and beverage source sample; no country denominator asserted"
+    },
+    "US": {
+      "status": "no_exhaustive_population",
+      "scope": "source-scoped NPS/USDA/state guidance and whisky definitions; not all food or beverage culture"
+    }
+  },
+  "unavailable_source_checks": [
+    {
+      "url": "https://data.gov.tw/en/datasets/8543",
+      "download_url": "https://data.fda.gov.tw/data/opendata/export/20/csv",
+      "status": "http_503",
+      "scope": "TFDA food composition catalog; no rows claimed or retained"
+    },
+    {
+      "url": "https://www.data.go.kr/data/15097004/fileData.do",
+      "status": "catalog_only",
+      "scope": "Seoul multilingual independent menu CSV; catalogue page accessed; download/row count not verified, no candidate rows derived"
+    },
+    {
+      "url": "https://fdc.nal.usda.gov/",
+      "status": "catalog_reference_only",
+      "scope": "FoodData Central composition is not a cuisine denominator; no data rows acquired in this batch"
+    }
+  ],
+  "curated_identity_targets": {
+    "JP": {
+      "locale": "ja",
+      "terms": [
+        "東京の雑煮",
+        "小豆雑煮",
+        "雑煮",
+        "甘酒",
+        "麹甘酒",
+        "酒粕甘酒",
+        "純米吟醸",
+        "釜揚げうどん"
+      ]
+    },
+    "KR": {
+      "locale": "ko",
+      "terms": [
+        "식혜",
+        "수정과",
+        "막걸리",
+        "삼계탕",
+        "전",
+        "떡국",
+        "송편",
+        "나물"
+      ]
+    },
+    "TW": {
+      "locale": "zh-TW",
+      "terms": [
+        "芒果冰",
+        "佛跳牆",
+        "湯圓",
+        "北部粽",
+        "南部粽",
+        "月餅",
+        "文山包種茶",
+        "金門高粱酒"
+      ]
+    },
+    "US": {
+      "locale": "en",
+      "terms": [
+        "Bourbon",
+        "Rye whisky",
+        "Chicory coffee blend",
+        "Southern sweet tea",
+        "New England clam chowder",
+        "Italian beef",
+        "Chargrilled Oysters",
+        "Katz’s Carved Meat Platter"
+      ]
+    }
+  },
+  "interpretation": "Curated 8 labels per market chosen from the new official source and independent menu probes. Deliberately includes source distinctions, not random national sample; counts measure exact native typed identity membership only. Existing search-only references can still exist. Not culture knowledge, menu accuracy, recommendation quality, freshness, or dietary assurance.",
+  "observed_exact_typed_runtime": {
+    "catalog_db_sha256": "cd77ff827a4c1787f48e47b564d6051891916f0a03d15f726828a89d5e6e31d1",
+    "catalog_revision": 8,
+    "kfpi_workbook_sha256": "ea232cbba70390ba60844deda334912727eb0628df76ef7ceced6ecda5276938",
+    "kfpi_exact_typed": {
+      "rows": 800,
+      "unique_typed": 124,
+      "ambiguous_typed": 0,
+      "no_typed_match": 676,
+      "search_only_without_typed": 5
+    },
+    "curated_exact_typed": {
+      "JP": {
+        "rows": 8,
+        "unique_typed": 4,
+        "ambiguous_typed": 0,
+        "no_typed_match": 4,
+        "search_only_without_typed": 0
+      },
+      "KR": {
+        "rows": 8,
+        "unique_typed": 4,
+        "ambiguous_typed": 0,
+        "no_typed_match": 4,
+        "search_only_without_typed": 2
+      },
+      "TW": {
+        "rows": 8,
+        "unique_typed": 6,
+        "ambiguous_typed": 0,
+        "no_typed_match": 2,
+        "search_only_without_typed": 0
+      },
+      "US": {
+        "rows": 8,
+        "unique_typed": 2,
+        "ambiguous_typed": 0,
+        "no_typed_match": 6,
+        "search_only_without_typed": 0
+      }
+    }
+  }
+}

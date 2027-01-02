@@ -344,6 +344,101 @@
         "attribution": "San Diego City Council, consulted 2027-01-01. p. 1 food proclamation and named fish taco history; no origin or venue availability claim. Reference-only locality identity; no report prose or business-specific facts reproduced."
       },
       "evidence_group": "source:regional:us:depth-san-diego-tacos"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p5-nps-ojibwe",
+      "kind": "official",
+      "publisher": "National Park Service",
+      "title": "Home of the Ojibwe",
+      "url": "https://www.nps.gov/articles/000/home-of-the-ojibwe.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+        "checked_at": "2027-01-02T01:22:00Z",
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:us:p5-nps-ojibwe"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p5-south-dakota-season",
+      "kind": "official",
+      "publisher": "South Dakota Department of Health, WIC",
+      "title": "Vegetables and Fruit / Seasonal Produce Guide",
+      "url": "https://www.sd.gov/wic?id=kb_article_view&sysparm_article=KB0041262",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:us:p5-south-dakota-season"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p5-cfr-whisky",
+      "kind": "official",
+      "publisher": "US Government Publishing Office",
+      "title": "2025 CFR title 27 section 5.143 whisky types",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title27-vol1/pdf/CFR-2025-title27-vol1.pdf#page=91",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:us:p5-cfr-whisky"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p5-nps-chicory",
+      "kind": "official",
+      "publisher": "National Park Service",
+      "title": "Coffee rationing on the World War II home front",
+      "url": "https://www.nps.gov/articles/000/coffee-rationing-on-the-world-war-ii-home-front.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+        "checked_at": "2027-01-02T01:22:00Z",
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:us:p5-nps-chicory"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p5-sc-sweet-tea",
+      "kind": "official",
+      "publisher": "South Carolina Department of Agriculture",
+      "title": "2023 specialty food catalog",
+      "url": "https://agriculture.sc.gov/wp-content/uploads/2024/01/SpecialtyFoodCatalog2023_digital.pdf#page=7",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:us:p5-sc-sweet-tea"
     }
   ],
   "entities": [
@@ -497,6 +592,193 @@
       "source_ids": [
         "source:regional:us:depth-san-francisco-burrito",
         "source:regional:us:depth-san-diego-tacos"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us_apostle_islands",
+      "kind": "place",
+      "labels": {
+        "en": "Apostle Islands area"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:wild_rice",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Wild rice"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:maple_sugar",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Maple sugar"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:us_south_dakota",
+      "kind": "place",
+      "labels": {
+        "en": "South Dakota"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:watermelon",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Watermelon"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:winter_squash",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Winter squash"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:rye_grain",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Rye grain"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-cfr-whisky"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:rye_whisky",
+      "kind": "beverage",
+      "labels": {
+        "en": "Rye whisky"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-cfr-whisky"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:chicory_root",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Chicory root"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-chicory"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:chicory_coffee_blend",
+      "kind": "beverage",
+      "labels": {
+        "en": "Chicory coffee blend"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-chicory"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:southern_sweet_tea",
+      "kind": "beverage",
+      "labels": {
+        "en": "Southern sweet tea"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p5-sc-sweet-tea"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1774,6 +2056,573 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:us:depth-san-diego-tacos",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-wild-rice-fall",
+      "subject": "ingredient:wild_rice",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:autumn"
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-nps-ojibwe",
+          "locator": "Home of the Ojibwe / seasonal resources"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_apostle_islands"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ojibwe historical practices in the Apostle Islands region; not nationwide Indigenous practice, exact current harvest, or restaurant supply."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-nps-ojibwe",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-maple-sugar-winter",
+      "subject": "ingredient:maple_sugar",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:winter"
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-nps-ojibwe",
+          "locator": "Home of the Ojibwe / seasonal resources"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_apostle_islands"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ojibwe historical practices in the Apostle Islands region; not nationwide Indigenous practice, exact current harvest, or restaurant supply."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-nps-ojibwe",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-blueberry-summer",
+      "subject": "ingredient:blueberry",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:summer"
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-ojibwe"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-nps-ojibwe",
+          "locator": "Home of the Ojibwe / seasonal resources"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_apostle_islands"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ojibwe historical practices in the Apostle Islands region; not nationwide Indigenous practice, exact current harvest, or restaurant supply."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-nps-ojibwe",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-sd-asparagus-season",
+      "subject": "ingredient:asparagus",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "commercial",
+        "months": [
+          5,
+          6
+        ],
+        "regional_offset_days": null,
+        "supply": "unknown"
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-south-dakota-season",
+          "locator": "Seasonal Produce Guide table"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_south_dakota"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Consumer produce guidance published by state WIC; underlying USDA guidance is not measured local harvest or exact stock. Include imports, storage and frozen supply as possibilities."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-south-dakota-season",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-sd-blueberry-season",
+      "subject": "ingredient:blueberry",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "commercial",
+        "months": [
+          7,
+          8
+        ],
+        "regional_offset_days": null,
+        "supply": "unknown"
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-south-dakota-season",
+          "locator": "Seasonal Produce Guide table"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_south_dakota"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Consumer produce guidance published by state WIC; underlying USDA guidance is not measured local harvest or exact stock. Include imports, storage and frozen supply as possibilities."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-south-dakota-season",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-sd-watermelon-season",
+      "subject": "ingredient:watermelon",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "commercial",
+        "months": [
+          7,
+          8
+        ],
+        "regional_offset_days": null,
+        "supply": "unknown"
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-south-dakota-season",
+          "locator": "Seasonal Produce Guide table"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_south_dakota"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Consumer produce guidance published by state WIC; underlying USDA guidance is not measured local harvest or exact stock. Include imports, storage and frozen supply as possibilities."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-south-dakota-season",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-sd-winter-squash-season",
+      "subject": "ingredient:winter_squash",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "commercial",
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          12
+        ],
+        "regional_offset_days": null,
+        "supply": "unknown"
+      },
+      "source_ids": [
+        "source:regional:us:p5-south-dakota-season"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-south-dakota-season",
+          "locator": "Seasonal Produce Guide table"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us_south_dakota"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Consumer produce guidance published by state WIC; underlying USDA guidance is not measured local harvest or exact stock. Include imports, storage and frozen supply as possibilities."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-south-dakota-season",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-bourbon-corn",
+      "subject": "beverage:bourbon",
+      "predicate": "uses_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:corn"
+      },
+      "source_ids": [
+        "source:regional:us:p5-cfr-whisky"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-cfr-whisky",
+          "locator": "Section 5.143 Table 1: fermented mash type"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "2025 CFR definition of mash (minimum 51 percent of the respective named grain). Not a current regulatory certification for a specific bottle, residual allergen or safety guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-cfr-whisky",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-rye-whisky-grain",
+      "subject": "beverage:rye_whisky",
+      "predicate": "uses_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rye_grain"
+      },
+      "source_ids": [
+        "source:regional:us:p5-cfr-whisky"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-cfr-whisky",
+          "locator": "Section 5.143 Table 1: fermented mash type"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "2025 CFR definition of mash (minimum 51 percent of the respective named grain). Not a current regulatory certification for a specific bottle, residual allergen or safety guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-cfr-whisky",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-chicory-coffee-ingredient",
+      "subject": "beverage:chicory_coffee_blend",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicory_root"
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-chicory"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-nps-chicory",
+          "locator": "Coffee stretching / chicory, note 11"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Blend may include ordinary caffeinated coffee; no caffeine-free assurance based on chicory alone."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-nps-chicory",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-chicory-coffee-new-orleans",
+      "subject": "beverage:chicory_coffee_blend",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-new-orleans"
+      },
+      "source_ids": [
+        "source:regional:us:p5-nps-chicory"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-nps-chicory",
+          "locator": "Note 11 / New Orleans blends"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-new-orleans"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional association; not every New Orleans coffee has chicory."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-nps-chicory",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p5-sweet-tea-south-carolina",
+      "subject": "beverage:southern_sweet_tea",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:us-south-carolina"
+      },
+      "source_ids": [
+        "source:regional:us:p5-sc-sweet-tea"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p5-sc-sweet-tea",
+          "locator": "Beverages / Official State Hospitality Beverage"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us-south-carolina"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association from the 2023 catalog; not a universal Southern preference or current menu inventory."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p5-sc-sweet-tea",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

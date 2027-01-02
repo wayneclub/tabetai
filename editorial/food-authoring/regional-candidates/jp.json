@@ -287,6 +287,82 @@
         "attribution": "MAFF, consulted 2027-01-01. Conditional PDL1.0, recipe contributor scope separate. Dish naming/variant evidence only; no recipe content copied."
       },
       "evidence_group": "source:regional:jp:tonjiru"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:p5-maff-tokyo-zoni",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Ozoni: Tokyo Prefecture",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2449/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-02T01:22:00Z",
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:p5-maff-tottori-zoni",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Azuki zoni: Tottori Prefecture",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/1698/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-02T01:22:00Z",
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:jp:p5-maff-tottori-zoni"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:p5-maff-amazake",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Forestry and Fisheries, Japan",
+      "title": "Traditional beverages",
+      "url": "https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/inryou.html",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-02T01:22:00Z",
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:jp:p5-maff-amazake"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:p5-nta-junmai-ginjo",
+      "kind": "official",
+      "publisher": "National Tax Agency, Japan",
+      "title": "Making ginjo or junmai-ginjo",
+      "url": "https://www.nta.go.jp/about/organization/fukuoka/sake/seizouhou/pdf/02_en.pdf#page=1",
+      "language": "en",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:jp:p5-nta-junmai-ginjo"
     }
   ],
   "entities": [
@@ -387,6 +463,139 @@
       },
       "source_ids": [
         "source:regional:jp:kiritanpo"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp",
+      "kind": "place",
+      "labels": {
+        "en": "Japan",
+        "ja": "日本"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "dish_variant:tokyo_ozoni",
+      "kind": "dish_variant",
+      "labels": {
+        "en": "Tokyo-style ozoni",
+        "ja": "東京の雑煮"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "dish_variant:tottori_azuki_zoni",
+      "kind": "dish_variant",
+      "labels": {
+        "en": "Tottori azuki zoni",
+        "ja": "小豆雑煮"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tottori-zoni"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:rice_koji",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Rice koji",
+        "ja": "米麹"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:sake_lees",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Sake lees",
+        "ja": "酒粕"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:koji_amazake",
+      "kind": "beverage",
+      "labels": {
+        "en": "Koji amazake",
+        "ja": "麹甘酒"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:sakekasu_amazake",
+      "kind": "beverage",
+      "labels": {
+        "en": "Sake-lees amazake",
+        "ja": "酒粕甘酒"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1990,6 +2199,726 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:jp:tonjiru",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-variant",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_variant:ozoni"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Main ingredients and origin"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-mochi",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_variant:mochi"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Main ingredients used"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; broth may include fish and meat, but no ingredient absence or all-Tokyo guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-chicken",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:chicken"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Main ingredients used"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; broth may include fish and meat, but no ingredient absence or all-Tokyo guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-kombu",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:kombu"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Main ingredients used"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; broth may include fish and meat, but no ingredient absence or all-Tokyo guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-bonito",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:bonito"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Main ingredients used"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Regional example; broth may include fish and meat, but no ingredient absence or all-Tokyo guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tokyo-zoni-newyear",
+      "subject": "dish_variant:tokyo_ozoni",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:new_year"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tokyo-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tokyo-zoni",
+          "locator": "Tokyo / Historical New Year custom"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tokyo-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tottori-zoni-variant",
+      "subject": "dish_variant:tottori_azuki_zoni",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_variant:ozoni"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tottori-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tottori-zoni",
+          "locator": "Tottori / Main ingredients and origin"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tottori"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Eastern and central Tottori example; mountainous areas can use soy sauce or miso instead."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tottori-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tottori-zoni-azuki",
+      "subject": "dish_variant:tottori_azuki_zoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:azuki"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tottori-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tottori-zoni",
+          "locator": "Tottori / Main ingredients and origin"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tottori"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Eastern and central Tottori example; mountainous areas can use soy sauce or miso instead."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tottori-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tottori-zoni-mochi",
+      "subject": "dish_variant:tottori_azuki_zoni",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "dish_variant:mochi"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tottori-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tottori-zoni",
+          "locator": "Tottori / Main ingredients and origin"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tottori"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Eastern and central Tottori example; mountainous areas can use soy sauce or miso instead."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tottori-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-tottori-zoni-newyear",
+      "subject": "dish_variant:tottori_azuki_zoni",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:new_year"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-tottori-zoni"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-tottori-zoni",
+          "locator": "Tottori / Main ingredients and origin"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tottori"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Eastern and central Tottori example; mountainous areas can use soy sauce or miso instead."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-tottori-zoni",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-koji-amazake-variant",
+      "subject": "beverage:koji_amazake",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "beverage:amazake"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-amazake",
+          "locator": "Amazake / Characteristics and Types"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-amazake",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-koji-amazake-ingredient",
+      "subject": "beverage:koji_amazake",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice_koji"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-amazake",
+          "locator": "Amazake / Characteristics and Types"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ingredient distinction, not confirmation of zero alcohol in a named commercial product."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-amazake",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-sakekasu-amazake-variant",
+      "subject": "beverage:sakekasu_amazake",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "beverage:amazake"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-amazake",
+          "locator": "Amazake / Characteristics and Types"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-amazake",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-sakekasu-amazake-ingredient",
+      "subject": "beverage:sakekasu_amazake",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:sake_lees"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-maff-amazake"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-maff-amazake",
+          "locator": "Amazake / Characteristics and Types"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Ingredient distinction, not confirmation of zero alcohol in a named commercial product."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-maff-amazake",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-junmai-ginjo-rice",
+      "subject": "beverage:junmai_ginjo",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-nta-junmai-ginjo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-nta-junmai-ginjo",
+          "locator": "Page 1 / Ingredients of junmai-ginjo"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source describes steamed rice, koji, water and yeast. Legacy wheat relation is disputed and must remain excluded from promotion; no allergy or absence guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-nta-junmai-ginjo",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p5-junmai-ginjo-koji",
+      "subject": "beverage:junmai_ginjo",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:rice_koji"
+      },
+      "source_ids": [
+        "source:regional:jp:p5-nta-junmai-ginjo"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p5-nta-junmai-ginjo",
+          "locator": "Page 1 / Ingredients of junmai-ginjo"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source describes koji among ingredients; no allergen absence guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p5-nta-junmai-ginjo",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

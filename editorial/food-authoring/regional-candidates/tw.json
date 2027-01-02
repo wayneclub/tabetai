@@ -363,6 +363,120 @@
         "attribution": "Taoyuan City Department of Agriculture, consulted 2027-01-01. Local goose culinary association reference only; no event, venue, recipe, price or availability claims."
       },
       "evidence_group": "source:regional:tw:depth-goose-xinwu"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-moa-mango",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Taiwan",
+      "title": "Mango: production areas and season",
+      "url": "https://fae.moa.gov.tw/map/food_item.php?id=103&type=AS03",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-moa-mango"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-moa-mango-cuisine",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Taiwan",
+      "title": "Mango: food culture",
+      "url": "https://fae.moa.gov.tw/map/food_item.php?id=103&type=AS08",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-moa-mango-cuisine"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-moa-pineapple",
+      "kind": "official",
+      "publisher": "Ministry of Agriculture, Taiwan",
+      "title": "Have you eaten pineapple?",
+      "url": "https://fae.moa.gov.tw/theme_data.php?id=4310&sub_theme=knowledge&theme=topics",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-moa-pineapple"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "kind": "official",
+      "publisher": "Taiwan Tourism Administration",
+      "title": "Annual festival customs",
+      "url": "https://www.tad.gov.tw/m1.aspx?sNo=0020552",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-tbrs-tea-wheels",
+      "kind": "official",
+      "publisher": "Tea and Beverage Research Station, Taiwan",
+      "title": "Taiwan tea aroma wheel announcement",
+      "url": "https://www.tbrs.gov.tw/theme_data.php?id=3778&sub_theme=agricultural_news&theme=news",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-tbrs-tea-wheels"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p5-kinmen-distiller",
+      "kind": "official",
+      "publisher": "Kinmen Kaoliang Liquor Inc.",
+      "title": "Kinmen distillery production overview",
+      "url": "https://www.kkl.com.tw/tc/about04.aspx",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T01:22:00Z",
+      "published_at": null,
+      "content_hash": null,
+      "rights": {
+        "status": "reference_only",
+        "terms_url": null,
+        "checked_at": null,
+        "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
+      },
+      "evidence_group": "source:regional:tw:p5-kinmen-distiller"
     }
   ],
   "entities": [
@@ -481,6 +595,291 @@
       },
       "source_ids": [
         "source:regional:tw:depth-goose-dounan"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_mango_native",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Native mango (Taiwan)",
+        "zh-TW": "土芒果"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_mango_irwin",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Irwin mango",
+        "zh-TW": "愛文芒果"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_mango_jinhuang",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Jinhuang mango",
+        "zh-TW": "金煌芒果"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_mango_keitt",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Keitt mango",
+        "zh-TW": "凱特芒果"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:pineapple",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Pineapple",
+        "zh-TW": "鳳梨"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_pineapple_tn11",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Tainung 11 pineapple",
+        "zh-TW": "香水鳳梨"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient_variant:tw_pineapple_tn13",
+      "kind": "ingredient_variant",
+      "labels": {
+        "en": "Tainung 13 pineapple",
+        "zh-TW": "冬蜜鳳梨"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:tw_lunar_new_year",
+      "kind": "occasion",
+      "labels": {
+        "en": "Taiwan Lunar New Year",
+        "zh-TW": "春節"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:tw_lantern",
+      "kind": "occasion",
+      "labels": {
+        "en": "Lantern Festival",
+        "zh-TW": "元宵節"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:tw_dragon_boat",
+      "kind": "occasion",
+      "labels": {
+        "en": "Dragon Boat Festival",
+        "zh-TW": "端午節"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:tw_mid_autumn",
+      "kind": "occasion",
+      "labels": {
+        "en": "Mid-Autumn Festival",
+        "zh-TW": "中秋節"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:pomelo",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Pomelo",
+        "zh-TW": "柚子"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "sensory_descriptor:floral_aroma",
+      "kind": "sensory_descriptor",
+      "labels": {
+        "en": "Floral aroma",
+        "zh-TW": "花香"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-tbrs-tea-wheels"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "beverage:kinmen_kaoliang",
+      "kind": "beverage",
+      "labels": {
+        "en": "Kinmen kaoliang liquor",
+        "zh-TW": "金門高粱酒"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-kinmen-distiller"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "ingredient:sorghum",
+      "kind": "ingredient",
+      "labels": {
+        "en": "Sorghum",
+        "zh-TW": "高粱"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p5-kinmen-distiller"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -1565,6 +1964,1136 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:tw:depth-goose-dounan",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-native-variant",
+      "subject": "ingredient_variant:tw_mango_native",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:mango"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-native-season",
+      "subject": "ingredient_variant:tw_mango_native",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Approximate cultivar peak or late season in source; varies with growing conditions, harvest management and supply. No venue inventory guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-irwin-variant",
+      "subject": "ingredient_variant:tw_mango_irwin",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:mango"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-irwin-season",
+      "subject": "ingredient_variant:tw_mango_irwin",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          5,
+          6,
+          7
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Approximate cultivar peak or late season in source; varies with growing conditions, harvest management and supply. No venue inventory guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-jinhuang-variant",
+      "subject": "ingredient_variant:tw_mango_jinhuang",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:mango"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-jinhuang-season",
+      "subject": "ingredient_variant:tw_mango_jinhuang",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          5,
+          6,
+          7
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Approximate cultivar peak or late season in source; varies with growing conditions, harvest management and supply. No venue inventory guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-keitt-variant",
+      "subject": "ingredient_variant:tw_mango_keitt",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:mango"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-keitt-season",
+      "subject": "ingredient_variant:tw_mango_keitt",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          9,
+          10
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango",
+          "locator": "Cultivar-specific peak season paragraph"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Approximate cultivar peak or late season in source; varies with growing conditions, harvest management and supply. No venue inventory guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-ice-mango",
+      "subject": "dish_variant:mango_ice",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:mango"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango-cuisine",
+          "locator": "Mango ice dessert and cultivar examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "No inference about dairy, syrup, or venue availability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango-cuisine",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mango-ice-summer",
+      "subject": "dish_variant:mango_ice",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "context_concept:summer"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-mango-cuisine"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-mango-cuisine",
+          "locator": "Seasonal fruit and mango ice examples"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Fresh cultivar availability changes; frozen fruit and imported stock are possible."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-mango-cuisine",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-tn11-pineapple-variant",
+      "subject": "ingredient_variant:tw_pineapple_tn11",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pineapple"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-pineapple",
+          "locator": "Tainung 11 and 13 cultivar comparison"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-pineapple",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-tn11-pineapple-season",
+      "subject": "ingredient_variant:tw_pineapple_tn11",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          5,
+          6
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-pineapple",
+          "locator": "Tainung 11 and 13 peak months"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultivar peak is not proof of retail inventory or nationwide monthly uniformity."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-pineapple",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-tn13-pineapple-variant",
+      "subject": "ingredient_variant:tw_pineapple_tn13",
+      "predicate": "variant_of",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:pineapple"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-pineapple",
+          "locator": "Tainung 11 and 13 cultivar comparison"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Source-scoped traditional example; not a universal venue recipe, current availability or dietary-safety claim."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-pineapple",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-tn13-pineapple-season",
+      "subject": "ingredient_variant:tw_pineapple_tn13",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          1,
+          2,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-moa-pineapple"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-moa-pineapple",
+          "locator": "Tainung 11 and 13 peak months"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultivar peak is not proof of retail inventory or nationwide monthly uniformity."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-moa-pineapple",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-buddha-wall-new-year",
+      "subject": "dish_variant:buddha_wall",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_lunar_new_year"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "春節 / 佛跳牆"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-tangyuan-lantern",
+      "subject": "dish_variant:tangyuan",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_lantern"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "元宵 / 湯圓"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-northern-zongzi-dragon",
+      "subject": "dish_variant:tw_northern_zongzi",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_dragon_boat"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "端午 / 臺式粽"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-southern-zongzi-dragon",
+      "subject": "dish_variant:tw_southern_zongzi",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_dragon_boat"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "端午 / 臺式粽"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-mooncake-mid-autumn",
+      "subject": "dish_variant:mooncake",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_mid_autumn"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "中秋 / 月餅"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-pomelo-mid-autumn",
+      "subject": "ingredient:pomelo",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:tw_mid_autumn"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-taiwan-tourism-holidays"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-taiwan-tourism-holidays",
+          "locator": "中秋 / 柚子"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Cultural association, not a fixed Gregorian date, current stock or universality."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-taiwan-tourism-holidays",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-baozhong-floral",
+      "subject": "beverage:baozhong",
+      "predicate": "has_sensory_profile",
+      "value": {
+        "kind": "sensory",
+        "dimensions": {},
+        "aroma_ids": [
+          "sensory_descriptor:floral_aroma"
+        ],
+        "texture_ids": [],
+        "temperature": "unknown"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-tbrs-tea-wheels"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-tbrs-tea-wheels",
+          "locator": "Tea aroma wheel / Wenshan Baozhong example"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Qualitative style aroma only; no measured intensity, ingredient or individual cup guarantee."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-tbrs-tea-wheels",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-kinmen-kaoliang-place",
+      "subject": "beverage:kinmen_kaoliang",
+      "predicate": "associated_with_place",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "place:tw-se-kinmen"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-kinmen-distiller"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-kinmen-distiller",
+          "locator": "Distillery production overview"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-se-kinmen"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Producer-specific source; not proof of origin or authenticity of a particular bottle."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-kinmen-distiller",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-kinmen-kaoliang-sorghum",
+      "subject": "beverage:kinmen_kaoliang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:sorghum"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-kinmen-distiller"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-kinmen-distiller",
+          "locator": "Production overview / sorghum mash and wheat starter"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-se-kinmen"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Producer-specific mash/starter source, no final-product allergen or alcohol-content assurance."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-kinmen-distiller",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p5-kinmen-kaoliang-wheat",
+      "subject": "beverage:kinmen_kaoliang",
+      "predicate": "may_use_ingredient",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "ingredient:wheat"
+      },
+      "source_ids": [
+        "source:regional:tw:p5-kinmen-distiller"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p5-kinmen-distiller",
+          "locator": "Production overview / sorghum mash and wheat starter"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw-se-kinmen"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Producer-specific mash/starter source, no final-product allergen or alcohol-content assurance."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p5-kinmen-distiller",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,
