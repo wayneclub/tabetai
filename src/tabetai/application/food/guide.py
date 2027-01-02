@@ -1,7 +1,7 @@
 """One region and month of the prose food file, so the host never reads all of it."""
 import re
 
-from tabetai.storage.food_index import fold
+from tabetai.knowledge.db_schema import fold
 
 _MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 _MONTH = r"\b(" + "|".join(_MONTHS) + r")\b"

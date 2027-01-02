@@ -8,6 +8,8 @@ separate layouts.
 See [runtime boundaries](../decisions/0002-runtime-boundaries.md) for the current
 dependency graph, migration rules and release checks. Historical V2 plans
 describe design intent. Use the module map here for changes to shipped code.
+The [food knowledge runtime decision](../decisions/0003-food-knowledge-runtime.md)
+explains the local read boundary and proposed evidence/context migration.
 
 Before adding a platform or changing a card, follow the [card integration guide](card-integration.md).
 

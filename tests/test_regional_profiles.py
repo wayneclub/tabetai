@@ -47,7 +47,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(exact_label("beef", "ingredient", "zh-TW"), "牛肉")
         self.assertIsNone(exact_label("milk", "ingredient", "zh-TW"))  # milk alias is broader dairy
         self.assertIsNone(exact_label("steak", "ingredient", "zh-TW"))
-        with patch("tabetai.storage.food_catalog.resolve_identity", return_value=[{"id": "ingredient:beef"}, {"id": "dish_family:other"}]):
+        with patch("tabetai.storage.food_repository.FoodRepository.resolve_identity", return_value=[{"id": "ingredient:beef"}, {"id": "dish_family:other"}]):
             self.assertIsNone(exact_label("beef", "ingredient", "zh-TW"))
         for market in ("US", "TW", "KR"):
             baseline = suggestions(BUNDLED, {"market": market}, "en", topic="ingredients:牛肉")

@@ -291,6 +291,11 @@ def load_corpus(directory):
 def validate_corpus(directory, *, as_of, publish=False):
     """Validate author submissions without asserting they are culinary truth."""
     manifest, records = load_corpus(directory)
+    return validate_records(manifest, records, as_of=as_of, publish=publish)
+
+
+def validate_records(manifest, records, *, as_of, publish=False):
+    """Validate the exact loaded, checksum-verified snapshot before indexing."""
     errors, warnings, seen, by_kind = [], [], set(), {}
     for kind, rows in records.items():
         by_kind[kind] = {}

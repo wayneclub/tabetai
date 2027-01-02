@@ -1,9 +1,9 @@
 """Command arguments and destination-time validation."""
 
 import argparse
-import json
 from pathlib import Path
 
+from tabetai.commands.parsing import JsonArgumentParser as _Parser, calendar_day
 from tabetai.domain.cuisines import CUISINES
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.ports.catalog import SUPPORTED_LOCALES
@@ -11,15 +11,13 @@ from tabetai.providers import registry
 from tabetai.providers.accounts.point_programs import PROGRAMS
 
 
-class _Parser(argparse.ArgumentParser):
-    """A wrong option is answered like any other error: in JSON, without the list of every command."""
-
-    def error(self, message):
-        print(json.dumps({"error": message}, ensure_ascii=False))
-        self.exit(2, f"{self.prog}: error: {message}\n")
-
-
 def parse_args(argv=None):
+    if argv is None:
+        import sys
+        argv = sys.argv[1:]
+    if list(argv[:2]) in (["food", "guide"], ["food", "resolve"]):
+        from tabetai.commands.food_arguments import parse_read_args
+        return parse_read_args(argv)
     ap = _Parser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -47,7 +45,6 @@ def parse_args(argv=None):
         )
     # Dates/times are the time at the restaurant, never the user's local zone:
     # a "tomorrow" computed in a US/EU timezone can already be today in Japan.
-    from datetime import date as _date
     from datetime import datetime as _dt
     from zoneinfo import ZoneInfo as _ZI
     from tabetai.domain.destination import time_zone
@@ -92,17 +89,7 @@ def parse_args(argv=None):
     for _f in ("date", "vacancy_date"):
         _v = getattr(args, _f, None)
         if _v:
-            if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v):
-                _bad(f"--{_f.replace('_', '-')} must be YYYY-MM-DD")
-            try:
-                _parsed[_f] = _date.fromisoformat(_v)
-            except ValueError:
-                _bad(f"--{_f.replace('_', '-')} {_v} is not a real calendar date")
-            if _parsed[_f] < _local_now.date():
-                _bad(
-                    f"--{_f.replace('_', '-')} {_v} is in the past {_there} "
-                    f"(today {_there} is {_local_now.date().isoformat()}); confirm the date"
-                )
+            _parsed[_f] = calendar_day(_v, _f, today=_local_now.date(), there=_there, error=_bad)
     for _f, _tf in (("date", "time"), ("vacancy_date", "vacancy_time")):
         _v = getattr(args, _tf, None)
         if _v and not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _v):

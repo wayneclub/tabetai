@@ -2,7 +2,7 @@
 from tabetai.domain import food_policy, food_situations, food_trends, market_trends
 from tabetai.domain.regional_profiles import (concerns, kind_of, mentions_ingredient_label, names, profile,
                                                recipe_topic, restriction_eligible)
-from tabetai.storage.food_catalog import display_label, exact_label, resolve_identity
+from tabetai.storage.food_repository import FoodRepository
 
 
 def describe(book, key, market, language, *, profile_view=None, disclose_label_fallback=True, catalog=None, label=None):
@@ -14,7 +14,7 @@ def describe(book, key, market, language, *, profile_view=None, disclose_label_f
         profile_view = CatalogProfileView(catalog, market, disclose=False)
     row = book.entities[key]
     if label is None:
-        label = display_label(key, language, catalog=catalog)
+        label = FoodRepository(catalog).display_label(key, language)
     return {**profile(key, view=profile_view), "id": key, **label,
             "parents": row["parents"], "search": book.word(key, market),
             "tags": sorted(book.features(key) - book.lineage[key]), "evidence": "search_only"}
@@ -25,10 +25,11 @@ def resolve(book, market, terms, language, *, profile_view=None, disclose_label_
     """Resolve canonical identities, not a market-default search route."""
     if catalog is None:
         catalog = getattr(book, "catalog", None)
+    repository = FoodRepository(catalog)
     results = []
     for term in terms:
-        candidates = [{**match, **display_label(match["id"], language, term=term, catalog=catalog)}
-                      for match in resolve_identity(term, catalog=catalog)]
+        candidates = [{**match, **repository.display_label(match["id"], language, term=term)}
+                      for match in repository.resolve_identity(term)]
         entity = None
         if len(candidates) == 1:
             candidate = candidates[0]
@@ -43,7 +44,7 @@ def resolve(book, market, terms, language, *, profile_view=None, disclose_label_
         result = {"term": term, "status": "resolved" if entity else "ambiguous" if candidates else "not_found",
                   "entity": entity, "candidates": [] if entity else candidates}
         if reference_examples:
-            result["reference_examples"] = (catalog.reference_examples(entity["id"], term, market)
+            result["reference_examples"] = (repository.reference_examples(entity["id"], term, market)
                                             if entity is not None and catalog is not None else [])
         results.append(result)
     return {"matches": results}
@@ -69,6 +70,7 @@ def with_names(directions, market, language, *, disclose_label_fallback=True, ca
     if not any(row["scope"] == "trend" for row in directions):
         return directions
     watched = market_trends.watched(market, catalog=catalog)
+    repository = FoodRepository(catalog)
     named = []
     for row in directions:
         if row["scope"] == "trend":
@@ -76,9 +78,9 @@ def with_names(directions, market, language, *, disclose_label_fallback=True, ca
             labels = watched.get(keyword, {}).get("labels", {})
             label = _watch_label(labels, language, keyword)
             if label is None:
-                hits = resolve_identity(keyword, catalog=catalog)
+                hits = repository.resolve_identity(keyword)
                 if len(hits) == 1:
-                    label = display_label(hits[0]["id"], language, term=keyword, catalog=catalog)
+                    label = repository.display_label(hits[0]["id"], language, term=keyword)
                 else:
                     # The original keyword may itself have one attested
                     # language even when its culinary identity is ambiguous.
@@ -109,6 +111,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
             from tabetai.knowledge.catalog import bundled_catalog
             catalog = bundled_catalog()
         profile_view = CatalogProfileView(catalog, market, disclose=False)
+    repository = FoodRepository(catalog)
     area = {str(destination.get(field) or "").casefold() for field in ("area", "city")}
     local = {key for city, ids in pack["cities"].items() if city.casefold() in area for key in ids}
     # Only the destination resolver may identify an explicit qualified
@@ -126,7 +129,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         # canonical ingredient label for substring search over that prose.
         # Do not match precaution/check fields or infer recipe ingredients.
         if field in ("ingredients", "食材") and term.strip():
-            label = exact_label(term, "ingredient", "zh-TW", catalog=catalog)
+            label = repository.exact_label(term, "ingredient", "zh-TW")
             if label:
                 recipe_query = field + ":" + label
     restricted_preview = (catalog is not None and getattr(catalog, "trusted_dietary_policy", False) is not True
@@ -160,7 +163,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
     # positive text evidence only to exclude, not to claim the absence of an
     # allergen or to remove the original not_filtered/confirmation notice.
     translated_unknown = tuple(dict.fromkeys(label for key in unknown
-        if (label := exact_label(key, "ingredient", "zh-TW", catalog=catalog, allow_ref_id=True)) and label != key))
+        if (label := repository.exact_label(key, "ingredient", "zh-TW", allow_ref_id=True)) and label != key))
     if blocked & {"vegetarian", "vegan"}:
         blocked.update({"meat", "beef", "chicken", "pork", "seafood", "grilled_meat"})
     if "vegan" in blocked:
@@ -183,7 +186,7 @@ def suggestions(book, destination, language, *, events=(), rules=(), taste=None,
         if target in book.entities:
             candidates = {target}
         else:
-            identities = resolve_identity(target, catalog=catalog)
+            identities = repository.resolve_identity(target)
             candidates = {row["id"] for row in identities if row["id"] in book.entities}
             if wants:
                 # An ambiguous name or a market default is not a positive

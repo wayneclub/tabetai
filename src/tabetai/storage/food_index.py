@@ -9,9 +9,9 @@ import math
 import os
 from pathlib import Path
 import re
-import unicodedata
 
-from tabetai.storage.food_knowledge import canonical, load_corpus, validate_corpus
+from tabetai.knowledge.db_schema import _FORMS, fold, normalize
+from tabetai.storage.food_knowledge import canonical, load_corpus, validate_records
 
 PACKAGED = Path(__file__).resolve().parents[1] / "knowledge/corpus"
 CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]+")
@@ -23,29 +23,12 @@ class CorpusError(ValueError):
         self.code = code
 
 
-def normalize(text):
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text).casefold()).strip()
-
-
-# Japanese, Taiwanese and older forms of one character, each pair ending in the form compared.
-_FORMS = str.maketrans(dict((
-    "焼燒 鶏雞 鷄雞 塩鹽 麺麵 麪麵 巻卷 黒黑 団團 鉄鐵 桜櫻 緑綠 醸釀 楽樂 鯵鰺 雑雜 沢澤 専專 広廣 醤醬 懐懷 薬藥 "
-    "竜龍 産產 氷冰 実實 弁便 浜濱 縄繩 円圓 糸絲 変變 歯齒 様樣 殻殼 髪髮 児兒 蔵藏 発發 篭籠 仏佛 徳德 蛍螢 滝瀧 "
-    "栄榮 処處 芸藝 坦擔 担擔 臺台 温溫 国國 亀龜 豊豐 満滿 炉爐 黄黃 点點 条條 寿壽 伝傳 関關 恵惠 呉吳 抜拔 裏裡 横橫 戸戶"
-).split()))
-
-
 _JAPANESE = {ord(new): old for old, new in ((chr(a), b) for a, b in reversed(_FORMS.items())) if old not in "弁坦臺鷄麪糸"}
 
 
 def japanese_form(text):
     """The Japanese form of each character: 鹿兒島 is 鹿児島."""
     return normalize(text).translate(_JAPANESE)
-
-
-def fold(text):
-    """`normalize`, with one form for each character: 担々麺 and 擔擔麵 are the same name."""
-    return re.sub("(.)々", r"\1\1", normalize(text)).translate(_FORMS)
 
 
 def tokens(text):
@@ -108,7 +91,7 @@ class FoodIndex:
             raise CorpusError("corpus_missing", "No food corpus is installed at the requested location")
         try:
             manifest, records = load_corpus(root)
-            report = validate_corpus(root, as_of=as_of)
+            report = validate_records(manifest, records, as_of=as_of)
         except (ValueError, OSError, KeyError, TypeError) as error:
             raise CorpusError("corpus_incompatible", str(error)[:300]) from error
         if not report["valid"]:

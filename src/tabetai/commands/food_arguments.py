@@ -186,3 +186,25 @@ def _history_source(parser, *, envelope=False):
     parser.add_argument(
         "--with-bookings", nargs="?", const="", help="also use local booking records (optional file)"
     )
+
+
+
+def parse_read_args(argv):
+    """Use the same food option builder without constructing unrelated parsers."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from tabetai.commands.parsing import JsonArgumentParser, calendar_day
+    from tabetai.domain.destination import time_zone
+    from tabetai.providers.markets import market_of
+
+    parser = JsonArgumentParser(description="Tabelog plain-HTTP search/detail/vacancy (read-only)")
+    add_parsers(parser.add_subparsers(dest="cmd", required=True))
+    options = parser.parse_args(argv)
+    area, market = getattr(options, "area", None), options.market
+    options.resolved_market = market_of(area, market)
+    if day := getattr(options, "date", None):
+        zone = time_zone(area, options.resolved_market)
+        today = datetime.now(ZoneInfo(zone or "Etc/GMT+12")).date()
+        calendar_day(day, "date", today=today, there="in Japan" if zone == "Asia/Tokyo" else "there",
+                     error=parser.error)
+    return options

@@ -78,7 +78,32 @@ def _handoff(argv):
     return None
 
 
+def _food_read(argv):
+    """The same food CLI contract without importing the venue application."""
+    from tabetai.commands.food_arguments import parse_read_args
+
+    args = parse_read_args(argv)
+    try:
+        from tabetai.commands.food_read import read_food, uses_catalog
+
+        if uses_catalog(args):
+            answer = read_food(args)
+        else:
+            from tabetai.commands.food import execute
+
+            answer = execute(args)
+        print(json.dumps(answer, ensure_ascii=False, indent=2))
+    except Exception as error:
+        from tabetai.providers.transport.cooldown import failure
+
+        print(json.dumps(failure(error), ensure_ascii=False))
+        sys.exit(1)
+
+
 def main():
+    if sys.argv[1:3] in (["food", "guide"], ["food", "resolve"]):
+        _food_read(sys.argv[1:])
+        return
     if os.environ.get("TABETAI_WORKER") == "1":
         from tabetai.worker import try_run
         rc = try_run(sys.argv[1:])
