@@ -10,6 +10,7 @@ from tabetai.domain.dishes import extract_dishes, fruit_signals
 from tabetai.domain.google_place import card_size, country_from_latlng, feature_id, find_place, linked_place
 from tabetai.domain.google_reviews import aggregate_union
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram, preferred_histogram
 from tabetai.storage.dish_mentions import named_dishes
 
 SHOWN = ("place_id", "address", "url", "rating", "reviews", "about", "dated_hours", "hours", "some_hours", "telephone", "price_range")
@@ -41,7 +42,12 @@ def _listed(row, info):
     geo, feature = known.get("geo") or {}, feature_id(pid) if pid else None
     if not feature or geo.get("lat") is None:
         return None
-    return {**known, "url": row["url"], "place_id": pid, "feature": feature, "lat": geo["lat"], "lng": geo.get("lng"),
+    snapshots = []
+    for value in (info,row):
+        if value.get("id") == pid or value.get("provider_id") == "google_maps:" + pid:
+            snapshots.append(value.get(NATIVE_HISTOGRAM) or native_histogram(value.get("histogram"),value.get("reviews")))
+    bound = preferred_histogram(*snapshots) or native_histogram(None,None,state="unverified_branch")
+    return {**known, NATIVE_HISTOGRAM: bound, "url": row["url"], "place_id": pid, "feature": feature, "lat": geo["lat"], "lng": geo.get("lng"),
             "about": known.get("description"), "price_range": known.get("price_text") or known.get("guest_price_text") or known.get("price_range")}
 
 
@@ -93,7 +99,11 @@ class GoogleFacts:
         # Every rating comes before the first review lines / reviews.
         reader = self._reviews or self._highlights
         self._lines[url] = self._submit(reader, feature)
-        return {key: found[0][key] for key in SHOWN if found[0].get(key) is not None}
+        snapshot = found[0].get(NATIVE_HISTOGRAM)
+        if not snapshot:
+            snapshot = native_histogram(found[0].get("histogram"), found[0].get("reviews"))
+        return {**{key: found[0][key] for key in (*SHOWN, "histogram") if found[0].get(key) is not None},
+                NATIVE_HISTOGRAM: snapshot}
 
     def start_union(self, url, *, read=True, ahead=False):
         """Run signed-out review union for one already-selected place (counts only).
@@ -221,6 +231,16 @@ class GoogleFacts:
             result["review_union"] = union
         if not result.get("price_range") and stars.get("price_range"):  # a search by name leaves it out
             result["price_range"] = stars["price_range"]
+        # The displayed rating may come from discovery; the histogram's native
+        # denominator belongs only to its verified response. Union cache entries
+        # from older versions carry no such binding and never supply one.
+        stars_job = self._stars.get(url)
+        star_observation = stars.get(NATIVE_HISTOGRAM)
+        if not star_observation and stars_job is not None:
+            state = ("cancelled" if stars_job.cancelled() else "failed" if stars_job.done() and stars_job.exception()
+                     else "complete" if stars_job.done() else "pending")
+            star_observation = native_histogram(None, None, state=state)
+        result[NATIVE_HISTOGRAM] = preferred_histogram(star_observation, found.get(NATIVE_HISTOGRAM))
         for key in ("histogram", "topics"):
             if value := result.get(key) or stars.get(key) or union.get(key):
                 result[key] = value

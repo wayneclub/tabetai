@@ -6,7 +6,7 @@ from pathlib import Path
 import time
 
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
-from tabetai.domain.review_distribution import distribution
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, distribution, histogram_eligible
 from tabetai.storage.private_file import save
 
 DAY = 86400
@@ -105,7 +105,16 @@ def remember(market, row, info, *, collected=None):
     if provider == MAP_SOURCE:
         raw = info.get("histogram") or raw
     count = info.get("rating_vote_count") or info.get("reviews") or row.get("reviews") or row.get("source_reviews")
-    summary = distribution(provider, raw, count, bands=bands) if raw else None
+    if NATIVE_HISTOGRAM in info:
+        observation = info[NATIVE_HISTOGRAM]
+        if histogram_eligible(observation):
+            count = observation["native_vote_total"]
+            summary = distribution(provider, observation["bins"], count,
+                                   bands=observation["basis"] == "half_point_bands", strict_totals=True)
+        else:
+            summary = None
+    else:
+        summary = distribution(provider, raw, count, bands=bands) if raw else None
     if summary and type(count) is int and summary["n"] == count:
         stats.update(votes=count, top_votes=summary["counts"][-1])
         stats.setdefault("signals", [])

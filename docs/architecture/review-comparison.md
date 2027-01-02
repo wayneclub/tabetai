@@ -161,6 +161,70 @@ card observations, not pooled guest denominators. Review output contains
 only source labels, counts, declared bases and allowed reason codes; no raw
 review text, reviewer IDs or source permission reference leaves the aggregation.
 
+### Native observation and diagnostic contract
+
+A native histogram producer emits an internal `_native_histogram` observation
+with the source's explicit bins, independent vote total, basis and capture state.
+This keeps the count paired with its own bins, not the count displayed beside a
+different listing snapshot. Only one complete exact-total observation per
+verified branch/source qualifies; a partial newer response cannot erase an
+already received full observation. Conflicting full snapshots with different
+shape decisions abstain. Invalid response metadata is kept for diagnosis, not
+rendered as a statistical finding. The internal observation is not a new public
+raw-data field or a historical review store.
+
+| Existing read | Native population / sample boundary |
+| --- | --- |
+| Google Maps place and metadata | The place record's rating-vote total and explicit five buckets, same feature and consistent returned place ID. Listing, shortlist and branch-match metadata retain the native pair. A prior union cache or a separately merged display count supplies no denominator. Native aggregate only, not review-text/temporal derivation. |
+| OpenTable profile | Exact returned restaurant ID, SSR `statistics.reviews.ratings.count` plus `overallRatingsDistribution`. Partial or mismatching native bins are recorded as such. `allTimeTextReviewCount` is not the denominator. The existing language-prioritized review sample can support local opinions, not time windows. |
+| Tabelog rating page | Existing selected-card read of the nine published half-point bands, checked against the independent same-branch native total. Missing link, late detail, not-started, pending, cancelled, failed or empty/invalid parse are distinct capture states. Do not start a new late read or extend the existing deadline. Visit-month review samples do not establish publication dates. |
+| Existing matched counterpart | Only the exact source record accepted by the current venue identity checks, retaining its native aggregate and independent count, never another provider's count. |
+| Other existing aggregate readers | Explicit complete buckets and independent native vote total only. iFoodie's visit count cannot establish a vote denominator. Provider eligibility is not broadened. |
+
+The split and concentration triggers deliberately have different eligible
+denominators. Split requires at least 30 votes, Wilson 95% lower bounds of
+at least 15% in both the low and high tails, and their combined share at
+least 80%. Concentration requires at least 100 votes and the Wilson 95%
+lower bound for the maximum bucket at least 90%. A complete population
+can be neutral for split while observed for concentration; a 40-vote
+population can qualify for split but is insufficient for concentration.
+Do not treat absence of either shape as a failed operation.
+
+The additive `review_recommendation.groups.{emitted,backup}.distribution_labels`
+object reports both labels separately with `coverage`, `eligible`,
+`eligible_per_card`, `observed_per_eligible`, `reason_counts`,
+`source_counts` and `source_reason_counts`. Eligibility is observed plus
+neutral for each label; rates are null for absent denominators. Each
+card's distribution diagnostic also has a `labels` object with the two
+independent decisions. The existing five-way coverage remains compatible.
+
+Source diagnostics may expose a controlled capture state, basis, number of
+buckets supplied, native vote total, histogram total, bounded sample size,
+number of records received, count of exact publication-date records (the
+existing internal `exact_publication_days` field), and count of distinct
+exact days. These are counts, not publication date strings, review IDs,
+text, reviewer details or exception content. A sampled list does not
+become a census because it has exact dates. Source-derivation restrictions
+produce only the eligibility reason, not mined sample counts. Explicit
+native aspect ratings still need the independently attested source
+capability; a source-local text opinion uses at least 10 distinct texts,
+three same-direction mentions and the existing Wilson lower-bound gate.
+
+No normal recommendation producer currently attests a representative
+200-peer population or a complete 35-/180-day publication population.
+The existing same-branch source rating cells stay as separately attributed
+observations; they are not the calibrated platform-difference signal.
+All five observation modes remain enabled while default ranking remains
+neutral. No mandatory new request, extra cache/history, provider expansion
+or new score is introduced by the diagnostic path.
+
+The offline `tests/test_native_review_capture.py` fixtures drive the Maps
+list/shortlist/branch metadata parsers, exact-rid OpenTable profile parser,
+existing Tabelog graph/future states and an eight-search aggregate control.
+The fixture distributions test explicit mismatch, partial and conflicting
+populations, both shape denominators and privacy-safe sample counts. These
+are sanitized controls, not eight measured real searches.
+
 Every explicitly requested allergy or dietary restriction requires a visible
 restaurant-confirmation cue even when the searched menu does not mention
 the ingredient. Recommendation and comparison cards use the same localized

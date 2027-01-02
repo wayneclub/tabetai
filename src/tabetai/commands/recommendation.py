@@ -182,7 +182,7 @@ def _google_facts(options, market):
             # Only a few guests are on the page, those who write its language first. Others may name what they spent.
             found = {**found, "price_range": google_places.review_meta(feature, lang="en").get("price_range")}
         topics = food_topics(found.get("topics"), options.lang or "ja")
-        return {**{key: found[key] for key in ("histogram", "photos", "covers", "street_url",
+        return {**{key: found[key] for key in ("histogram", "_native_histogram", "photos", "covers", "street_url",
                                                    "price_range", "telephone", "hours", "some_hours", "dated_hours") if found.get(key)},
                 **({"topics": topics} if topics else {})}
 

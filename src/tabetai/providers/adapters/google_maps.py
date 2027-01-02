@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 
 from tabetai.providers.transport.web import read_until
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram, preferred_histogram
 from tabetai.domain.market_food import BUNDLED, listing_matcher, matches_label, place_words, search_word
 from tabetai.domain.venue import distance_m
 from tabetai.domain.google_place import card_size, feature_id, linked_place
@@ -44,6 +45,8 @@ def _row(place, area=None, matches=None):
     return {
         "provider": "google_maps", "id": place["place_id"], "provider_id": f"google_maps:{place['place_id']}",
         "name": place["name"], "url": place["url"], "rating": place["rating"], "reviews": place["reviews"],
+        **({"histogram": place["histogram"]} if place.get("histogram") else {}),
+        NATIVE_HISTOGRAM: place.get(NATIVE_HISTOGRAM) or native_histogram(place.get("histogram"), place.get("reviews")),
         "address": place["address"], "telephone": place["telephone"],
         "geo": {"lat": place["lat"], "lng": place["lng"]},
         "cuisine": ", ".join(kinds[:3]) or None,
@@ -275,9 +278,9 @@ class GoogleMapsCatalog:
         if not pid:
             raise ValueError("Not a Google Maps link of one place.")
         place = self._read(pid, lang="en", country="us")
-        if place and (place.get("time_zone") == "Asia/Tokyo"):
+        if place and place.get("place_id") == pid and (place.get("time_zone") == "Asia/Tokyo"):
             place = self._read(pid, **_spoken("JP"))
-        if not place:
+        if not place or place.get("place_id") != pid:
             raise ValueError("Google Maps gave no facts for this place.")
         return _row(place)
 
@@ -307,6 +310,8 @@ class GoogleMapsCatalog:
         if facts.get("place_id") == info["id"]:
             if facts.get("histogram"):
                 info["histogram"] = facts["histogram"]
+            observed = facts.get(NATIVE_HISTOGRAM) or native_histogram(facts.get("histogram"), facts.get("reviews"))
+            info[NATIVE_HISTOGRAM] = preferred_histogram(observed, info.get(NATIVE_HISTOGRAM))
             if facts.get("kinds"):
                 info["_detail_categories"] = facts["kinds"]
             if not info.get("google_reserve_url"):
@@ -314,6 +319,11 @@ class GoogleMapsCatalog:
                     if link := google_reserve.booking_link(url):
                         info["google_reserve_url"] = link
                         break
+        else:
+            state = ("unverified_branch" if facts else "cancelled" if page.cancelled() else
+                     "pending" if not page.done() else "failed")
+            info[NATIVE_HISTOGRAM] = preferred_histogram(
+                native_histogram(None,None,state=state), info.get(NATIVE_HISTOGRAM))
         info["guest_price_text"] = facts.get("price_range")
         info["map_photo_urls"] = [card_size(url) for url in facts.get("photos") or []][:5]
         info["map_covers"] = [card_size(url) for url in facts.get("covers") or []]

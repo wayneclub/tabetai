@@ -15,7 +15,7 @@ from functools import partial
 from datetime import date as _date, timedelta
 
 from tabetai.domain.context_evidence import native_locality, native_menu_title
-from tabetai.domain.review_distribution import counts
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram, histogram_eligible
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_capture import sample_capture
 from tabetai.domain.review_topics import for_venue as venue_topics
@@ -316,13 +316,14 @@ def parse_profile_html(html: str) -> dict:
         result["phone"] = phone.get("formattedPhoneNumber") or phone.get("phoneNumber")
     reviews = ((restaurant.get("statistics") or {}).get("reviews") or {}) if isinstance(restaurant.get("statistics"), dict) else {}
     ratings = reviews.get("ratings") if isinstance(reviews, dict) else None
-    if isinstance(ratings, dict):
-        raw = ratings.get("overallRatingsDistribution")
-        total = ratings.get("count")
-        if isinstance(raw, dict) and type(total) is int:
-            bins = counts({k: v for k, v in raw.items() if k != "__typename"}, 5)
-            if bins and sum(bins) == total:
-                result.update(review_counts_by_rating=bins, rating_vote_count=total)
+    raw = ratings.get("overallRatingsDistribution") if isinstance(ratings, dict) else None
+    total = ratings.get("count") if isinstance(ratings, dict) else None
+    if isinstance(raw, dict):
+        raw = {k: v for k, v in raw.items() if k != "__typename"}
+    captured = native_histogram(raw, total)
+    result[NATIVE_HISTOGRAM] = captured
+    if histogram_eligible(captured):
+        result.update(review_counts_by_rating=captured["bins"], rating_vote_count=total)
     rating = (ratings.get("overall") or {}) if isinstance(ratings, dict) else {}
     if result.get("rating") is None and rating.get("rating") is not None:
         result["rating"] = rating.get("rating")
@@ -1245,7 +1246,10 @@ class OpenTableCatalog(VenueCatalog):
         menus = _with_catalog_menu(source_row, parse_menus(page)) if facts.get("id") in (None, ident) else parse_menus(page)
         return {**source_row, "_source_profile_verified": facts.get("id") == ident,
                 "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
-                **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
+                **({k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count", NATIVE_HISTOGRAM) if k in facts}
+                   if ident and facts.get("id") == ident == str(restaurant_id(row["url"]) or "")
+                   and row.get("provider_id") in (None, "opentable:" + ident) else
+                   {NATIVE_HISTOGRAM: native_histogram(None, None, state="unverified_branch")}),
                 "rating": facts.get("rating"), "reviews": facts.get("review_count"),
                 "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 "official_menu_url": menus.get("official_menu_url") or facts.get("menu_url"),
@@ -1321,7 +1325,9 @@ class OpenTableCatalog(VenueCatalog):
                 info.update({
                     "name": facts.get("name") or info.get("name"),
                     "telephone": facts.get("phone"),
-                    **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
+                    **({k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count", NATIVE_HISTOGRAM) if k in facts}
+                       if facts.get("id") == rid else
+                       {NATIVE_HISTOGRAM: native_histogram(None, None, state="unverified_branch")}),
                     "rating": facts.get("rating"),
                     "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
                 })

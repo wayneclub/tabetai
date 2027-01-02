@@ -12,6 +12,7 @@ from tabetai.localization.menu_translation import canonical_locale
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.application.recommendation import review_stats
 from tabetai.domain.platforms import DEFAULT, MAP_SOURCE
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram, preferred_histogram
 from tabetai.domain.venue import identity_conflict
 from tabetai.application.dietary import needs
 from tabetai.domain.signals.diet import confirmation_fields
@@ -73,6 +74,30 @@ class Cards:
 def _ready(future: Future | None) -> bool:
     """Whether a background read has an answer that can be used."""
     return future is not None and future.done() and not future.cancelled() and not future.exception()
+
+
+def _band_observation(r, info, bands):
+    """Capture an existing Tabelog read without waiting or requesting another page."""
+    if ((r.get("provider") or DEFAULT) == DEFAULT and NATIVE_HISTOGRAM not in info
+            and not (info.get("review_counts_by_rating") or r.get("review_counts_by_rating"))):
+        # A deferred detail can reveal the ratings link after the existing
+        # scheduling budget; record that fact, do not add a late request.
+        total = info.get("rating_vote_count") or info.get("reviews") or r.get("source_reviews") or r.get("reviews")
+        if _ready(bands):
+            raw = bands.result()
+            state = "complete" if raw else "parse_empty"
+        elif info.get("rating_half_bands"):
+            raw, state = info["rating_half_bands"], "complete"
+        elif bands:
+            raw, state = None, "cancelled" if bands.cancelled() else "failed" if bands.done() else "pending"
+        else:
+            raw, state = None, ("deferred" if info.get("_has_rating_bands") and info.get("_detail_deferred") else
+                                "not_started" if info.get("_has_rating_bands") and (type(total) is not int or total < 30) else
+                                "reader_unavailable" if info.get("_has_rating_bands") else "not_offered")
+        info = {**info, NATIVE_HISTOGRAM: native_histogram(raw, total, bands=True, state=state)}
+        if raw:
+            info["rating_half_bands"] = raw
+    return info
 
 
 def _left(deadline: float) -> float:
@@ -171,7 +196,10 @@ class _Reads:
         if page.get("photos") and not page.get("additional_photo_urls"):
             page = dict(page, additional_photo_urls=_gallery_urls(page))
         r = {**r, **{k: page[k] for k in ("reviews", "rating") if r.get(k) is None and page.get(k) is not None}}
-        added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and not info.get(k)}
+        added = {k: v for k, v in page.items() if v not in (None, "", [], {}) and k != "online_booking" and
+                 (k == NATIVE_HISTOGRAM or not info.get(k))}
+        if NATIVE_HISTOGRAM in added:
+            added[NATIVE_HISTOGRAM] = preferred_histogram(added[NATIVE_HISTOGRAM],info.get(NATIVE_HISTOGRAM))
         return (r, {**info, **added, "address": page.get("address") or info.get("address")}, *rest)
 
     def finish_menu(self, item):
@@ -290,9 +318,7 @@ class _Reads:
             wait([waiting], timeout=REVIEWS_S)  # a late page leaves the first excerpts
             if _ready(waiting) and waiting.result():
                 info = {**info, "reviews_shown": waiting.result()}
-        bands = self.distributions.get(r["url"])
-        if _ready(bands) and bands.result():
-            info = {**info, "rating_half_bands": bands.result()}
+        info = _band_observation(r, info, self.distributions.get(r["url"]))
         # The `gallery` command reads the rest on demand.
         gallery_status = "deferred" if len(restaurant_photos(info, r.get("photo_url"))) < 5 else "reused"
         return info, gallery_status, self._days(idx, r, info, pages)
@@ -376,7 +402,7 @@ def _unique_map_cards(items):
         if prior and prior["provider"] != current["provider"] and not identity_conflict(prior, current):
             if current["provider"] != MAP_SOURCE:
                 link = {key: current[key] for key in ("url", "provider", "rating", "reviews", "rating_source",
-                                                       "source_rating", "source_reviews", "average_price_text",
+                                                       "source_rating", "source_reviews", NATIVE_HISTOGRAM, "average_price_text",
                                                        "price_text", "price_range", "budget_range",
                                                        "address", "telephone", "hours", "access", "geo", "state",
                                                        "official_menu_url", "budget_lunch", "budget_dinner",

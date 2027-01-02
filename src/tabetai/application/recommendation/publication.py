@@ -221,7 +221,7 @@ def _place_fields(args, candidates, card):
         "reviews": r.get("reviews"),
         **({"no_rating_yet": True} if no_rating_yet(r, info) else {}),
         **({k: r.get(k) for k in ("source_rating", "source_reviews")} if r.get("source_rating") else {}),
-        **({"google": info["google"]} if info.get("google") else {}),
+        **({"google": {k:v for k,v in info["google"].items() if k != "_native_histogram"}} if info.get("google") else {}),
         **({"review_integrity": integrity} if integrity else {}),
         **({"rating_gap": gap} if (gap := rating_gap(r, info)) else {}),
         **({"rating_distributions": dist} if (dist := review_evidence(r, info)) else {}),

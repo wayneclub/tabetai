@@ -260,6 +260,12 @@ def _fetch_uncached(url, timeout=8):
     return fetch_plain(url, timeout=timeout, cache=False)
 
 
+def _native_rating(raw, total, *, verified=True):
+    from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram
+
+    return {NATIVE_HISTOGRAM: native_histogram(raw, total, state="complete" if verified else "unverified_branch")}
+
+
 def _parse_histogram(raw):
     if not (isinstance(raw, list) and len(raw) == 5 and all(isinstance(n, int) and n >= 0 for n in raw)):
         return None
@@ -657,6 +663,7 @@ def _place(record):
         "rating": rating if isinstance(rating, (int, float)) and 1 <= rating <= 5 else None,
         "reviews": reviews if isinstance(reviews, int) and reviews > 0 else None,
         **({"histogram": bins} if (bins := _parse_histogram(_at(record, 175, 3))) else {}),
+        **_native_rating(_at(record, 175, 3), reviews),
         **({"price_range": price_range} if price_range else {}),
         **_photo_facts(record),
         **({"amenities": amenities} if amenities else {}),
@@ -725,6 +732,8 @@ def _read_meta(feature, lang, gl, fetch):
         out["reviews"] = total
     if histogram:
         out["histogram"] = histogram
+    out.update(_native_rating(_at(record, 175, 3), total,
+                              verified=returned == feature and _at(record, 78) in (None, place_id(feature))))
     if topics:
         out["topics"] = topics
     if spend := _place_price_range(record):

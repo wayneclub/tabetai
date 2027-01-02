@@ -23,6 +23,76 @@ def counts(raw, maximum):
     return raw if sum(raw) else None
 
 
+# Internal native observations keep the bins and independent vote total from
+# one response together. Diagnostics expose counts, never the vector or IDs.
+NATIVE_HISTOGRAM = "_native_histogram"
+CAPTURE_STATES = frozenset(("complete", "not_started", "not_offered", "pending", "cancelled",
+                            "failed", "unverified_branch", "reader_unavailable", "deferred", "parse_empty"))
+CAPTURE_REASONS = frozenset(("no_native_histogram", "partial_or_invalid_histogram",
+                             "native_vote_total_missing", "native_vote_total_mismatch",
+                             "too_few_votes", "complete_source_histogram", "sample_only",
+                             "conflicting_source_histograms", "unverified_branch"))
+
+
+def native_histogram(raw, total, *, bands=False, state="complete"):
+    """Atomic source aggregate from one identified branch read, or an explicit absence."""
+    size = 9 if bands else 5
+    bins = counts(raw, size)
+    valid_total = type(total) is int and 0 < total <= 10**10
+    reason = ("unverified_branch" if state == "unverified_branch" else
+              "partial_or_invalid_histogram" if state == "parse_empty" else
+              "no_native_histogram" if raw is None else
+              "partial_or_invalid_histogram" if not bins else
+              "native_vote_total_missing" if not valid_total else
+              "native_vote_total_mismatch" if sum(bins) != total else
+              "too_few_votes" if total < 30 else "complete_source_histogram")
+    out = dict(basis="half_point_bands" if bands else "stars", reason=reason,
+               state=state if state in CAPTURE_STATES else "failed")
+    if state == "unverified_branch":
+        return out
+    if valid_total:
+        out["native_vote_total"] = total
+    if isinstance(raw, (dict, list)):
+        out["bins_present"] = min(len(raw), size+1)
+    if bins:
+        out.update(bins=bins, histogram_total=sum(bins))
+    return out
+
+
+def histogram_metadata(observation):
+    """Only the reviewed aggregate schema crosses the diagnostic boundary."""
+    if not isinstance(observation, dict):
+        return {}
+    out = {}
+    for key, allowed in (("reason", CAPTURE_REASONS), ("state", CAPTURE_STATES),
+                         ("basis", ("stars", "half_point_bands"))):
+        if isinstance(observation.get(key), str) and observation[key] in allowed:
+            out[key] = observation[key]
+    for key in ("native_vote_total", "histogram_total", "bins_present", "n"):
+        n = observation.get(key)
+        if type(n) is int and 0 <= n <= 9*10**10:
+            out[key] = n
+    return out
+
+
+def histogram_eligible(observation):
+    """Require matching totals in the same source observation; no other response supplies one."""
+    if (not isinstance(observation, dict) or observation.get("state") != "complete"
+            or observation.get("basis") not in ("stars", "half_point_bands")):
+        return False
+    size = 9 if observation.get("basis") == "half_point_bands" else 5
+    bins = counts(observation.get("bins"), size)
+    total = observation.get("native_vote_total")
+    return bool(bins and type(total) is int and 0 < total <= 10**10 and sum(bins) == total)
+
+
+def preferred_histogram(*captures):
+    """A later partial answer cannot erase a previously received complete observation."""
+    known = [c for c in captures if isinstance(c, dict)]
+    return next((c for c in known if histogram_eligible(c)),
+                next((c for c in known if c.get("reason") != "no_native_histogram"), known[0] if known else None))
+
+
 def wilson_lower(n, total, z=1.96):
     """Wilson score lower endpoint (95% two-sided by default)."""
     p = n / total
@@ -71,14 +141,21 @@ def distribution(source, raw, reviews=None, *, bands=False, strict_totals=False)
 def evidence(row, info, *, strict_totals=False, capture=None):
     """Never infer a population from selected excerpts or aggregate syndicated feeds twice."""
     source = row.get("rating_source") or row.get("provider") or DEFAULT
-    result = {}
+    result, native = {}, {}
     google = info.get("google") or {}
-    for entry in (row, info, *(row.get("also_on") or []), google):
+    for entry in (row, info, *(row.get("also_on") or []), *(info.get("_review_histogram_sources") or []), google):
         if not isinstance(entry, dict) or not entry:
             continue
         provider = MAP_SOURCE if entry is google else (
             entry.get("rating_source") or (source if entry is info else entry.get("provider") or source))
         if not isinstance(provider, str):
+            continue
+        if NATIVE_HISTOGRAM in entry:
+            # A producer marks its own snapshot, including failure or absence.
+            # Never fill the native denominator from a list row or other response.
+            obs = entry[NATIVE_HISTOGRAM]
+            if isinstance(obs, dict):
+                native.setdefault(provider, []).append(obs)
             continue
         raw = entry.get("review_counts_by_rating")
         if provider == MAP_SOURCE:
@@ -103,11 +180,42 @@ def evidence(row, info, *, strict_totals=False, capture=None):
                 reason = ("native_vote_total_missing" if summary.get("missing_total") else
                           "native_vote_total_mismatch" if summary.get("different_total") else
                           "too_few_votes" if summary["n"] < 30 else "complete_source_histogram")
-                capture[provider] = dict(reason=reason, n=summary["n"])
+                capture[provider] = {**histogram_metadata(native_histogram(raw, reviews, bands=bands)),
+                                     "reason": reason, "n": summary["n"]}
             elif provider not in result:
                 reason = "no_native_histogram" if raw is None else "partial_or_invalid_histogram"
                 if reason != "no_native_histogram" or provider not in capture:
-                    capture[provider] = dict(reason=reason)
+                    capture[provider] = {**histogram_metadata(native_histogram(raw, reviews, bands=bands)),
+                                         "reason": reason}
+    # Native producer observations supersede legacy mixed fields from the
+    # same source. If two complete snapshots disagree on eligibility/signals,
+    # do not manufacture a shape by stitching them together.
+    for provider, observations in native.items():
+        chosen = preferred_histogram(*reversed(observations))
+        valid = [item for item in observations if histogram_eligible(item)]
+        summaries = [distribution(provider, item["bins"], item["native_vote_total"],
+                                  bands=item.get("basis") == "half_point_bands", strict_totals=True)
+                     for item in valid]
+        summaries = [item for item in summaries if item]
+        result.pop(provider, None)
+        if capture is not None:
+            capture[provider] = histogram_metadata(chosen)
+        if len({s.get("signal") for s in summaries}) > 1:
+            if capture is not None:
+                capture[provider]["reason"] = "conflicting_source_histograms"
+            continue
+        if summaries:
+            result[provider] = summaries[-1]
+            if capture is not None:
+                capture[provider]["n"] = summaries[-1]["n"]
+        elif chosen and chosen.get("bins"):
+            summary = distribution(provider, chosen["bins"], chosen.get("native_vote_total"),
+                                   bands=chosen.get("basis") == "half_point_bands", strict_totals=True)
+            # A branch without an eligible observation must not yield a chip,
+            # even if its two count fields happen to match.
+            if summary:
+                summary["missing_total"] = True
+                result[provider] = summary
     if source not in result:
         values = [r.get("rating") for r in info.get("reviews_recent") or () if isinstance(r, dict)]
         values = [x for x in values if type(x) in (int, float) and 0 < x <= facts(source).rating_max and isfinite(x)]

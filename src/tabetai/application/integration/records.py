@@ -9,6 +9,8 @@ from tabetai.domain.ranking import visit_budget
 from tabetai.domain.spend import states_spend
 from tabetai.domain.values import restaurant_photos, stated_price, utc_now_iso
 from tabetai.domain.venue import identity_conflict
+from tabetai.domain.review_distribution import NATIVE_HISTOGRAM, native_histogram
+from tabetai.domain.platforms import facts
 from tabetai.domain.venue_data import MAINTAINED, combine, deadline_state, seats
 
 
@@ -131,6 +133,22 @@ def card_data(row, info, matched, args, primary, availability):
             link["rating_source"] = other["rating_source"]
         links.append(link)
     display = dict(info)
+    review_sources = []
+    for name, other in accepted.items():
+        # Only an accepted counterpart's own existing native vote population
+        # is evidence. The public links retain their original rating fields.
+        if other.get("rating_source") not in (None, name):
+            continue
+        capture = other.get(NATIVE_HISTOGRAM)
+        if capture is None and facts(name).rating_max == 5 and other.get("review_counts_by_rating") is not None:
+            total = other.get("rating_vote_count")
+            if total is None and not facts(name).histogram_requires_native_total:
+                total = other.get("reviews") or other.get("source_reviews")
+            capture = native_histogram(other["review_counts_by_rating"], total)
+        if capture is not None:
+            review_sources.append({"provider": name, NATIVE_HISTOGRAM: capture})
+    if review_sources:
+        display["_review_histogram_sources"] = review_sources
     for key in ("address", "telephone", "access", "geo"):
         if key in data["facts"] and (key in MAINTAINED or not display.get(key)):
             display[key] = data["facts"][key]["value"]
