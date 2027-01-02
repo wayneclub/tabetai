@@ -13,7 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "src")]
 from food_authoring_registry import MARKETS, load_authoring
-from food_graph_audit import _load_declared, claim_review_queue, graph_learning_audit, legacy_projection
+from food_graph_audit import _load_declared, claim_review_queue, graph_learning_audit, legacy_projection, weak_components
 from food_learning_quality import RECHECK, learning_report, pilot_report
 
 NOW = "2027-01-02T11:16:00Z"
@@ -46,6 +46,36 @@ class FoodGraphAuditTest(unittest.TestCase):
         self.assertEqual(sum(legacy["edge_counts"].values()), legacy["unique_triples"])
         self.assertNotEqual(legacy["nodes"], identity["nodes"])
         self.assertEqual(queue["review_queue"], [])
+
+    def test_weak_components_do_not_turn_structure_into_community_or_food_facts(self):
+        stats, mapping = weak_components(["a","b","c","d","e"], [("a","b"), ("b","a"), ("b","c"), ("d","d")])
+        self.assertEqual(stats["size_histogram"], {"1": 2, "3": 1})
+        self.assertEqual(stats["largest_component_nodes"], 3)
+        self.assertEqual(stats["nontrivial_components"], 1)
+        self.assertEqual(mapping["a"], mapping["c"])
+        self.assertNotEqual(mapping["d"], mapping["e"])
+        self.assertEqual(stats["scope"], "undirected_structural_reachability_only")
+        with self.assertRaises(ValueError):
+            weak_components(["a"], [("a","unregistered")])
+        graph, _ = graph_learning_audit(self.db, as_of=self.now)
+        for key in ("identity_projection", "legacy_japan_reference"):
+            row = graph[key]
+            components = row["weak_components"]
+            sizes = components["size_histogram"]
+            self.assertEqual(sum(int(size)*count for size,count in sizes.items()), row["nodes"])
+            self.assertEqual(sizes.get("1", 0), row["isolate_nodes"])
+            self.assertEqual(sum(sizes.values()), components["components_including_isolates"])
+            self.assertEqual(sum(count for size,count in sizes.items() if size != "1"),
+                             components["nontrivial_components"])
+        identity = graph["identity_projection"]
+        # Market pick subsets have a different denominator from the full projection.
+        for market, row in identity["guide_pick_crosswalk_by_market"].items():
+            with self.subTest(market=market):
+                n = row["configured_guide_picks"]
+                self.assertEqual(row["crosswalk_connected_picks"]+row["crosswalk_isolated_picks"], n)
+                histogram = row["induced_pick_weak_components"]["size_histogram"]
+                self.assertEqual(sum(int(size)*count for size,count in histogram.items()), n)
+                self.assertLessEqual(row["global_weak_components_touched_by_picks"], n)
 
     def test_queue_pages_partition_exact_drafts_without_fabricating_reviews(self):
         before = sha256(DB.read_bytes()).hexdigest()

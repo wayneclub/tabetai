@@ -29,6 +29,40 @@ def _load_declared(inputs, path):
     return decode(raw.decode("utf-8"))
 
 
+def weak_components(nodes, edges):
+    """Count exact undirected reachability only; never infer a culinary community.
+
+    Retain isolates as size-one components. The input edge direction is
+    ignored for this structural statistic, not for any knowledge path.
+    """
+    adjacency = {node: set() for node in nodes}
+    for a, b in edges:
+        if a not in adjacency or b not in adjacency:
+            raise ValueError("Component edge missing endpoint")
+        if a != b:
+            adjacency[a].add(b)
+            adjacency[b].add(a)
+    sizes, membership = [], {}
+    for seed in sorted(adjacency):
+        if seed in membership:
+            continue
+        membership[seed] = seed
+        pending, size = [seed], 0
+        while pending:
+            node = pending.pop()
+            size += 1
+            for other in adjacency[node]:
+                if other not in membership:
+                    membership[other] = seed
+                    pending.append(other)
+        sizes.append(size)
+    return {"scope": "undirected_structural_reachability_only",
+            "components_including_isolates": len(sizes),
+            "nontrivial_components": sum(size > 1 for size in sizes),
+            "largest_component_nodes": max(sizes, default=0),
+            "size_histogram": {str(size): n for size, n in sorted(Counter(sizes).items())}}, membership
+
+
 def identity_projection(db):
     """Count only approved crosswalk edges, not aliases, parents or facts."""
     entities = dict(db.execute("SELECT id,tier FROM entity"))
@@ -54,19 +88,27 @@ def identity_projection(db):
                 raise ValueError("Invalid non-self crosswalk edge")
             edges.add((src, dst, relation))
             degree.update((src, dst))
+    components, membership = weak_components(entities, ((a,b) for a,b,_ in edges))
     markets = {}
     for market, raw in db.execute("SELECT id, config FROM market ORDER BY id"):
         picks = set(json.loads(raw)["picks"])
         if not picks <= entities.keys():
             raise ValueError("Market pick without identity")
+        induced = {(a,b,r) for a,b,r in edges if a in picks and b in picks}
+        by_pick, _ = weak_components(picks, ((a,b) for a,b,_ in induced))
         markets[market] = {"configured_guide_picks": len(picks),
-                           "crosswalk_connected_picks": len(picks & degree.keys())}
+                           "crosswalk_connected_picks": len(picks & degree.keys()),
+                           "crosswalk_isolated_picks": len(picks - degree.keys()),
+                           "global_weak_components_touched_by_picks": len({membership[key] for key in picks}),
+                           "induced_pick_nonself_edges": len(induced),
+                           "induced_pick_weak_components": by_pick}
     return {"scope": "canonical_crosswalk_only", "nodes": len(entities), "node_tiers": _counts(entities.values()),
             "reference_rows": len(refs), "crosswalk_rows": sum(counts.values()),
             "crosswalk_relation_rows": dict(sorted(counts.items())), "same_self_rows": self_rows,
             "none_rows": absent_rows, "nonself_edges": len(edges), "connected_nodes": len(degree),
             "isolate_nodes": len(entities) - len(degree),
             "connected_node_tiers": _counts(entities[key] for key in degree),
+            "weak_components": components,
             "edge_counts": _counts(rel for _, _, rel in edges),
             "top_degree": [{"id": key, "degree": n} for key, n in
                            sorted(degree.items(), key=lambda pair: (-pair[1], pair[0]))[:10]],
@@ -82,10 +124,12 @@ def legacy_projection(topology):
     endpoints = {key for source, target, _ in triples for key in (source, target)}
     if not endpoints <= nodes.keys():
         raise ValueError("Legacy topology missing endpoint")
+    components, _ = weak_components(nodes, ((a,b) for a,b,_ in triples))
     return {"scope": "legacy_reference_only", "market": "JP", "nodes": len(nodes),
             "node_types": _counts(nodes.values()), "raw_edges": len(topology["edges"]),
             "unique_triples": len(triples), "duplicate_triple_rows": len(topology["edges"]) - len(triples),
             "connected_nodes": len(endpoints), "isolate_nodes": len(nodes) - len(endpoints),
+            "weak_components": components,
             "edge_counts": _counts(rel for _, _, rel in triples)}
 
 

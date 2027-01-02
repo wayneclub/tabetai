@@ -220,12 +220,25 @@ On the same revision-8 database and the authoring snapshot cited above:
   Crosswalk degree is an identity-mapping diagnostic. It is not a food
   popularity measure and does not represent all parent, locale or context
   relationships. Market breakdowns count configured guide picks with
-  crosswalk connectivity, not national cuisine coverage.
+  crosswalk connectivity, not national cuisine coverage. Exact weak-component
+  counts ignore direction only for this structural measurement: 3,383
+  components (3,355 isolates, 27 size-two components and one size-three
+  component), largest size three. There is no basis here for meaningful
+  cuisine-community inference. Market diagnostics report configured guide
+  pick counts, isolated/connected picks in the full identity projection,
+  touched global components, and induced components/typed links among
+  that market's own configured picks. On this pinned snapshot only KR
+  has an induced crosswalk link (one link within 44 picks); the other
+  13 market pick subsets have no induced links. These are not sampled
+  dishes, claim quality, geographic coverage, or recommendation rankings.
 - **Legacy Japanese reference:** 202 nodes, 756 source edge rows, 680 unique
   directed typed triples, 76 repeated triple rows and two isolated nodes.
   It spans season, weather, locality, ingredients, service and other types.
   These are historically authored reference patterns, not reviewed SQL
-  facts; deduplication for a count does not approve their contents.
+  facts; deduplication for a count does not approve their contents. Its
+  exact undirected reachability is one size-200 component plus two
+  size-one isolates. The large connected reference component is not
+  evidence of reviewed culinary communities or of runtime path authority.
 - **Pending editorial claims:** 262 existing draft records across all 14
   registered markets, including the 70 frozen P5 candidates. All 262 have
   tentative confidence, no independently reviewed receipt and a missing
