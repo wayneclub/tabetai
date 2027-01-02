@@ -293,7 +293,7 @@ class ContextRanking:
                        row, info, course, signals=signals, allow_mentions=True))
 
     def general_alternative(self, row, info, course=None):
-        """An ordinary lead from the same already-assessed pool, not proof.
+        """An ordinary same-city lead from a bounded, assessed pool, not dish proof.
 
         Explicit flexible permission is required. Never include a known
         conflicting branch, incompatible cuisine or unconfirmed timed visit.
@@ -305,18 +305,23 @@ class ContextRanking:
             return None
         from tabetai.domain.context_evidence import branch_locality
         locality = branch_locality(row,info,self.resolver,getattr(self.args,"market",None))
-        if locality.reason not in ("matched_source_locality","source_locality_missing","source_locality_unavailable"):
-            return None
-        if locality.regions and self.scope not in locality.regions:
+        if locality.reason != "matched_source_locality" or self.scope not in locality.regions:
             return None
         if not _genre_evidence(row,info,self.required_genre):
             return None
         day,clock = getattr(self.args,"date",None),getattr(self.args,"time",None)
+        from tabetai.domain.visit_policy import branch_reported_closure
+        if branch_reported_closure(row, info, day):
+            return None
         visit = restaurant_visit(row,info,day,clock,getattr(self.args,"destination",None))
         if visit and (visit.get("status")=="closed" or contradicts_seat(visit)):
             return None
-        if day and clock and not ((visit and visit.get("status")=="open") or
-                                 clock in (row.get("available_times") or ()) and not contradicts_seat(visit or {})):
+        seats = (clock in (row.get("available_times") or ()) if clock else bool(row.get("available_times")))
+        seats = bool(seats and day and not getattr(self.args,"people_assumed",False)
+                     and row.get("online_booking") is not False and info.get("online_booking") is not False)
+        if getattr(self.args,"available_only",False) and not seats:
+            return None
+        if day and clock and not ((visit and visit.get("status")=="open") or seats):
             return None
         if getattr(self.args,"now",False):
             from tabetai.domain.visit_policy import assess_visit
@@ -736,6 +741,9 @@ def apply_context_direction(args, ranker):
     if not ranker.selected:
         return
     direction = ranker.selection
+    if ranker.flexible and ranker.selection_source == "chosen_direction":
+        from .context_query import original_query
+        ranker.ordinary_query = original_query(args)
     term = direction["search"]
     # Use the exact native label for the directory query on every provider.
     # Do not inflate an ingredient into a dish recipe or broad cuisine.

@@ -87,8 +87,9 @@ release cannot select a direction or change rank. The private summary and
 host delivery distinguish context_recommendation, context_directions,
 context_candidate_matches, context_fit and provisional_context.
 Context-selected native Muse detach uses the existing text handoff (or
-direct finished delivery for zero matches); no extra generic directory
-prewarm, host slate expansion or new provider pass.
+direct finished delivery for zero matches). There is no generic prewarm,
+host slate expansion or extra provider pass by default. The explicit
+flexible-directory exception is bounded as described below.
 
 The existing publication pass runs descriptive review analysis on the
 already-read candidate details: platform difference, distribution, aspects,
@@ -145,11 +146,52 @@ explicit dish, named keyword or hard restriction. The already enriched
 ordinary eligible pool can yield at most three separately marked general
 leads, capped by the number of unfilled primary card slots. These are never
 primary cards, comparison entries, selected-food matches or automatic picks.
-No unconfirmed visit is presented as available; no extra query or detail
-read is made. If the pool yields nothing safe, the host offers a broader
-search or verification rather than silently changing the request.
+Use that pool first. With room left, supported native adapters can make one
+ordinary directory check on the same provider, in the original area, and read
+at most five distinct new branch details. An exact availability request can
+use at most five additional branch slot checks, never an assumed party size.
+The default Taiwan Maps primary does not implement the general-directory
+operation; report `unsupported_provider` rather than switching to iFoodie.
+A Seoul result lacking native branch-locality evidence is likewise withheld.
+The counters in `discovery.context_fallback` count adapter operations, not HTTP
+requests. Source refusal stops the pass and discards its partial leads.
+No unconfirmed visit is presented as available. Where nothing qualifies, offer
+verification or a different search without silently relaxing the constraints.
 
 Context diagnostics distinguish ranked reviewed signals from assessed,
 identity-verified, geography, native menu, visit and emitted stages. The
 number of source-scoped verified context candidates may be zero even when
 the pinned guide has a legitimate provisional direction.
+
+## Results below the verified threshold
+
+Across named-food and explicitly flexible searches there are three independent kinds of output. Only
+`restaurants` (and its ranked backups, `more_restaurants`) are compared,
+counted as matches, eligible for the host picker, or used to start the normal
+booking flow. A menu match does not prove stock, seat availability or food safety.
+
+| Collection | What its evidence says | What the guest sees |
+| --- | --- | --- |
+| `restaurants` | The branch has qualifying evidence for the request. | The existing ranked cards. |
+| `named_food_advisories` | An attributed public source names a specialty at this branch. | Source and literal dish title; ask the venue about current service. |
+| `context_alternatives` | The guest opted into a flexible meal and a general restaurant satisfies the retained constraints. | Separate general alternatives, not matches for the requested dish. |
+
+For selected or strict searches, the summary and finished host delivery include
+`food_leads_html` and `food_leads_label` only when at least one lead survives.
+The separate widget follows the ranked cards; it can be the only widget in a
+zero-match answer. It does not introduce new rank or selection IDs. Neither a
+source listing nor the absence of a result proves whether a dish is available.
+`discovery.named_food_evidence_counts` records the candidates assessed before
+publication; `named_food_recommendation.advisories_shown` is the final visible
+count after branch de-duplication. Already-ready source evidence is preferred;
+deferred native specialty and opt-in (`TABETAI_BRANCH_MENUS=1`) supplemental
+branch reads share one logical operation per strict named run. Existing
+ordinary runs are not opted into those reads. The existing dietary confirmation
+also applies to this handoff. Empty evidence
+does not trigger a generic search without explicit flexible permission.
+
+To validate an installation, exercise both an empty native dish listing and a
+provider-shaped branch detail containing a named specialty but no verified menu.
+Check the on-disk summary, finished host delivery, widget text in all six locales,
+and zero pick/comparison candidates in a leads-only reply. Review populations and
+the learning/report pipeline are independent; a fixture is not live venue proof.

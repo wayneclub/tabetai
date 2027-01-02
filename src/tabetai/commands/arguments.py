@@ -291,7 +291,7 @@ def _recommend_options(sub, command_name):
     rc.add_argument("--context-direction", type=_direction_id,
                     help="select an applicable claim ID returned by food guide; an exact same named dish or actual compatible venue genre is allowed")
     rc.add_argument("--context-flexible", action="store_true",
-                    help="only with a selected context direction and user-authorized flexible food choice: separate general alternatives from already read eligible places")
+                    help="only with a selected context direction and user-authorized flexible food choice: separate general alternatives; if short, check one eligible same-provider directory page")
     rc.add_argument("--context-weather-area", help="exact locality for the provided weather evidence")
     rc.add_argument("--context-precipitation-mm", type=float, help="precipitation amount at the supplied weather target (not probability)")
     _card_options_for_recommend(rc)

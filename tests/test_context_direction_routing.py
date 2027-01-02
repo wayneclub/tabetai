@@ -74,9 +74,9 @@ class QueryCatalog:
         relevant = (query.keyword or "").casefold() == "pumpkin pie"
         out = []
         for i in range(1, 6):
-            ident = str(i)
+            ident = str(100+i)
             row = dict(provider="opentable", id=ident, market="US",
-                       name=f"Fictional Venue {i}", url=f"https://example.invalid/{i}",
+                       name=f"Fictional Venue {i}", url=f"https://www.opentable.com/restaurant/profile/{100+i}",
                        rating=4.5-i*.01, reviews=300, available_times=[],
                        area_genre="Los Angeles / Bakery")
             if i != 4:
@@ -89,13 +89,19 @@ class QueryCatalog:
 
     def enrich(self, row, locale, **kw):
         self.details.append(row["id"])
-        if row.get("_fixture_query_matched") and row["id"] in {"1", "2", "3", "4"}:
+        if row.get("_fixture_query_matched") and row["id"] in {"101", "102", "103", "104"}:
             title = "House pumpkin pie"
             return {"id": row["id"], "provider": "opentable", "online_booking": False,
                     "menu": [{"name": title, "source": "menu",
                              **native_menu_title("opentable", row["id"], "restaurantProfile.menus.menuData", title)}],
-                    **({"menu_hints_only": True} if row["id"] == "2" else {})}
+                    **({"menu_hints_only": True} if row["id"] == "102" else {})}
         return {"online_booking": False, "menu": [{"name": "Chocolate cake", "source": "menu"}]}
+
+
+    from tabetai.providers.opentable_links import restaurant_id as _id
+    restaurant_id = staticmethod(_id)
+    context_directory_page = search
+    context_lead_detail = enrich
 
 
 class ContextDirectionRoutingTest(TestCase):
@@ -286,7 +292,7 @@ class ContextDirectionRoutingTest(TestCase):
                     cli.main(values)
                 results[mode]=(json.loads(output.getvalue()),len(catalog.searches),len(catalog.details))
             strict,flex=results["strict"],results["flexible"]
-            self.assertEqual(strict[1:],flex[1:])
+            self.assertEqual((strict[1]+1,strict[2]),flex[1:])
             self.assertEqual([r["name"] for r in strict[0]["restaurants"]],
                              [r["name"] for r in flex[0]["restaurants"]])
             self.assertEqual(strict[0]["context_alternatives"],[])

@@ -73,7 +73,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-If context selection returns finished delivery, skip call 2.
+On finished delivery, skip call 2.
 If `task` says to send at once, do it with no thinking or message before it. Do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2 again. With `stage: text`, follow its
@@ -83,9 +83,8 @@ If a reply is rejected, fix what the error names and send call 2 again. With `st
 
 1. Show cards as in-chat widgets, never files: per path in `cards`, call
    `widget.create_html_file_widget` (`path` + short `fallback_text`: name + ★rating), in parallel.
-   Map tokens by path. Embed each `[[hatch_widget:...]]` unchanged one per line
-   in `cards` order, in one message. Never attach, link (`sandbox://`) or paste
-   card HTML, show paths, or say open/download. If a widget fails, retry once, then report it. Same for compare, 6–10, favorites, success cards.
+   Map tokens by path. Embed each `[[hatch_widget:...]]` unchanged per line in `cards` order, in one message. Never attach, link (`sandbox://`) or paste
+   card HTML, show paths, or say open/download. Retry a failed widget once, then report it. Same for compare, 6–10, favorites, success cards. Embed optional `food_leads_html` (label: `food_leads_label`).
 2. One or two sentences: how many match, which are alternatives, and any `local_alternative` with its
    real rating and review count. For `unrated`, say no Tabelog rating was found. Name `elsewhere` places with their platform in one sentence.
 3. Options via `muse.create_options`: every entry of the printed `options`, in order and unchanged. Embed

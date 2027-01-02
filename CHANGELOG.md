@@ -13,6 +13,25 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 查指定料理時會區分已核實的分店菜單與有出處、仍待確認的招牌菜。允許彈性選餐後，即使指定料理查無名單，也能有限度地查其他餐廳。
+Summary (zh-CN): 查询指定菜品时区分已核实的门店菜单和有出处、仍待确认的招牌菜。允许灵活选择后，即使指定菜品没有结果，也能有限度地查找其他餐厅。
+Summary (en): Named dishes distinguish verified branch menu entries from reported specialties that still need confirmation. Flexible searches can now check for other restaurants when the dish search returns no listings.
+Summary (ja): 支店のメニューで確認できた料理と、出典で名物と紹介される未確認の料理を分けました。柔軟な選択を希望した場合は、料理検索が空でも別の店舗を限定的に探せます。
+Summary (ko): 지점 메뉴에서 확인된 음식과 출처에서 별미로 소개된 미확인 음식을 구분합니다. 유연한 선택을 허용하면 음식 검색 결과가 없어도 제한적으로 다른 식당을 확인할 수 있습니다.
+Summary (es): Se distinguen los platos verificados en la carta de la sucursal y las especialidades citadas que aún requieren confirmación. Una búsqueda flexible puede consultar otros restaurantes si el plato no arroja resultados.
+
+Fixed (zh-TW): 另列有來源的招牌菜，不當成目前供應; 只有選擇彈性查詢才搜尋一般備選，不列入排名或訂位
+Fixed (zh-CN): 另列有来源的招牌菜，不当作当前供应; 仅在允许灵活查询时查找一般备选，不列入排名或订位
+Fixed (en): Keep sourced specialty leads separate from current menu evidence; Search for general alternatives only with flexible permission and keep them out of ranking and booking
+Fixed (ja): 紹介された名物を現在の提供とみなさず別枠に表示; 柔軟な選択時だけ一般候補を検索し、順位や予約から除外
+Fixed (ko): 출처가 있는 별미를 현재 제공 메뉴와 구분; 유연한 검색을 허용할 때만 일반 후보를 찾아 순위와 예약에서 제외
+Fixed (es): Separa las especialidades citadas de la carta verificada; Busca alternativas generales solo con permiso y exclúyelas de la clasificación y las reservas
+
+### Fixed
+
+- Check branch-specific dish evidence before dropping named-food candidates. Keep reported specialties separate from verified menu results, and show their source and confirmation caveat.
+- With explicit flexible permission, make a bounded ordinary search when the chosen contextual food yields no eligible alternatives. General leads are not menu matches, picks, seats, or booking options.
+
 ## [2.2.2] - 2027-01-02
 
 Summary (zh-TW): 修正情境料理的原生搜尋、分店地點與店家套餐證據；相容的料理類型可同時篩選，只有明確允許彈性選餐時才另外顯示一般備選，不冒充已驗證的情境料理。評論使用同一來源快照的有效票數與分布並說明不足原因；未確認的飲食限制提示也保留在零結果與主機交付。

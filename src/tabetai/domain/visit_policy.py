@@ -16,11 +16,17 @@ _CLOSED_NOTICES = {"permanently closed", "temporarily closed", "永久歇業", "
                    "閉店", "閉業", "臨時休業", "폐업", "임시 휴업", "cerrado permanentemente", "cerrado temporalmente"}
 
 
-def _closure(page, day):
-    return (any(closed_down(page.get(key), today=date.fromisoformat(day))
+def reported_closure(page, day=None):
+    return (any(closed_down(page.get(key), today=date.fromisoformat(day) if day else None)
                 or isinstance(page.get(key), str) and unicodedata.normalize("NFKC", page[key]).strip().casefold() in _CLOSED_NOTICES
                 for key in ("hours", "closed"))
-            or closes_on_date(page.get("hours"), page.get("closed"), day))
+            or bool(day and closes_on_date(page.get("hours"), page.get("closed"), day)))
+
+
+def branch_reported_closure(row, info, day=None):
+    """Explicit notices on this branch or its already matched counterparts."""
+    pages = (row, info, info.get("google"), *(info.get("counterpart_hours") or ()))
+    return any(reported_closure(page, day) for page in pages if isinstance(page, dict))
 
 
 def _weekly_sources(row, info):
@@ -82,7 +88,7 @@ def assess_visit(row, info, args):
         risks.append("late")
 
     # A verified counterpart can also carry an explicit closure notice.
-    if any(_closure(p, day) for p in (row, info, info.get("google") or {}, *(info.get("counterpart_hours") or ()))):
+    if branch_reported_closure(row, info, day):
         result["reason_codes"] = ["explicit_closure"]
         return result
     weekly, negative = _weekly_evidence(row, info, local, minute)

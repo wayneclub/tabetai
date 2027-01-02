@@ -29,6 +29,8 @@ def recommend(
     others=None,
     google=None,
     context_ranker=None,
+    write_leads=None,
+    source_owner=None,
 ):
     """Fixed pipeline: search -> rating and review filters (auto-relax
     stepwise with a note when short) -> overall ranking -> fetch top cards ->
@@ -62,6 +64,8 @@ def recommend(
             others=others,
             google=google,
             context_ranker=context_ranker,
+            write_leads=write_leads,
+            source_owner=source_owner,
             prepare_photos=prepare_photos,
         )
         candidates = discover(run)

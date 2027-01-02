@@ -29,6 +29,8 @@ class Facts(NamedTuple):
     official_lookup: bool = False
     name_lookup_priority: int = 0
     listing_link: str = ""
+    public_specialty_field: str = ""  # Native item name attests a public lead only.
+    plain_named_menu: bool = False  # Published restaurant menu may contain plain unlinked item titles.
     branch_menu_read: bool = False
     partner_menu: bool = False
     partner_waitlist: bool = False

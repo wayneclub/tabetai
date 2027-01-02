@@ -390,7 +390,8 @@ def _food_fields(args, candidates, card):
             for x in (info.get("reviews_recent") or [])[:5]
         ],
         **({"diet": evidence(r, info, course, args)} if needs(args) else {}),
-        **({"dish_found": found_in(r, info, args.dish)} if getattr(args, "dish", None) else {}),
+        **({"dish_found": "menu" if "verified_named_food" in card.food_match else found_in(r, info, args.dish)}
+           if getattr(args, "dish", None) else {}),
     }
 
 
@@ -487,9 +488,17 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 continue
             if getattr(args,"strict_named_food",False) and not getattr(run.context_ranker,"selected",False):
                 from tabetai.application.search.dish import named_food_evidence
-                if not named_food_evidence(card.row,card.info,args.dish,args=args,
-                                          scope_resolver=getattr(run.context_ranker,"resolver",None)):
+                proof = named_food_evidence(card.row, card.info, args.dish, args=args,
+                                            scope_resolver=getattr(run.context_ranker, "resolver", None))
+                if not proof or not proof.get("printed_title") or not proof.get("source_provider"):
                     continue
+                # Never display a weaker listing/review hint in place of
+                # the precise title that admitted this ranked row.
+                verified = {key: proof[key] for key in ("basis", "printed_title", "source_provider",
+                                                        "requires_restaurant_confirmation")}
+                card.food_match = {"food_match": {"basis": "menu", "item": verified["printed_title"]},
+                                   "verified_named_food": verified}
+                card.info = {**card.info, "_verified_named_food": verified}
             rank = proposed_rank
             if callable(record_match := getattr(run.context_ranker,"record_candidate_match",None)):
                 record_match(card.row,card.info,card.course)
@@ -564,6 +573,9 @@ def _finish(run, candidates, selection, cards, write_compare):
     if selected_context:
         summary["expected"] = len(summary["restaurants"])
         confirmed = len(summary["restaurants"])
+        if run.context_ranker.flexible:
+            from .flexible import complete_leads
+            complete_leads(run, candidates, selection, confirmed)
         room = min(3,max(0,args.limit-confirmed))
         general = getattr(selection,"context_alternatives",[])[:room] if run.context_ranker.flexible else []
         # These are not venue cards for the chosen food, not comparison or
@@ -585,6 +597,15 @@ def _finish(run, candidates, selection, cards, write_compare):
         if not summary["restaurants"]:
             summary["context_next_action"]="offer_verify_or_broader_food_search"
     context = summary.get("context_recommendation",{})
+    if selected_context or getattr(args, "strict_named_food", False):
+        from tabetai.application.recommendation.lead_groups import separate_delivered
+        separate_delivered(summary)
+        if selected_context:
+            context["context_general_alternatives"] = len(summary["context_alternatives"])
+        if "named_food_recommendation" in summary:
+            summary["named_food_recommendation"]["advisories_shown"] = len(summary.get("named_food_advisories", []))
+        if write_leads := getattr(run, "write_leads", None):
+            summary.update(write_leads(args, summary))
     if run.context_ranker and context.get("mode") != "shadow" and (directions := context.get("context_directions")):
         summary["context_directions"] = directions
     if args.budget:

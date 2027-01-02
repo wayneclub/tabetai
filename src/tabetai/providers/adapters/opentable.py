@@ -766,10 +766,10 @@ def _listing_awards(awards) -> list[dict]:
     return found
 
 
-def _nearby(rows: list[dict], center: dict, area: str | None, market: str) -> list[dict]:
+def _nearby(rows: list[dict], center: dict, area: str | None, market: str, *, native_only=False) -> list[dict]:
     """Rows abroad near the asked area. One without a position of its own gets the middle of a city, so its address decides."""
     near = [(row, distance_m(center, row["geo"])) for row in rows if row["geo"]]
-    asked = _area_word(area, market).casefold() if area and any(apart <= _PLACEHOLDER_M for _, apart in near) else ""
+    asked = (area if native_only else _area_word(area, market)).casefold() if area and any(apart <= _PLACEHOLDER_M for _, apart in near) else ""
 
     def there(row):
         address = (row.get("address") or "").casefold()
@@ -778,8 +778,8 @@ def _nearby(rows: list[dict], center: dict, area: str | None, market: str) -> li
     return [row for row, apart in near if apart <= _NEARBY_M and (apart > _PLACEHOLDER_M or there(row))]
 
 
-def _within(rows: list[dict], query: SearchQuery, reach: tuple[int, int]) -> list[dict]:
-    center, district = _area_center(query.area), (area_path(query.area) or "").count("/") >= 2
+def _within(rows: list[dict], query: SearchQuery, reach: tuple[int, int], *, center=None) -> list[dict]:
+    center, district = center or _area_center(query.area), (area_path(query.area) or "").count("/") >= 2
     far = reach[0 if district or exact_point(query.area) else 1]
     return [row for row in rows if row["geo"] and distance_m(center, row["geo"]) <= far]
 
@@ -940,6 +940,7 @@ class OpenTableCatalog(VenueCatalog):
     def __init__(self, *, opener=None, places=None, review_aspect_rights=None):
         self._opener, self._google = opener, places
         self._review_aspect_rights = review_aspect_rights
+        self._directory_centers = {}
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -951,6 +952,7 @@ class OpenTableCatalog(VenueCatalog):
         if query.market != "JP" and not query.keyword and self._google is not None:
             return self._rated(query)
         center = _area_center(query.area, query.market)
+        self._directory_centers[(query.area, query.market)] = center
         rows = None if self._google is not None else self._listings(query, center)
         if rows is None:
             rows = self._named(query.keyword or _area_word(query.area, query.market), center, query.market, query.area)
@@ -1030,10 +1032,27 @@ class OpenTableCatalog(VenueCatalog):
             return {"menu": [], "menus": [], "lunch_menu": [], "menu_status": "unavailable", "_menu_failed": True}
         return _with_catalog_menu(venue, parse_menus(page[1]))
 
-    def _listings(self, query: SearchQuery, center: dict) -> list[dict] | None:
+    def context_directory_page(self, query):
+        """Only the native directory, using the exact primary search location.
+
+        Unlike search(), this cannot start Places discovery, geocode again
+        or substitute an autocomplete list when the directory did not answer.
+        """
+        center = self._directory_centers.get((query.area, query.market))
+        if not center:
+            raise ValueError("Primary search location unavailable")
+        rows = self._listings(query, center, native_only=True)
+        if rows is None:
+            raise ValueError("OpenTable directory unavailable")
+        return rows
+
+    def context_lead_detail(self, row, locale):
+        return self._own_page(row, locale, native_only=True)
+
+    def _listings(self, query: SearchQuery, center: dict, *, native_only=False) -> list[dict] | None:
         """Keyword search with rating and price. None means the listing query did not answer."""
         site = _SITES.get(query.market, _SITES["US"])
-        term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or _area_word(query.area, query.market)).strip()
+        term = (query.keyword or (query.dish[0] if query.dish else None) or _food_word(query) or (query.area if native_only else _area_word(query.area, query.market)) or "").strip()
         country = query.market
         tld = site.removeprefix("www.opentable.")
         limit = query.limit or 20
@@ -1095,9 +1114,11 @@ class OpenTableCatalog(VenueCatalog):
             if added == 0:
                 break
         if query.market != "JP":
-            rows = _nearby(rows, center, query.area, query.market)
+            rows = (_nearby(rows, center, query.area, query.market, native_only=True) if native_only
+                    else _nearby(rows, center, query.area, query.market))
         elif not query.keyword:
-            rows = _within(rows, query, _ALONE_M)
+            rows = (_within(rows, query, _ALONE_M, center=center) if native_only
+                    else _within(rows, query, _ALONE_M))
         for row in rows:
             row["area_genre"] = _area_genre(row, query)
         if query.genre and not query.keyword:
@@ -1145,6 +1166,7 @@ class OpenTableCatalog(VenueCatalog):
         """Use first-party results. An injected Maps reader can separately resolve booking links."""
         if self._google is None:
             center = _area_center(query.area, query.market)
+            self._directory_centers[(query.area, query.market)] = center
             rows = self._listings(query, center)
             if rows is None:
                 raise OSError("OpenTable listing unavailable")
@@ -1228,7 +1250,7 @@ class OpenTableCatalog(VenueCatalog):
         return None
 
     @staticmethod
-    def _own_page(row: dict, locale: str) -> dict:
+    def _own_page(row: dict, locale: str, *, native_only=False) -> dict:
         _, page = browser_http.get_session().fetch_text(row["url"], row["url"])
         facts = parse_profile_html(page)
         ident = str(row.get("id") or restaurant_id(row["url"]) or "")
@@ -1243,7 +1265,9 @@ class OpenTableCatalog(VenueCatalog):
         elif facts.get("id") is not None:
             # A known different profile cannot supply this branch's context.
             source_row["_identity_conflict"] = True
-        menus = _with_catalog_menu(source_row, parse_menus(page)) if facts.get("id") in (None, ident) else parse_menus(page)
+        menus = parse_menus(page)
+        if not native_only and facts.get("id") in (None, ident):
+            menus = _with_catalog_menu(source_row, menus)
         return {**source_row, "_source_profile_verified": facts.get("id") == ident,
                 "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
                 **({k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count", NATIVE_HISTOGRAM) if k in facts}

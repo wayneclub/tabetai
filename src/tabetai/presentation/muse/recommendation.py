@@ -1100,6 +1100,11 @@ def _render_card_scoped(rank, r, info, course, args, reason, review_summary=None
     if google.get("place_id") and google.get("url"):
         links.append({"provider": MAP_SOURCE, "url": google["url"], "rating": google.get("rating")})
     alert = confirmation_alert(args, info.get("dietary_confirmation") or r.get("dietary_confirmation"))
+    if getattr(args, "strict_named_food", False) and (proof := info.get("_verified_named_food")):
+        source = proof["source_provider"]
+        label = facts(source).badge or facts(source).rating or source
+        text = _t(args, "food_menu_verified", source=label, dish=proof["printed_title"])
+        alert += f'<p class="meta">{_esc(text)}</p>'
     return render_template("recommendation.html",
         card_css=dietary_card_css() if alert else CARD_CSS,
         hero_block=hero_block,

@@ -147,6 +147,8 @@ class Run:
     prepare_photos: Callable | None
     google: object | None = None
     context_ranker: object | None = None
+    source_owner: Callable | None = None
+    write_leads: Callable | None = None
 
 
 def is_preview(args, chosen):

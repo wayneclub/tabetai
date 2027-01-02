@@ -564,7 +564,7 @@ def prepare(run: Run, candidates: Candidates, selection: Selection):
             row, info = card_data(row, info, matches, args, candidates.primary_name, days)
             emitted[idx] = (row, *rest)
             prefetched[idx] = (info, gallery, days)
-        if dish and row.get("provider") == MAP_SOURCE and idx < args.limit:
+        if dish and row.get("provider") == MAP_SOURCE and idx < args.limit and not getattr(args, "strict_named_food", False):
             def read(provider, page):
                 if provider == "official":
                     catalog = run.catalog.of(MAP_SOURCE) if isinstance(run.catalog, Routed) else run.catalog

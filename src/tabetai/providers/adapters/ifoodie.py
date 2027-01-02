@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+from hashlib import sha256
 import math
 from typing import Any
 from urllib.parse import urlsplit
@@ -132,17 +133,56 @@ def _dish_name(value: Any) -> str | None:
     return name or None
 
 
+def _dish_terms(raw, item):
+    """Keep native service limits typed; malformed published terms are not permission."""
+    from datetime import date
+    from re import fullmatch
+
+    def integer(v):
+        return type(v) is int
+    def is_day(v):
+        if not isinstance(v, str) or not fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", v):
+            return False
+        try:
+            return date.fromisoformat(v).isoformat() == v
+        except ValueError:
+            return False
+    def is_interval(v):
+        return (isinstance(v, (list, tuple)) and len(v) == 2
+                and all(x is None or is_day(x) for x in v)
+                and (not all(v) or v[0] <= v[1]))
+    def clock(v):
+        return isinstance(v, str) and bool(fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]",v))
+
+    rules = {"min_people": lambda v: integer(v) and v > 0, "max_people": lambda v: integer(v) and v > 0,
+             "weekdays": lambda v: isinstance(v,list) and all(integer(i) and 0<=i<=6 for i in v),
+             "months": lambda v: isinstance(v,list) and all(integer(i) and 1<=i<=12 for i in v),
+             "date_ranges": lambda v: isinstance(v,list) and all(is_interval(i) for i in v),
+             "holidays": lambda v: isinstance(v,bool), "non_meal": lambda v: isinstance(v,bool),
+             "start_time": clock, "end_time": clock, "meal": lambda v: v in ("lunch","dinner","teatime")}
+    for key, valid in rules.items():
+        if key not in raw or raw[key] is None:
+            continue
+        if not valid(raw[key]):
+            item["_unresolved_service_terms"] = True
+        else:
+            item[key] = raw[key]
+
+
 def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
     name = _dish_name(row.get("name"))
     if not name:
         return None
     item: dict[str, Any] = {"name": name}
+    _dish_terms(row, item)
     price = row.get("price")
     if isinstance(price, (int, float)) and not isinstance(price, bool) and math.isfinite(price) and price > 0:
         amount = int(price) if int(price) == price else price
         item.update(price=amount, price_text=f"TWD {amount}", currency="TWD")
     if isinstance(row.get("photo_url"), str) and (photo := _photo(row["photo_url"])):
         item["photo_url"] = photo
+    if isinstance(row.get("sold_out"), bool):
+        item["sold_out"] = row["sold_out"]
     if isinstance(row.get("serving"), bool):
         item["serving"] = row["serving"]
     if row["name"] != name:
@@ -208,6 +248,20 @@ class IFoodieCatalog(ReviewList):
     def booking_link(self, url: str, locale: str = "tw") -> str | None:
         return booking_link(url, locale)
 
+    def context_directory_page(self, query):
+        """One native explore page, including an original category if requested."""
+        city, district = client.resolve_place(query.area or "")
+        if query.market != "TW" or not city:
+            raise ValueError("Unsupported Taiwan area")
+        word = search_word(query.genre, "TW") if query.genre else None
+        result = client.explore(city=city, area=district, query=word, sort="popular",
+                                limit=_PAGE, offset=0, price_level=client.price_level(query.budget_max),
+                                opener=self._opener)
+        return [_normalize_row(raw) for raw in (result.get("restaurants") or [])[:_PAGE]]
+
+    def context_lead_detail(self, row, locale):
+        return self.detail(row["url"], locale, include_reviews=False, include_menu=False)
+
     @staticmethod
     def supports_area(market, area):
         return market == "TW" and bool(client.resolve_place(area)[0])
@@ -264,6 +318,7 @@ class IFoodieCatalog(ReviewList):
         include_menu: bool = True,
         menu_images: bool = True,
         include_reviews: bool = True,
+        max_dish_pages: int = 10,
     ) -> dict[str, Any]:
         ident = client.restaurant_id(url)
         if not ident:
@@ -298,16 +353,20 @@ class IFoodieCatalog(ReviewList):
             "review_counts_by_rating": info.get("rating_distribution"),
             "photo_url": None,
         })
-        if include_menu:
-            row.update(self._menu_fields(ident, info, images=menu_images))
+        if include_menu and verified:
+            row.update(self._menu_fields(ident, info, images=menu_images, max_dish_pages=max_dish_pages))
         else:
             row["dishes"] = info.get("dishes") or info.get("dish_names")
         return row
 
+    def named_specialty_page(self, venue, locale):
+        """One deferred branch page + its public dish list; no photos or reviews."""
+        return self.detail(venue["url"], locale, include_reviews=False, menu_images=False, max_dish_pages=2)
+
     def menu_detail(self, url: str, locale: str = "tw") -> dict:
         return self.detail(url, locale, include_reviews=False)
 
-    def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True) -> dict[str, Any]:
+    def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True, max_dish_pages: int = 10) -> dict[str, Any]:
         dishes: list[dict[str, Any]] = []
         photos: list[str] = []
         failed = partial = False
@@ -315,9 +374,23 @@ class IFoodieCatalog(ReviewList):
             # The list of menu photos takes about 6 s, and a card being drawn cannot wait for it.
             listed = executor.submit(client.menu_photos, ident, opener=self._opener) if images else None
             try:
-                dish_rows = client.dishes(ident, opener=self._opener)
+                dish_rows = client.dishes(ident, opener=self._opener, max_pages=max_dish_pages)
                 partial = getattr(dish_rows, "partial", False)
-                dishes = [item for row in dish_rows if (item := _normalize_dish(row))]
+                for raw in dish_rows:
+                    if not (item := _normalize_dish(raw)):
+                        continue
+                    # Bind only rows delivered by this restaurant's dish endpoint.
+                    # Name hints on its profile and snippets never receive this marker.
+                    if (item.get("source_item_id") and str(info.get("id") or "") == ident
+                            and raw.get("restaurant_id", ident) == ident
+                            and raw.get("source") in (None, "recommended_item")
+                            and raw.get("channel") in (None, "dine_in")):
+                        title = item.get("name_original") or item["name"]
+                        item["_native_public_specialty"] = {
+                            "branch": ident, "item": item["source_item_id"],
+                            "source": "restaurant.dish.name", "title_sha256": sha256(title.encode()).hexdigest(),
+                        }
+                    dishes.append(item)
             except (OSError, RuntimeError, ValueError) as error:
                 if refusal(error)[0]:
                     raise

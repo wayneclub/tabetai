@@ -1003,6 +1003,18 @@ class TabelogCatalog:
     def search(self, query: SearchQuery) -> list[dict]:
         return self._search(query)["results"]
 
+    def context_directory_page(self, query):
+        """One native, area-scoped page. Unknown geography never becomes a wider keyword search."""
+        if not self.area_known(query.area):
+            raise ValueError("Unknown Tabelog directory area")
+        return self.search(query)
+
+    def context_lead_detail(self, row, locale):
+        info = self.detail(row["url"], locale)
+        # detail.id names the requested URL; the JSON-LD locality is emitted
+        # only for a Restaurant identifying the same branch in the response.
+        return {**info, "_source_profile_verified": bool(info.get("_branch_locality"))}
+
     def search_page(self, query: SearchQuery):
         result = self._search(query)
         return result["results"], result.get("has_next")

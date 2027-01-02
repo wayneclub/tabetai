@@ -14,8 +14,9 @@ import json
 import re
 import urllib.request
 from typing import Any, Callable
-from urllib.parse import quote, urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit
 
+from tabetai.domain.public_specialty_link import WEB_BASE, is_ifoodie_host, restaurant_id, restaurant_url
 from tabetai.domain.market_food import bundled_query_aliases
 from tabetai.domain.market_places import district_city, local_names
 from tabetai.providers.clients import listing
@@ -24,16 +25,12 @@ from tabetai.providers.transport.disk_cache import DiskCache
 from tabetai.providers.transport.reading import LIST_S, reader, reject_html, send
 from tabetai.providers.transport.cooldown import refusal
 
-WEB_BASE = "https://ifoodie.tw"
 API_BASE = "https://ifoodie.tw/api"
 _USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 _MAX_BODY = 8 * 1024 * 1024
-_HOSTS = frozenset({"ifoodie.tw", "www.ifoodie.tw"})
-_ID_RE = re.compile(r"^[0-9a-f]{24}$", re.I)
-_PATH_ID_RE = re.compile(r"^/restaurant/([0-9a-f]{24})(?:-|$)", re.I)
 
 _NAMES = local_names("TW")
 
@@ -57,43 +54,6 @@ _SORTS = {
     "review_count": "popular",
     "recent": "recent",
 }
-
-
-def is_ifoodie_host(host: str | None) -> bool:
-    return bool(host) and host.lower() in _HOSTS
-
-
-def restaurant_id(value: str | None) -> str | None:
-    """Return the 24-character iFoodie restaurant id from a URL, path, or bare id."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    if not text:
-        return None
-    if _ID_RE.fullmatch(text):
-        return text.lower()
-    try:
-        parts = urlsplit(text)
-    except ValueError:
-        return None
-    if parts.scheme in ("https", "http"):
-        if not is_ifoodie_host(parts.hostname):
-            return None
-        match = _PATH_ID_RE.match(parts.path)
-        return match.group(1).lower() if match else None
-    match = _PATH_ID_RE.match(text if text.startswith("/") else f"/{text}")
-    return match.group(1).lower() if match else None
-
-
-def restaurant_url(restaurant: str | None, name: str | None = None) -> str | None:
-    """Return the canonical HTTPS iFoodie restaurant URL."""
-    ident = restaurant_id(restaurant) if restaurant and not _ID_RE.fullmatch(restaurant or "") else (
-        restaurant.lower() if isinstance(restaurant, str) and _ID_RE.fullmatch(restaurant) else restaurant_id(restaurant)
-    )
-    if not ident:
-        return None
-    slug = quote((name or "").strip(), safe="")
-    return f"{WEB_BASE}/restaurant/{ident}-{slug}" if slug else f"{WEB_BASE}/restaurant/{ident}"
 
 
 def cuisine_query(name: str | None) -> str:
@@ -352,9 +312,9 @@ def _paged_rows(
     return rows
 
 
-def dishes(ident: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:
+def dishes(ident: str, *, opener: Callable | None = None, max_pages: int = 10) -> list[dict[str, Any]]:
     """Read recommended dishes with prices from the signed-out dish list."""
-    return _paged_rows(f"/restaurant/{ident}/dish/", page_size=50, opener=opener)
+    return _paged_rows(f"/restaurant/{ident}/dish/", page_size=50, max_pages=max(1, min(10, max_pages)), opener=opener)
 
 
 def menu_photos(ident: str, *, opener: Callable | None = None) -> list[dict[str, Any]]:

@@ -125,30 +125,29 @@ class _Enrichment:
             # Separate evidence-qualified results from flexible general
             # leads before handing any slate to the renderer or host.
             # General leads are never ranked/padded as the chosen food.
-            strict = []
+            strict, general = [], []
+            if context.flexible:
+                from .flexible import distinct_same_pool, eligible_same_pool
             for item in self.enriched:
                 if context.selected_match(*item[:3]):
                     strict.append(item)
                     continue
-                if not context.flexible or len(self.context_alternatives)>=3:
+                if not context.flexible:
                     continue
                 row,info,course = item[:3]
-                if self.args.budget and self.plan.budget_rank(row,course)!=0:
+                if not eligible_same_pool(self.run, self.candidates, row, info, course):
                     continue
                 if (not meal_compatible(row,self.candidates.requested_meal,info)
                         or not self._ayce_fits(row,info) or self.misses_diet(item)):
                     continue
                 if (lead:=context.general_alternative(row,info,course)):
-                    self.context_alternatives.append(lead)
+                    general.append((lead,row,info))
+            if context.flexible:
+                self.context_alternatives = distinct_same_pool(strict, general)
             self.enriched = strict
         if getattr(self.args,"strict_named_food",False) and not (context and context.selected):
-            from tabetai.application.search.dish import named_food_evidence
-            verified = []
-            for item in self.enriched:
-                if named_food_evidence(*item[:2],self.args.dish,args=self.args,
-                                       scope_resolver=getattr(context,"resolver",None)):
-                    verified.append(item)
-            self.enriched = verified
+            from .named import separate
+            self.enriched = separate(self)
         self.choose()
         return self.result()
 

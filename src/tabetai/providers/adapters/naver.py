@@ -364,6 +364,15 @@ class NaverCatalog(day_times.KnownLimits):
                                               for b in row.get("naver_badges", [])))
         return rows[:list_workflow.limit(query)]
 
+    def context_directory_page(self, query):
+        # search() widens to multiple pages for rating sorts; evaluate the
+        # original threshold locally instead of changing the provider budget.
+        from dataclasses import replace
+        return self.search(replace(query, sort=None, min_rating=None, pages=1))
+
+    def context_lead_detail(self, row, locale):
+        return self.menu_detail(row["url"], locale)
+
     def verify_search_menu(self, query, rows):
         def read_all(idents):
             pages = client.restaurants(idents, locale=query.locale, opener=self._opener)

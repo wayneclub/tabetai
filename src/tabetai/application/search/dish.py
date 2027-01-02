@@ -1,4 +1,5 @@
 """A dish the user names, such as 小籠包. The program finds its Japanese name and its cuisine."""
+from dataclasses import dataclass
 from functools import lru_cache
 import re
 import unicodedata
@@ -257,18 +258,20 @@ def named_food_evidence(row,info,names,*,args,scope_resolver=None):
     branch's ordinary native adapter. Never use recommended-items, photo
     descriptions, generic sections, delivery or inferred ingredients.
     """
-    from tabetai.domain.context_evidence import source_menu_title, menu_matches
-    from tabetai.knowledge.db_schema import normalize
-    from tabetai.domain.course_rules import exclusion
-    from tabetai.domain.ranking import course_meal
+    if not matching_branch(row, info, args, scope_resolver):
+        return None
+    if (proof := info.get("_same_branch_named_title")) and isinstance(proof, BranchMenuProof):
+        if proof.valid_for(row, args, names):
+            return {"basis": "provider_menu_named_title", "requires_restaurant_confirmation": True,
+                    "printed_title": proof.printed_title, "source_provider": proof.source_provider}
+    return direct_named_title(row, info, names, args=args)
+
+
+def matching_branch(row, info, args, scope_resolver=None):
     from tabetai.domain.venue import identity_conflict
-    if (not isinstance(row,dict) or not isinstance(info,dict)
-            or identity_conflict(row,info)
-            or any(value.get(flag) for value in (row,info) for flag in
-                   ("link_status","_enrich_failed","identity_conflict","_identity_conflict"))
-            or info.get("_menu_failed") or info.get("menu_hints_only")
-            or info.get("menu_source") in ("popular_dishes", "booking_upgrades")
-            or info.get("menu_provider") not in (None,row.get("provider"),"official")):
+    if (not isinstance(row, dict) or not isinstance(info, dict) or identity_conflict(row, info)
+            or any(value.get(flag) for value in (row, info) for flag in
+                   ("link_status", "_enrich_failed", "identity_conflict", "_identity_conflict"))):
         return None
     if any(row.get(k) and info.get(k) and str(row[k])!=str(info[k]) for k in ("id","provider_id","provider","branch_id")):
         return None
@@ -283,16 +286,48 @@ def named_food_evidence(row,info,names,*,args,scope_resolver=None):
             or (row.get("_branch_locality") or info.get("_branch_locality")) and not locality.regions
             or requested_scope and locality.regions and requested_scope not in locality.regions):
         return None
+    return True
+
+
+def item_exceeds_budget(item, args):
+    """A known too-expensive item vetoes a match, never proves the whole meal affordable."""
+    from tabetai.domain.market_directory import MARKET_DIRECTORY
+    from tabetai.domain.spend import positive
+    cap = getattr(args, "budget", None)
+    if not cap:
+        return False
+    market = getattr(args, "market", None) or "JP"
+    local = MARKET_DIRECTORY.get(market, (None, None))[1]
+    price = item.get("price")
+    currency = item.get("currency") or item.get("price_currency")
+    if positive(price):
+        return bool(currency and local != currency or price > cap)
+    return positive(item.get("price_jpy")) and item["price_jpy"] > cap
+
+
+def direct_named_title(row, info, names, *, args, allow_native_scope=True):
+    """Read the original typed menu, not a proxy ranking match or a transformed display menu."""
+    from tabetai.domain.context_evidence import source_menu_title, menu_matches
+    from tabetai.knowledge.db_schema import normalize
+    from tabetai.domain.course_rules import exclusion
+    from tabetai.domain.ranking import course_meal
+    if (info.get("_menu_failed") or info.get("menu_hints_only")
+            or info.get("menu_scope") in ("recommended_items", "dish_hints", "menu_photos", "menu_link", "menu_photo_links")
+            or info.get("menu_source") in ("popular_dishes", "booking_upgrades")
+            or info.get("menu_provider") not in (None, row.get("provider"), "official")):
+        return None
     mapping = {normalize(term):"requested" for term in names[:64] if isinstance(term,str) and len(term)<=180}
     same = bool(row.get("id") and info.get("id") and str(row["id"])==str(info["id"]))
-    native_scope = info.get("menu_scope") in ("provider_menu", "listed_items", "courses_and_menu", "online_courses", "official_items")
+    from tabetai.domain.platforms import facts
+    native_scope = (allow_native_scope and info.get("menu_scope") in ("provider_menu", "listed_items")
+                    and facts(row.get("provider")).plain_named_menu)
     day,clock = getattr(args,"date",None),getattr(args,"time",None)
     for field in ("menu","lunch_menu","courses"):
         if field=="lunch_menu" and (getattr(args,"meal",None)=="dinner" or clock and clock>="16:00"):
             continue
         for item in (info.get(field) or ())[:180]:
-            if (not isinstance(item,dict) or item.get("source") in
-                    ("review","dish_hint","delivery","pickup","section","menu_link","option","menu_file","document","booking_upgrade","order_menu")
+            if (not isinstance(item,dict) or item_exceeds_budget(item, args) or item.get("_native_public_specialty") or item.get("source") in
+                    ("review","dish_hint","recommended_item","photo","delivery","pickup","section","menu_link","option","menu_file","document","booking_upgrade","order_menu")
                     or item.get("sold_out") or item.get("serving") is False
                     or exclusion(item,day,clock,getattr(args,"people",None),market=getattr(args,"destination",None))):
                 continue
@@ -301,11 +336,32 @@ def named_food_evidence(row,info,names,*,args,scope_resolver=None):
                 continue
             title = source_menu_title(row,info,item)
             if (title is None and same and native_scope and not item.get("_native_menu_title")
-                    and not item.get("source_url") and field!="courses"):
+                    and not item.get("source_url") and field!="courses"
+                    and item.get("source") in (None, "provider_menu", "official_menu")):
                 # Existing direct native menu adapters without contextual
                 # marker capability may still establish an ordinary named
                 # menu match, but not the stronger regional context claim.
                 title = item.get("name_original") or item.get("name")
             if menu_matches(title,mapping):
-                return {"basis":"provider_menu_named_title","requires_restaurant_confirmation":True}
+                return {"basis": "provider_menu_named_title", "requires_restaurant_confirmation": True,
+                        "printed_title": title, "source_provider": info.get("menu_provider") or row.get("provider")}
     return None
+
+@dataclass(frozen=True)
+class BranchMenuProof:
+    """In-memory only: bound to the venue, exact query and visit, not serialized or cached."""
+    venue: tuple
+    request: tuple
+    printed_title: str
+    source_provider: str
+
+    @staticmethod
+    def branch(row):
+        return (row.get("provider"), str(row.get("id") or ""), row.get("url"), row.get("official_url"))
+
+    @staticmethod
+    def criteria(args, names):
+        return (tuple(names), *(getattr(args, k, None) for k in ("market", "area", "date", "time", "people", "meal", "budget")))
+
+    def valid_for(self, row, args, names):
+        return self.venue == self.branch(row) and self.request == self.criteria(args, names)

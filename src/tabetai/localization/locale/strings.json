@@ -1,6 +1,12 @@
 {
   "I18N": {
     "zh-TW": {
+      "food_menu_verified": "分店菜單（{source}）：{dish}。當天是否供應，請向店家確認。",
+      "food_lead_title": "待確認的餐廳線索",
+      "food_lead_specialty": "有這道招牌菜紀錄的分店",
+      "food_lead_specialty_note": "來源提到這間分店的這道菜，不代表目前菜單或當天有供應；前往前請先詢問店家。",
+      "food_lead_general": "其他餐廳，未確認有指定料理",
+      "food_lead_general_note": "以下是一般備選，尚未確認店家供應指定料理或有空位。",
       "allergy_confirmation_required": "過敏安全尚未確認。訂位或用餐前，請向餐廳確認食材、湯底、醬料與交叉接觸。",
       "dietary_confirmation_required": "飲食限制尚未確認。訂位或用餐前，請向餐廳確認食材、湯底、醬料與共用廚具。",
       "review_signal_frequency_higher": "近期每日發布評論較多",
@@ -432,6 +438,12 @@
       "seats_behind_login": "登入看日期"
     },
     "en": {
+      "food_menu_verified": "Branch menu ({source}): {dish}. Confirm that it is being served on your visit.",
+      "food_lead_title": "Unverified restaurant leads",
+      "food_lead_specialty": "Branches with a reported specialty",
+      "food_lead_specialty_note": "The source names this dish at this branch. Its current menu and availability are unconfirmed; ask the restaurant before visiting.",
+      "food_lead_general": "Other places, not dish matches",
+      "food_lead_general_note": "These places are general alternatives. The requested dish and seat availability are not confirmed.",
       "allergy_confirmation_required": "Allergy safety is not verified. Confirm ingredients, stocks, sauces and cross-contact with the restaurant before booking or eating.",
       "dietary_confirmation_required": "Dietary requirements are not verified. Confirm ingredients, stocks, sauces and shared equipment with the restaurant before booking or eating.",
       "review_signal_frequency_higher": "More reviews published per day recently",
@@ -863,6 +875,12 @@
       "seats_behind_login": "Log in for days"
     },
     "ja": {
+      "food_menu_verified": "支店のメニュー（{source}）：{dish}。来店日の提供状況は店舗へご確認ください。",
+      "food_lead_title": "確認が必要な店舗候補",
+      "food_lead_specialty": "この支店の名物として紹介された料理",
+      "food_lead_specialty_note": "出典はこの支店と料理を挙げていますが、現在のメニューや当日の提供状況は未確認です。来店前に店舗へご確認ください。",
+      "food_lead_general": "ほかの店舗候補（指定料理は未確認）",
+      "food_lead_general_note": "一般的な代替候補です。指定料理の提供や空席は確認できていません。",
       "allergy_confirmation_required": "アレルギー対応は未確認です。予約・飲食前に、食材・だし・ソース・交差接触について店舗に確認してください。",
       "dietary_confirmation_required": "食事制限への対応は未確認です。予約・飲食前に、食材・だし・ソース・共用調理器具について店舗に確認してください。",
       "review_signal_frequency_higher": "最近の1日あたり投稿数が増加",
@@ -1294,6 +1312,12 @@
       "seats_behind_login": "日付はログインで"
     },
     "ko": {
+      "food_menu_verified": "지점 메뉴({source}): {dish}. 방문 당일 제공 여부는 매장에 확인하세요.",
+      "food_lead_title": "확인이 필요한 식당 후보",
+      "food_lead_specialty": "이 지점의 별미로 소개된 음식",
+      "food_lead_specialty_note": "출처에 이 지점의 음식으로 나오지만 현재 메뉴와 당일 제공 여부는 확인되지 않았습니다. 방문 전에 매장에 문의하세요.",
+      "food_lead_general": "다른 식당 후보 (요청한 음식 미확인)",
+      "food_lead_general_note": "일반적인 대안입니다. 요청한 메뉴 제공 여부와 예약 가능 여부는 확인되지 않았습니다.",
       "allergy_confirmation_required": "알레르기 안전은 확인되지 않았습니다. 예약하거나 식사하기 전에 식재료, 육수, 소스 및 교차 접촉 여부를 식당에 확인하세요.",
       "dietary_confirmation_required": "식이 제한 대응은 확인되지 않았습니다. 예약하거나 식사하기 전에 식재료, 육수, 소스 및 공용 조리기구를 식당에 확인하세요.",
       "review_signal_frequency_higher": "최근 일평균 게시 리뷰 증가",
@@ -1725,6 +1749,12 @@
       "seats_behind_login": "로그인 후 날짜 확인"
     },
     "zh-CN": {
+      "food_menu_verified": "门店菜单（{source}）：{dish}。当天是否供应，请向门店确认。",
+      "food_lead_title": "待确认的餐厅线索",
+      "food_lead_specialty": "有这道招牌菜记录的门店",
+      "food_lead_specialty_note": "来源提到这家门店的这道菜，不代表当前菜单或当天有供应；前往前请先询问门店。",
+      "food_lead_general": "其他餐厅，未确认有指定菜品",
+      "food_lead_general_note": "以下为一般备选，尚未确认门店供应指定菜品或有空位。",
       "allergy_confirmation_required": "过敏安全尚未确认。预订或用餐前，请向餐厅确认食材、汤底、酱料和交叉接触。",
       "dietary_confirmation_required": "饮食限制尚未确认。预订或用餐前，请向餐厅确认食材、汤底、酱料和共用厨具。",
       "review_signal_frequency_higher": "近期每日发布评论较多",
@@ -2156,6 +2186,12 @@
       "seats_behind_login": "登录看日期"
     },
     "es": {
+      "food_menu_verified": "Carta de la sucursal ({source}): {dish}. Consulta si lo sirven el día de tu visita.",
+      "food_lead_title": "Restaurantes pendientes de confirmar",
+      "food_lead_specialty": "Especialidad mencionada en esta sucursal",
+      "food_lead_specialty_note": "La fuente menciona el plato en esta sucursal. No se ha confirmado la carta actual ni si se sirve hoy; consulta al restaurante antes de ir.",
+      "food_lead_general": "Otros restaurantes, sin plato confirmado",
+      "food_lead_general_note": "Son alternativas generales. No se ha confirmado que sirvan el plato pedido ni que haya mesas disponibles.",
       "allergy_confirmation_required": "No se ha verificado la seguridad frente a alergias. Confirma ingredientes, caldos, salsas y contacto cruzado con el restaurante antes de reservar o comer.",
       "dietary_confirmation_required": "No se ha verificado el cumplimiento de las restricciones alimentarias. Confirma ingredientes, caldos, salsas y utensilios compartidos con el restaurante antes de reservar o comer.",
       "review_signal_frequency_higher": "Más reseñas publicadas al día recientemente",

@@ -282,7 +282,8 @@ def _delivery(options, result, catalog, others, labels, started):
                                               if ctx.get("mode") == "shadow" else ctx)
     if result.get("context_directions"):
         delivery["context_directions"] = result["context_directions"]
-    for key in ("context_alternatives","context_next_action","named_food_recommendation"):
+    for key in ("context_alternatives", "context_next_action", "named_food_recommendation",
+                "named_food_advisories", "food_leads_html", "food_leads_label"):
         if key in result:
             delivery[key] = result[key]
     if result.get("review_recommendation"):
@@ -296,6 +297,8 @@ def _delivery(options, result, catalog, others, labels, started):
     for item, row in zip(delivery["restaurants"], rows):
         if (fit := row.get("context_fit")) and fit.get("mode") == "apply":
             item["context_fit"] = fit
+        if row.get("verified_named_food"):
+            item["verified_named_food"] = row["verified_named_food"]
         if row.get("provisional_context"):
             item["provisional_context"] = row["provisional_context"]
         if row.get("review_signals"):
@@ -352,6 +355,7 @@ def _run_recommend(options):
     from tabetai.application.host.media import ImageStore, embed_images
     from tabetai.application.recommendation import recommend, recommend_with_retry
     from tabetai.presentation.muse.compare import _write_compare
+    from tabetai.presentation.muse.food_leads import publish_leads
     from tabetai.presentation.muse.options import pick_options
     from tabetai.presentation.muse.recommendation import _render_card
     from tabetai.providers.transport.images import fetch_image
@@ -453,6 +457,8 @@ def _run_recommend(options):
                 google=_google_facts(options, market),
                 render_card=render_card,
                 write_compare=write_compare,
+                source_owner=registry.owner,
+                write_leads=publish_leads,
                 context_ranker=context_ranker,
             )
         )
@@ -476,6 +482,8 @@ def _run_recommend(options):
                     google=_google_facts(options, market),
                     render_card=render_card,
                     write_compare=write_compare,
+                    source_owner=registry.owner,
+                    write_leads=publish_leads,
                     context_ranker=context_ranker,
                     prepare_photos=prefetch,
                     selector=None if chosen else selector,

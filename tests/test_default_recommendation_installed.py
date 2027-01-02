@@ -62,10 +62,16 @@ def profile_html(payload):
     return '<script id="primary-window-vars">'+json.dumps({
         "windowVariables":{"__INITIAL_STATE__":{"restaurantProfile":payload}}})+"</script>"
 class Catalog:
-    def __init__(self,case):
+    def __init__(self,case,zero=False):
+        self.zero=zero
         self.market,self.area,self.provider,self.food,*_=case
         self.asked,self.details=[],[]
         self.raw={}
+        self.raw_listings={}
+        if self.provider != "google_maps":
+            self.restaurant_id={"JP":tabelog.rst_id,"US":opentable.restaurant_id,"KR":naver.restaurant_id}[self.market]
+            self.context_directory_page=self._ordinary_page
+            self.context_lead_detail=lambda row,locale:self._enrich(row,locale,ordinary=True)
         self.transport_lock=Lock()
     def _jp_raw(self,i,target):
         n=13001000+i+(100 if target else 0)
@@ -77,6 +83,7 @@ class Catalog:
               f'<em class="cpy-review-count">300</em><div class="cpy-area-genre">Ginza / {cuisine}</div></div>')
         row=tabelog.parse_list(text)[0]
         row["provider"]="tabelog"
+        self.raw_listings[row["id"]]=text
         self.raw[row["id"]]=(i,target,label)
         return row
     def _us_raw(self,i,target):
@@ -84,6 +91,7 @@ class Catalog:
         label=f"Fictional {'Target' if target else 'Generic'} {i}"
         raw={"restaurantId":rid,"name":label,
              "address":{"line1":"Fixture street","city":"Los Angeles","state":"CA","country":"US"},
+             "coordinates":{"latitude":34.054+i*0.0001,"longitude":-118.245},
              "primaryCuisine":{"name":"American"},"neighborhood":{"name":"Downtown"},
              "statistics":{"reviews":{"allTimeTextReviewCount":300,
                                        "ratings":{"overall":{"rating":4.5}}}}}
@@ -133,14 +141,36 @@ class Catalog:
         if keyword.startswith("Fictional "):
             _,kind,ordinal=keyword.split()
             return [parser(int(ordinal),kind=="Target")]
-        return [parser(i,target) for i in range(1,4 if target else 6)]
+        return [] if target and self.zero else [parser(i,target) for i in range(1,4 if target else 6)]
+    def _ordinary_page(self, query):
+        # Retain target-stage instrumentation but dispatch the ordinary pass
+        # through the installed, real native adapters. Stub only read transport.
+        self.asked.append({"keyword":query.keyword or "", "dish":query.dish,
+                           "genre":query.genre, "transport_term":query.keyword or ""})
+        parser={"JP":self._jp_raw,"US":self._us_raw,"KR":self._kr_raw}[self.market]
+        originals=[parser(i,False) for i in range(1,6)]
+        if self.market=="JP":
+            html="".join(self.raw_listings[r["id"]].replace("/en/tokyo/",f"/{query.locale}/tokyo/") for r in originals)
+            with patch.object(tabelog,"fetch",return_value=html) as read:
+                rows=tabelog.TabelogCatalog().context_directory_page(query)
+        elif self.market=="US":
+            adapter=opentable.OpenTableCatalog()
+            adapter._directory_centers[(query.area,query.market)]={"lat":34.051,"lng":-118.24}
+            payload={"data":{"restaurantSearchV2":{"searchResults":{"restaurants":[self.raw[r["id"]][2] for r in originals]}}}}
+            with patch.object(adapter,"_listing_payload",return_value=payload) as read:
+                rows=adapter.context_directory_page(query)
+        else:
+            with patch.object(naver.client,"list_restaurants",return_value={"items":[self.raw[r["id"]][2] for r in originals]}) as read:
+                rows=naver.NaverCatalog().context_directory_page(query)
+        assert read.call_count==1,(self.market,"extra ordinary directory transport",read.call_count)
+        return rows
     def enrich(self,row,locale,**kw):
         # Per-branch synthetic transport patches must not replace another
         # candidate's concurrent mock. The actual adapter still exercises
         # its native detail/course/review reader and internal concurrency.
         with self.transport_lock:
             return self._enrich(row,locale)
-    def _enrich(self,row,locale):
+    def _enrich(self,row,locale,ordinary=False):
         self.details.append(row["id"])
         i,target,raw=self.raw[row["id"]]
         # Target 1 is truly matching if the native provider has actual menu
@@ -167,6 +197,8 @@ class Catalog:
                 return ""  # real empty review/menu response
             adapter=tabelog.TabelogCatalog()
             with patch.object(tabelog,"fetch",side_effect=fetch_native):
+                if ordinary:
+                    return adapter.context_lead_detail(row,locale)
                 info=adapter.enrich_shortlist(row,"en")
                 info.update(adapter.menus(row,"en",info))
             return {**info,"online_booking":False}
@@ -184,6 +216,8 @@ class Catalog:
             session=SimpleNamespace(fetch_text=lambda *a:(row["url"],page))
             adapter=opentable.OpenTableCatalog()
             with patch.object(opentable.browser_http,"get_session",return_value=session),                  patch.object(adapter,"reviews",return_value={"reviews":[]}):
+                if ordinary:
+                    return adapter.context_lead_detail(row,locale)
                 info=adapter.enrich_shortlist(row,locale)
             return {**info,"online_booking":False,"_photos_deferred":False}
         if self.market=="TW":
@@ -194,6 +228,9 @@ class Catalog:
         business={"base":base,"visitorReviewStats":{"review":{"avgRating":4.5,"totalCount":300}},
                   "placeMenus":{"items":[{"name":dish,"price":{"displayText":"10000원"}}]}}
         adapter=naver.NaverCatalog()
+        if ordinary:
+            with patch.object(naver.client,"restaurant",return_value=business):
+                return adapter.context_lead_detail(row,locale)
         with patch.object(naver.client,"place_page",return_value=(business,{"items":[]},None)),              patch.object(naver.client,"local_identity",return_value=None):
             detail=adapter.enrich_shortlist(row,locale)
         return {**detail,"online_booking":False}
@@ -225,9 +262,9 @@ def guide(case, *, off=False, topic=None):
         stack.enter_context(redirect_stdout(stdout))
         entry._food_read(args)
     return json.loads(stdout.getvalue())
-def run(case,mode,folder,*,additional=()):
+def run(case,mode,folder,*,additional=(),zero=False):
     market,area,provider,food,claim,extra,day,positive=case
-    catalog=Catalog(case)
+    catalog=Catalog(case,zero)
     args=["recommend","--area",area,"--market",market,"--provider",provider,
           "--people","2","--search-pages","1","--limit","5","--lang","en",
           "--with-compare","--out-dir",str(folder)]
@@ -260,7 +297,7 @@ def run(case,mode,folder,*,additional=()):
     res=json.loads(stdout.getvalue())
     rows=res.get("restaurants",[])
     counts=[len(catalog.asked),len(catalog.details),len(rows)]
-    assert counts[0]<=12 and counts[1]<=5,counts
+    assert counts[0]<=12+(mode=="flexible") and counts[1]<=(10 if mode=="flexible" else 5),counts
     cards=[Path(row["card_html"]) for row in rows]
     assert all(path.exists() for path in cards)
     assert "private-fixture-review-" not in stdout.getvalue()
@@ -319,10 +356,21 @@ for case in CASES:
         assert ordinary_named["restaurants"]==[],(key,ordinary_named)
     assert ordinary_named["named_food_recommendation"]["matched"]==named_counts[2]
     flexible,flex_counts,flex_queries=run(case,"flexible",output/(key+"-flexible"))
-    assert flex_counts[:2]==selected_counts[:2] and query_counts(flex_queries)==query_counts(selected_queries)
+    audit=flexible["discovery"]["context_fallback"]
+    assert audit["directory_calls"]==int(market!="TW") and audit["detail_checks"]<=5,(key,audit)
+    assert flex_counts[:2]==[selected_counts[0]+audit["directory_calls"],selected_counts[1]+audit["detail_checks"]],(key,flex_counts,audit)
+    if audit["directory_calls"]:
+        assert not flex_queries[-1]["keyword"] and not flex_queries[-1]["dish"]
+    if market in ("JP","KR","US"):
+        zero,zero_counts,zero_queries=run(case,"flexible",output/(key+"-zero"),zero=True)
+        za=zero["discovery"]["context_fallback"]
+        assert zero.get("restaurants")==[] and za["directory_calls"]==1,(key,zero_counts,za)
+        assert len(zero["context_alternatives"])==(0 if market=="KR" else 3),(key,za,zero["context_alternatives"])
+        assert za["detail_checks"]==(5 if market=="KR" else 3) and za["slot_checks"]==0,(key,za)
+        assert not zero_queries[-1]["transport_term"],zero_queries
     assert [r["name"] for r in flexible["restaurants"]]==[r["name"] for r in selected["restaurants"]]
     general=flexible["context_alternatives"]
-    assert 1<=len(general)<=min(3,5-len(flexible["restaurants"])),(key,flexible)
+    assert len(general)==(3 if positive else 0),(key,audit,general)
     assert all(g["context_status"]=="unverified" and g["requires_restaurant_confirmation"] for g in general)
     if positive:
         assert "Fictional Target 3" not in {r["name"] for r in general} # contradictory locality

@@ -17,11 +17,12 @@ TTL = 86400
 def titles(page, *, include_drinks=False):
     """Only actual menu rows. Other channels, estimates and reviews stay separate."""
     if (page.get("_menu_failed") or page.get("_enrich_failed") or page.get("menu_hints_only")
-            or page.get("menu_source") == "popular_dishes"):
+            or page.get("menu_source") == "popular_dishes"
+            or page.get("menu_scope") in ("recommended_items", "dish_hints", "menu_photos", "menu_link")):
         return []
     result = []
     for item in page.get("menu") if isinstance(page.get("menu"), list) else ():
-        if (not isinstance(item, dict) or item.get("source") in ("delivery", "pickup", "review", "dish_hint", "option", "section", "menu_link", "menu_file", "document", "booking_upgrade", "order_menu")
+        if (not isinstance(item, dict) or item.get("_native_public_specialty") or item.get("source") in ("delivery", "pickup", "review", "dish_hint", "option", "section", "menu_link", "menu_file", "document", "booking_upgrade", "order_menu")
                 or item.get("sold_out") is True or item.get("serving") is False):
             continue
         fields = {k: v.strip() for k in ("name", "name_original", "section")

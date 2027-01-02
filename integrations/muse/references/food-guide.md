@@ -28,7 +28,7 @@ Drop refused dishes and companions' restrictions first. If context selection is 
 ## Recommendation context
 
 - Exact explicit themes: Japanese New Year (occasion:new_year), Korean Chuseok (occasion:kr_chuseok), US Thanksgiving (occasion:us_thanksgiving). Pass --occasion-id only when asked or independently calendar-verified; a generic holiday flag is not an actual dated event.
-- Label `context_directions` provisional. Use one existing search; respond to its text task or finished delivery. Report verified matches and proof gaps. `context_alternatives` are separate general leads, not the selected food, cards, comparison or picks; confirm with venue. If empty, offer verification or a broader search. Never pad a named dish.
+- Label `context_directions` provisional. Use one existing search; respond to its text task or finished delivery. Count only ranked matches. `named_food_advisories` report a source-listed specialty, not a current menu; `context_alternatives` are general options, not matches. Neither is a pick, proof of seats, or part of a comparison. If empty, offer verification or a broader search. Never pad a named dish.
 - Only reviewed evidence may change the capped context score. Review coverage is observed, neutral or insufficient, not fraud proof.
 
 ## Theme parks
