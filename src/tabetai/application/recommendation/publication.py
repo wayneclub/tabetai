@@ -13,7 +13,6 @@ from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend, comparable_spend
 from tabetai.domain.review_aspects import visible_aspects
-from tabetai.domain.review_comparison import observed_signals
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import MAP_SOURCE, facts, five_point
 from tabetai.application.dietary import evidence, needs
@@ -225,6 +224,8 @@ def _place_fields(args, candidates, card):
         **({"rating_gap": gap} if (gap := rating_gap(r, info)) else {}),
         **({"rating_distributions": dist} if (dist := review_evidence(r, info)) else {}),
         **({"review_signals": info["review_signals"]} if "review_signals" in info else {}),
+        **({"review_analysis_coverage": info["review_analysis_coverage"]} if "review_analysis_coverage" in info else {}),
+        **({"provisional_context": info["provisional_context"]} if info.get("provisional_context") else {}),
         **({"review_aspects": aspects} if (aspects := visible_aspects(r, info)) else {}),
         **({"comparable_spend": comparable} if (comparable := comparable_spend(
             r, candidates.plan.meal, market_of(args))) else {}),
@@ -484,7 +485,20 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 topics = venue_topics(source, card.row, card.info, card.info["reviews_read"])
                 card.info["review_topics"] = [topics] if topics else []
             card.info.pop("review_signals", None)
-            card.info["review_signals"] = observed_signals(args, card.row, card.info)
+            card.info.pop("review_analysis_coverage", None)
+            card.info.pop("provisional_context", None)
+            if run.context_ranker:
+                if provisional := run.context_ranker.provisional_for(card.row, card.info, card.course):
+                    card.info["provisional_context"] = provisional
+            if getattr(args, "review_mode", "observations") == "off":
+                # Empty is intentional: prevent the renderer's fallback from
+                # re-evaluating an opted-out comparative signal.
+                card.info["review_signals"] = []
+            else:
+                from tabetai.domain.review_comparison import review_analysis
+                analysis = review_analysis(args, card.row, card.info)
+                card.info["review_signals"] = analysis["signals"]
+                card.info["review_analysis_coverage"] = analysis["coverage"]
             with open(card.path, "w", encoding="utf-8") as f:
                 f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
                                     card.review, card.days))
@@ -506,6 +520,25 @@ def _finish(run, candidates, selection, cards, write_compare):
     args, catalog, summary = run.args, run.catalog, candidates.summary
     if run.context_ranker:
         summary["context_recommendation"] = run.context_ranker.summary()
+    # Existing ranking and eligibility run exactly once. No independently
+    # approved blind holdout for a live review policy is shipped.
+    enabled = getattr(args, "review_mode", "observations") != "off"
+    coverage = {kind: {status: 0 for status in ("observed", "neutral", "insufficient")}
+                for kind in ("platform_difference", "distribution", "aspects", "review_frequency", "trend_90d")}
+    if enabled:
+        for row in (*summary["restaurants"], *summary["more_restaurants"]):
+            row_coverage = row.get("review_analysis_coverage") or {}
+            for kind in coverage:
+                status = row_coverage.get(kind, "insufficient")
+                coverage[kind][status if status in coverage[kind] else "insufficient"] += 1
+    summary["review_recommendation"] = {
+        "mode": "observations" if enabled else "off",
+        "enabled": list(coverage) if enabled else [],
+        "rank_mode": "neutral", "points_changed_candidates": 0,
+        "reason": "independent_blind_holdout_missing" if enabled else "review_comparison_disabled",
+        "coverage": coverage,
+        "note": "Observed differences describe evidence only; insufficiency is not a penalty or proof of fraud.",
+    }
     if args.budget:
         from tabetai.domain.market_directory import MARKET_DIRECTORY
         summary["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]

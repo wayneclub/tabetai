@@ -248,6 +248,14 @@ def _delivery(options, result, catalog, others, labels, started):
         "warnings": result["translation"]["lint_warnings"],
         "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
     }
+    if result.get("context_recommendation"):
+        ctx = result["context_recommendation"]
+        # Shadow evidence is private diagnostics, not a host decision.
+        delivery["context_recommendation"] = ({k: v for k, v in ctx.items()
+                                               if k not in ("provisional_directions", "provisional_note")}
+                                              if ctx.get("mode") == "shadow" else ctx)
+    if result.get("review_recommendation"):
+        delivery["review_recommendation"] = result["review_recommendation"]
     if result.get("budget_currency"):
         delivery["budget_currency"] = result["budget_currency"]
     delivery["restaurants"] = [
@@ -257,6 +265,12 @@ def _delivery(options, result, catalog, others, labels, started):
     for item, row in zip(delivery["restaurants"], rows):
         if (fit := row.get("context_fit")) and fit.get("mode") == "apply":
             item["context_fit"] = fit
+        if row.get("provisional_context"):
+            item["provisional_context"] = row["provisional_context"]
+        if row.get("review_signals"):
+            item["review_signals"] = row["review_signals"]
+        if row.get("review_analysis_coverage"):
+            item["review_analysis_coverage"] = row["review_analysis_coverage"]
         item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
         item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then", "visit_assessment") if row.get(k)})
     if others:
@@ -321,12 +335,11 @@ def _run_recommend(options):
     _check_options(options)
     market = getattr(options, "market", None) or HOME
     options.locale = options.locale or page_locale(options.lang, market)
-    context_ranker = None
-    if (getattr(options, "meal_context", None) or getattr(options, "context_mode", None)
-            or getattr(options, "context_weather_area", None) or getattr(options, "context_precipitation_mm", None) is not None):
-        from tabetai.application.recommendation.context import prepare_context
-        from tabetai.providers.markets import verified_context_scope
-        context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
+    # The normal entry now prepares reviewed context from the explicitly
+    # known ordinary request. No new provider call; opt-out is local.
+    from tabetai.application.recommendation.context import prepare_context
+    from tabetai.providers.markets import verified_context_scope
+    context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
     catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 

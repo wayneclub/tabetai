@@ -1,4 +1,4 @@
-"""Opt-in reviewed context through the ordinary recommendation and host paths."""
+"""Default reviewed context through the ordinary recommendation and host paths."""
 from argparse import Namespace
 from contextlib import redirect_stdout
 from io import StringIO
@@ -53,6 +53,9 @@ class FixtureRepository(FoodRepository):
         self.asked.append((market, as_of, kw))
         return self.rows
 
+    def provisional_context_claims(self, *args, **kw):
+        return ()
+
 
 def args_for(root, **kw):
     values = dict(area="Sydney", market="AU", destination=resolve_destination("Sydney", "AU"),
@@ -100,16 +103,55 @@ class ContextBridgeTest(TestCase):
                               signals=signals if signals is not None else [context_signal()],
                               resolver=verified_context_scope)
 
-    def test_default_never_opens_repository(self):
+    def test_explicit_off_never_opens_repository(self):
         with patch("tabetai.application.recommendation.context.FoodRepository", side_effect=AssertionError):
-            self.assertIsNone(prepare_context(args_for(self.root)))
+            ranker = prepare_context(args_for(self.root, context_mode="off"))
+            self.assertEqual(ranker.summary()["status"], "off")
+            self.assertEqual(ranker.points(row()), 0)
+
+    def test_ordinary_defaults_to_reviewed_apply_and_never_assumes_party(self):
+        ranker = prepare_context(args_for(self.root), repository=self.repo,
+                                 scope_resolver=verified_context_scope, as_of=AS_OF)
+        self.assertEqual(ranker.summary()["origin"], "ordinary")
+        self.assertEqual(ranker.summary()["mode"], "apply")
+        self.assertEqual(ranker.points(row()), 2)
+        self.assertEqual(ranker.summary()["status"], "applied")
+        uncertain = prepare_context(args_for(self.root, people_assumed=True), repository=self.repo,
+                                    scope_resolver=verified_context_scope, as_of=AS_OF)
+        self.assertFalse(uncertain.signals)
+        self.assertEqual(uncertain.points(row()), 0)
+
+    def test_explicit_typed_occasion_and_sidecar_agree(self):
+        from tabetai.commands.arguments import parse_args
+        parsed = parse_args(["recommend", "--area", "Sydney", "--occasion-id", "occasion:new_year"])
+        self.assertEqual(parsed.occasion_id, ["occasion:new_year"])
+        with self.assertRaises(FoodError):
+            self.prepare({"occasion_ids": ["occasion:new_year"]}, occasion_id=["occasion:other"])
+        with self.assertRaises(FoodError):
+            prepare_context(args_for(self.root, context_mode="off", occasion_id=["occasion:new_year"]))
+        with patch("sys.stderr", StringIO()), redirect_stdout(StringIO()), self.assertRaises(SystemExit):
+            parse_args(["recommend", "--area", "Sydney", "--occasion-id", "New Year"])
+
+    def test_database_failure_is_neutral_before_search_and_no_mid_slate_io(self):
+        from tabetai.knowledge.db_schema import CatalogError
+        with patch.object(self.repo, "context_claims", side_effect=CatalogError("fixture storage failure")):
+            ranker = prepare_context(args_for(self.root), repository=self.repo,
+                                     scope_resolver=verified_context_scope, as_of=AS_OF)
+            self.assertIn("context_catalog_unavailable", ranker.summary()["unknowns"])
+            self.assertEqual(ranker.points(row()), 0)
+        ranker = prepare_context(args_for(self.root), repository=self.repo,
+                                 scope_resolver=verified_context_scope, as_of=AS_OF)
+        with patch.object(self.repo, "resolve_identity", side_effect=AssertionError("late SQL")):
+            self.assertEqual(ranker.points(row()), 2)
+            self.assertEqual(ranker.points(row(area_genre="Sydney / burgers")), 0)
+
 
     def test_actual_canonical_crosswalk_and_exact_locality(self):
         self.assertEqual(self.repo.resolve_identity("ramen", folded=False)[0]["id"], "ramen")
         self.assertFalse(self.repo.catalog.by_ref(SYDNEY))
         ranker = self.prepare(context_mode="apply")
         self.assertEqual(ranker.points(row()), 2)
-        self.assertEqual(self.repo.asked[0][2]["region_ids"], (SYDNEY,))
+        self.assertEqual(self.repo.asked[0][2]["region_ids"], (SYDNEY, "place:au"))
         fit = ranker.assess(row(), {})
         self.assertEqual(fit["matches"][0]["claim_id"], "claim:demo:1")
         self.assertEqual(fit["matches"][0]["release_sha256"], DIGEST)
@@ -129,7 +171,7 @@ class ContextBridgeTest(TestCase):
         self.assertIsNone(ranker.assess(row()))
 
     def test_shadow_does_not_change_score_or_context_cap(self):
-        shadow = self.prepare()
+        shadow = self.prepare(context_mode="shadow")
         self.assertEqual(shadow.points(row()), 0)
         self.assertTrue(shadow.assess(row(), {})["matches"])
         self.assertEqual(shadow.assess(row(), {})["detail_context_delta"], 0)
@@ -154,6 +196,13 @@ class ContextBridgeTest(TestCase):
         self.assertIsNone(ranker.assess(row(), {"city": "Melbourne"}))
         self.assertEqual(ranker.points(row(city="雪梨")), 2)
         self.assertEqual(verified_context_scope("Ginza", "JP"), "place:jp:_:tokyo")
+        self.assertEqual(verified_context_scope("Tokyo", "JP"), "place:jp:_:tokyo")
+        self.assertEqual(verified_context_scope("東京", "JP"), "place:jp:_:tokyo")
+        for label in ("Tainan", "台南", "臺南", "台南市", "臺南市"):
+            self.assertEqual(verified_context_scope(label, "TW"), "place:tw:_:tainan", label)
+        self.assertEqual(verified_context_scope("台北", "TW"), "place:tw:_:taipei")
+        self.assertIsNone(verified_context_scope("台南美食", "TW"))
+
         self.assertEqual(verified_context_scope("Paris, Texas", "US"), "place:us:tx:paris")
         self.assertEqual(verified_context_scope("Paris", "FR"), "place:fr:_:paris")
         self.assertIsNone(verified_context_scope("Portland", "US"))
@@ -211,7 +260,7 @@ class ContextBridgeTest(TestCase):
         with self.assertRaises(FoodError):
             self.prepare(context_precipitation_mm=3)
         with self.assertRaises(FoodError):
-            prepare_context(args_for(self.root, context_mode="apply"))
+            prepare_context(args_for(self.root, context_weather_area="Sydney"))
 
     def test_weather_requires_same_explicit_locality_and_time(self):
         self.repo.rows = [sample_claim()]
@@ -268,7 +317,7 @@ class IntegratedRecommendationTest(TestCase):
             for mode in ("ordinary", "shadow", "apply"):
                 directory = root / mode
                 args = args_for(directory, meal_context=path if mode != "ordinary" else None,
-                                context_mode=mode if mode != "ordinary" else None)
+                                context_mode=mode if mode != "ordinary" else "off")
                 ranker = prepare_context(args, repository=repo, scope_resolver=verified_context_scope, as_of=AS_OF)
                 catalog = CountingCatalog()
                 result = recommend(args, catalog=catalog, context_ranker=ranker,
@@ -281,7 +330,7 @@ class IntegratedRecommendationTest(TestCase):
                 counts[mode] = [len(catalog.searches), len(catalog.details)]
                 cards[mode] = [Path(r["card_html"]).read_text() for r in rows]
                 if mode == "ordinary":
-                    self.assertNotIn("context_recommendation", result)
+                    self.assertEqual(result["context_recommendation"]["mode"], "off")
                 elif mode == "shadow":
                     self.assertTrue(any("context_fit" in r for r in rows))
                 else:
@@ -314,8 +363,7 @@ class IntegratedRecommendationTest(TestCase):
                  patch("tabetai.providers.knowledge_index.start"), redirect_stdout(output):
                 cli.main(["recommend", "--area", "Sydney", "--market", "AU", "--people", "2",
                           "--provider", "google_maps", "--limit", "5", "--search-pages", "1", "--lang", "en",
-                          "--out-dir", str(root / "cards"), "--meal-context", str(path),
-                          "--context-mode", "apply"])
+                          "--out-dir", str(root / "cards")])
             result = json.loads(output.getvalue())
             self.assertEqual(result["context_recommendation"]["mode"], "apply")
             self.assertEqual(len(result["restaurants"]), 5)

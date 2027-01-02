@@ -22,7 +22,29 @@ Drop refused or unsuitable dishes and companions' restrictions first. For a late
 
 ## Weather
 
-Look it up once for the city/date when cuisine is undecided and the meal is within a week. Use a weather tool or one web search; only city and date. Look alongside the guide/search, not as a blocking step. If it fails, use the month; do not try again. Skip if cuisine/date/weather is already known or the date is later. Pass a verified temperature as `--temp <C>`. Heat favors lighter/cooler directions; cold favors warm soup, without overriding the named cuisine. Mention it naturally, not as a weather report; no invented temperatures.
+- Look up weather once for the city/date when the cuisine is undecided and the
+  meal is within a week. Use a weather tool or one web search, only city and
+  date. Look alongside the search, not as a blocking step. Skip if it is known
+  or the date is later; do not retry a missing forecast.
+- Pass the verified temperature as --temp. Use a meal-context sidecar only
+  when the lookup also supplies its actual source, issue/observation time,
+  target time and verified destination. Do not invent missing provenance or
+  infer rain from humidity. Weather never overrides the named cuisine.
+
+## Recommendation context
+
+- The ordinary recommendation reads the installed food knowledge by default.
+  If a user explicitly names a known occasion, pass its exact typed occasion
+  identifier with --occasion-id (see command help). A separately verified
+  dated calendar can establish an occurrence; a date or generic holiday
+  flag alone cannot. Never infer a special menu, opening hours or seats.
+- Keep provisional_directions and provisional_context labeled unreviewed
+  when using them. They are general context, not proof the venue serves
+  the dish, has a seat or meets a restriction. Only reviewed context can
+  contribute to its capped score; retain the ordinary rank otherwise.
+- Review evidence coverage distinguishes observed, neutral and insufficient
+  data. Neutral rank mode means comparison does not change ranking.
+  Differences or unusual patterns cannot establish fraud or motive.
 
 ## Theme parks
 

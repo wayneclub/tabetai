@@ -127,6 +127,13 @@ def _country(text):
     return text.upper()
 
 
+def _occasion_id(text):
+    import re
+    if not isinstance(text, str) or len(text) > 180 or not re.fullmatch(r"occasion:[a-z0-9_][a-z0-9_.:-]*", text):
+        raise argparse.ArgumentTypeError("use an exact typed occasion: identifier, only if requested or verified")
+    return text
+
+
 def _search_options(sub, command_name):
     s = sub.add_parser(
         command_name, help="search by area/keyword/genre, filter by rating, optional vacancy filter"
@@ -268,7 +275,11 @@ def _recommend_options(sub, command_name):
         help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5",
     )
     rc.add_argument("--meal-context", type=Path, help="optional local validated v2 meal context")
-    rc.add_argument("--context-mode", choices=("shadow", "apply"), help="reviewed context: shadow (default) or explicit apply")
+    rc.add_argument("--context-mode", choices=("off", "shadow", "apply"), help="meal context: reviewed apply (default), shadow diagnostics, or off (legacy score)")
+    rc.add_argument("--review-mode", choices=("observations", "off"), default="observations",
+                    help="review comparison: descriptive distribution, platform difference, aspects, frequency and 90-day trend (default); off disables these comparative signals. Never changes rank without an independently approved study.")
+    rc.add_argument("--occasion-id", type=_occasion_id, action="append",
+                    help="exact typed occasion from explicit user intent (repeatable); no assumption the event occurs today or a restaurant serves a special menu")
     rc.add_argument("--context-weather-area", help="exact locality for the provided weather evidence")
     rc.add_argument("--context-precipitation-mm", type=float, help="precipitation amount at the supplied weather target (not probability)")
     _card_options_for_recommend(rc)
