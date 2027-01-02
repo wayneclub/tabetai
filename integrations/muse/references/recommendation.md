@@ -25,7 +25,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend \
 
 - Use a new output directory each time. Leave out what the user did not say. Do not
   invent a date to check seats.
-- Named food: use `--dish`, cuisine `--genre`. Keep exact native terms; `named_food_recommendation` reports menu matches, not generic padded cards. See food-guide.md.
+- Named food: use `--dish`, cuisine `--genre`. Keep exact native terms; `named_food_recommendation` reports menu matches, not generic padded cards.
 - `--backup-limit 5` also makes ranks 6-10. The two-command flow does not need it.
 - `--available-only` keeps only places with the requested slot.
 - Then translate and summarize once (below), check, and show the cards the usual way.

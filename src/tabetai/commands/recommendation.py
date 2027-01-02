@@ -375,7 +375,8 @@ def _run_recommend(options):
     from tabetai.application.search.dish import prepare_named_food_query
     from tabetai.providers.markets import verified_context_scope
     repository = prepare_named_food_query(options)
-    context_ranker = prepare_context(options, scope_resolver=verified_context_scope, repository=repository)
+    context_ranker = prepare_context(options, scope_resolver=verified_context_scope,
+                                     **({"repository":repository} if repository is not None else {}))
     apply_context_direction(options, context_ranker)
     if getattr(options,"strict_named_food",False):
         if options.select_stdin or options.muse_exchange:
