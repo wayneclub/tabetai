@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from functools import partial
 
 from tabetai.domain.local_calendar import destination_for
+from tabetai.domain.context_evidence import native_locality
 from tabetai.domain.awards import labels, latest
 from tabetai.domain.course_rules import eligible_plans
 from tabetai.domain.cuisines import CUISINES, cuisine_id, japanese_word
@@ -752,6 +753,14 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
     cuisine = _v2_cuisines(shop)
     address = _v2_address(shop)
     alt = shop.get("alt_address") if isinstance(shop.get("alt_address"), dict) else {}
+    locations = []
+    if shop.get("slug") == slug:
+        for field in ("address", "alt_address"):
+            item = shop.get(field)
+            if isinstance(item, dict):
+                locality = native_locality("tablecheck", slug, "shop." + field, city=item.get("city"),
+                                           region=item.get("region"), country=item.get("countryCode") or item.get("country"))
+                locations.extend(locality.get("_branch_locality", ()))
     region = alt.get("region")
     area_genre = " / ".join(p for p in (region, cuisine) if p)
     lunch_low = _num(shop.get("budget_lunch_min"))
@@ -793,6 +802,7 @@ def _normalize_detail_v2(shop: dict, *, slug: str, locale: str, checked_at: str)
         "hero_photo_url": photos[0] if photos else None,
         "hero_photo_urls": photos,
         "address": address,
+        **({"_branch_locality": locations} if locations else {}),
         "telephone": shop.get("phone") or shop.get("phone_natl"),
         "hours": None,
         "closed": None,

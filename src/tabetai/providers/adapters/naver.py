@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
+from tabetai.domain.context_evidence import native_menu_title
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import search_word
 from tabetai.ports.catalog import SearchQuery
@@ -247,6 +248,7 @@ def _detail_row(business: dict[str, Any]) -> dict[str, Any]:
             # Per-item media is dish imagery; it is not a menu-board asset.
             if str(item.get("name")).strip():
                 row_item["source"] = "official_menu"
+                row_item.update(native_menu_title("naver", row.get("id"), "business.placeMenus.items", item.get("name")))
                 menus.append(row_item)
             if isinstance(displayed,str) and any(char.isdigit() for char in displayed):  # a line without a price is often a notice
                 dish_photos.append(next((url for image in item.get("images") or [] if isinstance(image, dict)

@@ -14,6 +14,7 @@ from urllib.error import HTTPError
 from functools import partial
 from datetime import date as _date, timedelta
 
+from tabetai.domain.context_evidence import native_locality, native_menu_title
 from tabetai.domain.review_distribution import counts
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_capture import sample_capture
@@ -303,8 +304,13 @@ def parse_profile_html(html: str) -> dict:
         result["name"] = restaurant["name"]
     if restaurant.get("restaurantId") is not None:
         result["id"] = str(restaurant["restaurantId"])
-    if address := _listing_address(restaurant.get("address"), restaurant.get("name")):
+    address_data = restaurant.get("address")
+    if address := _listing_address(address_data, restaurant.get("name")):
         result["address"] = address
+    if isinstance(address_data, dict) and result.get("id"):
+        result.update(native_locality("opentable", result["id"], "restaurant.address",
+                       city=address_data.get("city"), region=address_data.get("state"),
+                       country=address_data.get("countryCode") or address_data.get("country")))
     phone = ((restaurant.get("contactInformation") or {}) if isinstance(restaurant.get("contactInformation"), dict) else {})
     if not result.get("phone"):
         result["phone"] = phone.get("formattedPhoneNumber") or phone.get("phoneNumber")
@@ -524,6 +530,8 @@ def parse_menus(html: str) -> dict:
     profile = state.get("restaurantProfile") if isinstance(state.get("restaurantProfile"), dict) else {}
     container = profile.get("menus") if isinstance(profile.get("menus"), dict) else {}
     info = container.get("menuInfo") if isinstance(container.get("menuInfo"), dict) else {}
+    restaurant = profile.get("restaurant") if isinstance(profile.get("restaurant"), dict) else {}
+    source_id = restaurant.get("restaurantId")
     raw_url = info.get("url")
     menu_url = raw_url.strip() if isinstance(raw_url, str) and raw_url.strip() else None
     books = []
@@ -551,6 +559,7 @@ def parse_menus(html: str) -> dict:
         book_metadata.append({"scope": "menu_book", "source_provider": "opentable", "book_order": book_order,
                               "title": title, "description": description, "currency": currency, "updated": updated})
         for row in rows:
+            row.update(native_menu_title("opentable", source_id, "restaurantProfile.menus.menuData", row.get("name_original")))
             row["menu_book_order"] = book_order
             if updated:
                 row["menu_updated"] = updated  # the book's own label, not a verification time
@@ -686,6 +695,7 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
         band_name = band_name if isinstance(band_name, str) else None
         budget_min, budget_max = price_bounds(band_name)
         neighborhood = item.get("neighborhood") if isinstance(item.get("neighborhood"), dict) else {}
+        address_data = item.get("address") if isinstance(item.get("address"), dict) else {}
         cuisine = item.get("primaryCuisine") if isinstance(item.get("primaryCuisine"), dict) else {}
         features = item.get("features") if isinstance(item.get("features"), dict) else {}
         dining = item.get("privateDining") if isinstance(item.get("privateDining"), dict) else {}
@@ -699,6 +709,8 @@ def _parse_multi_search_restaurants(payload: dict, site: str = "www.opentable.jp
             "booking_url": url,
             "area": neighborhood.get("name"),
             "address": _listing_address(item.get("address"), item.get("name")),
+            **native_locality("opentable", rid, "restaurant.address", city=address_data.get("city"),
+                               region=address_data.get("state"), country=address_data.get("countryCode") or address_data.get("country")),
             "cuisine": cuisine.get("name"),
             "dining_style": item.get("diningStyle"),
             "rating": rating if count else None,  # it also gives 5 or 0 to places without a review
@@ -1313,6 +1325,8 @@ class OpenTableCatalog(VenueCatalog):
                                              rights=self._review_aspect_rights)
                     if aspects:
                         info["review_aspects"] = aspects
+                if facts.get("id") == rid and facts.get("_branch_locality"):
+                    info["_branch_locality"] = facts["_branch_locality"]
                 if facts.get("id") == rid and facts.get("address"):
                     info["address"] = facts["address"]
                     info.update(_with_catalog_menu(info, info))

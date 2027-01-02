@@ -20,6 +20,7 @@ import re
 from typing import Any
 from urllib.parse import quote, urlencode
 
+from tabetai.domain.context_evidence import native_locality
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
@@ -204,6 +205,11 @@ def _normalize_business(
     price_range = biz.get("priceRange") or {}
     phone = (biz.get("phoneNumber") or {}).get("formatted")
     geo = ((map_biz or biz).get("location") or {}).get("geoCoordinate") or {}
+    location = biz.get("location") if isinstance(biz.get("location"), dict) else {}
+    addr = location.get("address") if isinstance(location.get("address"), dict) else {}
+    locality = (native_locality("yelp", enc_id, "business.location.address", city=addr.get("city"),
+                                region=addr.get("regionCode"), country=addr.get("countryCode") or addr.get("country"))
+                if client.is_enc_biz_id(enc_id) else {})
     venue: dict[str, Any] = {
         "provider": "yelp",
         "provider_id": f"yelp:{enc_id}" if enc_id else None,
@@ -216,6 +222,7 @@ def _normalize_business(
         "price_range": price_range.get("display") if isinstance(price_range, dict) else None,
         "categories": _categories(biz),
         "address": _format_address(biz.get("location"), geo),
+        **locality,
         "telephone": phone if isinstance(phone, str) and phone else None,
         "geo": {"lat": geo["latitude"], "lng": geo["longitude"]} if geo.get("latitude") and geo.get("longitude") else None,
         "photo_url": _photo_url(biz),

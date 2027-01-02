@@ -13,6 +13,7 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport import plain
 from tabetai.providers.transport.http import client
 from tabetai.domain.awards import latest, with_text_honours
+from tabetai.domain.context_evidence import native_locality
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _ayce_info, _online_booking
@@ -303,6 +304,19 @@ def detail(args):
         info["cuisine"] = clean(data.get("servesCuisine")) or None
         info["price_range"] = data.get("priceRange")
         info["telephone"] = phone_number(data.get("telephone"))
+        address = data.get("address")
+        source_url = data.get("url") or data.get("@id")
+        if isinstance(address, dict) and isinstance(source_url, str):
+            try:
+                source = urllib.parse.urlsplit(source_url)
+                if (source.scheme == "https" and source.username is None and source.port in (None, 443)
+                        and source.hostname in ("tabelog.com", "www.tabelog.com", "s.tabelog.com") and info.get("id")
+                        and rst_id(source_url) == info["id"]):
+                    info.update(native_locality("tabelog", info["id"], "Restaurant.address",
+                                city=address.get("addressLocality"), region=address.get("addressRegion"),
+                                country=address.get("addressCountry")))
+            except ValueError:
+                pass
         agg = data.get("aggregateRating") or {}
         if agg.get("ratingValue"):
             info["rating"] = float(agg["ratingValue"])

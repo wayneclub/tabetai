@@ -13,6 +13,7 @@ import math
 from typing import Any
 from urllib.parse import urlsplit
 
+from tabetai.domain.context_evidence import native_locality
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_capture import sample_capture
 from tabetai.domain.review_topics import for_venue as venue_topics
@@ -102,6 +103,7 @@ def _normalize_row(row: dict[str, Any]) -> dict[str, Any]:
         "average_price_text": _price(row),
         "categories": [item for item in (row.get("categories") or []) if isinstance(item, str)],
         "address": row.get("address") if isinstance(row.get("address"), str) else None,
+        **native_locality("ifoodie", ident, "restaurant.city", city=row.get("city")),
         "telephone": row.get("phone") if isinstance(row.get("phone"), str) and row.get("phone") else None,
         "geo": _geo(row),
         "photo_url": None,  # its photos come from blogs and visitors, not from the restaurant
