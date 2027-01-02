@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.2.1] - 2027-01-02
+
 Summary (zh-TW): 修正已選定的用餐情境未進入實際搜尋的問題，提供附來源的暫定方向，由使用者明確選擇後才查相應料理。保留指定料理，仍須店家與分店證據。評論分析說明資料不足的原因，不憑空推算評價。未確認的過敏與必要飲食限制會在推薦卡及比較卡提醒向餐廳確認。
 Summary (zh-CN): 修正已选定的用餐情境未进入实际搜索的问题，提供附来源的暂定方向，由用户明确选择后才查询相应菜品。保留指定菜品，仍需商家与分店证据。评价分析说明数据不足的原因，不凭空推算评价。未确认的过敏与必要饮食限制会在推荐卡及比较卡提醒向餐厅确认。
 Summary (en): Repair meal-context discovery so a selected, source-attributed provisional direction reaches the actual restaurant query without overriding named food or assuming a branch serves it. Review analysis explains eligible evidence and missing coverage without inventing ratings. Unverified allergies and hard dietary restrictions visibly require restaurant confirmation in recommendations and comparisons.
