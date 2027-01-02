@@ -66,4 +66,4 @@ committed checkout. The private directory must contain:
 
 No such reviewed graph-specific publication pack is provided. A finished
 browser matrix is not a native-host run or an independent human review.
-For paired evaluation see [Graph ablation](food-graph-evaluation.md).
+Paired evaluation is a separate developer workflow; see the graph evaluation guide in the documentation index.
