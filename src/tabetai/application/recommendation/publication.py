@@ -556,6 +556,20 @@ def _finish(run, candidates, selection, cards, write_compare):
     selected_context = bool(getattr(run.context_ranker,"selected",False))
     if selected_context:
         summary["expected"] = len(summary["restaurants"])
+        confirmed = len(summary["restaurants"])
+        room = min(3,max(0,args.limit-confirmed))
+        general = getattr(selection,"context_alternatives",[])[:room] if run.context_ranker.flexible else []
+        # These are not venue cards for the chosen food, not comparison or
+        # pick candidates, and never imply the requested dish or availability.
+        summary["context_alternatives"] = general
+        cmeta = summary["context_recommendation"]
+        cmeta["context_general_alternatives"] = len(general)
+        cmeta["context_stage_counts"].update(
+            listed_pool=summary["discovery"].get("pool_size",0),
+            enriched=summary["discovery"].get("enriched_candidates",0),
+            emitted=confirmed)
+        if confirmed < args.limit:
+            summary["context_next_action"] = "offer_verify_or_broader_food_search"
     context = summary.get("context_recommendation",{})
     if run.context_ranker and context.get("mode") != "shadow" and (directions := context.get("context_directions")):
         summary["context_directions"] = directions

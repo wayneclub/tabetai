@@ -54,6 +54,11 @@ def parse_args(argv=None):
     args.resolved_market = _market
     if args.cmd in ("search", "recommend", "prewarm"):
         from tabetai.application.search.dish import named_food, settle, split_wishes
+        if args.cmd == "recommend":
+            # Distinguish a guest's explicit cuisine from the category
+            # inferred by settle() from a named dish. Context may intersect
+            # the former, never silently replace the latter.
+            args.requested_food = {key: getattr(args,key,None) for key in ("genre","dish","keyword")}
         if args.cmd == "recommend" and _market == HOME and args.keyword:
             args.keyword, wishes = split_wishes(args.keyword)
             args.prefer = ",".join(filter(None, (args.prefer, *wishes))) or None
@@ -281,7 +286,9 @@ def _recommend_options(sub, command_name):
     rc.add_argument("--occasion-id", type=_occasion_id, action="append",
                     help="exact typed occasion from explicit user intent (repeatable); no assumption the event occurs today or a restaurant serves a special menu")
     rc.add_argument("--context-direction", type=_direction_id,
-                    help="select an applicable claim ID returned by food guide; only for an undecided food request, never replaces named food or restrictions")
+                    help="select an applicable claim ID returned by food guide; an exact same named dish or actual compatible venue genre is allowed")
+    rc.add_argument("--context-flexible", action="store_true",
+                    help="only with a selected context direction and user-authorized flexible food choice: separate general alternatives from already read eligible places")
     rc.add_argument("--context-weather-area", help="exact locality for the provided weather evidence")
     rc.add_argument("--context-precipitation-mm", type=float, help="precipitation amount at the supplied weather target (not probability)")
     _card_options_for_recommend(rc)

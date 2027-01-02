@@ -110,3 +110,34 @@ that full corpus. Passing the SQLite file as a legacy corpus fails with
 `corpus_missing` and the ordinary context recommendation path as a fallback.
 Replacing the legacy evaluator requires end-to-end parity for those offer and
 constraint contracts, not a second ranking formula.
+
+## Strict contextual search and flexible leads
+
+The CLI preserves raw food intent before category resolution. A recognized
+explicit venue genre is a separate source-evidence filter; a known incompatible
+food or ambiguous named identity cannot be replaced. A selected direction may
+coexist with the exact same named food, and a matching explicit contextual
+dish uses the guide's native query label. This is not a new ranking bonus.
+Names-only subjects without known category taxonomy must not be classified
+by guesswork; the explicit venue filter must be observed at the actual branch.
+
+A selected direction still requires exact source identity, branch scope,
+actual printed menu/course name, and any requested visit evidence. OpenTable
+shortlist details now retain independently observed same-profile locality;
+contradictory or mismatched profile details cannot qualify. Tabelog native
+course titles qualify only with an independently linked exact same-branch
+course URL. Do not use reviews or course summaries as food proof.
+
+Only explicit flexible exploration can use --context-flexible, and not an
+explicit dish, named keyword or hard restriction. The already enriched
+ordinary eligible pool can yield at most three separately marked general
+leads, capped by the number of unfilled primary card slots. These are never
+primary cards, comparison entries, selected-food matches or automatic picks.
+No unconfirmed visit is presented as available; no extra query or detail
+read is made. If the pool yields nothing safe, the host offers a broader
+search or verification rather than silently changing the request.
+
+Context diagnostics distinguish ranked reviewed signals from assessed,
+identity-verified, geography, native menu, visit and emitted stages. The
+number of source-scoped verified context candidates may be zero even when
+the pinned guide has a legitimate provisional direction.

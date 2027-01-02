@@ -7,7 +7,7 @@ For 清爽, 暖胃, 適合小孩 or “surprise me,” use the local guide. Keep
 1. Keep place, date, party, wish and refusals. Do not ask again.
 2. Run `food guide --area <place> --market <CC> --language <lang>`; include actual --date, --topic and --occasion-id when known. --personalize uses consented memory; --no-memory skips it. Local and offline.
 3. Prefer applicable `context_directions` with their provenance, not generic cuisine picks. If the user asks you to choose and one clearly useful dish fits, search it immediately. Offer choices with muse.create_options if ambiguous, ingredient-only or dessert vs full meal. Never invent a dish or imply a seasonal ingredient is locally sourced by a shop.
-4. For a selected context lead use `recommend --context-direction <claim_id>` with the same place/date/occasion and ordinary constraints. Do not repeat context as --keyword/--genre/--dish/--wish or prewarm lists. The skill resolves its exact native search label. A named user cuisine stays unchanged and is searched normally; matching context is advisory only. For an ordinary guide pick use its search/genre/dish.
+4. Select a lead with `recommend --context-direction <claim_id>`, same place/date/occasion. A compatible named genre stays a filter; a same named dish uses its native search term. Never replace a different named food or restrictions. Do not prewarm. For ordinary picks use search/genre/dish. Only flexible food choice permits --context-flexible.
 
 Drop refused dishes and companions' restrictions first. If context selection is refused by dietary memory, keep the restrictions and use ordinary safe-search guidance. Check actual menus, closing/last order and seats. A direction is not dietary, venue or ingredient proof; names-only identities are not recipes.
 
@@ -28,7 +28,7 @@ Drop refused dishes and companions' restrictions first. If context selection is 
 ## Recommendation context
 
 - Exact explicit themes: Japanese New Year (occasion:new_year), Korean Chuseok (occasion:kr_chuseok), US Thanksgiving (occasion:us_thanksgiving). Pass --occasion-id only when asked or independently calendar-verified; a generic holiday flag is not an actual dated event.
-- Label `context_directions` provisional when unreviewed. A selected direction runs a single existing search; in Muse auto-detach, respond to its text task or finished delivery, not a second venue-selection task. Preserve date, party, budget and restrictions. Report `selected_context_status` and `context_candidate_matches`; explain unclear menu/location, offer verification or broader search, never unrelated padding.
+- Label `context_directions` provisional. Use one existing search; respond to its text task or finished delivery. Report verified matches and proof gaps. `context_alternatives` are separate general leads, not the selected food, cards, comparison or picks; confirm with venue. If empty, offer verification or a broader search. Never pad a named dish.
 - Only reviewed evidence may change the capped context score. Review coverage is observed, neutral or insufficient, not fraud proof.
 
 ## Theme parks

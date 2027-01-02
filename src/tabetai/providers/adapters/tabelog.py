@@ -13,7 +13,8 @@ from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport import plain
 from tabetai.providers.transport.http import client
 from tabetai.domain.awards import latest, with_text_honours
-from tabetai.domain.context_evidence import native_locality
+from tabetai.domain.context_evidence import native_locality, native_menu_title
+from tabetai.domain.platforms import facts
 from tabetai.domain.cuisines import DRINK_PLACES, cuisine_id
 from tabetai.domain.ranking import _genre_tokens, course_meal
 from tabetai.domain.signals import _ayce_info, _online_booking
@@ -391,7 +392,7 @@ def detail(args):
     info["online_booking"] = _online_booking(
         {**info, "online_booking": bool(
             "js-show-yoyaku-modal" in page or "potentialAction" in page) or None})
-    info["courses"] = parse_courses(page)
+    info["courses"] = parse_courses(page, source_url=url)
     info["menu_counts"] = parse_menu_counts(page)
     info["overview_reviews"] = parse_overview_reviews(page)
     info["reviews_recent"] = list(info["overview_reviews"])
@@ -425,7 +426,29 @@ def _course_limits(name, rule):
     return limits
 
 
-def parse_courses(page):
+def _course_title_proof(source_url, course_url, title):
+    """A linked course title on this exact branch's own page, not a summary."""
+    if not source_url or not course_url:
+        return {}
+    try:
+        source = urllib.parse.urlsplit(source_url)
+        target = urllib.parse.urlsplit(urllib.parse.urljoin(source_url, course_url))
+        # Country/locale path is independently read from both native URLs.
+        base_path = r"/(?:(?:tw|en|kr|cn|th)/)?([a-z]+/A\d+/A\d+/(\d{6,}))"
+        branch = re.fullmatch(base_path+r"(?:/party)?/?",source.path)
+        linked = re.fullmatch(base_path+r"/party/\d+/?",target.path)
+        if (source.scheme != "https" or target.scheme != "https"
+                or source.hostname not in facts("tabelog").context_menu_hosts
+                or target.hostname != source.hostname
+                or any(u.username is not None or u.port not in (None,443) for u in (source,target))
+                or not branch or not linked or branch.group(1) != linked.group(1)):
+            return {}
+        return native_menu_title("tabelog",branch.group(2),"restaurant.party.course_title",title)
+    except ValueError:
+        return {}
+
+
+def parse_courses(page, *, source_url=None):
     out = []
     # Text-only courses have no image block. Split on the course container,
     # keeping the old image-only markup as a compatibility fallback.
@@ -451,6 +474,7 @@ def parse_courses(page):
             "photo_url": img.group(1) if img else None,
             "summary": clean(summary.group(1))[:300] if summary else None,
             "rule": rule,
+            **_course_title_proof(source_url, link.group(1) if link else None, t),
             **_course_limits(t, rule),
         })
     return out
@@ -830,7 +854,7 @@ def card(args):
         f_lunch = ex.submit(_optional_menu_page, base + "dtlmenu/lunch/", args.locale) if _always and _meal != "dinner" else None
         f_menu = ex.submit(_optional_menu_page, base + "dtlmenu/", args.locale) if _always and _meal != "lunch" else None
         info = f_info.result()
-        info["courses"] = parse_courses(f_courses.result())
+        info["courses"] = parse_courses(f_courses.result(), source_url=base+"party/")
         if f_gallery is not None:
             info.update(f_gallery.result())
         # The detail page embeds pickup reviews; only fetch the reviews page
@@ -1099,7 +1123,7 @@ class TabelogCatalog:
         course_source = "course_list" if incomplete else "detail"
         with ThreadPoolExecutor(max_workers=2) as ex:
             reviews = None if sampled else ex.submit(fetch, base + "dtlrvwlst/", locale)
-            info["courses"] = parse_courses(fetch(base + "party/", locale)) if incomplete else courses
+            info["courses"] = parse_courses(fetch(base + "party/", locale), source_url=base+"party/") if incomplete else courses
             info["reviews_recent"] = samples if sampled else parse_reviews(reviews.result(), 3)
         info["_menus_deferred"] = True
         info["_directory_only"] = True
@@ -1112,7 +1136,8 @@ class TabelogCatalog:
 
     def courses(self, venue: dict, locale: str) -> list[dict]:
         """The full course list, when the restaurant page shows only a part."""
-        return parse_courses(fetch(_rst_base(venue["url"], locale) + "party/", locale))
+        source_url = _rst_base(venue["url"], locale) + "party/"
+        return parse_courses(fetch(source_url, locale), source_url=source_url)
 
     def menus(self, venue: dict, locale: str, info: dict) -> dict:
         base = _rst_base(venue["url"], locale)

@@ -70,6 +70,7 @@ class Selection:
     links: dict
     visit_leads: list = field(default_factory=list)
     rejected_visits: list = field(default_factory=list)
+    context_alternatives: list = field(default_factory=list)
 
 
 def leading_filter(leading, combined):
@@ -119,12 +120,27 @@ class _Enrichment:
         self.confirm_hours()
         self.rank()
         context = self.run.context_ranker
+        self.context_alternatives = []
         if context and context.selected:
-            # Only evidence-qualified results for this chosen direction reach
-            # text/host selection. Unknown menus are not negative scores;
-            # they simply cannot be presented as the selected food matches.
-            # Preserve ordinary ranking order among the valid results.
-            self.enriched = [item for item in self.enriched if context.selected_match(*item[:3])]
+            # Separate evidence-qualified results from flexible general
+            # leads before handing any slate to the renderer or host.
+            # General leads are never ranked/padded as the chosen food.
+            strict = []
+            for item in self.enriched:
+                if context.selected_match(*item[:3]):
+                    strict.append(item)
+                    continue
+                if not context.flexible or len(self.context_alternatives)>=3:
+                    continue
+                row,info,course = item[:3]
+                if self.args.budget and self.plan.budget_rank(row,course)!=0:
+                    continue
+                if (not meal_compatible(row,self.candidates.requested_meal,info)
+                        or not self._ayce_fits(row,info) or self.misses_diet(item)):
+                    continue
+                if (lead:=context.general_alternative(row,info,course)):
+                    self.context_alternatives.append(lead)
+            self.enriched = strict
         self.choose()
         return self.result()
 
@@ -822,5 +838,6 @@ class _Enrichment:
         )
         return Selection(
             self.enriched, self.checked, self._assess, self.menu_reads, self.photo_reads, self.combined_reply, self.selection_time,
-            self.enrichment_elapsed, self.links, self._visit_leads(), list(self.rejected_visits.values())
+            self.enrichment_elapsed, self.links, self._visit_leads(), list(self.rejected_visits.values()),
+            self.context_alternatives
         )

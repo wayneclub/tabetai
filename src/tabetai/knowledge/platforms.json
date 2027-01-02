@@ -1,5 +1,5 @@
 {
-  "tabelog": {"context_locality_fields": ["Restaurant.address"], "context_locality_market": "JP", "context_menu_hosts": ["tabelog.com","www.tabelog.com","s.tabelog.com"], "context_menu_path": "/(?:tw/|en/|kr/|cn/|th/)?([a-z]+/A\\d+/A\\d+/\\d{6,})(?P<menu>/dtlmenu(?:/(?:lunch|food|drink))?)?/?", "price_market": "JP",
+  "tabelog": {"context_menu_fields": ["restaurant.party.course_title"], "context_locality_fields": ["Restaurant.address"], "context_locality_market": "JP", "context_menu_hosts": ["tabelog.com","www.tabelog.com","s.tabelog.com"], "context_menu_path": "/(?:tw/|en/|kr/|cn/|th/)?([a-z]+/A\\d+/A\\d+/\\d{6,})(?P<menu>/dtlmenu(?:/(?:lunch|food|drink))?)?/?", "price_market": "JP",
     "primary": true, "rating": "Tabelog", "badge": "Tabelog", "icon": "https://tabelog.com/favicon.ico",
     "contact": 1, "budget": 1, "hours": true, "maintains_address": true,
     "menu_page": "after_courses", "points": "V Point", "per_person": [6,16,10,50], "some_shops": true,

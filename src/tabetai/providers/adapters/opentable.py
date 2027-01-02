@@ -1234,6 +1234,14 @@ class OpenTableCatalog(VenueCatalog):
         source_row = dict(row)
         if facts.get("id") == ident:
             source_row.update(id=ident, name=facts.get("name") or row["name"], address=facts.get("address") or row.get("address"))
+            # Keep the independently observed detail locality, not only the
+            # search listing's city. The original row retains its own marker
+            # so a same-id but contradictory structured address fails closed.
+            if facts.get("_branch_locality"):
+                source_row["_branch_locality"] = facts["_branch_locality"]
+        elif facts.get("id") is not None:
+            # A known different profile cannot supply this branch's context.
+            source_row["_identity_conflict"] = True
         menus = _with_catalog_menu(source_row, parse_menus(page)) if facts.get("id") in (None, ident) else parse_menus(page)
         return {**source_row, "_source_profile_verified": facts.get("id") == ident,
                 "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),

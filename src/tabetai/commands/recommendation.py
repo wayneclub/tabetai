@@ -260,6 +260,9 @@ def _delivery(options, result, catalog, others, labels, started):
                                               if ctx.get("mode") == "shadow" else ctx)
     if result.get("context_directions"):
         delivery["context_directions"] = result["context_directions"]
+    for key in ("context_alternatives","context_next_action"):
+        if key in result:
+            delivery[key] = result[key]
     if result.get("review_recommendation"):
         delivery["review_recommendation"] = result["review_recommendation"]
     if result.get("budget_currency"):

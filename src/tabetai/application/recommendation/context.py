@@ -62,6 +62,61 @@ def _explicit_food(args, context):
                 context.get("craving_entity_ids"))
 
 
+def _request_food(args, context):
+    """Split an explicit dish from a recognized venue-category filter."""
+    from tabetai.application.search.dish import settle
+    from tabetai.domain.market_food import known_genre
+    raw = getattr(args,"requested_food",None)
+    if raw is None:  # application callers that already supply normalized args
+        raw = {k:getattr(args,k,None) for k in ("genre","dish","keyword")}
+        if raw["dish"] or raw["keyword"]:
+            raw["genre"] = None  # a normalized caller may have inferred it
+    raw_genre = raw.get("genre")
+    genre = None
+    if isinstance(raw_genre,str) and raw_genre.strip():
+        kind, terms = settle(raw_genre,None,market=getattr(args,"market",None) or "JP")
+        if kind and not terms and known_genre(kind):
+            genre = kind
+    named = bool(raw.get("dish") or raw.get("keyword") or raw_genre and not genre
+                 or context.get("craving_entity_ids"))
+    return named, genre
+
+
+def _compatible_genre(args, direction, genre):
+    """A proven contrary category is not a flexible search hint.
+
+    Names-only subjects may have no known category. An explicit recognized
+    venue filter is then a real AND constraint on the observed branch, not
+    an assertion that a dish belongs to a cuisine.
+    """
+    if not genre:
+        return True
+    from tabetai.application.search.dish import settle
+    from tabetai.domain.cuisines import JAPANESE, WIDER
+    from tabetai.domain.market_food import known_genre
+    known,_ = settle(None,direction["search"],market=getattr(args,"market",None) or "JP")
+    return (not known_genre(known) or known==genre or WIDER.get(known)==genre
+            or genre=="washoku" and known in JAPANESE)
+
+
+def _genre_evidence(row, info, genre):
+    """Require a printed venue-category match; not a query-inferred genre."""
+    if not genre:
+        return True
+    from tabetai.domain.cuisines import cuisine_id, JAPANESE, WIDER
+    from tabetai.domain.market_food import matches_label
+    labels = printed_labels(row,info)
+    if not labels:
+        return False
+    for label in labels:
+        label = label.removesuffix(" restaurant").strip()
+        kind = cuisine_id(label)
+        if (kind==genre or WIDER.get(kind)==genre or genre=="washoku" and kind in JAPANESE
+                or matches_label(genre,label)):
+            return True
+    return False
+
+
 def _explicit_subjects(args, context, repository):
     """A named request can receive matching context, never an unrelated suggestion.
 
@@ -203,7 +258,8 @@ def _identity_labels(repository, signals):
 class ContextRanking:
     def __init__(self, args, repository, *, mode, signals=(), provisional_signals=(), scope=None, resolver=None,
                  enabled=True, unknowns=(), origin="sidecar", identity_labels=None,
-                 directions=(), advisory_signals=(), selection=None):
+                 directions=(), advisory_signals=(), selection=None,
+                 selection_source=None, required_genre=None, flexible=False):
         self.args, self.repository, self.mode = args, repository, mode
         self.signals, self.scope, self.resolver = tuple(signals), scope, resolver
         self.enabled, self.unknowns = enabled, tuple(unknowns)
@@ -216,8 +272,12 @@ class ContextRanking:
         self.directions = tuple(directions)
         self.advisory_signals = tuple(advisory_signals)
         self.selection = selection
+        self.selection_source = selection_source
+        self.required_genre = required_genre
+        self.flexible = flexible
         self._candidate_matches = set()
         self._candidate_coverage = {}
+        self._candidate_stages = {}
 
     @property
     def selected(self):
@@ -231,6 +291,53 @@ class ContextRanking:
         return any(s.claim_id == chosen and (s.channel == "access" or proof != "provider_category")
                    for s, proof in self._matches(
                        row, info, course, signals=signals, allow_mentions=True))
+
+    def general_alternative(self, row, info, course=None):
+        """An ordinary lead from the same already-assessed pool, not proof.
+
+        Explicit flexible permission is required. Never include a known
+        conflicting branch, incompatible cuisine or unconfirmed timed visit.
+        No further directory/detail request is initiated here.
+        """
+        if not self.selected or not self.flexible or not _source(row,info):
+            return None
+        if any(entry.get("market") not in (None,"",getattr(self.args,"market",None)) for entry in (row,info)):
+            return None
+        from tabetai.domain.context_evidence import branch_locality
+        locality = branch_locality(row,info,self.resolver,getattr(self.args,"market",None))
+        if locality.reason not in ("matched_source_locality","source_locality_missing","source_locality_unavailable"):
+            return None
+        if locality.regions and self.scope not in locality.regions:
+            return None
+        if not _genre_evidence(row,info,self.required_genre):
+            return None
+        day,clock = getattr(self.args,"date",None),getattr(self.args,"time",None)
+        visit = restaurant_visit(row,info,day,clock,getattr(self.args,"destination",None))
+        if visit and (visit.get("status")=="closed" or contradicts_seat(visit)):
+            return None
+        if day and clock and not ((visit and visit.get("status")=="open") or
+                                 clock in (row.get("available_times") or ()) and not contradicts_seat(visit or {})):
+            return None
+        if getattr(self.args,"now",False):
+            from tabetai.domain.visit_policy import assess_visit
+            if assess_visit(row,info,self.args)["tier"]!="confirmed":
+                return None
+        from urllib.parse import urlsplit
+        try:
+            url = urlsplit(row["url"])
+            if url.scheme!="https" or not url.hostname or url.username is not None or url.port not in (None,443):
+                return None
+        except (KeyError,ValueError,TypeError):
+            return None
+        key = (row.get("provider"),str(row.get("id") or row.get("provider_id") or row.get("url")))
+        return {
+            "kind":"general_context_alternative","name":row.get("name"),"provider":row.get("provider"),
+            "url":row["url"],"rating":row.get("rating"),"reviews":row.get("reviews"),
+            "address":info.get("address") or row.get("address"),
+            "context_status":"unverified","context_reason":self._candidate_coverage.get(key,"context_not_verified"),
+            "locality_status":"verified_source" if locality.regions else "unverified_source",
+            "requires_restaurant_confirmation":True,
+        }
 
     def record_candidate_match(self, row, info, course=None):
         """Final emitted candidate, not a listing or speculative result."""
@@ -262,6 +369,10 @@ class ContextRanking:
         signals = self.signals if signals is None else signals
         ident = (row.get("provider"), str(row.get("id") or row.get("provider_id") or row.get("url")))
         track = allow_mentions and info is not None and bool(signals) and self.mode == "apply"
+        stages = set()
+        if track:
+            stages = self._candidate_stages.setdefault(ident,set())
+            stages.add("assessed")
         def abstain(reason):
             if track:
                 self._candidate_coverage[ident] = reason
@@ -270,6 +381,8 @@ class ContextRanking:
             return ()
         if not _source(row, info):
             return abstain("source_identity_unverified")
+        if track:
+            stages.add("identity_verified")
         info = info or {}
         if any(entry.get("market") not in (None, "", getattr(self.args, "market", None)) for entry in (row, info)):
             return abstain("source_locality_conflict")
@@ -283,12 +396,20 @@ class ContextRanking:
             if not ((visit and visit.get("status") == "open") or
                     clock in (row.get("available_times") or ()) and not contradicts_seat(visit or {})):
                 return abstain("visit_unconfirmed")
+        if track:
+            stages.add("visit_gate_passed")
+        if self.selected and not _genre_evidence(row,info,self.required_genre):
+            return abstain("required_genre_unverified")
+        if track:
+            stages.add("genre_gate_passed")
         from tabetai.domain.context_evidence import branch_locality, menu_matches, source_menu_title
         market = getattr(self.args, "market", None) or "JP"
         locality = branch_locality(row, info, self.resolver, market)
         regions = set(locality.regions)
         if regions:
             regions.add("place:" + market.lower())
+            if track:
+                stages.add("source_locality_verified")
         labels = printed_labels(row, info)
         # Bare genre is source evidence, not the restaurant's name, translated
         # review text, category substring or a guessed recommendation.
@@ -344,6 +465,10 @@ class ContextRanking:
             return abstain("context_catalog_unavailable")
         output = []
         for signal in signals:
+            if track and signal.subject_id in basis and basis[signal.subject_id] != "provider_category":
+                stages.add("native_menu_title_match")
+            if track and (not signal.scope_region_ids or set(signal.scope_region_ids).intersection(regions)):
+                stages.add("source_scope_match")
             if signal.channel not in ("taste", "access") or signal.subject_id not in basis:
                 continue
             proof = basis[signal.subject_id]
@@ -362,6 +487,7 @@ class ContextRanking:
                     s.claim_id == self.selection["claim_id"] and (s.channel == "access" or proof != "provider_category")
                     for s, proof in output)):
                 self._candidate_coverage[ident] = "verified_named_match"
+                stages.add("proof_eligible")
             elif not regions and any(s.scope_region_ids or s.weather_source_id for s in signals):
                 self._candidate_coverage[ident] = locality.reason
             elif regions and all(s.scope_region_ids and not set(s.scope_region_ids).intersection(regions) for s in signals):
@@ -456,9 +582,14 @@ class ContextRanking:
                 "provisional_signals": len(provisional),
                 "context_directions": list(self.directions[:8]) if self.mode == "apply" else [],
                 "context_candidate_matches": len(self._candidate_matches),
+                "context_stage_counts": {stage: sum(stage in value for value in self._candidate_stages.values())
+                                         for stage in ("assessed","identity_verified","visit_gate_passed","genre_gate_passed",
+                                                       "source_locality_verified","native_menu_title_match","source_scope_match","proof_eligible")},
                 "context_candidate_coverage": {reason: sum(value == reason for value in self._candidate_coverage.values())
                                                for reason in sorted(set(self._candidate_coverage.values()))},
                 **({"selected_context_direction": self.selection,
+                    "selection_source": self.selection_source,
+                    "flexible_alternatives": self.flexible,
                     "selected_context_status": "matched" if self._candidate_matches else "no_verified_matches"}
                    if self.selected else {}),
                 **({"provisional_directions": provisional[:8], "provisional_note": _PROVISIONAL_NOTE} if provisional else {})}
@@ -472,6 +603,9 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
     precip = getattr(args, "context_precipitation_mm", None)
     origin = "sidecar" if path else "ordinary"
     selected = getattr(args, "context_direction", None)
+    flexible = bool(getattr(args,"context_flexible",False))
+    if flexible and not selected:
+        raise _invalid("Flexible context alternatives require an explicitly selected applicable direction")
 
     def fallback(reason, *, mode=mode):
         if selected:
@@ -515,9 +649,14 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
                                type(precip) not in (float, int) or not isfinite(precip) or not 0 <= precip <= 10000):
         raise _invalid("Precipitation requires a valid amount and weather at the resolved meal locality")
     explicit = _explicit_food(args, supplied)
+    named, required_genre = _request_food(args,supplied)
     constrained = bool(_existing_constraints(args) or supplied.get("preferences"))
-    if selected and (explicit or constrained):
-        raise _invalid("A selected context direction cannot replace an explicit food or preference/restriction")
+    if selected and constrained:
+        raise _invalid("A selected context direction cannot replace a preference/restriction")
+    if flexible and named:
+        raise _invalid("General alternatives cannot replace an explicit named dish or keyword")
+    if selected and getattr(args,"requested_food",{}).get("genre") and not required_genre and not named:
+        raise _invalid("The venue category is ambiguous")
     if constrained:
         # Duty-of-care conditions remain authoritative. Do not recommend food
         # on the basis of provisional associations or alter eligibility.
@@ -535,10 +674,10 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
     local_date = date.fromisoformat(args.date) if getattr(args, "date", None) else None
     try:
         meal = MealContext.from_validated(supplied, as_of=as_of, region_ids=region_ids,
-            weather_scope_ids=weather_scopes, precipitation_mm=precip, explicit_food=explicit,
-            local_date=local_date)
-        subjects = _explicit_subjects(args, supplied, repository) if explicit else None
-        if explicit and not subjects:
+            weather_scope_ids=weather_scopes, precipitation_mm=precip,
+            explicit_food=named if selected else explicit, local_date=local_date)
+        subjects = _explicit_subjects(args, supplied, repository) if (named if selected else explicit) else None
+        if (named if selected else explicit) and not subjects:
             return fallback("explicit_intent_preserved")
         guidance = read_context_guidance(repository, context=meal, language=supplied["language"],
                                          subject_filter=subjects)
@@ -548,17 +687,25 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
         provisional_signals = tuple(s for s in advisory if s.evidence_tier == "provisional")
         reviewed = inference.signals
         selection = None
-        if selected:
-            chosen = [d for d in directions if d["claim_id"] == selected and d.get("search")
+        selection_source = None
+        if selected or scope and named and subjects and len(directions)==1:
+            chosen = [d for d in directions if (not selected or d["claim_id"] == selected) and d.get("search")
                       and d.get("subject_kind") in {"dish_family", "dish_variant", "ingredient", "ingredient_variant"}]
-            if len(chosen) != 1:
+            if selected and len(chosen) != 1:
                 raise _invalid("Select a current applicable context direction returned by food guide")
-            selection = chosen[0]
-            # Choosing a direction is now a named request. Its actual source
-            # menu relevance controls selection, never its draft/claim score.
-            reviewed = ()
-            advisory = tuple(s for s in advisory if s.claim_id == selected)
-            provisional_signals = tuple(s for s in provisional_signals if s.claim_id == selected)
+            if len(chosen)==1:
+                direction = chosen[0]
+                if not _compatible_genre(args,direction,required_genre):
+                    if selected:
+                        raise _invalid("The selected food conflicts with the requested cuisine")
+                else:
+                    selection = direction
+                    selection_source = "chosen_direction" if selected else "explicit_food"
+                    # Narrow to the actual requested food. A claim does not
+                    # contribute points or substitute a different dish.
+                    reviewed = ()
+                    advisory = tuple(s for s in advisory if s.claim_id == direction["claim_id"])
+                    provisional_signals = tuple(s for s in provisional_signals if s.claim_id == direction["claim_id"])
         if explicit and not directions:
             return fallback("explicit_intent_preserved")
         identities = _identity_labels(repository, (*reviewed, *advisory))
@@ -574,7 +721,9 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
                           signals=reviewed, unknowns=guidance.unknowns, origin=origin,
                           enabled=guidance.enabled, provisional_signals=provisional_signals,
                           identity_labels=identities, directions=directions,
-                          advisory_signals=advisory, selection=selection)
+                          advisory_signals=advisory, selection=selection,
+                          selection_source=selection_source, required_genre=required_genre,
+                          flexible=flexible)
 
 
 def apply_context_direction(args, ranker):
@@ -586,12 +735,20 @@ def apply_context_direction(args, ranker):
     """
     if not ranker.selected:
         return
-    if any(getattr(args, key, None) for key in ("genre", "dish", "keyword")):
-        raise _invalid("An explicit named food cannot be replaced by a context direction")
     direction = ranker.selection
     term = direction["search"]
     # Use the exact native label for the directory query on every provider.
     # Do not inflate an ingredient into a dish recipe or broad cuisine.
     args.keyword = term
-    args.dish = (term,)
+    # Retain the parsed alias set for an explicit same identity. A selected
+    # native label is also the actual directory term, not only a rank hint.
+    args.dish = tuple(dict.fromkeys((term,*(getattr(args,"dish",()) or ()))))
     args.context_selected = True
+    if ranker.selection_source == "explicit_food":
+        if getattr(args,"select_stdin",False) or getattr(args,"muse_exchange",None):
+            raise _invalid("Exact contextual food uses one bounded search and text-only assistance")
+        # Auto-detached ordinary Muse runs inject these host expansion
+        # switches. An explicit contextual food cannot use generic padding.
+        for key in ("muse_once","next_batch","regional_alternatives","all_candidates","also_courses"):
+            if hasattr(args,key):
+                setattr(args,key,False)
