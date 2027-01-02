@@ -10,9 +10,12 @@ example replay as a host capture, or let the candidate inspect the holdout.
 ## Protocol and stage gates
 
 The versioned machine-readable protocol is
-[`graph-ablation-v1/protocol.json`](../../evals/food/graph-ablation-v1/protocol.json).
+[`graph-ablation-v1.1/protocol.json`](../../evals/food/graph-ablation-v1.1/protocol.json).
 Its canonical hash is printed by the CLI. Metric or budget changes require a
-new protocol version and independent registration before any captures. No
+new protocol version and independent registration before any captures. v1.1 supersedes the unmeasured v1 draft before any host registration: it
+adds observed resource and timing denominators and explicitly excludes critical
+failures from exact-dish and verified-availability credit. The old protocol
+is retained unchanged for provenance. No
 existing frozen workload, rubric or manifest is modified.
 
 1. Use the [host-v2 workload and privacy/rater rules](food-comparator.md).
@@ -23,7 +26,7 @@ existing frozen workload, rubric or manifest is modified.
 2. Freeze a host-v2 registration with verified host, model, versions, source
    policy, settings, checkout and knowledge pins, equal budgets and the
    independent reference packet set. Wrap the **unchanged** registration:
-   `{schema:1, scope:"food-graph-ablation-v1", protocol_sha256,
+   `{schema:1, scope:"food-graph-ablation-v1.1", protocol_sha256,
    graph_policy_sha256, host_registration:{…}}`. The graph policy hash binds
    the exact evaluator prompt, flag and allowlisted path strategy; pin the
    same policy for both arms and toggle only the treatment. Archive the digest
@@ -51,9 +54,9 @@ existing frozen workload, rubric or manifest is modified.
    satisfy the host timing/region/order contract. Unknown answers, a missing
    trial or an unreviewed result are not wins. CI is undefined for small or
    unbalanced blocks. All-planned worst/best bounds expose missingness. Neither
-   the metric schema nor the test fixtures establish real improvement. Surface
-   cost/tokens and retrieval diagnostics separately if a later protocol needs
-   them; don't invent observations. No automatic public claims or promotion.
+   the metric schema nor the test fixtures establish real improvement. Cost, input/output tokens and provider
+   calls each retain observation counts; unknown is never zero. First-response
+   and independently usable-response latencies use separate observed samples. No automatic public claims or promotion.
 
 ## Entry points (no remote provider calls)
 

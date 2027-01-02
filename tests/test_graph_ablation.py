@@ -47,7 +47,8 @@ class GraphAblationTest(TestCase):
 
     def test_distinct_protocol_uses_original_grid_and_no_native_control(self):
         m = self.b.manifest
-        self.assertEqual(digest(g.RULES), "40a3582840e5293a0d0b53d03e4cd54fffcedcb06a486d3690de4ebfb8e5592f")
+        self.assertEqual(digest(g.RULES), "560051b23ba5d3780d42bc83b439d5a28816b9bbeef2ea3703ab7ec8e25fa626")
+        self.assertEqual(g.RULES["supersedes_unmeasured_protocol_sha256"], "40a3582840e5293a0d0b53d03e4cd54fffcedcb06a486d3690de4ebfb8e5592f")
         self.assertEqual(g.plan(m,"shakedown")["planned_attempts"],24)
         self.assertEqual(g.plan(m,"pilot")["planned_attempts"],192)
         with self.assertRaises(Invalid): g.plan(m,"full")
@@ -95,3 +96,22 @@ class GraphAblationTest(TestCase):
                       dict(references=[]),dict(registration=dict(self.reg,protocol_sha256="0"*64))):
             with self.assertRaises(Invalid):
                 self.run_graph("report",**(dict(captures=[row])|extra))
+
+    def test_cost_latency_and_critical_noncredit(self):
+        case=next(c for c in self.b.cases if c["intent"]=="check_availability")
+        r=self.capture(case,"graph_skill",invalid={"input_tokens":25,"output_tokens":10,"provider_calls":0})
+        js=[self.b.judge(r,case,name,critical=True,actionable=False) for name in ("one","two")]
+        out=self.run_graph("report",captures=[r],judgments=js)["arms"]["graph_skill"]
+        self.assertEqual(out["critical_failures"],1)
+        self.assertEqual(out["exact_dish"]["numerator"],0)
+        self.assertEqual(out["verified_availability"]["numerator"],0)
+        self.assertEqual(out["provider_calls"],{"observations":1,"total":0})
+        self.assertEqual(out["input_tokens"]["total"],25)
+        self.assertEqual(out["output_tokens"]["total"],10)
+        self.assertEqual(out["cost_usd_micros"],{"observations":0,"total":None})
+        self.assertEqual(out["first_response_ms"]["p50"],1000)
+        self.assertIsNone(out["time_to_usable_ms"]["p50"])
+        r2=self.capture(case,"flat_skill")
+        js=[self.b.judge(r2,case,name) for name in ("one","two")]
+        got=self.run_graph("report",captures=[r2],judgments=js)["arms"]["flat_skill"]
+        self.assertEqual(got["time_to_usable_ms"],{"observations":1,"p50":5000,"p95":5000})

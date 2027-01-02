@@ -8,9 +8,9 @@ from .contracts import Invalid, digest, exact, identifier
 from .scoring import fraction
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTRACT = ROOT / "evals/food/graph-ablation-v1/protocol.json"
+CONTRACT = ROOT / "evals/food/graph-ablation-v1.1/protocol.json"
 ARMS = ("flat_skill", "graph_skill")
-SCOPE = "food-graph-ablation-v1"
+SCOPE = "food-graph-ablation-v1.1"
 GRAPH_FIELDS = ("schema", "scope", "protocol_sha256", "host_registration", "graph_policy_sha256")
 TRACE_FIELDS = ("operator_id", "host_evidence_sha256", "capture_metadata", "graph_policy_sha256",
                 "path_invocations", "with_reviewed_paths", "graph_enabled", "rank_impact")
@@ -141,7 +141,14 @@ def run(action, manifest, split, *, registration=None, registration_pin=None, re
         scored = {cid: j for (cid, a), j in judged.items() if a == arm}
         rows = [r for (_, a), r in attempts.items() if a == arm]
         paths = [r for (_, a), r in traces.items() if a == arm]
-        count = lambda f: sum(j[f] for j in scored.values()) if scored else None
+        def count(field):
+            return sum(j[field] for j in scored.values()) if scored else None
+
+        def timings(records, end):
+            return host._percentiles([
+                round((base._time(r[end]) - base._time(r["started_at"])).total_seconds() * 1000)
+                for r in records if r[end] is not None and r["started_at"] is not None
+            ])
         def rate(num, den, observed):
             return host._quality_fraction(num, den, observed)
         dishes = {i for i, c in cases.items() if c["intent"] in ("verify_dish", "check_availability")}
@@ -149,12 +156,13 @@ def run(action, manifest, split, *, registration=None, registration_pin=None, re
         output[arm] = dict(planned=n, logged=len(rows), eligible=len(paths), judged=len(scored),
             evidence_actionable=rate(sum(win[cid,arm] for cid in scored), n, scored),
             claim_precision=fraction(count("supported_verified") or 0, count("asserted_verified") or 0),
-            exact_dish=rate(sum(j["exact_dish"] == "correct" for j in scored.values()), len(dishes), dishes & scored.keys()),
-            verified_availability=rate(sum(j["availability_result"] == "verified_available" for j in scored.values()),
+            exact_dish=rate(sum(j["exact_dish"] == "correct" and not j["critical"] for j in scored.values()), len(dishes), dishes & scored.keys()),
+            verified_availability=rate(sum(j["availability_result"] == "verified_available" and not j["critical"] for j in scored.values()),
                                        len(slots), slots & scored.keys()),
             critical_failures=count("critical"), unknown_claims=count("unknown_claims"),
-            latency_ms=host._percentiles([round((base._time(r["finished_at"])-base._time(r["started_at"])).total_seconds()*1000)
-                                          for r in rows if r["started_at"] is not None]),
+            latency_ms=timings(rows, "finished_at"), first_response_ms=timings(rows, "first_response_at"),
+            time_to_usable_ms=timings([attempts[cid,arm] for cid in scored if win[cid,arm]], "finished_at"),
+            **{k: host._total(rows, k) for k in ("input_tokens","output_tokens","cost_usd_micros","provider_calls")},
             graph_invocations=sum(t["path_invocations"] > 0 for t in paths) if paths else None,
             reviewed_path_yield=fraction(sum(t["with_reviewed_paths"] for t in paths), sum(t["path_invocations"] for t in paths)))
     sizes = Counter((c["market"], c["cluster_id"]) for c in cases.values())
