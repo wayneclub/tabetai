@@ -159,7 +159,7 @@ def validate_section(section):
     if section["model"] is not None:
         identifier(section["model"], CODE, "section.model")
     require(section["lane"] in LANES and section["arm"] in ARMS
-            and section["locale"] in LANGS and section["task"] in TASKS
+            and section["locale"] in (*LANGS, "MULTI") and section["task"] in TASKS
             and section["unit"] in UNITS, "invalid section classification")
     conditions = section["conditions"]
     object_keys(conditions, {"session", "tool_profile", "budget_profile"}, "conditions")
@@ -239,6 +239,121 @@ def validate_section(section):
         if {"search_only_without_typed", "no_typed_match"} <= set(measured):
             require(measured["search_only_without_typed"] <= measured["no_typed_match"],
                     "search-only rows must be a subset of no typed match")
+
+
+def _profile_name(*parts):
+    """Public host/model identifier derived from the pinned report labels."""
+    require(all(type(part) is str and part.strip() for part in parts), "missing profile label")
+    return "+".join(re.sub(r"[^A-Za-z0-9._+-]", "-", part) for part in parts)
+
+
+def comparator_source(data, section, report):
+    """Validate against actual v2 source bytes, not a self-declared pass flag."""
+    require(type(report["schema"]) is int and report["schema"] == 2
+            and report["scope"] == "same_host_skill_comparator"
+            and report["split"] == "full"
+            and report["run_kind"] == "independently_sealed_holdout"
+            and report["claim_gate"]["passed"] is True
+            and report["claim_gate"]["reasons"] == []
+            and report["publication_ready"] is False,
+            "source comparator is not a passed sealed full-workload report")
+    for key in ("registration_sha256", "references_sha256", "captures_sha256", "judgments_sha256"):
+        identifier(report[key], SHA256, f"comparator.{key}")
+    metadata = report["metadata"]
+    require(metadata["checkout_sha"] == data["release"]["sha"]
+            and report["workload_sha256"] == section["source"]["artifact_sha256"]
+            and report["rubric"] == data["benchmark"]["rubric"]
+            and report["sample_unit"] == "prompt"
+            and section["task"] == "mixed" and section["unit"] == "queries",
+            "comparator source differs from registered aggregate scope")
+    for key, expected in (("markets", section["market"]), ("locales", section["locale"])):
+        labels = report[key]
+        require(type(labels) is list and labels and (
+            (len(labels) == 1 and labels[0] == expected) or
+            (len(labels) > 1 and expected == "MULTI")), "comparator cohort mismatch")
+    start = datetime.fromisoformat(report["captured_from"].replace("Z", "+00:00"))
+    end = datetime.fromisoformat(report["captured_until"].replace("Z", "+00:00"))
+    require(utc(data["benchmark"]["started_at_utc"], "started_at_utc") <= start <= end
+            <= utc(data["benchmark"]["ended_at_utc"], "ended_at_utc"),
+            "comparator capture dates not within aggregate window")
+    require(section["platform"] == _profile_name(metadata["host"], metadata["host_version"])
+            and section["model"] == _profile_name(metadata["model"], metadata["model_version"])
+            and section["conditions"]["tool_profile"] == metadata["settings_sha256"]
+            and section["conditions"]["budget_profile"] == report["registration_sha256"],
+            "comparator host/model/settings/budget not bound to registration")
+    arm = report["arms"][section["arm"]]
+    count_map = dict(planned=arm["planned"], captured=arm["captured"],
+                     eligible=arm["eligible"]["numerator"], judged=arm["judged"]["numerator"],
+                     checked_claims=arm["verified_claim_precision"]["denominator"],
+                     unknown_claims=arm["unknown_claims"],
+                     exact_dish_planned=arm["exact_dish_all"]["denominator"],
+                     exact_dish_judged=arm["exact_dish_judged"])
+    require(all(section["counts"][key] == value for key, value in count_map.items()),
+            "comparator arm counts differ from source")
+    required = {"evidence_actionable_all", "exact_dish_all", "verified_claim_precision",
+                "critical_failures"}
+    require({m["id"] for m in section["metrics"]} == required,
+            "comparator candidate must report all supported quality outcomes")
+    for metric in section["metrics"]:
+        name = metric["id"]
+        if name == "critical_failures":
+            numerator = arm[name] if count_map["judged"] else None
+            denominator = count_map["planned"]
+        else:
+            ratio = arm[name]
+            numerator = ratio["numerator"] if ratio["ratio"] is not None else None
+            denominator = ratio["denominator"]
+        require((metric["numerator"], metric["denominator"]) == (numerator, denominator),
+                "comparator metric differs from source")
+
+
+def bound_source_reports(data, reports):
+    """Verify every cited report is supplied verbatim and check supported projections.
+
+    Only reviewed machine summaries are passed; raw captures never reach HTML.
+    """
+    require(set(reports) == {s["source"]["report_sha256"] for s in data["sections"]},
+            "source reports must exactly match cited report digests")
+    for section in data["sections"]:
+        source = section["source"]
+        report = reports[source["report_sha256"]]
+        lane = section["lane"]
+        if lane == "comparator":
+            comparator_source(data, section, report)
+        elif lane == "knowledge_inventory":
+            require(report["scope"] == source["kind"]
+                    and type(report["schema_version"]) is int and report["schema_version"] == 1
+                    and report["runtime"]["catalog_db_sha256"] == source["artifact_sha256"],
+                    "inventory source schema or catalog digest differs")
+            runtime = report["runtime"]
+            if section["platform"] == "kfpi":
+                require(section["market"] == "KR", "KFPI row inventory must be KR-scoped")
+                row = runtime["kfpi_exact_typed"]
+            else:
+                require(section["platform"] == "curated", "unknown inventory partition")
+                row = runtime["curated_exact_typed"][section["market"]]
+            require(section["counts"]["planned"] == row["rows"], "inventory row count differs")
+            require({m["id"] for m in section["metrics"]} == KNOWLEDGE_METRICS,
+                    "inventory candidate must report every bounded partition")
+            require(all(m["numerator"] == row[m["id"]] and m["denominator"] == row["rows"]
+                        for m in section["metrics"]), "inventory metric differs from source")
+        elif lane == "live":
+            # A reviewed live summary must use the exact versioned aggregate
+            # projection. Nothing is inferred from unstructured observations.
+            require(report["scope"] == "live_evaluation"
+                    and type(report["schema_version"]) is int and report["schema_version"] == 1
+                    and report["release_sha"] == data["release"]["sha"]
+                    and report["dataset"] == data["benchmark"]["dataset"]
+                    and report["artifact_sha256"] == source["artifact_sha256"],
+                    "live report identity differs")
+            require(report["sections"][section["id"]] == {
+                "counts": section["counts"], "metrics": section["metrics"],
+                "market": section["market"], "locale": section["locale"],
+                "task": section["task"], "unit": section["unit"],
+                "platform": section["platform"], "model": section["model"],
+                "conditions": section["conditions"]}, "live report result differs")
+        else:
+            raise ValueError("fixture report cannot support a publication candidate")
 
 
 def approval_gate(data, aggregate_sha256, approval, *, as_of, evidence_sha256, human_review_sha256):
@@ -399,7 +514,7 @@ def sitemap_rows(data):
 
 
 def write_candidate(output, *, aggregate_path=None, approval_path=None,
-                    evidence_receipt=None, human_review_receipt=None):
+                    evidence_receipt=None, human_review_receipt=None, source_report_paths=()):
     """Generate only into an empty, isolated staging directory."""
     output = Path(output).resolve()
     site = (ROOT / "site").resolve()
@@ -417,11 +532,17 @@ def write_candidate(output, *, aggregate_path=None, approval_path=None,
         approval, _ = strict_json(approval_path)
         require(evidence_receipt is not None and human_review_receipt is not None,
                 "approval requires separate evidence and independent human review receipts")
+        reports = {}
+        for path in source_report_paths:
+            report, report_digest = strict_json(path)
+            require(report_digest not in reports, "duplicate source report")
+            reports[report_digest] = report
+        bound_source_reports(data, reports)
         approval_gate(data, digest, approval, as_of=datetime.now(timezone.utc),
                       evidence_sha256=hashlib.sha256(Path(evidence_receipt).read_bytes()).hexdigest(),
                       human_review_sha256=hashlib.sha256(Path(human_review_receipt).read_bytes()).hexdigest())
     else:
-        require(evidence_receipt is None and human_review_receipt is None,
+        require(evidence_receipt is None and human_review_receipt is None and not source_report_paths,
                 "receipts require an approval record")
         if data is not None:
             require(data["run_kind"] == "synthetic", "preview accepts synthetic data only")
@@ -443,11 +564,13 @@ def main():
     parser.add_argument("--approval")
     parser.add_argument("--evidence-receipt")
     parser.add_argument("--human-review-receipt")
+    parser.add_argument("--source-report", action="append", default=[])
     args = parser.parse_args()
     try:
         state = write_candidate(args.output, aggregate_path=args.aggregate, approval_path=args.approval,
                                 evidence_receipt=args.evidence_receipt,
-                                human_review_receipt=args.human_review_receipt)
+                                human_review_receipt=args.human_review_receipt,
+                                source_report_paths=args.source_report)
     except (ValueError, OSError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     print(f"Quality {state} generated; no site files changed.")

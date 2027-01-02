@@ -230,6 +230,66 @@ class ApprovalTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expired"):
             self.gate(data, now=datetime.now(timezone.utc) + timedelta(days=3))
 
+    def test_self_declared_comparator_match_cannot_replace_source_gate(self):
+        data = comparator_fixture()
+        report = {"schema": 2, "scope": "same_host_skill_comparator", "split": "pilot",
+                  "run_kind": "public_development", "claim_gate": {"passed": False,
+                  "reasons": ["no_preregistered_run"]}, "publication_ready": False}
+        for sec in data["sections"]:
+            sec["comparison_status"] = "matched_reviewed"
+        # The editorial receipt alone is not the machine evidence.
+        with self.assertRaisesRegex(ValueError, "sealed full-workload"):
+            quality.bound_source_reports(data, {"b" * 64: report})
+
+    def test_comparator_bound_metrics_and_profiles(self):
+        # Hypothetical positive shape: no actual comparator evidence is present.
+        data = comparator_fixture()
+        data["benchmark"]["rubric"] = "same-host-blind-food-v2"
+        for sec in data["sections"]:
+            sec.update(comparison_status="matched_reviewed", platform="test-host+1",
+                       model="test-model+2", market="MULTI", locale="MULTI")
+            sec["conditions"].update(tool_profile="d" * 64, budget_profile="e" * 64)
+            sec["metrics"][2].update(numerator=15, reason=None)
+            sec["metrics"].append({"id": "critical_failures", "numerator": 0,
+                                   "denominator": 11, "reason": None})
+        arm = dict(planned=11, captured=9, eligible={"numerator": 8},
+                   judged={"numerator": 7}, unknown_claims=2, exact_dish_judged=2,
+                   evidence_actionable_all={"numerator": 4, "denominator": 11, "ratio": 4 / 11},
+                   exact_dish_all={"numerator": 0, "denominator": 5, "ratio": 0},
+                   verified_claim_precision={"numerator": 15, "denominator": 20, "ratio": .75},
+                   critical_failures=0)
+        report = {
+            "schema": 2, "scope": "same_host_skill_comparator", "split": "full",
+            "run_kind": "independently_sealed_holdout",
+            "claim_gate": {"passed": True, "reasons": []}, "publication_ready": False,
+            "registration_sha256": "e" * 64, "references_sha256": "1" * 64,
+            "captures_sha256": "2" * 64, "judgments_sha256": "3" * 64,
+            "metadata": {"checkout_sha": data["release"]["sha"], "host": "test-host",
+                         "host_version": "1", "model": "test-model", "model_version": "2",
+                         "settings_sha256": "d" * 64},
+            "workload_sha256": "c" * 64, "rubric": data["benchmark"]["rubric"],
+            "sample_unit": "prompt", "markets": ["JP", "KR"], "locales": ["en", "ja"],
+            "captured_from": data["benchmark"]["started_at_utc"],
+            "captured_until": data["benchmark"]["ended_at_utc"],
+            "arms": {"tabi_skill": deepcopy(arm), "assistant_native": deepcopy(arm)},
+        }
+        quality.validate(data)
+        quality.bound_source_reports(data, {"b" * 64: report})
+        # Not enough to reuse an approved report hash for a different statistic.
+        for key, value in (("captured", 10), ("unknown_claims", 3)):
+            changed = deepcopy(report)
+            changed["arms"]["tabi_skill"][key] = value
+            with self.assertRaisesRegex(ValueError, "counts differ"):
+                quality.bound_source_reports(data, {"b" * 64: changed})
+        changed = deepcopy(report)
+        changed["arms"]["tabi_skill"]["evidence_actionable_all"]["numerator"] = 5
+        with self.assertRaisesRegex(ValueError, "metric differs"):
+            quality.bound_source_reports(data, {"b" * 64: changed})
+        changed = deepcopy(report)
+        changed["metadata"]["model_version"] = "other"
+        with self.assertRaisesRegex(ValueError, "host/model"):
+            quality.bound_source_reports(data, {"b" * 64: changed})
+
     def test_comparator_gate_must_be_independently_passed(self):
         data = comparator_fixture()
         with self.assertRaisesRegex(ValueError, "gate is closed"):
@@ -290,6 +350,16 @@ class PageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             data = observed_contract_fixture()
+            sec = data["sections"][0]
+            source_report = root / "source.json"
+            source_report.write_text(json.dumps({
+                "schema_version": 1, "scope": "live_evaluation",
+                "release_sha": data["release"]["sha"], "dataset": data["benchmark"]["dataset"],
+                "artifact_sha256": sec["source"]["artifact_sha256"],
+                "sections": {sec["id"]: {key: sec[key] for key in (
+                    "counts", "metrics", "market", "locale", "task", "unit",
+                    "platform", "model", "conditions")}}}))
+            sec["source"]["report_sha256"] = hashlib.sha256(source_report.read_bytes()).hexdigest()
             aggregate = root / "aggregate.json"
             aggregate.write_text(json.dumps(data))
             evidence, human = root / "evidence", root / "human"
@@ -306,9 +376,14 @@ class PageTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "preview accepts synthetic"):
                 quality.write_candidate(output, aggregate_path=aggregate)
             self.assertFalse(output.exists())
+            with self.assertRaisesRegex(ValueError, "source reports"):
+                quality.write_candidate(output, aggregate_path=aggregate, approval_path=approval,
+                                        evidence_receipt=evidence, human_review_receipt=human)
+            self.assertFalse(output.exists())
             self.assertEqual(
                 quality.write_candidate(output, aggregate_path=aggregate, approval_path=approval,
-                                        evidence_receipt=evidence, human_review_receipt=human),
+                                        evidence_receipt=evidence, human_review_receipt=human,
+                                        source_report_paths=[source_report]),
                 "reviewed candidate")
             sitemap = (output / "quality-sitemap.fragment.xml").read_text()
             for lang in quality.LANGS:
@@ -321,6 +396,7 @@ class PageTest(unittest.TestCase):
             self.assertFalse((output / "aggregate.json").exists())
             self.assertFalse((output / "human").exists())
             self.assertFalse((output / "evidence").exists())
+            self.assertFalse((output / "source.json").exists())
 
 
 if __name__ == "__main__":

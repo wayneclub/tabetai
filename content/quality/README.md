@@ -60,7 +60,8 @@ Each section has:
   comparison status. Report both groups without an inferred winner.
 - `market`: two uppercase country-code letters, or `MULTI` for the
   explicitly registered multi-market workload; `locale`: one of the six
-  supported request languages (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`).
+  supported request languages (`en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`),
+  or `MULTI` when the registered report measures several request languages.
   Presentation language is independent of the measured request locale.
 - `task`: `recommendation`, `exact_dish`, `availability`, `food_knowledge`, or
   `mixed`. `unit`: `queries`, `cases`, or `rows` (inventory only).
@@ -143,13 +144,32 @@ bounded summary, never an entire raw report or a draft candidate packet:
   comparator's own registered method; the public schema does not yet display
   an inferential effect, latency or cost metric. Add a units-aware schema
   revision before introducing those fields. No public superiority claim is
-  generated even when the comparison gate passes.
+  generated even when the comparison gate passes. A candidate must bind the
+  report's exact bytes. The current source validator accepts only the sealed
+  full workload and its actual passed machine gate, registered capture/report
+  digests, actual measured dates, both arms' counts, and all four currently
+  supported comparator quality metrics. Use `MULTI` for multi-market/locale
+  overall arms (`task: mixed`), `platform` = host plus host-version, `model`
+  = model plus model-version (joined by `+`, nonidentifier characters replaced
+  by `-`), `tool_profile` = registered settings SHA-256, and `budget_profile`
+  = registration SHA-256. Keep the report's `publication_ready: false`;
+  the separate approval still applies.
 - CI, parser fixtures, and offline replay are regression evidence, not live
   recommendation/booking success. Their counts are not public quality rates.
 
 The renderer consumes the one reviewed aggregate format; it intentionally
 does not import evaluator modules, query a service, run a capture, or
-auto-create the aggregate from raw data.
+auto-create the aggregate from raw data. For review, supply each exact
+machine report as a separate file. Source digests must match all cited
+report bytes, with no missing or extra report. The inventory projection
+uses `platform: kfpi` (KR) or `platform: curated` plus the market and
+requires every typed-match partition. A live evaluation's reviewed
+summary must expose `scope: live_evaluation`, `schema_version: 1`,
+`release_sha`, `dataset`, `artifact_sha256`, and `sections` keyed by
+section ID. Each section must contain the exact projected counts, metrics,
+market, locale, task, unit, platform, model, and conditions. Adapt an
+existing measured report into that sanitized, independently reviewed
+summary; do not invent a report from a candidate packet or a simulation.
 
 ## Prepare a publication candidate (explicit release review only)
 
@@ -184,13 +204,17 @@ python3 tools/quality_scorecard.py --output /tmp/tabetai-quality-candidate \
     --aggregate /private/reviewed-aggregate.json \
     --approval /private/approved-quality.json \
     --evidence-receipt /private/capture-receipt \
-    --human-review-receipt /private/independent-review-receipt
+    --human-review-receipt /private/independent-review-receipt \
+    --source-report /private/first-reviewed-machine-report.json
 ```
 
 Required gates: real observed sample, nonzero judged measurement, separate
 evidence and human-review receipt byte matches, valid reviewed date, and
 reviewed comparison status plus known fresh session, model, tools, and
-resource profile if comparison is included. A current dataset with zero
+resource profile if comparison is included. Repeat `--source-report` for
+each additional cited report. Exact report bytes and their supported
+aggregate projections must match, and the comparator’s actual machine
+claim gate must pass; a manually filled status alone is insufficient. A current dataset with zero
 eligible work cannot pass by declaring an approval. A closed comparison
 gate cannot be turned into an approved comparison by the renderer.
 
