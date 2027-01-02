@@ -12,21 +12,11 @@ from urllib.parse import urlsplit
 
 from tabetai.domain.destination import _state
 from tabetai.domain.market_directory import MARKET_DIRECTORY
+from tabetai.domain.platforms import facts
 from tabetai.knowledge.db_schema import normalize
 
 
-# Source field paths, not a city/food taxonomy. Only the two dedicated-market
-# services establish a country independently of their structured address value.
-_LOCALITY_FIELDS = {
-    ("ifoodie", "restaurant.city"): "TW",
-    ("tabelog", "Restaurant.address"): "JP",
-    ("tablecheck", "shop.address"): None,
-    ("tablecheck", "shop.alt_address"): None,
-    ("opentable", "restaurant.address"): None,
-    ("yelp", "business.location.address"): None,
-}
-_MENU_FIELDS = {("opentable", "restaurantProfile.menus.menuData"),
-                ("naver", "business.placeMenus.items")}
+# Source field capabilities belong to the shared platform facts, not branches here.
 _COUNTRIES = {normalize(name): code for code, (name, _) in MARKET_DIRECTORY.items()}
 
 
@@ -65,7 +55,7 @@ def native_locality(provider, ident, source, *, city, region=None, country=None)
     Retain inconsistent structured values so the consumer can reject them. This
     factory is only called when the adapter actually receives those native fields.
     """
-    if (provider, source) not in _LOCALITY_FIELDS or not (key := _key(provider, ident)):
+    if source not in facts(provider).context_locality_fields or not (key := _key(provider, ident)):
         return {}
     if not (city := _text(city)):
         return {}
@@ -97,7 +87,7 @@ def _city_scope(record, resolver, market):
     components. For multinationals do not supply query country to the resolver;
     an independently named locality or explicit source country must establish it.
     """
-    fixed = _LOCALITY_FIELDS[(record["provider"], record["source"])]
+    fixed = facts(record["provider"]).context_locality_market or None
     city, region = record.get("city"), record.get("region")
     country = record.get("country")
     declared = _country(country) if country is not None else None
@@ -173,7 +163,8 @@ def branch_locality(row, info, resolver, market):
         return unknown("source_locality_conflict")
     scopes = set()
     unresolved_alternate = False
-    primary_tablecheck = False
+    recognized_primary = False
+    rule = facts(provider)
     for record in (row, info):
         evidence = record.get("_branch_locality")
         if evidence is None:
@@ -185,20 +176,20 @@ def branch_locality(row, info, resolver, market):
         for item in evidence:
             if (not isinstance(item, dict) or set(item) - {"provider", "provider_id", "source", "city", "region", "country"}
                     or item.get("provider") != provider or item.get("provider_id") != identity
-                    or (provider, item.get("source")) not in _LOCALITY_FIELDS):
+                    or item.get("source") not in rule.context_locality_fields):
                 return unknown("source_identity_conflict")
             scope, reason = _city_scope(item, resolver, market)
             if not scope:
-                if item["source"] == "shop.alt_address" and reason == "source_locality_unrecognized":
+                if item["source"] == rule.context_locality_alternate and reason == "source_locality_unrecognized":
                     # A localized romanization of the very same source address
                     # can be unsupported. It does not override a recognized
                     # native address, but it can never prove a locality alone.
                     unresolved_alternate = True
                     continue
                 return unknown(reason)
-            primary_tablecheck |= item["source"] == "shop.address"
+            recognized_primary |= item["source"] != rule.context_locality_alternate
             scopes.add(scope)
-    if unresolved_alternate and not primary_tablecheck:
+    if unresolved_alternate and not recognized_primary:
         return unknown("source_locality_unrecognized")
     if len(scopes) != 1:
         return unknown("source_locality_conflict" if scopes else "source_locality_missing")
@@ -211,7 +202,7 @@ def branch_regions(row, info, resolver, market):
 
 def native_menu_title(provider, ident, source, title):
     """Bind a provider-owned structured item title before any translations."""
-    if (provider, source) not in _MENU_FIELDS or not (key := _key(provider, ident)) or not (title := _text(title)):
+    if source not in facts(provider).context_menu_fields or not (key := _key(provider, ident)) or not (title := _text(title)):
         return {}
     return {"_native_menu_title": {"provider_id": key, "source": source,
                                    "title_sha256": sha256(title.encode()).hexdigest()}}
@@ -229,15 +220,16 @@ def _source_url(value):
         return None
 
 
-def _tabelog_menu_url(row, item):
+def _provider_menu_url(row, item, provider):
     base, source = _source_url(row.get("url")), _source_url(item.get("source_url"))
-    if not base or not source or base.hostname not in ("tabelog.com", "www.tabelog.com", "s.tabelog.com") or source.hostname != base.hostname:
+    rule = facts(provider)
+    if not rule.context_menu_path or not base or not source or base.hostname not in rule.context_menu_hosts or source.hostname != base.hostname:
         return False
     # Same exact restaurant id and route, never a generic list or another
     # branch's menu/review page. Localized paths may differ only by language.
-    pattern = r"/(?:tw/|en/|kr/|cn/|th/)?([a-z]+/A\d+/A\d+/\d{6,})(?:/dtlmenu(?:/(?:lunch|food|drink))?)?/?"
-    a, b = re.fullmatch(pattern, base.path), re.fullmatch(pattern, source.path)
-    return bool(a and b and a[1] == b[1] and "/dtlmenu" in source.path and a[1].rsplit("/", 1)[-1] == str(row.get("id")))
+    a, b = re.fullmatch(rule.context_menu_path, base.path), re.fullmatch(rule.context_menu_path, source.path)
+    return bool(a and b and not a.group("menu") and b.group("menu") and a[1] == b[1]
+                and a[1].rsplit("/", 1)[-1] == str(row.get("id")))
 
 
 def source_menu_title(row, info, item):
@@ -265,11 +257,11 @@ def source_menu_title(row, info, item):
                         if isinstance(value := item.get(key), str)):
         return None
     marker = item.get("_native_menu_title")
-    if isinstance(marker, dict) and (provider, marker.get("source")) in _MENU_FIELDS:
+    if isinstance(marker, dict) and marker.get("source") in facts(provider).context_menu_fields:
         if marker == {"provider_id": identity, "source": marker["source"], "title_sha256": sha256(title.encode()).hexdigest()}:
             return title
         return None
-    if provider == "tabelog" and _tabelog_menu_url(row, item):
+    if _provider_menu_url(row, item, provider):
         return title
     if ((item.get("source") == "official_menu" or info.get("menu_source") == "official_menu")
             and info.get("menu_scope") == "official_items"

@@ -41,6 +41,12 @@ class Facts(NamedTuple):
     guest_photos: tuple[str, ...] = ()  # in the address of a photo that a guest posted, not the restaurant
     map_search: str = ""  # its own map, for the guest in its country
     map_country: tuple[str, ...] = ()  # market code and phone prefix of that country
+    context_locality_fields: tuple[str, ...] = ()  # native structured branch fields, never query fields
+    context_locality_market: str = ""  # intrinsically dedicated-market source only
+    context_locality_alternate: str = ""  # a translated spelling may not resolve independently
+    context_menu_fields: tuple[str, ...] = ()  # exact native operator-menu paths
+    context_menu_hosts: tuple[str, ...] = ()  # exact hosts for branch-bound item links
+    context_menu_path: str = ""  # pattern with a branch ID group and a named menu group
 
 
 def _load():
