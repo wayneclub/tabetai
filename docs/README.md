@@ -17,6 +17,7 @@
 - [US, Korea and Taiwan food-depth review queue](development/food-depth-review-queue.md): proposed identities, evidence and review gates; not approved or promoted.
 - [Food knowledge releases](architecture/food-knowledge-releases.md) defines the single SQLite runtime, canonical authoring, preview and publication gates.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
+- [Structured meal context](architecture/meal-context.md): scoped context inference, provenance and legacy compatibility.
 - [Booking records](architecture/booking-records.md): identity, selection and safe writes for the local booking list.
 - [Destination markets and public indexes](architecture/market-routing.md) covers source selection, rollout and local lookup.
 - [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
