@@ -1,0 +1,24 @@
+{
+  "id": "food-graph-ablation-v1",
+  "workload": "host-v2",
+  "development_case_sha256": "3693529b3e17a5d29f675997f7327e6a59b4a584f5328d30c06b18b7e184cade",
+  "arms": ["flat_skill", "graph_skill"],
+  "delta": "graph_skill minus flat_skill",
+  "shared": ["host", "host_version", "model", "model_version", "region", "locale", "query", "checkout_sha", "knowledge_sha256", "tools", "time_budget", "output_budget", "source_policy", "initial_response", "fresh_session"],
+  "treatment": "bounded shadow paths as optional explanation context; no rank change",
+  "splits": {"shakedown": 12, "pilot": 96, "full": 240},
+  "primary": "paired_evidence_actionable_delta",
+  "metrics": {
+    "evidence_actionable": {"numerator": "supported actionable answers", "denominator": "all planned cases per arm"},
+    "claim_precision": {"numerator": "independently supported verified assertions", "denominator": "all assertions marked verified in scored answers"},
+    "exact_dish": {"numerator": "correct independently reviewed dish matches", "denominator": "all planned cases requiring dish verification"},
+    "verified_availability": {"numerator": "contemporaneously supported availability", "denominator": "all planned check-availability cases"},
+    "unknown_claims": {"unit": "claims explicitly marked unknown in scored answers"},
+    "critical_failures": {"unit": "scored answers with false safety, availability or another critical error"},
+    "latency_ms": {"unit": "milliseconds per actual attempt", "summary": ["observations", "p50", "p95"]},
+    "graph_invocations": {"unit": "observed attempts invoking paths"},
+    "reviewed_path_yield": {"numerator": "invocations returning at least one reviewed path", "denominator": "all observed path invocations"},
+    "paired_evidence_actionable_delta": {"unit": "matched cases in complete independent clusters", "summary": ["wins", "ties", "losses", "paired_cases", "mean", "ci95", "all_planned_bounds"]}
+  },
+  "claim_policy": "no automatic publication; public development and unreviewed runs are not evidence of superiority"
+}
