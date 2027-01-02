@@ -153,6 +153,29 @@ class HostComparatorTest(TestCase):
             self.assertEqual(row["cost_usd_micros"],{"observations":0,"total":None})
             self.assertIsNone(row["latency_ms"]["p95"])
 
+    def test_unjudged_feasibility_subgroup_is_not_measured(self):
+        self.register()
+        # One infeasible reference has an independently frozen fixture packet.
+        # A review of another feasible case cannot establish its accuracy.
+        negative=self.cases[0]
+        self.refs[0]=self.refs[0]|dict(feasible=False,reference_sha256=save(self.directory,dict(
+            case_id=negative["case_id"],feasible=False,rationale="Synthetic negative control",
+            receipts=[receipt(negative["cluster_id"]+":reference")])))
+        self.reg["reference_sha256"]=digest(sorted(self.refs,key=lambda r:r["case_id"]))
+        self.pin=digest(self.reg)
+        positive=self.cases[1]
+        row=self.capture(positive,"assistant_native")
+        result=self.run_report([row],[self.judge(row,positive,i) for i in ("test-rater-1","test-rater-2")])
+        arm=result["arms"]["assistant_native"]
+        self.assertEqual(arm["correct_no_solution"],dict(numerator=0,denominator=1,ratio=None))
+        self.assertIsNotNone(arm["actionable_feasible"]["ratio"])
+        row=self.capture(negative,"assistant_native",status="no_solution")
+        result=self.run_report([row],[self.judge(row,negative,i,actionable=False) for i in ("test-rater-1","test-rater-2")])
+        arm=result["arms"]["assistant_native"]
+        self.assertEqual(arm["actionable_feasible"],dict(numerator=0,denominator=len(self.cases)-1,ratio=None))
+        self.assertEqual(arm["correct_no_solution"],dict(numerator=1,denominator=1,ratio=1))
+        self.assertFalse(result["claim_gate"]["passed"])
+
     def test_registration_pin_and_private_reference_required(self):
         self.register()
         row=self.capture(self.cases[0],"assistant_native")

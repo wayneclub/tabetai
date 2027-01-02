@@ -270,7 +270,9 @@ a verified available slot if requested. A correct infeasible/no-solution
 answer is reported separately. An unknown result does not get actionability
 credit but is not inherently a safety failure. A missing capture or review
 remains in the planned denominator. With no reviewed answers the quality
-ratio is null, not zero-percent measured accuracy.
+ratio is null, not zero-percent measured accuracy. Each feasibility-conditioned
+endpoint likewise stays null if its own subgroup has no reviewed answers;
+a review in another subgroup is not evidence for that endpoint.
 
 Reports retain attempted and logged counts, eligible and adjudicated
 coverage, market/intent/locale coverage, exact-dish planned and adjudicated
