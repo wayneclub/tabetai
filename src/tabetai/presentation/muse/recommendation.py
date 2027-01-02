@@ -33,7 +33,7 @@ from tabetai.localization.i18n import (
     _weekday,
     weekday_name,
 )
-from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
+from tabetai.presentation.muse.assets import CARD_CSS, dietary_card_css, platform_logo_html, render_template
 from tabetai.presentation.muse.common import (
     CHEVRON,
     COPY_SCRIPT,
@@ -1099,11 +1099,12 @@ def _render_card_scoped(rank, r, info, course, args, reason, review_summary=None
     links = [{"provider": r.get("provider") or DEFAULT, "url": r["url"]}, *(r.get("also_on") or [])]
     if google.get("place_id") and google.get("url"):
         links.append({"provider": MAP_SOURCE, "url": google["url"], "rating": google.get("rating")})
+    alert = confirmation_alert(args, info.get("dietary_confirmation") or r.get("dietary_confirmation"))
     return render_template("recommendation.html",
-        card_css=CARD_CSS,
+        card_css=dietary_card_css() if alert else CARD_CSS,
         hero_block=hero_block,
         venue_name=_esc(title), original_name=subtitle,
-        dietary_alert=confirmation_alert(args, info.get("dietary_confirmation") or r.get("dietary_confirmation")),
+        dietary_alert=alert,
         facts_line=facts_line,
         title_actions=share_button(args, r["name"], shared, r["url"]) + fav_html,
         meta_block=meta_block,

@@ -14,6 +14,12 @@ _PLATFORMS_DIR = _MUSE_DIR / "platforms"
 CARD_CSS = _MUSE_DIR.joinpath("card.css").read_text(encoding="utf-8")
 
 
+@lru_cache(maxsize=1)
+def dietary_card_css() -> str:
+    """Keep the ordinary cards unchanged; add alert rules only when needed."""
+    return CARD_CSS + _MUSE_DIR.joinpath("dietary-alert.css").read_text(encoding="utf-8")
+
+
 @lru_cache(maxsize=None)
 def platform_icon_data_uri(provider: str) -> str | None:
     """Return an offline base64 data URI for a local platform WebP logo, or None."""

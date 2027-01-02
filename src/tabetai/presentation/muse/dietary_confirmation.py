@@ -14,4 +14,4 @@ def confirmation_text(args, stored=None):
 def confirmation_alert(args, stored=None):
     """Normal non-collapsible text, before recommendations or a verdict."""
     text = confirmation_text(args, stored)
-    return f'<div class="dietary-alert" role="alert">{_esc(text)}</div>' if text else ""
+    return f'<div class="dietary-alert" role="alert">{_esc(text)}</div>\n' if text else ""

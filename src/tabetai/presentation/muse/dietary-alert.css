@@ -1,0 +1,2 @@
+.dietary-alert{box-sizing:border-box;margin:10px 0;padding:10px 12px;border:1px solid var(--c-bad-bd);border-left:3px solid var(--c-bad);border-radius:8px;background:var(--c-bad-bg);color:var(--c-bad);font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.cmp-h+.dietary-alert{margin:0 16px 12px}

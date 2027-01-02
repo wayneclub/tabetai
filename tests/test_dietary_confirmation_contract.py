@@ -103,14 +103,20 @@ class RequestCueTest(TestCase):
                     card = _render_card(1, row, info, None, requested, "")
                     alert = f'<div class="dietary-alert" role="alert">{message}</div>'
                     self.assertIn(alert, card)
+                    self.assertIn(".dietary-alert{", card)
                     self.assertLess(card.index(alert), card.index("class=\"menu-box\""))
                     self.assertEqual(card.count(alert), 1)
                     # Re-render the comparison without request flags, the stored cue still works.
                     path, _ = _write_compare({"restaurants": [{**row, **expected(kind)}]}, folder, opts(lang=lang))
                     compare = Path(path).read_text()
                     self.assertIn(alert, compare)
+                    self.assertIn(".cmp-h+.dietary-alert{", compare)
                     self.assertLess(compare.index(alert), compare.index('class="cmp-verdict"'))
-                    self.assertNotIn('role="alert"', _render_card(1, row, info, None, opts(lang=lang), ""))
+                    ordinary = _render_card(1, row, info, None, opts(lang=lang), "")
+                    self.assertNotIn('role="alert"', ordinary)
+                    self.assertNotIn(".dietary-alert{", ordinary)
+                    path, _ = _write_compare({"restaurants": [row]}, folder, opts(lang=lang))
+                    self.assertNotIn(".dietary-alert{", Path(path).read_text())
 
 
 # Real installed CLI and native host exchange, mocked only at the discovery

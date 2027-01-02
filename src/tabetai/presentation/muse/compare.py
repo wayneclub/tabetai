@@ -13,7 +13,7 @@ from tabetai.presentation.muse.dietary_confirmation import confirmation_text, co
 from tabetai.domain.signals.diet import dietary_confirmation
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _food_label, _lang, _pill_text, _t, _translate_text
-from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
+from tabetai.presentation.muse.assets import CARD_CSS, dietary_card_css, platform_logo_html, render_template
 from tabetai.presentation.muse.common import (
     CHEVRON,
     COPY_SCRIPT,
@@ -490,11 +490,12 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         row_cue = dietary_confirmation(args, row.get("dietary_confirmation"))
         if row_cue and (not cue or row_cue["kind"] == "allergy"):
             cue = row_cue
+    alert = confirmation_alert(args, cue)
     html = render_template("compare.html",
-        card_css=CARD_CSS,
+        card_css=dietary_card_css() if alert else CARD_CSS,
         title=_esc(title),
         share=share_button(args, title, f'{title}: {shared}\n#{pick["rank"]} {pick.get("name")} · {verdict}'),
-        dietary_alert=confirmation_alert(args, cue),
+        dietary_alert=alert,
         verdict=_compare_verdict(args, pick, verdict),
         rows="".join(_compare_row(r, args, provider_names, best, price_position, pick) for r in rests),
         copy_script=COPY_SCRIPT,
