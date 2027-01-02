@@ -126,6 +126,35 @@ host supplies language interpretation and renders results, not a duplicated
 food engine. Private preferences, feedback, live weather and venue
 observations remain separate from the public knowledge artifact.
 
+## Local acceptance and capacity evidence
+
+The actual installed v2 package preserves ordinary recommendations when no
+reviewed evidence is present. A separate fictional v3 package built with
+an exact synthetic receipt exercises the normal installed CLI with the
+approved dish_family:ramen crosswalk (canonical ramen), verified Sydney
+locality, a fictional scoped forecast and explicit same-branch time
+evidence. Only the matching venue receives reviewed context: its existing
+1.5-point legacy context component becomes 2.0, not 3.5. Shadow mode preserves
+baseline score and order. Baseline, shadow and apply run the same seven directory and five detail
+queries in this explicitly slotted CLI fixture; the mock transport records
+no real network attempts. This differs from the earlier no-slot fixture,
+so the counts are not evidence of a latency improvement. The test
+checks the package's actual import origin and exact claim and release
+digest. This is synthetic acceptance, not a real restaurant, forecast,
+booking, public v3 release, or evidence of superiority over Google.
+
+A 1,000-fictional-claim benchmark built the exact same 4,681,728-byte v3
+artifact before and after the development environment recovery (SHA256
+97d571e6f568335925052d0e9a2b23144ce34fb82a9177308e6cce5085335b61).
+Without the payload-layout optimization the same fixture occupied
+7,790,592 bytes; the final claim table uses 1,372,160 bytes with zero
+overflow pages. The final receipt carries its own 98,304-byte digest map.
+Recovered same-machine warm 24-row subject/context evidence queries
+measured p95 1.139/0.875 ms (250 samples each). These local synthetic figures
+do not establish a live service SLA or justify increasing the existing
+8 MiB bound. The distributed v2 artifact remains 2,482,176 bytes and
+does not contain reviewed claim rows.
+
 ## Migration and acceptance
 
 1. Freeze held-out requests and evidence, validate legacy fixture outputs,

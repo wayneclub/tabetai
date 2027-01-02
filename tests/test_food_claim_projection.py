@@ -379,6 +379,120 @@ print(json.dumps([repo.catalog.schema_version,repo.catalog.trusted_reviewed_clai
                                   "--market", "JP", "--area", "Tokyo", "--no-memory"],
                                  cwd=folder, env=env, check=True, capture_output=True, text=True)
             self.assertEqual(json.loads(cli.stdout)["operation"], "guide")
+            # Real installed CLI across both schemas. Only provider observations
+            # and the evaluation clock are mocked; use the actual installed
+            # repository, exact scoped identity, P3 inference and ordinary ranker.
+            program = r"""
+import json, pathlib, sys
+from contextlib import redirect_stdout
+from collections import Counter
+from io import StringIO
+from unittest.mock import patch
+from tools.run_tests import _block_network
+attempts=_block_network()
+# Pin the installed package before importing any checkout test helpers.
+from tabetai.cli import main
+from tabetai.knowledge.catalog import bundled_catalog
+from tabetai.application.recommendation.context import prepare_context
+from tests.food_fixtures import context
+root=pathlib.Path(sys.argv[1]); version=int(sys.argv[2])
+installed=root/("skill-v2" if version==2 else "skill")/"lib"/"tabetai"
+assert pathlib.Path(sys.modules["tabetai.knowledge.catalog"].__file__).resolve().is_relative_to(installed.resolve())
+catalog=bundled_catalog()
+assert catalog.schema_version==version
+
+class VenueFixture:
+    def __init__(self):
+        self.calls=[]
+    def search(self,query):
+        self.calls.append(("search",query))
+        return [{"id":str(i),"name":f"Fixture {i}","url":f"https://example.invalid/{i}/",
+                 "market":"AU","city":"Sydney","provider":"google_maps",
+                 "rating":3.8,"reviews":500,"area_genre":"Sydney / "+("Ramen" if i==4 else "Other category"),
+                 "budget_lunch_low":1500,"available_times":["13:00"]} for i in range(5)]
+    def search_page(self,query):
+        return self.search(query),False
+    def enrich_shortlist(self,row,locale,**kwargs):
+        self.calls.append(("detail",row["id"]))
+        label="Ramen" if row["id"]=="4" else "Other category"
+        return {"id":row["id"],"market":"AU","city":"Sydney","provider":"google_maps",
+                "courses":[{"name":label,"meal":"lunch","price_jpy":1500}],
+                "menu":[{"name":label}],"reviews_recent":[{"excerpt":"Sample review","rating":4.0}],
+                "hero_photo_urls":[f"https://example.invalid/{i}.jpg" for i in range(5)],
+                "hours":"11:00 - 23:00","available_times":["13:00"]}
+    def enrich_for_ranking(self,row,locale):
+        return self.enrich_shortlist(row,locale)
+    def enrich(self,row,locale,**kwargs):
+        return self.enrich_shortlist(row,locale,**kwargs)
+    def menus(self,*args):
+        self.calls.append(("menu",None))
+        return {}
+    def gallery(self,*args):
+        raise AssertionError("already loaded photos")
+
+scope="place:au:nsw:sydney"
+raw=context(schema_version=2,market="AU",timezone="Australia/Sydney",language="en",
+            destination_id=scope,meal_at="2027-01-15T02:00:00Z",meal_period="lunch",
+            party_size=2,weather={"basis":"forecast","target_at":"2027-01-15T02:00:00Z",
+                "observed_at":"2027-01-15T00:00:00Z","source_id":"source:fictional_weather",
+                "temperature_c":31,"humidity_percent":80})
+p=root/"context.json";p.write_text(json.dumps(raw))
+results={}
+for mode in ("baseline","shadow","apply"):
+    venue=VenueFixture()
+    argv=["recommend","--area","Sydney","--market","AU","--date","2027-01-15","--time","13:00",
+          "--people","2","--out-dir",str(root/(mode+str(version))),"--limit","5","--with-compare"]
+    if mode!="baseline":
+        argv+=["--meal-context",str(p),"--context-weather-area",scope,"--context-mode",mode]
+    out=StringIO()
+    with (patch("tabetai.application.recommendation.context.prepare_context",
+                side_effect=lambda args, **kwargs:prepare_context(args,as_of="2027-01-15T00:00:00Z",**kwargs)),
+          patch("tabetai.commands.recommendation._sources",return_value=(venue,None)),
+          patch("tabetai.commands.recommendation._google_facts",return_value=None),
+          patch("tabetai.providers.learned_menu.read",return_value={}),redirect_stdout(out)):
+        main(argv)
+    result=json.loads(out.getvalue())
+    assert "source:fictional_weather" not in json.dumps(result)
+    results[mode]={"scores":{row["name"]:row["score"] for row in result["restaurants"]},
+                   "order":[row["name"] for row in result["restaurants"]],
+                   "calls":dict(Counter(stage for stage,_ in venue.calls)),
+                   "context":result.get("context_recommendation"),
+                   "evidence":[r.get("context_fit") for r in result["restaurants"] if r.get("context_fit")]}
+print(json.dumps({"schema":catalog.schema_version,"digest":catalog.db_sha256,
+                  "network_attempts":attempts,"results":results}))
+"""
+            observed = {}
+            for version, skill in ((2, v2_bundle), (3, bundle)):
+                response = subprocess.run([sys.executable, "-c", program, str(folder), str(version)],
+                    cwd=folder, env={**env, "PYTHONPATH": os.pathsep.join((str(skill / "lib"), str(checkout)))},
+                    check=False, capture_output=True, text=True)
+                self.assertEqual(response.returncode, 0, response.stderr)
+                observed[version] = json.loads(response.stdout)
+                self.assertEqual(observed[version]["network_attempts"], [])
+                results = observed[version]["results"]
+                self.assertEqual(len(results["baseline"]["order"]), 5)
+                self.assertEqual(results["shadow"]["scores"], results["baseline"]["scores"])
+                self.assertEqual(results["shadow"]["order"], results["baseline"]["order"])
+                self.assertEqual(results["shadow"]["calls"], results["baseline"]["calls"])
+                self.assertEqual(results["apply"]["calls"], results["baseline"]["calls"])
+            v2, v3 = (observed[version]["results"] for version in (2, 3))
+            self.assertEqual(v2["apply"]["context"]["status"], "fallback")
+            self.assertEqual(v2["apply"]["context"]["reviewed_signals"], 0)
+            self.assertEqual(v2["apply"]["scores"], v2["baseline"]["scores"])
+            self.assertEqual(v3["apply"]["context"]["status"], "applied")
+            self.assertEqual(v3["apply"]["context"]["reviewed_signals"], 1)
+            self.assertEqual(v3["apply"]["order"][0], "Fixture 4")
+            for name, score in v3["baseline"]["scores"].items():
+                # The existing January warming fallback already grants 1.5
+                # points, and reviewed context replaces it with 2.0.
+                self.assertAlmostEqual(v3["apply"]["scores"][name] - score, 0.5 if name == "Fixture 4" else 0)
+            matches = v3["apply"]["evidence"][0]["matches"]
+            self.assertEqual(matches[0]["subject_id"], "ramen")
+            self.assertEqual(matches[0]["claim_id"], "claim:fixture:au-context")
+            self.assertEqual(matches[0]["release_sha256"], observed[3]["digest"])
+            self.assertEqual(v2["baseline"]["calls"], v3["baseline"]["calls"])
+            self.assertEqual(v2["baseline"]["calls"], {"search": 7, "detail": 5})
+
 
 
 if __name__ == "__main__":

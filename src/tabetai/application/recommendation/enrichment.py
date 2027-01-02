@@ -231,7 +231,7 @@ class _Enrichment:
         fit = context_ranker.assess(r, info, course) if context_ranker else None
         if fit:
             info["context_fit"] = fit
-        else:
+        elif context_ranker:
             info.pop("context_fit", None)
         context_points = context_ranker.points(r, info, course, assessment=fit) if context_ranker else None
         _sc = _score(r, self.args, ctx=self.candidates.ctx, info=info, context_points=context_points)

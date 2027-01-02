@@ -321,9 +321,12 @@ def _run_recommend(options):
     _check_options(options)
     market = getattr(options, "market", None) or HOME
     options.locale = options.locale or page_locale(options.lang, market)
-    from tabetai.application.recommendation.context import prepare_context
-    from tabetai.providers.markets import verified_context_scope
-    context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
+    context_ranker = None
+    if (getattr(options, "meal_context", None) or getattr(options, "context_mode", None)
+            or getattr(options, "context_weather_area", None) or getattr(options, "context_precipitation_mm", None) is not None):
+        from tabetai.application.recommendation.context import prepare_context
+        from tabetai.providers.markets import verified_context_scope
+        context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
     catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 

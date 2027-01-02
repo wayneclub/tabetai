@@ -324,7 +324,10 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
     if mode not in ("shadow", "apply"):
         raise _invalid("Unknown context mode")
     weather_label = getattr(args, "context_weather_area", None)
-    weather_scope = (scope_resolver(weather_label, destination["market"])
+    # A verified canonical route ID and its independently resolved exact
+    # locality label are equivalent. Never infer any broader geography.
+    weather_scope = (scope if scope and weather_label == scope else
+                     scope_resolver(weather_label, destination["market"])
                      if weather_label and scope_resolver else None)
     weather_scopes = (scope,) if scope and weather_scope == scope else ()
     precip = getattr(args, "context_precipitation_mm", None)

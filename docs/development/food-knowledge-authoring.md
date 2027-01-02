@@ -162,8 +162,11 @@ review_receipt.
 All typed food/value references already exist in the approved identity
 registry. No food alias, classification or identity is inferred from the
 ledger. Region IDs are exact editorial place-prefixed identifiers matched
-against the verified destination route; the application must not invent
-ancestry or guess a translated city. Regions/months are OR within dimensions,
+against the verified destination route. The existing route resolver generates
+place:<market>:<subdivision-or-_>:<canonical-city-slug> for a confirmed city
+with the correct time zone (e.g. place:au:nsw:sydney). The application must
+not invent ancestry or guess a translated city, and unrecognized or
+contradictory source locality remains unknown. Regions/months are OR within dimensions,
 year/conditions are AND. Different groups use separate claims. Unknown
 location does not match regional evidence. The compiler limits raw bytes,
 ledger and record inventory, evidence links, scope expansion and the final

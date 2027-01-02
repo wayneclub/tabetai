@@ -220,10 +220,11 @@ class ContextBridgeTest(TestCase):
                    "temperature_c":32, "humidity_percent":80, "source_id":"source:weather-private-fixture"}
         changes = {"weather":weather, "meal_at":AS_OF}
         timed = {"date":MEAL_DAY, "time":"11:00", "context_mode":"apply"}
-        for area in (None, "Melbourne", "Sydney Burger"):
+        for area in (None, "Melbourne", "Sydney Burger", "place:au:vic:melbourne"):
             self.assertFalse(self.prepare(changes, context_weather_area=area, **timed).signals)
         ranker = self.prepare(changes, context_weather_area="Sydney", **timed)
         self.assertEqual(len(ranker.signals), 1)
+        self.assertEqual(self.prepare(changes, context_weather_area=SYDNEY, **timed).signals, ranker.signals)
         fit = ranker.assess(row(available_times=["11:00"]))
         self.assertTrue(fit)
         self.assertNotIn("weather-private-fixture", json.dumps(fit))
