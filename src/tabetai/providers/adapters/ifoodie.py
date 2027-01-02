@@ -19,6 +19,7 @@ from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_capture import sample_capture
 from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.spend import overlaps
+from tabetai.domain.named_listing import listing_hint
 from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import taiwan_delivery
 from tabetai.ports.catalog import SearchQuery
@@ -187,8 +188,11 @@ def _normalize_dish(row: dict[str, Any]) -> dict[str, Any] | None:
         item["serving"] = row["serving"]
     if row["name"] != name:
         item["name_original"] = row["name"]
-    if isinstance(row.get("id"), (str,int)) and not isinstance(row["id"],bool):
-        item["source_item_id"] = str(row["id"])
+    native_id = row.get("id")
+    if ((type(native_id) is int and native_id > 0)
+            or isinstance(native_id, str) and native_id and len(native_id) <= 128
+            and native_id == native_id.strip() and native_id.isprintable()):
+        item["source_item_id"] = str(native_id)
     if isinstance(row.get("recommend_cnt"), int):
         item["recommend_cnt"] = row["recommend_cnt"]
     return item
@@ -287,16 +291,22 @@ class IFoodieCatalog(ReviewList):
         pages = max(1, int(query.pages or 1))
 
         def fetch(text, page):
-            return client.explore(
-                city=city, area=district, query=text, sort=sort, limit=_PAGE, offset=(page - 1) * _PAGE,
-                price_level=price, opener=self._opener,
-            ).get("restaurants") or []
+            offset = (page - 1) * _PAGE
+            rows = client.explore(city=city, area=district, query=text, sort=sort, limit=_PAGE,
+                                  offset=offset, price_level=price, opener=self._opener).get("restaurants") or []
+            # Carry only the query-bound scheduler signal, not raw profile/review text.
+            return [{**raw, "_named_listing": listing_hint(text, offset + n, raw.get("dish_names")
+                                                           if isinstance(raw.get("dish_names"), list) else [])}
+                    for n, raw in enumerate(rows)]
 
         def normalize(item):
             amount = item.get("avg_price")
             if not overlaps(amount, amount, query.budget_min, query.budget_max):
                 return None
-            return _normalize_row(item)
+            row = _normalize_row(item)
+            if item.get("_named_listing"):
+                row["_named_listing"] = item["_named_listing"]
+            return row
 
         rows = collect(query, queries, fetch, normalize, page_size=_PAGE, pages=max(pages, 4) if filtered else pages)
         if words and not (query.dish or query.vacancy_date or (query.keyword and query.genre)):
@@ -369,7 +379,7 @@ class IFoodieCatalog(ReviewList):
     def _menu_fields(self, ident: str, info: dict[str, Any], *, images: bool = True, max_dish_pages: int = 10) -> dict[str, Any]:
         dishes: list[dict[str, Any]] = []
         photos: list[str] = []
-        failed = partial = False
+        failed = partial = dish_read_failed = False
         with ThreadPoolExecutor(max_workers=1) as executor:
             # The list of menu photos takes about 6 s, and a card being drawn cannot wait for it.
             listed = executor.submit(client.menu_photos, ident, opener=self._opener) if images else None
@@ -394,7 +404,7 @@ class IFoodieCatalog(ReviewList):
             except (OSError, RuntimeError, ValueError) as error:
                 if refusal(error)[0]:
                     raise
-                failed = True
+                failed = dish_read_failed = True
             try:
                 photo_rows = listed.result() if listed else []
                 partial = partial or getattr(photo_rows, "partial", False)
@@ -416,6 +426,7 @@ class IFoodieCatalog(ReviewList):
             "dishes": dishes,
             "menu": dishes,
             **({"menu_hints_only": True} if hints_only and dishes else {}),
+            **({"_native_specialty_unreadable": True} if dish_read_failed else {}),
             "menu_photos": photos,
             "menu_url": menu_url,
             "official_menu_url": menu_url,

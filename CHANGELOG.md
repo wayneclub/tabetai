@@ -13,6 +13,28 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 彈性選餐會依既有來源設定尋找可驗證的一般備選；改善指定料理的分店證據查詢與日本、韓國的實際地點核對。 即時驗收尚未涵蓋全部地區：東京、台南已有初步實測；台北僅重播既有資料、洛杉磯即時驗收未完成、首爾受來源限流。
+Summary (zh-CN): 灵活选餐会按现有来源设置寻找可核实的普通备选；改善指定菜品的门店证据查询及日本、韩国实际地点核对。 实时验收尚未覆盖全部地区：东京、台南已有初步实测；台北仅重放已有数据、洛杉矶实时验收未完成、首尔受来源限流。
+Summary (en): Flexible searches use the existing source route for eligible general alternatives. Improve branch-specific named-dish checks and location verification in Japan and Korea. Live validation remains partial: Tokyo and Tainan had preliminary live results; Taipei was verified by replay only, Los Angeles live validation is incomplete, and Seoul was rate-limited.
+Summary (ja): 柔軟な選択では既存の情報源に沿って一般候補を確認します。指定料理の支店別の根拠と日本・韓国の所在地確認を改善しました。 実環境の検証は一部のみです。東京と台南は初期実測済み、台北は既存データ再生のみ、ロサンゼルスは未完了、ソウルは情報源のレート制限を受けました。
+Summary (ko): 유연한 검색에서 기존 출처 경로에 따라 일반 대안을 확인합니다. 특정 음식의 지점별 근거와 일본·한국의 실제 위치 확인을 개선했습니다. 실시간 검증은 일부만 완료되었습니다. 도쿄와 타이난은 초기 실측을 했으며 타이베이는 기존 데이터 재생만, 로스앤젤레스는 실시간 검증 미완료, 서울은 출처의 요청 제한을 받았습니다.
+Summary (es): Las búsquedas flexibles aprovechan las fuentes existentes para comprobar alternativas generales. Mejora la comprobación de platos por sucursal y su ubicación en Japón y Corea. La validación en vivo es parcial: Tokio y Tainan tuvieron resultados preliminares; Taipéi solo se verificó por reproducción de datos, Los Ángeles sigue pendiente y Seúl fue limitado por la fuente.
+
+Fixed (zh-TW): 僅在允許彈性選餐且主要來源缺少目錄功能時，使用既有合格原生來源檢查一般備選; 優先核對同分店指定料理線索，將招牌菜線索與已驗證菜單分開; 核對日本與韓國的原生分店地點證據
+Fixed (zh-CN): 仅在允许灵活选餐且主要来源缺少目录功能时，使用现有合格原生来源检查普通备选; 优先核对同门店指定菜品线索，将招牌菜线索与已验证菜单分开; 核对日本和韩国的原生门店地点证据
+Fixed (en): Use one eligible connected source for general alternatives only with flexible permission and an unsupported primary directory; Prioritize existing branch-specific named-dish leads while keeping reported specialties separate from verified menu evidence; Verify branch locality from native Japanese and Korean profile fields
+Fixed (ja): 柔軟な選択が許可され、主な情報源に一覧機能がない場合のみ、接続済みの適格な情報源で一般候補を確認; 同じ支店の料理情報を優先し、紹介された名物と確認済みメニューを区別; 日本・韓国の情報源で実際の支店所在地を確認
+Fixed (ko): 유연한 식사 선택이 허용되고 기본 출처에 목록 기능이 없을 때만 적격한 연결 출처 하나로 일반 후보 확인; 동일 지점의 음식 근거를 우선 확인하고 소개된 별미와 검증된 메뉴를 구분; 일본·한국의 원본 프로필에서 지점 위치 확인
+Fixed (es): Usa una fuente conectada apta para alternativas generales solo con permiso flexible y si la fuente principal carece de directorio; Prioriza indicios del plato en la misma sucursal y distingue especialidades citadas de cartas verificadas; Verifica la ubicación de sucursales en perfiles nativos de Japón y Corea
+
+### Fixed
+
+- In an explicitly flexible automatic search, retain the ranked pool and use at most one eligible connected native directory reader if the primary lacks the operation. Never switch a fixed provider or retry after a refusal.
+- Prioritize branch-local named-food clues for the bounded native read, preserve source attribution and separate reported specialties from verified menu evidence.
+- Recognize branch-bound native locality fields in Tabelog and Naver profiles without inferring the destination from the query or accepting contradictory evidence.
+
+- Live acceptance is partial: earlier behavior-equivalent candidates returned general, unranked check-first leads in Tokyo and a source-attributed specialty lead in Tainan, not confirmed menu availability or seats. Taipei is a replay of captured provider data, not a new live query. Los Angeles remains incomplete; Seoul returned HTTP 429 and was not retried. No booking was submitted. These observations do not establish full live provider coverage.
+
 ## [2.2.3] - 2027-01-02
 
 Summary (zh-TW): 查指定料理時會區分已核實的分店菜單與有出處、仍待確認的招牌菜。允許彈性選餐後，即使指定料理查無名單，也能有限度地查其他餐廳。

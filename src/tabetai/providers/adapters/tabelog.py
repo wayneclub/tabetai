@@ -9,6 +9,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError
 
+from tabetai.providers.geography.profile_locality import tabelog_postal
 from tabetai.ports.catalog import SearchQuery, VenueCatalog
 from tabetai.providers.transport import plain
 from tabetai.providers.transport.http import client
@@ -307,7 +308,9 @@ def detail(args):
         info["telephone"] = phone_number(data.get("telephone"))
         address = data.get("address")
         source_url = data.get("url") or data.get("@id")
-        if isinstance(address, dict) and isinstance(source_url, str):
+        if getattr(args, "directory_locality", False):
+            info.update(tabelog_postal(url, data))
+        elif isinstance(address, dict) and isinstance(source_url, str):
             try:
                 source = urllib.parse.urlsplit(source_url)
                 if (source.scheme == "https" and source.username is None and source.port in (None, 443)
@@ -1010,7 +1013,7 @@ class TabelogCatalog:
         return self.search(query)
 
     def context_lead_detail(self, row, locale):
-        info = self.detail(row["url"], locale)
+        info = self.detail(row["url"], locale, directory_locality=True)
         # detail.id names the requested URL; the JSON-LD locality is emitted
         # only for a Restaurant identifying the same branch in the response.
         return {**info, "_source_profile_verified": bool(info.get("_branch_locality"))}
@@ -1044,8 +1047,8 @@ class TabelogCatalog:
     def booking_link(url: str, locale: str) -> str | None:
         return booking_url(url, locale)
 
-    def detail(self, url: str, locale: str) -> dict:
-        return self._detail(argparse.Namespace(url=url, locale=locale))
+    def detail(self, url: str, locale: str, *, directory_locality=False) -> dict:
+        return self._detail(argparse.Namespace(url=url, locale=locale, directory_locality=directory_locality))
 
     def enrich(self, venue: dict, locale: str, *, include_gallery: bool = True,
                meal: str | None = None, menu_mode: str = "always") -> dict:

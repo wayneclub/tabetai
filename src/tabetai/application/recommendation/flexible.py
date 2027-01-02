@@ -1,4 +1,4 @@
-"""Bounded same-provider directory leads, separate from food proof and ranking."""
+"""Bounded native directory leads, separate from food proof and ranking."""
 
 from urllib.parse import urlsplit
 
@@ -84,10 +84,49 @@ def _qualifies(row, info, query, args, summary, course=None):
 def _blocked(catalog, source, run, candidates):
     recorded = run.others.report().get(source) if run.others else None
     history = candidates.summary["discovery"].get("page_history") or ()
+    pause = getattr(run.others, "context_pause", None)
     return bool(getattr(catalog, "refused", None) or getattr(catalog, "blocked_status", None)
+                or callable(pause) and pause(source)
                 or recorded in ("limited", "paused", "refused", "failed", "missing")
                 or any(p.get("stop_reason") == "failed" or p.get("failed_lists") for p in history)
                 or any(_refused(e) for e in candidates.reader.causes.values()))
+
+
+def _directory_capable(catalog):
+    return all(callable(getattr(catalog, operation, None))
+               for operation in ("context_directory_page", "context_lead_detail"))
+
+
+def _directory_route(run, candidates, audit):
+    """Keep a capable primary, or select one already connected discovery reader by policy order."""
+    primary = candidates.primary_name
+    main = run.catalog.of(primary) if callable(getattr(run.catalog, "of", None)) else run.catalog
+
+    def pick(name, catalog, reason):
+        audit.update(directory_provider=name, source_selection=reason)
+        return name, catalog
+
+    # This is capability dispatch, never recovery from a refused or failed source.
+    prior_stop = getattr(run.others, "context_prior_stop", None)
+    previous = prior_stop(primary) if callable(prior_stop) else None
+    if previous or _blocked(main, primary, run, candidates):
+        audit.update(status="source_unavailable", blocked_provider=previous or primary)
+        return
+    if _directory_capable(main):
+        return pick(primary, main, "primary")
+    peers = getattr(run.others, "context_peers", None)
+    if not getattr(run.args, "explicit_provider", False) and callable(peers):
+        for name, catalog, state in peers():
+            if name == primary:
+                continue
+            # A refusal that prevented construction is not license to try a different reader.
+            if catalog is not None and not _directory_capable(catalog):
+                continue
+            if catalog is None or state not in ("ok", "shared") or _blocked(catalog, name, run, candidates):
+                audit.update(status="source_unavailable", blocked_provider=name)
+                return
+            return pick(name, catalog, "connected_discovery")
+    audit["status"] = "unsupported_provider"
 
 
 def _constrained(run, ranker, args, query):
@@ -139,7 +178,9 @@ def complete_leads(run, candidates, selection, confirmed):
         return
     leads = selection.context_alternatives
     room = max(0, min(MAX_ALTERNATIVES, args.limit - confirmed) - len(leads))
-    audit = {"status": "already_full", "directory_calls": 0, "listing_rows": 0, "detail_checks": 0,
+    audit = {"status": "already_full", "primary_provider": candidates.primary_name,
+             "directory_provider": None, "source_selection": "none",
+             "directory_calls": 0, "listing_rows": 0, "detail_checks": 0,
              "slot_checks": 0, "accepted": 0, "same_pool_leads": len(leads), "excluded": {}}
     candidates.summary["discovery"]["context_fallback"] = audit
     if not room:
@@ -147,16 +188,16 @@ def complete_leads(run, candidates, selection, confirmed):
     if _constrained(run, ranker, args, query):
         audit["status"] = "constraints_unverified"
         return
-    source = candidates.primary_name
-    catalog = run.catalog.of(source) if callable(getattr(run.catalog, "of", None)) else run.catalog
-    directory = getattr(catalog, "context_directory_page", None)
-    detail = getattr(catalog, "context_lead_detail", None)
-    if not callable(directory) or not callable(detail):
-        audit["status"] = "unsupported_provider"
+    selected = _directory_route(run, candidates, audit)
+    if selected is None:
         return
-    if _blocked(catalog, source, run, candidates):
-        audit["status"] = "source_unavailable"
-        return
+    source, catalog = selected
+    primary = candidates.primary_name
+    main = run.catalog.of(primary) if callable(getattr(run.catalog, "of", None)) else run.catalog
+
+    def blocked():
+        return (_blocked(catalog, source, run, candidates) or
+                source != primary and _blocked(main, primary, run, candidates))
 
     def excluded(reason):
         counts = audit["excluded"]
@@ -165,19 +206,19 @@ def complete_leads(run, candidates, selection, confirmed):
     # Even target listings filtered *before* enrichment must not be re-read
     # as a different branch or shown twice. Include canonical URLs, IDs and
     # corroborated cross-provider identities.
-    seen = [dict(r, provider=r.get("provider") or source) for r in candidates.pool_all
+    seen = [dict(r, provider=r.get("provider") or primary) for r in candidates.pool_all
             if isinstance(r, dict) and r.get("name")]
     seen.extend(dict(r) for r in (getattr(args, "shown_places", None) or ()) if isinstance(r, dict))
     skipped = set(getattr(args, "skip_urls", None) or ())
     audit["status"] = "checked"
     try:
         audit["directory_calls"] = 1
-        rows = directory(query)
+        rows = catalog.context_directory_page(query)
         audit["listing_rows"] = len(rows)
         for raw in rows:
             if audit["detail_checks"] >= MAX_NEW_BRANCHES or audit["accepted"] >= room:
                 break
-            if _blocked(catalog, source, run, candidates):
+            if blocked():
                 audit["status"] = "source_unavailable"
                 break
             row = _source_row(raw, source, catalog, getattr(run, "source_owner", None))
@@ -191,7 +232,7 @@ def complete_leads(run, candidates, selection, confirmed):
             seen.append(row)
             audit["detail_checks"] += 1
             try:
-                info = detail(row, query.locale)
+                info = catalog.context_lead_detail(row, query.locale)
                 if not isinstance(info, dict) or not _qualifies(row, info, query, args, candidates.summary):
                     excluded("request_gate_failed")
                     continue
@@ -233,7 +274,7 @@ def complete_leads(run, candidates, selection, confirmed):
                 excluded("detail_unavailable")
     except READ_ERRORS:
         audit["status"] = "source_unavailable"
-    if _blocked(catalog, source, run, candidates):
+    if blocked():
         audit["status"] = "source_unavailable"
     if audit["status"] == "source_unavailable":
         # Discard partial output from the failed operation.

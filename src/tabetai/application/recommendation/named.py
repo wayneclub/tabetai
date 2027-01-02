@@ -5,14 +5,18 @@ comparison, dietary reasoning, or a query for broader alternatives.
 """
 
 import os
+from collections import Counter
+from dataclasses import dataclass
+from functools import partial
+from typing import Callable
 from hashlib import sha256
 
 from tabetai.application.dietary import needs
 from tabetai.application.integration.combined import OtherSources, Routed
 from tabetai.application.search.dish import BranchMenuProof, direct_named_title, item_exceeds_budget, matching_branch, named_food_evidence
-from tabetai.domain.context_evidence import menu_matches
 from tabetai.domain.course_rules import exclusion
-from tabetai.domain.platforms import MAP_SOURCE, facts
+from tabetai.domain.named_listing import priority
+from tabetai.domain.platforms import MAP_SOURCE, PLATFORMS, facts
 from tabetai.domain.regional import meal_compatible
 from tabetai.domain.venue import identity_conflict, same_place
 from tabetai.domain.visit_policy import branch_reported_closure
@@ -21,39 +25,78 @@ from tabetai.domain.public_specialty_link import restaurant_id, restaurant_url
 from tabetai.ports.read_errors import optional
 
 from .branch_menus import _same_host
+from .named_public_title import public_title_matcher
 
 _MAX_LEADS = 3
 
 
-def public_specialty(row, info, names, args):
-    """The native branch's own recommended-item endpoint; never a restaurant menu."""
+@dataclass(frozen=True)
+class _Probe:
+    kind: str
+    key: tuple
+    source: str
+    branch: str
+    run: Callable
+
+
+def public_specialty(row, info, names, args, *, trace=None):
+    """Count only native dish rows, not fallback profile strings, as observed items."""
     source = row.get("provider")
     field = facts(source).public_specialty_field
     if (not field or info.get("provider") != source
             or info.get("menu_scope") != "recommended_items" or info.get("menu_hints_only")
-            or info.get("_enrich_failed") or info.get("_menu_failed") or info.get("menu_provider") not in (None, source)):
+            or info.get("_enrich_failed") or info.get("_menu_failed") or info.get("_native_specialty_unreadable")
+            or info.get("menu_provider") not in (None, source)):
+        if trace is not None:
+            trace["outcome"] = ("unreadable_page" if info.get("_menu_failed") or info.get("_native_specialty_unreadable")
+                                else "no_native_item_rows")
         return None
     ident = row.get("id")
     if (not ident or ident != info.get("id") or restaurant_id(row.get("url")) != ident
             or info.get("url") and restaurant_id(info["url"]) != ident):
+        if trace is not None:
+            trace["outcome"] = "identity_mismatch"
         return None
-    aliases = {normalize(term): "requested" for term in names[:64] if isinstance(term, str) and 1 < len(term) <= 180}
+    raw = getattr(args, "requested_food", {}) or {}
+    matcher = public_title_matcher(names, raw.get("dish") or raw.get("keyword"))
+    first = None
+    stats = {"native_item_rows": 0, "with_item_id": 0, "typed_titles": 0, "matching_typed_titles": 0}
     for item in (info.get("menu") or ())[:180]:
-        if (not isinstance(item, dict) or item.get("_unresolved_service_terms") or item_exceeds_budget(item,args)
+        if not isinstance(item, dict):
+            continue
+        stats["native_item_rows"] += 1
+        if not item.get("source_item_id"):
+            continue
+        stats["with_item_id"] += 1
+        title = item.get("name_original") or item.get("name")
+        if not isinstance(title, str) or not title or item.get("source"):
+            continue
+        expected = {"branch": ident, "source": field, "item": item["source_item_id"],
+                    "title_sha256": sha256(title.encode()).hexdigest()}
+        if item.get("_native_public_specialty") != expected:
+            continue
+        stats["typed_titles"] += 1
+        if not matcher.matches(title):
+            continue
+        stats["matching_typed_titles"] += 1
+        if (item.get("_unresolved_service_terms") or item_exceeds_budget(item, args)
                 or item.get("sold_out") or item.get("serving") is False
                 or args.meal and item.get("meal") and args.meal != item["meal"]
-                or item.get("source") or exclusion(item, args.date, args.time, args.people, market=args.market)):
+                or exclusion(item, args.date, args.time, args.people, market=args.market)):
             continue
-        title = item.get("name_original") or item.get("name")
-        if not menu_matches(title, aliases):
-            continue
-        expected = {"branch": ident, "source": field, "item": item.get("source_item_id"),
-                    "title_sha256": sha256(title.encode()).hexdigest()}
-        if expected["item"] and item.get("_native_public_specialty") == expected:
-            return {"name": row["name"], "url": restaurant_url(ident), "printed_title": title,
-                    "source_provider": source, "basis": "same_branch_public_named_specialty",
-                    "requires_restaurant_confirmation": True}
-    return None
+        if not first:
+            first = {"name": row["name"], "url": restaurant_url(ident), "printed_title": title,
+                     "source_provider": source, "basis": "same_branch_public_named_specialty",
+                     "requires_restaurant_confirmation": True}
+            if trace is None:
+                return first
+    if trace is not None:
+        trace.update(stats, outcome=("public_named_specialty" if first else
+                     "item_conditions" if stats["matching_typed_titles"] else
+                     "no_matching_title" if stats["typed_titles"] else
+                     "missing_native_receipt" if stats["with_item_id"] else
+                     "missing_item_id" if stats["native_item_rows"] else "no_native_item_rows"))
+    return first
 
 
 def _exact_partner(row, info, peer, args, resolver):
@@ -100,65 +143,81 @@ def _official_title(row, info, page, names, args):
 
 
 def _deferred_reader(run, row):
-    if not facts(row.get("provider")).public_specialty_field or restaurant_id(row.get("url")) != row.get("id"):
+    if (not row.get("id") or not facts(row.get("provider")).public_specialty_field
+            or restaurant_id(row.get("url")) != row["id"]):
         return None
     catalog = run.catalog.of(row["provider"]) if isinstance(run.catalog, Routed) else run.catalog
     return getattr(catalog, "named_specialty_page", None)
 
 
+def _native_probe(job, peer, names, resolver, read, *, anchor=None, course=None):
+    def load(trace):
+        page, ok = optional(lambda: read(peer, job.args.locale), {})
+        if not ok or not page:
+            trace["outcome"] = "unreadable_page"
+            return None, None
+        if (not isinstance(page, dict) or page.get("id") != peer.get("id")
+                or page.get("provider") != peer.get("provider")
+                or not matching_branch(peer, page, job.args, resolver)
+                or anchor and not _exact_partner(*anchor, page, job.args, resolver)):
+            trace["outcome"] = "identity_mismatch"
+            return None, None
+        if not _lead_eligible(job, (peer, page, course)):
+            trace["outcome"] = "branch_conditions"
+            return None, None
+        return None, public_specialty(peer, page, names, job.args, trace=trace)
+    return _Probe("native", priority(peer, names), peer["provider"], peer["id"], load)
+
+
 def _supplement(job, row, info, names, resolver, *, allow_read, allow_native):
-    """Already-ready counterparts are free. At most one opt-in cold branch per run."""
+    """Inspect ready exact counterparts. Plan cold work but never perform it here."""
     args, run = job.args, job.run
     if row.get("provider") != MAP_SOURCE or not row.get("id") or not info.get("id") or not row.get("url"):
-        return None, None, False
+        return None, None, []
     ready = getattr(run.others, "ready_matches", None)
     peers = list(ready(row["url"]) or ()) if callable(ready) else []
     future = job.links.get(row["url"])
     if future and future.done() and not future.cancelled() and not future.exception():
         peers.extend(future.result() or [])
     if isinstance(run.others, OtherSources):
-        peers = run.others.map_matches(row, info, peers)  # only completed native listings
-    pending = []
-    native = []
+        peers = run.others.map_matches(row, info, peers)
+    plans, warm_lead = [], None
     eligible = [p for p in peers if _exact_partner(row, info, p, args, resolver)]
-    # A group with conflicting branch IDs cannot choose one by iteration order.
     identities = {p["provider"]: {q["id"] for q in eligible if q["provider"] == p["provider"]} for p in eligible}
+
+    def matched(peer, trace):
+        page, _ = optional(lambda: run.catalog.matched_menu(peer, args.locale), {})
+        if (isinstance(page, dict) and matching_branch(peer, page, args, resolver)
+                and not branch_reported_closure(peer, page, args.date) and page.get("url") in (None, peer["url"])):
+            own = {**{k: peer[k] for k in ("provider", "id", "provider_id", "url") if k in peer}, **page}
+            return direct_named_title(peer, own, names, args=args, allow_native_scope=False), None
+        return None, None
+
     for peer in eligible:
         if len(identities[peer["provider"]]) != 1 or branch_reported_closure(peer, peer, args.date):
             continue
         if hit := direct_named_title(peer, peer, names, args=args, allow_native_scope=False):
-            return hit, None, False
+            return hit, None, []
         if lead := public_specialty(peer, peer, names, args):
             if _lead_eligible(job, (peer, peer, None)):
-                return None, lead, False
-        if not peer.get("menu") and callable(reader := _deferred_reader(run, peer)):
-            native.append((peer, reader))
-        if isinstance(run.catalog, Routed) and facts(peer["provider"]).branch_menu_read:
-            pending.append(peer)
+                warm_lead = warm_lead or lead
+        if (allow_native and not peer.get("menu") and callable(read := _deferred_reader(run, peer))
+                and _lead_eligible(job, (peer, peer, None))):
+            plans.append(_native_probe(job, peer, names, resolver, read, anchor=(row, info)))
+        if allow_read and isinstance(run.catalog, Routed) and facts(peer["provider"]).branch_menu_read:
+            plans.append(_Probe("optional", (3, 1, "matched_menu"), peer["provider"], peer["id"], partial(matched, peer)))
+    if warm_lead:
+        return None, warm_lead, []
     if (allow_read and row.get("official_url") and row.get("address")
             and _same_host(row["official_url"], row["official_url"])):
         catalog = run.catalog.of(MAP_SOURCE) if isinstance(run.catalog, Routed) else run.catalog
-        if callable(read := getattr(catalog, "branch_menu", None)):
-            page, _ = optional(lambda: read(row, args.market), {})
-            return _official_title(row, info, page, names, args), None, "optional"
-    if allow_read and pending:
-        peer = pending[0]
-        page, _ = optional(lambda: run.catalog.matched_menu(peer, args.locale), {})
-        if (isinstance(page, dict) and matching_branch(peer, page, args, resolver)
-                and not branch_reported_closure(peer, page, args.date) and page.get("url") in (None, peer["url"])):
-            # The router selected this exact partner; use only the typed fields
-            # it returned, not existing hints from a combined display record.
-            own = {**{k: peer[k] for k in ("provider", "id", "provider_id", "url") if k in peer}, **page}
-            return direct_named_title(peer, own, names, args=args, allow_native_scope=False), None, "optional"
-        return None, None, "optional"
-    if allow_native and native:
-        peer, read = native[0]
-        page, _ = optional(lambda: read(peer, args.locale), {})
-        if (isinstance(page, dict) and matching_branch(peer, page, args, resolver)
-                and _exact_partner(row, info, page, args, resolver) and _lead_eligible(job, (peer, page, None))):
-            return None, public_specialty(peer, page, names, args), "native"
-        return None, None, "native"
-    return None, None, False
+        read = getattr(catalog, "branch_menu", None)
+        if callable(read):
+            def official(trace):
+                page, _ = optional(lambda: read(row, args.market), {})
+                return _official_title(row, info, page, names, args), None
+            plans.append(_Probe("optional", (3, 0, "official_menu"), MAP_SOURCE, row["id"], official))
+    return None, None, plans
 
 
 def _within_budget(job, item):
@@ -196,15 +255,47 @@ def _lead_eligible(job, item):
     return True
 
 
+def shortlist_native(job, batch):
+    """Reserve one existing directory slot, never displace an independent menu source."""
+    if (not batch or not getattr(job.args, "strict_named_food", False) or job.run.chosen or job.run.selector
+            or len(batch) == len(job.pool)):
+        return batch
+    resolver = getattr(job.run.context_ranker, "resolver", None)
+    def candidate(row):
+        return (facts(row.get("provider")).public_specialty_field and not row.get("menu")
+                and row.get("_named_listing") and matching_branch(row, row, job.args, resolver)
+                and _lead_eligible(job, (row, row, None)))
+    slots = [(n, r) for n, r in enumerate(batch) if candidate(r)]
+    if not slots:
+        return batch
+    providers = {r["provider"] for _, r in slots}
+    active = {r.get("url") for r in batch}
+    rest = (r for r in job.pool if r.get("url") not in active and r.get("provider") in providers and candidate(r))
+    key = lambda r: priority(r, job.args.dish)[:2]
+    best = min(rest, key=key, default=None)
+    if best is not None and key(best) < min(key(r) for _, r in slots):
+        index, _ = max(((n, r) for n, r in slots if r["provider"] == best["provider"]), key=lambda pair: key(pair[1]))
+        return [*batch[:index], best, *batch[index + 1:]]
+    return batch
+
+
+def _providers(rows):
+    return dict(sorted(Counter(r.get("provider") if r.get("provider") in PLATFORMS else "unknown" for r in rows).items()))
+
+
 def separate(job):
     args = job.args
     names, resolver = args.dish, getattr(job.run.context_ranker, "resolver", None)
-    budget_left = True
     cold = os.environ.get("TABETAI_BRANCH_MENUS") == "1"
-    verified, pending_leads = [], []
+    verified, leads, plans = {}, {}, []
     counters = dict(verified_menu=0, public_named_specialty=0, rejected_identity=0,
                     rejected_hard_condition=0, rejected_no_title=0, optional_branch_reads=0, deferred_native_reads=0)
-    for item in job.enriched:
+    def keep_hit(i, item, hit):
+        item[1]["_same_branch_named_title"] = BranchMenuProof(BranchMenuProof.branch(item[0]),
+                BranchMenuProof.criteria(args, names), hit["printed_title"], hit["source_provider"])
+        verified[i] = item
+
+    for i, item in enumerate(job.enriched):
         row, info = item[:2]
         if not matching_branch(row, info, args, resolver):
             counters["rejected_identity"] += 1
@@ -215,42 +306,58 @@ def separate(job):
             counters["rejected_hard_condition"] += 1
             continue
         if named_food_evidence(row, info, names, args=args, scope_resolver=resolver):
-            verified.append(item)
+            verified[i] = item
             continue
-        # Review directory shortlist intentionally defers its detail. Promote
-        # one already selected branch read before filtering; no query widening.
-        if (budget_left and facts(row.get("provider")).public_specialty_field and info.get("_detail_deferred")
-                and info.get("menu_scope") in (None, "unavailable", "courses_and_menu", "provider_menu")
-                and not info.get("menu") and _lead_eligible(job, item)):
-            if callable(read := _deferred_reader(job.run, row)):
-                budget_left = False
-                counters["deferred_native_reads"] += 1
-                native, _ = optional(lambda: read(row, args.locale), {})
-                if not matching_branch(row, native, args, resolver):
-                    counters["rejected_identity"] += 1
-                    continue
-                if native:
-                    info = native
-                    item = (row, native, *item[2:])
-        hit, lead, used = _supplement(job, row, info, names, resolver,
-                                      allow_read=cold and budget_left,
-                                      allow_native=budget_left and _lead_eligible(job, item))
-        if used:
-            counters["deferred_native_reads" if used == "native" else "optional_branch_reads"] += 1
-            budget_left = False
+        native_ok = _lead_eligible(job, item)
+        hit, lead, choices = _supplement(job, row, info, names, resolver, allow_read=cold, allow_native=native_ok)
         if hit:
-            info["_same_branch_named_title"] = BranchMenuProof(BranchMenuProof.branch(row),
-                BranchMenuProof.criteria(args, names), hit["printed_title"], hit["source_provider"])
-            verified.append(item)
+            keep_hit(i, item, hit)
             continue
-        lead = lead or public_specialty(row, info, names, args)
-        if not lead:
-            counters["rejected_no_title"] += 1
-        elif not _lead_eligible(job, item):
+        if lead := lead or public_specialty(row, info, names, args):
+            if native_ok:
+                leads[i] = lead
+            else:
+                counters["rejected_hard_condition"] += 1
+            continue
+        if (native_ok and info.get("_detail_deferred") and not info.get("menu")
+                and info.get("menu_scope") in (None, "unavailable", "courses_and_menu", "provider_menu")
+                and callable(read := _deferred_reader(job.run, row))):
+            choices.append(_native_probe(job, row, names, resolver, read, course=item[2]))
+        plans.extend((i, p) for p in choices)
+
+    native_planned = len({(p.source, p.branch) for _, p in plans if p.kind == "native"})
+    trace = {"logical_branch_limit": 1, "distinct_native_branches": native_planned, "distinct_planned_branches": len({(p.source, p.branch) for _, p in plans}),
+             "selection": None, "provider": None, "outcome": "no_eligible_branch",
+             "native_item_rows": 0, "with_item_id": 0, "typed_titles": 0, "matching_typed_titles": 0}
+    # Do not add cold work when warm evidence already fills this request. Stable ties
+    # follow the existing shortlist, and neither the probe key nor its hints reach ranking.
+    free_leads = min(_MAX_LEADS, args.limit - len(verified)) - len({lead["url"] for lead in leads.values()})
+    useful = [(i, p) for i, p in plans if len(verified) < args.limit and (free_leads > 0 or p.kind == "optional")]
+    if useful:
+        index, plan = min(useful, key=lambda entry: (entry[1].key, entry[0]))
+        trace.update(selection=plan.key[2], provider=plan.source, outcome="no_matching_title")
+        counters["deferred_native_reads" if plan.kind == "native" else "optional_branch_reads"] += 1
+        hit, lead = plan.run(trace)
+        if hit:
+            keep_hit(index, job.enriched[index], hit)
+            trace["outcome"] = "verified_menu"
+        elif lead:
+            leads[index] = lead
+        elif trace["outcome"] == "identity_mismatch":
+            counters["rejected_identity"] += 1
+        elif trace["outcome"] in ("item_conditions", "branch_conditions"):
             counters["rejected_hard_condition"] += 1
-        elif all(other["url"] != lead["url"] for other in pending_leads):
-            pending_leads.append(lead)
-    counters.update(verified_menu=len(verified), public_named_specialty=len(pending_leads))
-    job.candidates.summary["named_food_advisories"] = pending_leads[:min(_MAX_LEADS, max(0, args.limit - len(verified)))]
+    elif plans:
+        trace["outcome"] = "warm_results_sufficient"
+    trace["uninspected_native_branches"] = native_planned - counters["deferred_native_reads"]
+    pending_leads = {}
+    for i in sorted(leads):
+        pending_leads.setdefault(leads[i]["url"], leads[i])
+    counters.update(verified_menu=len(verified), public_named_specialty=len(pending_leads), deferred_probe=trace,
+                    providers_in_pool=_providers(getattr(job, "pool", [])),
+                    providers_assessed=_providers(item[0] for item in job.enriched))
+    counters["rejected_no_title"] = (len(job.enriched) - len(verified) - len(leads)
+                                     - counters["rejected_identity"] - counters["rejected_hard_condition"])
+    job.candidates.summary["named_food_advisories"] = list(pending_leads.values())[:min(_MAX_LEADS, max(0, args.limit - len(verified)))]
     job.candidates.summary["discovery"]["named_food_evidence_counts"] = counters
-    return verified
+    return [verified[i] for i in sorted(verified)]

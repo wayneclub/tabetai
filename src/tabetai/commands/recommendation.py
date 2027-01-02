@@ -112,6 +112,11 @@ def _check_options(options):
         raise ValueError("Use either Muse text or existing review summaries")
 
 
+def _context_paused(source):
+    pause = Cooldown(source)
+    return pause.remaining() or pause.refused()
+
+
 def _sources(options, market):
     """The asked catalog, and what is asked beside it."""
     catalog, others = registry.resolve(options.provider).catalog(), None
@@ -148,6 +153,9 @@ def _sources(options, market):
             shared = shared_pool.start(public, routed)
         others = OtherSources(
             catalogs, query, shared=shared,
+            context_order=(registry.route(market, "discover").direct
+                           if not explicit and getattr(options, "context_flexible", False) else ()),
+            context_pause=_context_paused if getattr(options, "context_flexible", False) else None,
             states=states,
             primary=registry.resolve(options.provider).name,
             primary_catalog=None if explicit else catalog,

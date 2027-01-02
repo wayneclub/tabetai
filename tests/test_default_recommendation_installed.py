@@ -43,7 +43,8 @@ def parse_at_fixture_clock(*args,**kwargs):
         return parse_original(*args,**kwargs)
 # Each case uses fictional provider-shaped responses. Dates/occasions are
 # explicit user themes, not assertions about actual holiday calendars.
-# Naver and Maps do not provide structured branch locality; Maps text is not owner menu evidence.
+# Naver strict target rows have no structured native locality. Ordinary directory profiles
+# have native address evidence; this never promotes strict targets. Maps text is not owner menu evidence.
 CASES=(
   ("JP","Tokyo","tabelog","雑煮","claim:regional:jp:p8-tokyo-ozoni-new-year",
    ["--occasion-id","occasion:new_year"],"2027-01-05",True),
@@ -185,6 +186,10 @@ class Catalog:
                   "aggregateRating":{"ratingValue":3.8,"ratingCount":300},
                   "address":{"@type":"PostalAddress","addressLocality":city,"addressRegion":region,
                              "addressCountry":"JP"}}
+            if ordinary:
+                # Shape observed on a localized public Tabelog Restaurant profile.
+                node["@id"]=node.pop("url")
+                node["address"].update(addressRegion="東京",addressLocality="東京都中央区架空町")
             page='<script type="application/ld+json">'+json.dumps(node,ensure_ascii=False)+'</script>'
             # Actual Tabelog shortlist reads a linked native course solely
             # on the party page; there is no fabricated a-la-carte title.
@@ -225,6 +230,8 @@ class Catalog:
             # owner menu or audited structured city. Do not invent either.
             return {**google_maps._row(raw,self.area),"online_booking":False}
         base={**raw}
+        if ordinary:
+            base.update(roadAddress="서울 중구 명동길 15",address="서울특별시 중구 명동 121-3")
         business={"base":base,"visitorReviewStats":{"review":{"avgRating":4.5,"totalCount":300}},
                   "placeMenus":{"items":[{"name":dish,"price":{"displayText":"10000원"}}]}}
         adapter=naver.NaverCatalog()
@@ -365,12 +372,12 @@ for case in CASES:
         zero,zero_counts,zero_queries=run(case,"flexible",output/(key+"-zero"),zero=True)
         za=zero["discovery"]["context_fallback"]
         assert zero.get("restaurants")==[] and za["directory_calls"]==1,(key,zero_counts,za)
-        assert len(zero["context_alternatives"])==(0 if market=="KR" else 3),(key,za,zero["context_alternatives"])
-        assert za["detail_checks"]==(5 if market=="KR" else 3) and za["slot_checks"]==0,(key,za)
+        assert len(zero["context_alternatives"])==3,(key,za,zero["context_alternatives"])
+        assert za["detail_checks"]==3 and za["slot_checks"]==0,(key,za)
         assert not zero_queries[-1]["transport_term"],zero_queries
     assert [r["name"] for r in flexible["restaurants"]]==[r["name"] for r in selected["restaurants"]]
     general=flexible["context_alternatives"]
-    assert len(general)==(3 if positive else 0),(key,audit,general)
+    assert len(general)==(3 if positive or market=="KR" else 0),(key,audit,general)
     assert all(g["context_status"]=="unverified" and g["requires_restaurant_confirmation"] for g in general)
     if positive:
         assert "Fictional Target 3" not in {r["name"] for r in general} # contradictory locality

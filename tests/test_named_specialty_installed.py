@@ -34,21 +34,67 @@ def run_case(bundle, out, case):
     from tabetai.providers.adapters.ifoodie import IFoodieCatalog
     assert Path(cli.__file__).resolve().is_relative_to(bundle)
     ident = "a" * 24
-    area, query = ("台北", "草莓") if case == "strawberry" else ("台南", "芒果冰")
+    area, query = ("台北", "草莓") if "strawberry" in case else ("台南", "芒果冰")
     row = {"id": ident, "name": "示範冰舖", "store_name": "示範冰舖", "address": area+"市示範街152號",
            "city": area+"市", "admin_name": "示範區", "rating": 4.6, "review_cnt": 1200, "avg_price": 120,
            "lat": 23.0, "lng": 120.2, "categories": ["冰品", "甜點"]}
-    title = "草莓蛋糕" if case == "strawberry" else "芒果冰"
+    title = "草莓蛋糕" if "strawberry" in case else "芒果冰"
     calls, queries = [], []
+    several = case.startswith("pool_")
+    observed = case.startswith("pool_observed_")
+    # The live-shaped native listing has no dish_names field. The mango
+    # branch was chosen by its branch name; the strawberry branch by native
+    # query position. Preserve those shapes in otherwise fictional rows.
+    native_target_n = 1 if observed and "strawberry" in case else 15
+    active_id = f"{native_target_n:024x}"
+    observed_titles = {
+        "pool_observed_mango": "銅鍋芒果雪花冰",
+        "pool_observed_icecream": "銅鍋芒果冰淇淋",
+        "pool_observed_mango_milk": "芒果牛奶",
+        "pool_observed_other_family": "紅豆牛奶雪花冰",
+        "pool_observed_negated": "銅鍋無芒果雪花冰",
+        "pool_observed_strawberry": "101草莓塔",
+        "pool_observed_strawberry_flavor": "101草莓味蛋糕",
+        "pool_observed_strawberry_interior": "神秘101草莓塔",
+        "pool_observed_strawberry_negated": "101不含草莓塔",
+    }
+    many = [{**row, "id": f"{n:024x}", "name": f"示範{n:02d}號店", "store_name": f"示範{n:02d}號店",
+             "address": f"{area}市示範路{n * 11}號", "ifoodie_rating": 4.90 - n * .03,
+             "visit_cnt": 1200 - n * 23, "lat": 23.0 + n * .006,
+             # Only the lower-ranked listing has a native dish hint. Review keywords on
+             # all other listings must neither win the probe nor count as evidence.
+             "dish_names": [query] if n == 15 else ["布丁"],
+             "primary_checkin": {"message": query, "user": {"display_name": "private fixture author"}}}
+            for n in range(1, 21)] if several else []
+    if observed:
+        for n, place in enumerate(many, 1):
+            place.pop("dish_names")
+            if n == native_target_n and "strawberry" not in case:
+                place["name"] = place["store_name"] = f"{query}示範甜點"
+    by_id = {r["id"]: r for r in many}
 
     def http(request, timeout):
         parsed = urlsplit(request.full_url)
         params = parse_qs(parsed.query)
         calls.append(parsed.path)
-        if parsed.path == "/api/restaurant/explore/":
+        bits = parsed.path.strip("/").split("/")
+        branch = by_id.get(bits[2]) if len(bits) >= 3 else None
+        if branch and len(bits) == 3:
+            data = dict(branch)
+            if case == "pool_identity":
+                data["id"] = "f" * 24
+        elif branch and bits[3:] == ["dish"]:
+            if case == "pool_unreadable":
+                raise OSError("Fictional provider unavailable")
+            data = [] if params.get("offset", ["0"]) != ["0"] else [
+                {"name": observed_titles.get(case, title) if branch["id"] == active_id and case != "pool_unrelated" else "布丁",
+                 **({} if case == "pool_missing_id" else {"id": "i123"}),
+                 **({"min_people": 6} if case == "pool_terms" else {}),
+                 **({"restaurant_id": "f"*24} if case == "pool_wrong_item_branch" else {})}]
+        elif parsed.path == "/api/restaurant/explore/":
             terms = params.get("q", [""])
             queries.extend(terms)
-            data = [row] if terms == [query] and not case.startswith("official") else []
+            data = (many if several else [row]) if terms == [query] and not case.startswith("official") else []
         elif parsed.path == f"/api/restaurant/{ident}/":
             data = {**row, "dish_names": [query], "ai_intro": query}
             if case == "closed":
@@ -71,6 +117,8 @@ def run_case(bundle, out, case):
     command = ["recommend", "--area", area, "--market", "TW", "--dish", query,
                "--people", "2", "--lang", "en", "--limit", "3", "--with-compare",
                "--search-pages", "1", "--out-dir", str(out)]
+    if several:
+        command[command.index("--lang")+1] = "zh-TW"
     if case == "host_mango":
         command += ["--muse-assist", str(out / "host")]
     if case == "dated":
@@ -122,10 +170,23 @@ def run_case(bundle, out, case):
         if case.startswith("official"):
             stack.enter_context(patch.dict(os.environ, {"TABETAI_BRANCH_MENUS": "1"}))
         stack.enter_context(patch("tabetai.providers.adapters.google_maps.create_catalog", return_value=maps))
-        stack.enter_context(patch("tabetai.providers.registry.beside", return_value=({"ifoodie": catalog}, {})))
-        stack.enter_context(patch("tabetai.providers.registry.partners", return_value={}))
+        if several:
+            # Exercise the shipped default registry and sidecar route. Replace provider
+            # I/O, not routing or evidence selection. Source metadata/cooldowns are real.
+            class EmptyCatalog:
+                def listing(self, query):
+                    return []
+                def search(self, query):
+                    return []
+            for provider in ("inline", "opentable", "tripadvisor"):
+                stack.enter_context(patch("tabetai.providers.adapters." + provider + ".create_catalog",
+                                          return_value=EmptyCatalog()))
+            stack.enter_context(patch("tabetai.providers.adapters.ifoodie.create_catalog", return_value=catalog))
+        else:
+            stack.enter_context(patch("tabetai.providers.registry.beside", return_value=({"ifoodie": catalog}, {})))
+            stack.enter_context(patch("tabetai.providers.registry.partners", return_value={}))
+            stack.enter_context(patch("tabetai.providers.registry.directory_catalogs", return_value={"ifoodie": catalog}))
         stack.enter_context(patch("tabetai.providers.shared_pool.start", return_value=None))
-        stack.enter_context(patch("tabetai.providers.registry.directory_catalogs", return_value={"ifoodie": catalog}))
         stack.enter_context(patch("tabetai.commands.recommendation._google_facts", return_value=None))
         stack.enter_context(patch("tabetai.providers.knowledge_index.start"))
         stack.enter_context(patch("tabetai.providers.learned_menu.read", return_value={}))
@@ -151,7 +212,13 @@ class InstalledPublicSpecialtyTest(TestCase):
             bundle = root / "bundle"
             subprocess.run([sys.executable, str(ROOT/"tools/build_muse_bundle.py"), "--host", "muse", str(bundle)],
                            check=True, capture_output=True, cwd=root)
-            for case in ("mango", "host_mango", "strawberry", "hints", "allergy", "conflict", "not_serving", "closed", "dated", "official", "official_mismatch", "wish", "over_budget", "within_budget", "official_unpriced", "expensive_item", "group_only"):
+            for case in ("mango", "host_mango", "strawberry", "hints", "allergy", "conflict", "not_serving", "closed", "dated", "official", "official_mismatch", "wish", "over_budget", "within_budget", "official_unpriced", "expensive_item", "group_only",
+                         "pool_mango", "pool_strawberry", "pool_unrelated", "pool_missing_id",
+                         "pool_wrong_item_branch", "pool_terms", "pool_identity", "pool_unreadable",
+                         "pool_observed_mango", "pool_observed_icecream", "pool_observed_mango_milk",
+                         "pool_observed_other_family", "pool_observed_negated", "pool_observed_strawberry",
+                         "pool_observed_strawberry_flavor", "pool_observed_strawberry_interior",
+                         "pool_observed_strawberry_negated"):
                 with self.subTest(case=case):
                     out = root / case
                     out.mkdir()
@@ -186,6 +253,45 @@ class InstalledPublicSpecialtyTest(TestCase):
                     self.assertIsNone(summary["compare_html"])
                     self.assertEqual(summary["named_food_recommendation"]["matched"], 0)
                     leads = summary["named_food_advisories"]
+                    if case.startswith("pool_"):
+                        query = "草莓" if "strawberry" in case else "芒果冰"
+                        self.assertIn(query, run["queries"])
+                        counts = summary["discovery"]["named_food_evidence_counts"]
+                        self.assertEqual(counts["providers_in_pool"].get("ifoodie"), 20)
+                        self.assertGreater(counts["providers_assessed"].get("ifoodie", 0), 1)
+                        trace = counts["deferred_probe"]
+                        observed = case.startswith("pool_observed_")
+                        reason = ("native_query_order" if "strawberry" in case else "branch_name_hint") if observed else "listed_dish_hint"
+                        self.assertEqual(trace["selection"], reason)
+                        self.assertEqual(trace["logical_branch_limit"], 1)
+                        self.assertGreater(trace["distinct_native_branches"], 1)
+                        self.assertEqual(trace["uninspected_native_branches"], trace["distinct_native_branches"] - 1)
+                        self.assertEqual(counts["deferred_native_reads"] + counts["optional_branch_reads"], 1)
+                        target_n = 1 if observed and "strawberry" in case else 15
+                        selected = f"/api/restaurant/{target_n:024x}/"
+                        details = [p for p in run["calls"] if len(p.strip("/").split("/")) == 3
+                                   and p.startswith("/api/restaurant/") and "explore" not in p]
+                        self.assertEqual(details, [selected])
+                        self.assertLessEqual(len([p for p in run["calls"] if p.endswith("/dish/")]), 2)
+                        self.assertNotIn("private fixture author", json.dumps(counts))
+                        if observed:
+                            expected_hits = case in ("pool_observed_mango", "pool_observed_strawberry")
+                            self.assertEqual((trace["typed_titles"], trace["matching_typed_titles"]), (1, int(expected_hits)))
+                            self.assertEqual(trace["outcome"], "public_named_specialty" if expected_hits else "no_matching_title")
+                            self.assertEqual(len(leads), int(expected_hits))
+                            if leads:
+                                self.assertEqual(leads[0]["printed_title"], "101草莓塔" if "strawberry" in case else "銅鍋芒果雪花冰")
+                            continue
+                        expected = {"pool_mango": ("public_named_specialty",1,1), "pool_strawberry": ("public_named_specialty",1,1),
+                                    "pool_unrelated": ("no_matching_title",1,0), "pool_missing_id": ("missing_item_id",0,0),
+                                    "pool_wrong_item_branch": ("missing_native_receipt",0,0), "pool_terms": ("item_conditions",1,1),
+                                    "pool_identity": ("identity_mismatch",0,0),
+                                    "pool_unreadable": ("unreadable_page",0,0)}[case]
+                        self.assertEqual((trace["outcome"], trace["typed_titles"], trace["matching_typed_titles"]), expected)
+                        self.assertEqual(len(leads), int(expected[0] == "public_named_specialty"))
+                        if leads:
+                            self.assertEqual(leads[0]["printed_title"], query if query=="芒果冰" else "草莓蛋糕")
+                        continue
                     if case in ("mango", "strawberry", "within_budget"):
                         self.assertEqual(len(leads), 1, (run["queries"], run["calls"], summary["discovery"]))
                         self.assertEqual(leads[0]["printed_title"], "芒果冰" if case != "strawberry" else "草莓蛋糕")

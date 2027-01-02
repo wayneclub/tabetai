@@ -508,6 +508,9 @@ class _Enrichment:
                 if self.combined or self.run.chosen
                 else self.pool[_bs : _bs + (self.plan.candidate_count if self.candidates.ayce_mode == "any" else 12)]
             )
+            if getattr(self.args, "strict_named_food", False):
+                from .named import shortlist_native
+                batch = shortlist_native(self, batch)
             if not batch:
                 break
             if self.candidates.ayce_mode == "any":

@@ -127,7 +127,8 @@ WRONG_PARTY = {"party_too_small", "party_too_large"}
 
 class OtherSources:
     def __init__(self, catalogs, query, *, states=None, skip=(), shown=(), scales=None, near=None,
-                 page_gap=PAGE_GAP_S, partners=None, primary=None, primary_catalog=None, page_cap=MOST_PAGES, cancel=None, shared=None):
+                 page_gap=PAGE_GAP_S, partners=None, primary=None, primary_catalog=None, page_cap=MOST_PAGES, cancel=None, shared=None,
+                 context_order=(), context_pause=None):
         if not 1 <= page_cap <= MOST_PAGES:
             raise ValueError("Invalid discovery page budget")
         catalogs = dict(catalogs)
@@ -137,6 +138,7 @@ class OtherSources:
         self._confirmed = {}
         self._primary_lookup = {primary: primary_catalog} if primary_catalog is not None else {}
         self._shared = shared
+        self._context_order, self.context_pause = tuple(context_order), context_pause
         self._cap = page_cap
         if primary in catalogs or set(catalogs).intersection(states or {}):
             raise ValueError("A discovery source must have one initial state")
@@ -423,6 +425,26 @@ class OtherSources:
     def report(self):
         with self._changed:
             return {**dict.fromkeys(self._catalogs, "late"), **self._states}
+
+    def context_prior_stop(self, primary):
+        """Automatic discovery can already have skipped its normal primary after a refusal."""
+        states = self.report()
+        for name in self._context_order:
+            if name == primary:
+                break
+            if states.get(name) in ("paused", "refused", "limited"):
+                return name
+
+    def context_peers(self):
+        """Previously planned direct discovery readers, never link-only or booking readers.
+
+        A paused or refused slot is kept as a stop even if no reader was constructed.
+        No lookup, network request, new catalog or waiting happens here.
+        """
+        states = self.report()
+        return [(name, self._catalogs.get(name), states.get(name))
+                for name in self._context_order
+                if name in self._catalogs or states.get(name) in ("paused", "refused", "limited")]
 
     def operation(self, name, operation, state):
         with self._changed:

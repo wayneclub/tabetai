@@ -15,6 +15,7 @@ from typing import Any
 from tabetai.domain.context_evidence import native_menu_title
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.market_food import search_word
+from tabetai.providers.geography.profile_locality import naver_base
 from tabetai.ports.catalog import SearchQuery
 from tabetai.providers.adapters import day_times, list_workflow
 from tabetai.providers.clients import naver as client
@@ -371,7 +372,15 @@ class NaverCatalog(day_times.KnownLimits):
         return self.search(replace(query, sort=None, min_rating=None, pages=1))
 
     def context_lead_detail(self, row, locale):
-        return self.menu_detail(row["url"], locale)
+        ident = client.restaurant_id(row["url"])
+        if not ident or str(row.get("id")) != ident:
+            return {}
+        # One detail read in the source language. The localized list still
+        # supplies the display name; no second address lookup is needed.
+        business = client.restaurant(ident, locale="kr", opener=self._opener)
+        info = _detail_row(business)
+        info.update(naver_base(ident, business.get("base"), row.get("address")))
+        return info
 
     def verify_search_menu(self, query, rows):
         def read_all(idents):

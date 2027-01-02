@@ -93,9 +93,9 @@ class NamedEvidenceTest(TestCase):
             ready.ready_matches.return_value = pages
             return _supplement(job, self.row, self.row, ("Strawberry Pie",), None, allow_read=False, allow_native=False)
         self.assertEqual(go([peer])[0]["source_provider"], "opentable")
-        self.assertEqual(go([{**peer, "address": "154 Sample Road"}]), (None, None, False))
-        self.assertEqual(go([peer, {**peer, "id": "200"}]), (None, None, False))
-        self.assertEqual(go([{**peer, "menu_scope": "recommended_items"}]), (None, None, False))
+        self.assertEqual(go([{**peer, "address": "154 Sample Road"}]), (None, None, []))
+        self.assertEqual(go([peer, {**peer, "id": "200"}]), (None, None, []))
+        self.assertEqual(go([{**peer, "menu_scope": "recommended_items"}]), (None, None, []))
 
     def test_independent_nested_same_branch_closure_vetoes_verified_and_advisory(self):
         from tabetai.application.recommendation.named import separate
@@ -141,3 +141,93 @@ class NamedEvidenceTest(TestCase):
                     {"date_ranges":[["2027-02-01","2027-03-31"]]}, {"date_ranges":["bad"]}):
             with self.subTest(terms=bad):
                 self.assertIsNone(lead(**bad))
+
+
+class NamedListingSchedulerTest(TestCase):
+    def test_native_hints_are_query_bound_and_ignore_review_text(self):
+        from tabetai.domain.named_listing import listing_hint, priority
+        wanted = ("Mango ice",)
+        stale = listing_hint("strawberry", 2, ["Strawberry cake"])
+        bound = listing_hint("Mango ice", 17, ["Mango ice with fruit"])
+        row = {"name": "Fixture 17", "_named_listing": stale,
+               "reviews_recent": [{"excerpt": "Mango ice", "author": "Mango ice"}]}
+        self.assertEqual(priority(row, wanted)[2], "no_query_signal")
+        self.assertEqual(priority({**row, "_named_listing": bound}, wanted), (0, 17, "listed_dish_hint"))
+        self.assertEqual(priority({**row, "name": "Mango Ice Corner"}, wanted)[2], "branch_name_hint")
+        later = listing_hint("Mango ice", 18, [])
+        self.assertEqual(priority({**row, "_named_listing": later}, wanted), (4, 18, "native_query_order"))
+        self.assertNotIn("fruit", repr(bound))
+
+    def test_explicit_terminal_refusal_is_not_retried_as_missing_evidence(self):
+        from urllib.error import HTTPError
+        from tabetai.application.recommendation.named import _native_probe
+        from unittest.mock import Mock
+        row = {"provider": "ifoodie", "id": SAMPLE_ID, "url": SAMPLE_URL}
+        job = SimpleNamespace(args=SimpleNamespace(locale="tw"))
+        read = Mock(side_effect=HTTPError(SAMPLE_URL, 429, "rate limit", {}, None))
+        probe = _native_probe(job, row, ("Mango ice",), None, read)
+        with self.assertRaises(HTTPError):
+            probe.run({})
+        read.assert_called_once()
+
+
+    def test_malformed_native_id_cannot_attest_a_title(self):
+        from tabetai.providers.adapters.ifoodie import _normalize_dish
+        for invalid in (None, [], True, -1, "", " ", " field ", "bad\nvalue", "x" * 129):
+            self.assertNotIn("source_item_id", _normalize_dish({"name": "Mango ice", "id": invalid}))
+
+
+class PublicTitleCompositionTest(TestCase):
+    def test_approved_lexical_identity_suffix_not_an_arbitrary_substring(self):
+        from tabetai.domain.context_evidence import menu_matches
+        from tabetai.application.recommendation.named_public_title import public_title_matcher
+        from tabetai.storage.food_repository import FoodRepository
+        repo = FoodRepository()
+        self.assertEqual(repo.resolve_identity("芒果冰")[0]["id"], repo.resolve_identity("芒果雪花冰")[0]["id"])
+        original = "銅鍋芒果雪花冰"
+        self.assertFalse(menu_matches(original, {"芒果雪花冰": "requested"}))
+        check = public_title_matcher(("芒果冰",))
+        for title in (original, "铜锅芒果雪花冰", "招牌芒果雪花冰", "芒果冰"):
+            self.assertTrue(check.matches(title), title)
+        for title in ("紅豆牛奶雪花冰", "紅豆芒果牛奶", "芒果牛奶", "芒果冰淇淋", "芒果雪花冰淇淋",
+                      "芒果味雪花冰", "無芒果雪花冰", "銅鍋不含芒果雪花冰", "其他料理芒果雪花冰",
+                      "招牌大份銅鍋芒果雪花冰", "芒果雪花冰風味糖"):
+            self.assertFalse(check.matches(title), title)
+
+    def test_numbered_ingredient_titles_require_positive_native_words(self):
+        from tabetai.application.recommendation.named_public_title import public_title_matcher
+        check = public_title_matcher(("草莓",))
+        for title in ("101草莓塔", "101 草莓塔", "草莓蛋糕", "招牌101草莓塔"):
+            self.assertTrue(check.matches(title), title)
+        for title in ("10101草莓塔", "秘製101草莓塔", "101無草莓塔", "101不含草莓塔",
+                      "101草莓風味塔", "101草莓味塔", "新鮮 草莓味塔", "草莓塔 無草莓", "草莓香精", "101芒果塔"):
+            self.assertFalse(check.matches(title), title)
+        # There are two distinct stored canonical identities. Do not select
+        # a seemingly plausible typed reference by lexical order.
+        self.assertFalse(public_title_matcher(("牛肉麵",)).matches("牛肉麵"))
+        self.assertFalse(public_title_matcher(("Mango ice",)).matches("Mango ice cream"))
+        # A legitimate literal ingredient name is not itself a negation.
+        fig = public_title_matcher(("無花果",))
+        self.assertTrue(fig.matches("101無花果塔"))
+        self.assertFalse(fig.matches("101無花果塔 無無花果"))
+
+    def test_literal_decorated_native_title_keeps_receipt_branch_and_service_checks(self):
+        from tabetai.application.recommendation.named import public_specialty
+        args = SimpleNamespace(market="TW", dish=("芒果冰",), area="台南", date=None, time=None,
+                               people=2, meal=None, budget=None)
+        title = "銅鍋芒果雪花冰"
+        from hashlib import sha256
+        row = {"provider": "ifoodie", "id": SAMPLE_ID, "url": SAMPLE_URL, "name": "Fixture"}
+        item = {"name": title, "source_item_id": "123",
+                "_native_public_specialty": {"branch": SAMPLE_ID, "source": "restaurant.dish.name", "item": "123",
+                                            "title_sha256": sha256(title.encode()).hexdigest()}}
+        page = {**row, "menu_scope": "recommended_items", "menu": [item]}
+        result = public_specialty(row, page, args.dish, args)
+        self.assertEqual(result["printed_title"], title)
+        self.assertTrue(result["requires_restaurant_confirmation"])
+        self.assertIsNone(public_specialty({**row,"id":"b"*24}, page, args.dish, args))
+        self.assertIsNone(public_specialty(row, {**page,"menu_scope":"dish_hints"}, args.dish, args))
+        for bad in ({"sold_out":True}, {"serving":False}, {"min_people":8},
+                    {"_native_public_specialty":{**item["_native_public_specialty"],"branch":"b"*24}},
+                    {"source":"review"}):
+            self.assertIsNone(public_specialty(row, {**page,"menu":[{**item,**bad}]}, args.dish, args))

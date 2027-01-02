@@ -146,15 +146,27 @@ explicit dish, named keyword or hard restriction. The already enriched
 ordinary eligible pool can yield at most three separately marked general
 leads, capped by the number of unfilled primary card slots. These are never
 primary cards, comparison entries, selected-food matches or automatic picks.
-Use that pool first. With room left, supported native adapters can make one
-ordinary directory check on the same provider, in the original area, and read
-at most five distinct new branch details. An exact availability request can
-use at most five additional branch slot checks, never an assumed party size.
-The default Taiwan Maps primary does not implement the general-directory
-operation; report `unsupported_provider` rather than switching to iFoodie.
-A Seoul result lacking native branch-locality evidence is likewise withheld.
-The counters in `discovery.context_fallback` count adapter operations, not HTTP
-requests. Source refusal stops the pass and discards its partial leads.
+Use that pool first. With room left, a capable primary can make one ordinary
+directory check in the original area. If the guest did not fix a provider and
+the primary has no such operation, the optional pass may use **one** capable
+native reader already participating in that destination's discovery route.
+For example, the US route can retain Maps as primary and read general leads
+from its OpenTable discovery reader. The reader must have returned a usable
+listing for the original query (an empty successful response is usable).
+Link-only readers, host integrations and booking partners are not eligible.
+A fixed unsupported provider stays unsupported. A failed primary, a recorded
+refusal or rate-limit on the chosen route, or a previous normal primary
+skipped for a refusal does not trigger another provider attempt.
+
+This pass reads at most five distinct new branch details, all from the same
+source. An exact availability request can use at most five additional branch
+slot checks, never an assumed party size. A result lacking native branch
+locality evidence is withheld. The counters in `discovery.context_fallback`
+count adapter operations, not HTTP requests. `primary_provider` identifies the
+unchanged target search; `directory_provider` is null until a reader is
+selected. `source_selection` is `none`, `primary` or `connected_discovery`.
+If a source blocks selection, `blocked_provider` identifies it. A refusal
+during the operation stops the pass and discards its partial leads.
 No unconfirmed visit is presented as available. Where nothing qualifies, offer
 verification or a different search without silently relaxing the constraints.
 
@@ -190,8 +202,47 @@ ordinary runs are not opted into those reads. The existing dietary confirmation
 also applies to this handoff. Empty evidence
 does not trigger a generic search without explicit flexible permission.
 
+Named-food reads are scheduled after inspecting available evidence. Within a
+native directory's existing shortlist slots, reserve one for the highest-priority
+eligible branch already in the filtered candidate pool (no extra search or other
+source displaced). A structured dish-name hint for this exact native query,
+then a branch-name or category match, guides that choice. Without those signals,
+prefer an exact optional branch menu (when enabled), then native query position
+before mixed-list reputation. Stable ties retain shortlist order. Do not use
+review text, the provider's result count or a search hit as a printed item.
+The cold budget is **one branch across sources**, not one per source: for iFoodie
+this reads one branch detail and at most two dish pages, not galleries or
+reviews. This caps upstream waits without promising an end-to-end latency. If
+the chosen branch has no eligible evidence, stop rather than sweep every branch.
+
+For diagnostics, `providers_in_pool` counts the filtered mixed pool;
+`providers_assessed` counts the rows actually judged by the named stage. Neither
+is a count of reliable dish matches. `deferred_probe` reports the distinct
+planned branches, the scheduling reason and provider (or null), and the number
+of eligible native branches left uninspected. For the selected native read it
+counts normalized native item rows, rows with source IDs, typed same-branch
+title receipts, and matching titles
+before service-condition vetoes. The outcome distinguishes missing or failed
+reads, wrong identity, missing item ID/provenance, no matching title, vetoes
+and a qualifying lead. A pool row with no evidence is not proof of absence: a
+trace with zero matching titles describes only the inspected branch. Profile-only
+lists count as zero native rows. No user, review, location or raw title text is
+copied into these counters.
+
 To validate an installation, exercise both an empty native dish listing and a
 provider-shaped branch detail containing a named specialty but no verified menu.
 Check the on-disk summary, finished host delivery, widget text in all six locales,
 and zero pick/comparison candidates in a leads-only reply. Review populations and
 the learning/report pipeline are independent; a fixture is not live venue proof.
+
+For native public-specialty titles only, resolve the named request against the
+existing bundled names-only lexical identity and retain its unique exact aliases.
+The application owns repository access and collision handling; the domain matcher
+consumes resolved labels and has no storage dependency.
+A dish-family or variant requires the complete exact label; a requested ingredient
+may occur at its positive title-token boundary. Before this check, allow at most
+two leading neutral presentation labels or a 1–4 digit product label (immediately
+before CJK text). Do not accept arbitrary interior substrings, ambiguous identities,
+flavor-only, negated or missing title receipts. The literal source title is
+unchanged in the advisory. No new reviewed ingredient relation, menu rank,
+current availability or dietary claim is inferred.
