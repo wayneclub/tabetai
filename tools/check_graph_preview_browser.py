@@ -55,10 +55,13 @@ def main():
                             assert p.locator("meta[name='robots']").get_attribute("content")=="noindex,nofollow"
                             assert not p.locator("link[rel='canonical']").count()
                             assert p.locator("#graph-list > li").count()==2
+                            assert "3 / 2" in p.locator("#graph-visible").inner_text()
+                            assert p.get_by_text(graph.labels(lang)["capped_no"],exact=True).is_visible()
                             if js:
                                 selector = p.get_by_role("combobox",name=graph.labels(lang)["focus"])
                                 selector.focus(); p.keyboard.press("ArrowDown")
                                 p.wait_for_function("document.querySelector('#graph-list').children.length === 1")
+                                assert "2 / 1" in p.locator("#graph-visible").inner_text()
                                 p.keyboard.press("Tab")
                                 assert p.evaluate("document.activeElement.id") == "graph-reset"
                                 p.keyboard.press("Enter")

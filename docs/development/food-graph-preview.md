@@ -32,6 +32,10 @@ the older entry's perspective, as in the authoring guide. Identical canonical
 nodes are not culinary edges. One initial hop, at most two for the staged
 interactive neighborhood; caps are 12 nodes / 20 edges initially, 30 / 50 on
 desktop, and 12 / 18 on mobile. No whole-catalog payload or unbounded export.
+The scoped inventory shows retained and currently visible nodes/links,
+the single data-source projection, zero displayed reviewed culinary links,
+and an explicit notice if staging bounds caused omissions (no guessed global
+denominator). These are not counts for the entire database.
 The default sample is the former beef-noodle term and its two more specific
 current entries. Small components are intentionally small. Each page identifies
 release/version, data revision and SHA-256, source and build time. Build time

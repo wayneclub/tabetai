@@ -35,16 +35,24 @@ def projection(seed):
         # Two-hop staging envelope for one-hop focus interactions. Do not
         # serialize the full graph, author notes, raw profiles, receipts or queries.
         pending = deque([(seed, 0)])
-        seen, edges = {seed}, []
+        seen, edges, capped = {seed}, [], False
         while pending:
             focus, depth = pending.popleft()
             if depth >= 2:
                 continue
-            for a, relation, b in cat._rows(NEAR, (focus, focus)):
-                if (a, relation, b) in edges or len(edges) >= DESKTOP[1]:
+            near = cat._rows(NEAR, (focus, focus))
+            # Query cap is one greater than the edge budget. If hit, indicate
+            # clipping rather than making up the size of an unmeasured graph.
+            capped |= len(near) > DESKTOP[1]
+            for a, relation, b in near:
+                if (a, relation, b) in edges:
+                    continue
+                if len(edges) >= DESKTOP[1]:
+                    capped = True
                     continue
                 new = {a,b} - seen
                 if len(seen) + len(new) > DESKTOP[0]:
+                    capped = True
                     continue
                 edges.append((a, relation, b))
                 seen.update(new)
@@ -60,7 +68,7 @@ def projection(seed):
         require(descriptor["db"]["sha256"] == cat.db_sha256, "catalog changed during preparation")
         return dict(seed=seed, nodes=names, edges=edges, version=(ROOT/"VERSION").read_text().strip(),
                     revision=cat.revision, db_sha256=cat.db_sha256,
-                    built_at=descriptor["built_at"])
+                    built_at=descriptor["built_at"], capped=capped)
 
 
 def neighborhood(data, center, budget):
@@ -98,7 +106,7 @@ def page(lang, data):
         a, rel, b = edge
         return f'<li data-a="{key(a)}" data-b="{key(b)}">{named(a)} <b>{esc(t[rel])}</b> {named(b)}</li>'
 
-    _, first = neighborhood(data, data["seed"], (min(MOBILE[0],INITIAL[0]), min(MOBILE[1],INITIAL[1])))
+    first_nodes, first = neighborhood(data, data["seed"], (min(MOBILE[0],INITIAL[0]), min(MOBILE[1],INITIAL[1])))
     main_list = ''.join(edge_li(e) for e in first)
     selects = "".join(f'<option value="{key(n)}">{esc(label(n)[0])} · {key(n)}</option>' for n in node_ids)
     data_nodes = [(key(n),label(n)[0]) for n in node_ids]
@@ -112,10 +120,11 @@ def page(lang, data):
                       + ''.join(edge_li(e) for e in adjacent)+'</ol></details>')
     meta = "".join(term(t[k],esc(str(v))) for k,v in (("source", SOURCE), ("version",data["version"]),
             ("revision",data["revision"]), ("build",data["built_at"]), ("hash",data["db_sha256"]),
-            ("tier",t["tier_value"])))
+            ("tier",t["tier_value"]), ("retained",f'{len(node_ids)} / {len(data["edges"])}'),
+            ("reviewed",0), ("source_count",1), ("capped",t["capped_yes"] if data["capped"] else t["capped_no"])))
     payload = json.dumps(dict(nodes=data_nodes, edges=data_edges,
             limits={"initial":INITIAL,"mobile":MOBILE,"desktop":DESKTOP}, reset=key(data["seed"]),
-            selected=t["selected"], empty=t["empty"], key=t["index"]), ensure_ascii=False)
+            selected=t["selected"], empty=t["empty"], key=t["index"], visible=t["visible"]), ensure_ascii=False)
     payload = payload.replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     content = f'''<article class="graph-atlas"><p class="graph-eyebrow">{esc(t["scope"])}</p>
 <h1>{esc(t["title"])}</h1><p>{esc(t["intro"])}</p>
@@ -125,7 +134,7 @@ def page(lang, data):
 <p id="graph-status" aria-live="polite" aria-atomic="true"></p>
 <svg viewBox="0 0 440 210" id="graph-map" role="img" aria-label="{esc(t["map"])}"></svg>
 </div><noscript><p>{esc(t["noscript"])}</p></noscript>
-<h3>{esc(t["list"])}</h3><ol id="graph-list">{main_list}</ol>
+<h3>{esc(t["list"])}</h3><p id="graph-visible">{esc(t["visible"])}: {len(first_nodes)} / {len(first)}</p><ol id="graph-list">{main_list}</ol>
 <noscript>{''.join(static)}</noscript></section>
 <section><h2>{esc(t["evidence"])}</h2><dl>{meta}</dl><p>{esc(t["gap"])}</p>
 <p>{esc(t["notes"])}</p><p>{esc(t["limits"])}</p></section></article>

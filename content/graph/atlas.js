@@ -46,6 +46,7 @@
     }
     if (!edges.length) {const li=document.createElement('li');li.textContent=payload.empty;list.appendChild(li);}
     $('graph-status').textContent=payload.selected+': '+names.get(id);
+    $('graph-visible').textContent=payload.visible+': '+nodes.size+' / '+edges.length;
   }
   picker.addEventListener('change',()=>draw(false));
   $('graph-reset').addEventListener('click',()=>{picker.value=payload.reset;draw(true);});
