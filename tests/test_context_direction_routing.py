@@ -150,6 +150,8 @@ class ContextDirectionRoutingTest(TestCase):
             argv(jp, "--context-direction", jp[-1], "--context-mode", "shadow"),
             argv(tw, "--context-direction", jp[-1]),
             argv(tw, "--context-direction", tw[-1], "--date", "2027-08-10"),
+            argv(CASES[1], "--context-direction", CASES[1][-1], "--area", "South Korea"),
+            argv(CASES[-1], "--context-direction", CASES[-1][-1], "--area", "Hollywood"),
         ]
         for values in failures:
             with self.subTest(values=values), self.assertRaises(FoodError):

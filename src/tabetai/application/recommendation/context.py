@@ -490,6 +490,8 @@ def prepare_context(args, *, repository=None, scope_resolver=None, as_of=None):
     destination = getattr(args, "destination", None) or {}
     from tabetai.application.food.context_guidance import context_scope, read_context_guidance
     scope, region_ids = context_scope(getattr(args, "area", None), destination, scope_resolver=scope_resolver)
+    if selected and not scope:
+        raise _invalid("A selected context search needs an exact destination city; specify the city rather than guessing its market")
     try:
         supplied = _read_context(path) if path else _ordinary_context(args, destination, scope)
         if supplied is None:
