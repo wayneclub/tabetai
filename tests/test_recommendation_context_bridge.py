@@ -13,6 +13,7 @@ from tabetai.application.recommendation.context import prepare_context, ContextR
 from tabetai.application.recommendation import recommend
 from tabetai.domain.context_fit import context_bonus
 from tabetai.domain.meal_context import ContextSignal
+from tabetai.domain.context_evidence import native_locality, native_menu_title
 from tabetai.domain.ranking import _score
 from tabetai.providers.markets import resolve_destination, verified_context_scope
 from tabetai.storage.food_repository import FoodRepository
@@ -62,16 +63,31 @@ def args_for(root, **kw):
                   genre=None, keyword=None, dish=None, meal=None, date=None, time=None,
                   people=2, people_assumed=False, budget=None, temp=None, limit=5, lang="en", locale="en",
                   out_dir=str(root), with_compare=True, search_pages=1, availability_days=1,
-                  provider="google_maps", meal_context=None, context_mode=None,
+                  provider="opentable", meal_context=None, context_mode=None,
                   context_weather_area=None, context_precipitation_mm=None)
     return Namespace(**{**values, **kw})
 
 
+def locality(ident, city="Sydney", **kw):
+    return native_locality("opentable", str(ident), "restaurant.address", city=city,
+                           country="AU", **kw)
+
+
 def row(n=1, **kw):
-    return dict({"id": str(n), "name": f"Fictional Venue {n}",
-                 "url": f"https://example.invalid/venue/{n}", "market": "AU", "city": "Sydney",
-                 "provider": "google_maps", "rating": 3.8, "reviews": 300,
-                 "area_genre": "Sydney / ramen", "available_times": []}, **kw)
+    city = kw.pop("city", "Sydney")
+    value = {"id": str(n), "name": f"Fictional Venue {n}",
+             "url": f"https://example.invalid/venue/{n}", "market": "AU",
+             "provider": "opentable", "rating": 3.8, "reviews": 300,
+             "area_genre": "Sydney / ramen", "available_times": []}
+    # Structured source evidence, not query-derived city. Tests below
+    # separately show that host text and conflicting observations abstain.
+    value.update(locality(n, city) if city else {})
+    return {**value, **kw}
+
+
+def menu_item(title, ident=1, **kw):
+    return {"name": title, "source": "menu",
+            **native_menu_title("opentable", str(ident), "restaurantProfile.menus.menuData", title), **kw}
 
 
 def raw_context(path, **kw):
@@ -151,7 +167,7 @@ class ContextBridgeTest(TestCase):
         self.assertFalse(self.repo.catalog.by_ref(SYDNEY))
         ranker = self.prepare(context_mode="apply")
         self.assertEqual(ranker.points(row()), 2)
-        self.assertEqual(self.repo.asked[0][2]["region_ids"], (SYDNEY, "place:au"))
+        self.assertEqual(set(self.repo.asked[0][2]["region_ids"]), {SYDNEY, "place:au"})
         fit = ranker.assess(row(), {})
         self.assertEqual(fit["matches"][0]["claim_id"], "claim:demo:1")
         self.assertEqual(fit["matches"][0]["release_sha256"], DIGEST)
@@ -188,12 +204,16 @@ class ContextBridgeTest(TestCase):
     def test_exact_scope_not_query_or_name(self):
         ranker = self.direct()
         for bad in (row(city="Melbourne"), row(city="Sydney Burger"),
-                    row(city=None, area=None), row(city="Sydney", area="Melbourne"),
-                    row(city="Sydney", area="Tokyo"), row(city="Sydney", area="Sydney, Melbourne"),
-                    row(city=None, area="Surry Hills")):
+                    row(city=None, area=None),
+                    row(city=None, area="Sydney, Melbourne"),
+                    row(city=None, area="Surry Hills"),
+                    {**row(), "_branch_locality": [
+                        *locality(1)["_branch_locality"], *locality(1, "Melbourne")["_branch_locality"]
+                    ]}):
             with self.subTest(bad=bad):
                 self.assertIsNone(ranker.assess(bad))
-        self.assertIsNone(ranker.assess(row(), {"city": "Melbourne"}))
+        self.assertIsNone(ranker.assess(row(), locality(1, "Melbourne")))
+        self.assertIsNone(ranker.assess({**row(city=None), "city": "Sydney", "address": "Sydney, NSW"}))
         self.assertEqual(ranker.points(row(city="雪梨")), 2)
         self.assertEqual(verified_context_scope("Ginza", "JP"), "place:jp:_:tokyo")
         self.assertEqual(verified_context_scope("Tokyo", "JP"), "place:jp:_:tokyo")
@@ -223,7 +243,7 @@ class ContextBridgeTest(TestCase):
     def test_actual_menu_evidence_without_guessed_selected_offer(self):
         ranker = self.direct()
         listing = row(area_genre="Sydney / burgers")
-        info = {"menu": [{"name": "ramen", "source": "menu"}]}
+        info = {"menu": [menu_item("ramen")]}
         self.assertEqual(ranker.assess(listing, info)["matches"][0]["basis"], "provider_menu_item")
         self.assertEqual(ranker.assess(listing, info, {"name": "ramen", "source": "menu_fallback"})["matches"][0]["basis"],
                          "selected_menu_item")
@@ -365,7 +385,7 @@ class IntegratedRecommendationTest(TestCase):
                  patch("tabetai.providers.learned_menu.read", return_value={}), \
                  patch("tabetai.providers.knowledge_index.start"), redirect_stdout(output):
                 cli.main(["recommend", "--area", "Sydney", "--market", "AU", "--people", "2",
-                          "--provider", "google_maps", "--limit", "5", "--search-pages", "1", "--lang", "en",
+                          "--provider", "opentable", "--limit", "5", "--search-pages", "1", "--lang", "en",
                           "--out-dir", str(root / "cards")])
             result = json.loads(output.getvalue())
             self.assertEqual(result["context_recommendation"]["mode"], "apply")

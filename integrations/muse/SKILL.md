@@ -33,7 +33,7 @@ One named shop, or its photo: do not recommend. For identity only use
 
 ## Recommend
 
-Ask only for a missing place or cuisine.
+Ask for a missing place. Undecided food, local season or an occasion: follow `references/food-guide.md` instead of asking for a cuisine.
 For yakiniku, yakitori, seafood, hot pot, sushi, izakaya, crab, Korean BBQ, churrasco
 or buffets, ask once about all-you-can-eat unless said. "Either is fine" uses the flow below.
 
@@ -45,9 +45,9 @@ or buffets, ask once about all-you-can-eat unless said. "Either is fine" uses th
 Skip it if the chat already says where. Ask all-you-can-eat in the same message.
 
 **Asking anything else?** Send it, then run `tabelog.py prewarm --area 新宿 --genre yakiniku`
-in the background with call 1's values.
+in the background with call 1's values; never prewarm an undecided context direction.
 
-Any cuisine? Omit `--genre`; hour/season then nudge ranking. Date within a week: add `--temp <C>` from a
+Any cuisine? Use the guide for contextual wishes; never replace a named food. Date within a week: add `--temp <C>` from a
 weather lookup; skip if slow, never invent. Load `widget` via `tool_search.load_tool_namespace` beside call 1 if needed.
 
 **Call 1** prints the run and the candidates. Add only the options the user gave
@@ -64,7 +64,7 @@ Saved dietary memory applies. For this chat add
 `--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
 Anything else goes in word for word: `--wish "帶爸媽，不要觀光客店"`, with
 `--look-for 觀光客,外國,常客,長輩,樓梯`: words reviews would use, in Traditional Chinese.
-Dates use Japan time.
+Dates use destination-local time.
 
 **Call 2** sends your decision and prints the finished cards. Follow `task` in the output:
 
@@ -74,7 +74,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py finish --dir "<
 JSON
 ```
 
-If `task` says to send at once, do it with no thinking or message before it. Do not choose again later.
+If context selection returns finished delivery, skip call 2. Otherwise follow `task` promptly; do not choose again later.
 
 If a reply is rejected, fix what the error names and send call 2 again. With `stage: text`, follow its
 `task` and send that JSON with the same command. Keys in `leave_out` are replaced by spares.
@@ -99,8 +99,7 @@ If a reply is rejected, fix what the error names and send call 2 again. With `st
 the call 2 command. On "See ranks 6-10", show those cards with their own `options` the same way.
 If not ready, do it on the tap after one waiting line.
 
-If a card's `diet` holds an allergy word, say which dish to avoid, and which places still need a dietary check
-with the restaurant. Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
+When dietary confirmation is required, say it even without a detected word; name detected conflicts. Confirm with the restaurant; an unknown menu is not proof of safety. Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
 Restaurant names stay original, ratings and prices as output.
 
 ## When to read more

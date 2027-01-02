@@ -78,8 +78,12 @@ def _check_options(options):
         raise ValueError("--also-courses requires --also all --next-batch")
     if options.next_batch and not options.muse_once:
         raise ValueError("--next-batch requires --muse-once")
+    chosen_direction = getattr(options, "context_direction", None)
+    if chosen_direction and (options.muse_once or options.next_batch or options.regional_alternatives
+                             or options.select_stdin or options.muse_exchange):
+        raise ValueError("Selected context directions use one bounded search and text-only Muse assistance, not regional or host slate expansion")
     if options.dietary_memory:
-        if not options.next_batch:
+        if not options.next_batch and not chosen_direction:
             raise ValueError("--dietary-memory requires --next-batch")
         from tabetai.application.dietary import apply_memory
 
@@ -343,9 +347,15 @@ def _run_recommend(options):
     options.locale = options.locale or page_locale(options.lang, market)
     # The normal entry now prepares reviewed context from the explicitly
     # known ordinary request. No new provider call; opt-out is local.
-    from tabetai.application.recommendation.context import prepare_context
+    from tabetai.application.recommendation.context import apply_context_direction, prepare_context
     from tabetai.providers.markets import verified_context_scope
     context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
+    apply_context_direction(options, context_ranker)
+    if context_ranker.selected:
+        # CLI deferred the ordinary cache lookup until the selected claim and
+        # request were verified. Do not prewarm an unrelated directory query.
+        from tabetai.providers.knowledge_index import start
+        start(options)
     catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 

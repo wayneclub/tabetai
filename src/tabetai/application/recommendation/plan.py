@@ -99,6 +99,7 @@ def plan_recommendation(args, catalog):
         or (getattr(args, "ayce", None) or "any") != "any"
     )
     menu_required = needs or bool(prefs)
+    selected_context = bool(getattr(args, "context_selected", False))
     supported = all(callable(getattr(catalog, name, None)) for name in ("enrich_shortlist", "menus"))
     # The host weighs diet itself, so the list flow stays available with menus loaded early.
     judged = getattr(args, "next_batch", False) or getattr(args, "continues", False)
@@ -111,8 +112,8 @@ def plan_recommendation(args, catalog):
         meal=args.meal or ("lunch" if (args.time or "12:00") < "15:00" else "dinner"),
         budget=args.budget,
         market=getattr(args, "market", None),
-        menu_required=menu_required,
-        dishes_decide=needs or bool(prefs & DISH_WISHES),
+        menu_required=menu_required or selected_context,
+        dishes_decide=needs or bool(prefs & DISH_WISHES) or selected_context,
         page_limit=getattr(args, "search_pages", None) or 3,
         output_count=output,
         target_count=output if shortlist else args.limit + 5,

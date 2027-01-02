@@ -127,6 +127,13 @@ def _country(text):
     return text.upper()
 
 
+def _direction_id(text):
+    import re
+    if not isinstance(text, str) or len(text) > 180 or not re.fullmatch(r"claim:[a-z0-9_][a-z0-9_.:-]*", text):
+        raise argparse.ArgumentTypeError("select an exact claim ID returned by food guide")
+    return text
+
+
 def _search_options(sub, command_name):
     s = sub.add_parser(
         command_name, help="search by area/keyword/genre, filter by rating, optional vacancy filter"
@@ -273,6 +280,8 @@ def _recommend_options(sub, command_name):
                     help="review comparison: descriptive distribution, platform difference, aspects, frequency and 90-day trend (default); off disables these comparative signals. Never changes rank without an independently approved study.")
     rc.add_argument("--occasion-id", type=_occasion_id, action="append",
                     help="exact typed occasion from explicit user intent (repeatable); no assumption the event occurs today or a restaurant serves a special menu")
+    rc.add_argument("--context-direction", type=_direction_id,
+                    help="select an applicable claim ID returned by food guide; only for an undecided food request, never replaces named food or restrictions")
     rc.add_argument("--context-weather-area", help="exact locality for the provided weather evidence")
     rc.add_argument("--context-precipitation-mm", type=float, help="precipitation amount at the supplied weather target (not probability)")
     _card_options_for_recommend(rc)

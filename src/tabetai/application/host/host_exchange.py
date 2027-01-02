@@ -141,6 +141,9 @@ def await_file(directory, *names, process=None, timeout=60):
 def detached_command():
     """This process's own command line, as the run that does the work."""
     command = [a for a in sys.orig_argv if a != "--detach"]
+    from tabetai.commands.warmup import _value
+    if _value(command, "--context-direction"):
+        return command  # one evidence-targeted search, text-only card assistance
     return command + [flag for flag in ("--muse-once", "--next-batch") if flag not in command]
 
 
@@ -155,6 +158,9 @@ def detach(directory, command):
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=errors, start_new_session=True)
         try:
+            from tabetai.commands.warmup import _value
+            if _value(command, "--context-direction"):
+                return await_file(directory, "text", "delivery", process=process)
             return await_file(directory, "decision", process=process)
         except (ValueError, RunFailed) as error:
             if process.poll() is None or "run ended" not in str(error):

@@ -25,7 +25,7 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend \
 
 - Use a new output directory each time. Leave out what the user did not say. Do not
   invent a date to check seats.
-- Use `--genre` when the cuisine is supported. `--keyword` adds words and does not replace it.
+- Named food: use `--genre`; select a guide context lead with --context-direction.
 - `--backup-limit 5` also makes ranks 6-10. The two-command flow does not need it.
 - `--available-only` keeps only places with the requested slot.
 - Then translate and summarize once (below), check, and show the cards the usual way.
@@ -83,7 +83,7 @@ Draft lookup: `food resolve --allow-draft --term NAME`. `example_only`: unverifi
   broth or sauce. The program removes only a place whose every label is refused food.
 - Unread places are never left out by name. Their dishes are checked in the same reply that
   writes their text, and spares fill the gaps. Fewer than five means nothing else fitted.
-- The program warns about an allergy but does not remove the restaurant. Tell the user about
+- Warnings are not safety proof; zero hits still require venue confirmation. Tell the user about
   every `direct` warning before the options. If `pick` has one, pick the next
   place without one. Book it only if the user insists after the warning.
 - The recommended plan never names refused food.

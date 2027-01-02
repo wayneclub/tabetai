@@ -43,7 +43,8 @@ def _handoff(argv):
                     command[command.index(key) + 1] = str(run / "host")
                 else:
                     command[command.index(key + "=auto")] = key + "=" + str(run / "host")
-                command.append("--regional-alternatives")
+                if not _value(argv, "--context-direction"):
+                    command.append("--regional-alternatives")
                 if not _value(argv, "--out-dir"):
                     command.extend(["--out-dir", str(run / "cards")])
                 if not _value(argv, "--dietary-memory"):
@@ -120,7 +121,8 @@ def main():
         sys.exit(1)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
-        if cmd != "search" or not _value(sys.argv, "--name") or "--live" in sys.argv:
+        if not _value(sys.argv, "--context-direction") and (
+                cmd != "search" or not _value(sys.argv, "--name") or "--live" in sys.argv):
             warm(sys.argv[1:])
     elif sys.argv[1:3] == ["itinerary", "plan"]:
         warm(sys.argv[1:])

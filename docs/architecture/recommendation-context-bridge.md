@@ -32,7 +32,8 @@ and explicit `--context-weather-area` for the same city. Optional
 Restrictions, hard preferences and constraints that cannot be represented in
 the ordinary query are refused rather than silently treated as hints. Ordinary
 explicit food, dietary and preference arguments retain precedence. User
-context does not enter provider calls, analytics or host prompts.
+context itself does not enter provider calls, analytics or host prompts.
+Only a validated, selected public food search label becomes an ordinary query.
 
 ## One application pipeline
 
@@ -60,14 +61,33 @@ review text or additional provider request is introduced.
 
 ## Provisional directions and review comparison
 
-A separate admitted provisional projection can supply general, explicitly
-unreviewed food directions with source, scope and caveats. It never enters
-the reviewed score or the host candidate-choice prompt. Final card matches
-use the same actual branch/category/menu evidence gates. They remain
-advisory, not confirmation of an offer, opening hours, inventory or safety.
-An unavailable, unadmitted or ambiguous knowledge release cannot change
-ranking. The private summary and final host delivery distinguish
-context_recommendation, context_fit and provisional_context.
+Both the local guide and ordinary recommend use the same pinned [context
+guidance service](context-guidance.md). A separate admitted provisional projection supplies
+source-linked, explicitly unreviewed directions, not a second rank model.
+Names-only identities may provide exact native search labels, never recipes
+or dietary-safety evidence. The host may select a currently applicable
+direction with its claim ID, using the same date, place and occasion.
+This supplies the existing SearchQuery once, before discovery, and does
+not overwrite an explicit user food or constraints. An ingredient or
+dessert association is not a verified complete meal; do not automatically
+substitute it for the requested meal. A matching explicit named food may
+receive source-linked advisory context without changing its query or score.
+
+For selected directions, actual source menu/category evidence governs
+candidate relevance through the existing pipeline, without draft points
+or padding to five. The host must distinguish general context directions,
+verified venue menu-name matches, missing evidence and other alternatives.
+Branch geography is actual source-bound locality, not the query area or an
+address substring. Exact and guarded composite menu titles attest mentions,
+not ingredient origin, harvest, availability or safety. Timed meals still
+require ordinary opening/slot evidence. Existing rank, budget, dietary and
+booking constraints remain authoritative. An unadmitted or ambiguous
+release cannot select a direction or change rank. The private summary and
+host delivery distinguish context_recommendation, context_directions,
+context_candidate_matches, context_fit and provisional_context.
+Context-selected native Muse detach uses the existing text handoff (or
+direct finished delivery for zero matches); no extra generic directory
+prewarm, host slate expansion or new provider pass.
 
 The existing publication pass runs descriptive review analysis on the
 already-read candidate details: platform difference, distribution, aspects,

@@ -118,6 +118,13 @@ class _Enrichment:
         self.extend_open()
         self.confirm_hours()
         self.rank()
+        context = self.run.context_ranker
+        if context and context.selected:
+            # Only evidence-qualified results for this chosen direction reach
+            # text/host selection. Unknown menus are not negative scores;
+            # they simply cannot be presented as the selected food matches.
+            # Preserve ordinary ranking order among the valid results.
+            self.enriched = [item for item in self.enriched if context.selected_match(*item[:3])]
         self.choose()
         return self.result()
 
