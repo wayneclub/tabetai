@@ -95,6 +95,16 @@ class CheckSiteTest(unittest.TestCase):
         path.write_text(js.replace('"privacyHref": "/privacy/ja/"', '"privacyHref": "/#privacy"'), encoding="utf-8")
         self.assertIn("assets/i18n.js lost: localized privacy links", check_site.check(self.site))
 
+    def test_privacy_gateway_and_fixed_urls_are_checked(self):
+        gateway = self.site / "privacy" / "index.html"
+        text = gateway.read_text(encoding="utf-8")
+        gateway.write_text(text.replace('data-privacy-gateway', ""), encoding="utf-8")
+        self.assertIn("/privacy/ lost: locale gateway with static fallback", check_site.check(self.site))
+        fixed = self.site / "privacy" / "zh-tw" / "index.html"
+        text = fixed.read_text(encoding="utf-8")
+        fixed.write_text(text.replace("</body>", '<details class="lang-dd"></details></body>'), encoding="utf-8")
+        self.assertIn("/privacy/zh-tw/ contains privacy locale controls", check_site.check(self.site))
+
     def test_deploy_generated_paths_are_not_broken_links(self):
         # favicon.ico, the logo PNGs, the social preview and /changelog/ are
         # written during the deploy, so their absence here is not a 404.

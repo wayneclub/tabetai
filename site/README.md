@@ -37,11 +37,15 @@ Public copy is generated from single sources; see
   loads that file; do not paste translations back into it.
 - `about/**/index.html` are generated from
   `content/site/about-template.html` plus `i18n/site/about-<lang>.json`.
-- `privacy/**/index.html` use the same `content/site/document-template.html`
+- `privacy/**/index.html` uses the same `content/site/document-template.html`
   chrome and the existing `privacy` block in each `i18n/site/home-<lang>.json`.
-  The policy is readable without JavaScript in all six languages. No analytics
-  loader is added on these pages. The homepage's old `/#privacy` bookmarks
-  route to the dedicated policy, with a link fallback without JavaScript.
+  The generic `/privacy/` entry detects the browser language using the same
+  `assets/locale.js` as the homepage. Without JavaScript it displays the complete
+  Traditional Chinese policy. All six localized URLs (including
+  `/privacy/zh-tw/`) are stable, with the correct canonical and alternate
+  metadata; they never redirect based on browser language. Footer links and
+  old homepage `/#privacy` bookmarks go directly to the current page's locale.
+  Privacy pages have no language picker or added analytics.
 - `llms.txt` is generated from `i18n/site/llms.json` plus
   `content/facts.json` (countries, platforms, install commands, slogans).
 - Demo card translations live in `i18n/site/cards-<lang>.json` and are

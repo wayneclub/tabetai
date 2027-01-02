@@ -7,6 +7,8 @@ surfaces.
 """
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -85,7 +87,8 @@ class GeneratedContentTest(unittest.TestCase):
         for lang in build_content.LANGS:
             folder, html_lang, og_locale = build_content.ABOUT_META[lang]
             policy = build_content.home_texts(lang)["privacy"]
-            html = (ROOT / f"site/privacy/{folder}index.html").read_text(encoding="utf-8")
+            privacy_url = build_content.privacy_path(lang)
+            html = (ROOT / f"site{privacy_url}index.html").read_text(encoding="utf-8")
             self.assertIn(f'<html lang="{html_lang}">', html, lang)
             self.assertIn(f'<h1>{build_content.esc(policy["title"])}</h1>', html, lang)
             self.assertIn(f'<p class="privacy-updated">{build_content.esc(policy["updated"])}</p>', html, lang)
@@ -96,15 +99,14 @@ class GeneratedContentTest(unittest.TestCase):
             self.assertNotIn("googletagmanager.com", html, lang)
             self.assertNotIn("FAQPage", html, lang)
             self.assertIn(f'<meta property="og:locale" content="{og_locale}">', html, lang)
-            self.assertIn(f'href="/privacy/{folder}" aria-current="page"', html, lang)
+            self.assertIn(f'href="{privacy_url}" aria-current="page"', html, lang)
             self.assertIn(f'href="/about/{folder}#faq"', html, lang)
             self.assertIn(f'href="/changelog/{folder}"', html, lang)
-            desktop = re.search(r'<nav class="privacy-languages" .*?</nav>', html, re.S)[0]
-            mobile = re.search(r'<nav class="lang-menu" .*?</nav>', html, re.S)[0]
-            self.assertEqual(desktop.split(">", 1)[1], mobile.split(">", 1)[1])
-            self.assertEqual(desktop.count('aria-current="page"'), 1)
-            for other, (other_folder, other_lang, _) in build_content.ABOUT_META.items():
-                self.assertIn(f'<a href="/privacy/{other_folder}" lang="{other_lang}" hreflang="{other_lang}"', desktop, other)
+            for marker in ('class="privacy-languages"', 'class="lang-dd"', 'data-privacy-gateway'):
+                self.assertNotIn(marker, html, lang)
+            about = (ROOT / f"site/about/{folder}index.html").read_text(encoding="utf-8")
+            self.assertIn(f'href="{privacy_url}"', about, lang)
+            self.assertIn('class="lang-dd"', about, lang)
         llms = (ROOT / "site/llms.txt").read_text(encoding="utf-8")
         self.assertIn("https://tabetai.wayneclub.com/privacy/en/", llms)
 
@@ -114,12 +116,74 @@ class GeneratedContentTest(unittest.TestCase):
         rows = ElementTree.parse(ROOT / "site/sitemap.xml").findall("sm:url", ns)
         privacy = {r.findtext("sm:loc", namespaces=ns): r for r in rows
                    if r.findtext("sm:loc", namespaces=ns).startswith("https://tabetai.wayneclub.com/privacy/")}
-        expected = {lang: "https://tabetai.wayneclub.com/privacy/" + folder
-                    for folder, lang, _ in build_content.ABOUT_META.values()}
+        expected = {meta[1]: "https://tabetai.wayneclub.com" + build_content.privacy_path(lang)
+                    for lang, meta in build_content.ABOUT_META.items()}
         self.assertEqual(set(privacy), set(expected.values()))
         expected["x-default"] = expected["en"]
         for url, row in privacy.items():
             self.assertEqual({a.get("hreflang"): a.get("href") for a in row.findall("x:link", ns)}, expected, url)
+
+    def test_privacy_gateway_contains_same_traditional_policy(self):
+        entry = (ROOT / "site/privacy/index.html").read_text(encoding="utf-8")
+        fixed = (ROOT / "site/privacy/zh-tw/index.html").read_text(encoding="utf-8")
+        self.assertIn('<link rel="canonical" href="https://tabetai.wayneclub.com/privacy/zh-tw/">', entry)
+        self.assertIn('<script src="/assets/locale.js" data-privacy-gateway></script>', entry)
+        self.assertEqual(entry.replace('<script src="/assets/locale.js" data-privacy-gateway></script>\n', ""), fixed)
+        self.assertNotIn('class="lang-dd"', entry)
+        self.assertNotIn('class="privacy-languages"', entry)
+        for fragment in ('id="privacy"', 'href="/privacy/"', '<script src="/assets/locale.js"></script>'):
+            self.assertIn(fragment, (ROOT / "site/index.html").read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(shutil.which("node"), "requires Node to exercise browser-language JS")
+    def test_shared_locale_detector_and_redirects(self):
+        script = r"""
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert/strict");
+const resolver = fs.readFileSync("site/assets/locale.js", "utf8");
+const translations = fs.readFileSync("site/assets/i18n.js", "utf8");
+const home = fs.readFileSync("site/index.html", "utf8");
+const prefix = home.slice(home.indexOf("var lang = window.TabetaiLocale"), home.indexOf("function x()"));
+for (const [languages, language, expected] of [
+  [["zh-TW"], "", "zh-TW"], [["zh-Hant-HK"], "", "zh-TW"],
+  [["zh-CN"], "", "zh-CN"], [["zh-Hans"], "", "zh-CN"],
+  [["ja-JP"], "", "ja"], [["ko-KR"], "", "ko"],
+  [["es-ES"], "", "es"], [["en-US"], "", "en"],
+  [["fr-FR", "ja-JP"], "", "ja"], [["de-DE"], "", "en"],
+  [[], "zh-TW", "zh-TW"]
+]) {
+  const destination = "/privacy/" + expected.toLowerCase() + "/";
+  const seen = [];
+  let hashchange;
+  let context = {
+    navigator: {languages, language},
+    document: {currentScript: {hasAttribute: () => true}},
+    location: {hash: "#privacy", replace: p => seen.push(p)},
+    localStorage: {getItem() { throw Error("unexpected preference read"); },
+                   setItem() { throw Error("unexpected preference write"); }},
+    addEventListener: (name, fn) => { if (name === "hashchange") hashchange = fn; }
+  };
+  context.window = context;
+  vm.createContext(context);
+  vm.runInContext(resolver, context);
+  assert.deepEqual(seen, [destination]); // only the generic entry requests navigation
+  assert.equal(context.TabetaiLocale.detect(), expected);
+  context.document.currentScript.hasAttribute = () => false;
+  seen.length = 0;
+  vm.runInContext(resolver, context);
+  assert.deepEqual(seen, []); // homepage uses the same resolver but doesn't redirect
+  vm.runInContext(translations, context);
+  vm.runInContext(prefix, context);
+  assert.deepEqual(seen, [destination]); // legacy homepage hash
+  assert.ok(vm.runInContext("t().sections", context).includes('href="' + destination + '" data-privacy'));
+  vm.runInContext("lang = 'zh-TW'", context); // simulated manual page choice
+  seen.length = 0;
+  hashchange();
+  assert.deepEqual(seen, ["/privacy/zh-tw/"]);
+  assert.equal(vm.runInContext("t().privacyHref", context), "/privacy/zh-tw/");
+}
+"""
+        subprocess.run(["node", "-e", script], cwd=ROOT, check=True, capture_output=True, timeout=30)
 
     def test_homepage_keeps_no_demo_translations(self):
         home = (ROOT / "site/index.html").read_text(encoding="utf-8")

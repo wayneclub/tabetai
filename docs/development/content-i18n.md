@@ -47,7 +47,12 @@ python3 tools/build_content.py --check   # what the test runs
   Install-statistics disclosure lives in the privacy section, not in the
   install box. Its existing translated policy text and revision date
   are rendered as static privacy pages, not copied into the demo JavaScript.
-  The privacy pages do not load the analytics tag.
+  The privacy pages do not load the analytics tag. The generic
+  `/privacy/` entry has the Traditional Chinese policy for no-JavaScript
+  visitors and uses the homepage's shared browser-language detector otherwise.
+  Fixed locale URLs, including `/privacy/zh-tw/`, never redirect. All website
+  footer links select the current page's language; no privacy-page selector
+  or new preference storage is used.
 - Demo cards are fictional data written in zh-TW. `i18n/site/cards-<lang>.json`
   maps each zh-TW text to its translation, and every file lists the same
   texts. `null` means the language has no entry of its own: the page then

@@ -19,18 +19,19 @@ Summary (en): Going-now searches keep confirmed restaurants first and offer up t
 Summary (ja): 今から行く検索では営業を確認できた店舗を優先し、不足時は要確認の候補を別枠で最大3件表示します。 GitHubのリリースページは英語表示となり、6言語の更新通知とウェブサイトの更新履歴は維持されます。
 Summary (ko): 지금 갈 곳 검색은 영업이 확인된 식당을 우선하고 부족하면 확인이 필요한 후보를 별도로 최대 3개 보여 줍니다. GitHub 릴리스 페이지는 영어로 표시되며 6개 언어 업데이트 알림과 웹사이트 변경 기록은 그대로 유지됩니다.
 Summary (es): Las búsquedas para ir ahora priorizan locales con apertura confirmada y ofrecen hasta tres opciones aparte que requieren comprobación. Las páginas de versiones de GitHub se muestran en inglés y se conservan las notificaciones en seis idiomas y el registro de cambios del sitio web.
-Fixed (zh-TW): 不將時間未確認的候補混入排名；假日、深夜與打烊前依據實際營業線索提示查證; 可直接開啟六種語言的隱私權政策，修正頁尾連結; 評論優缺點按去重樣本計數，避免否定句誤標
-Fixed (zh-CN): 不将时间未确认的候补混入排名；假日、深夜与打烊前依据实际营业线索提示查证; 可直接打开六种语言的隐私政策，修正页脚链接; 评论优缺点按去重样本计数，避免否定句误标
-Fixed (en): Separate unconfirmed leads from ranks and picks; apply local holiday and service-window checks; Open the privacy policy in six languages via dedicated links, fix footer navigation; Review opinion pills count distinct sampled reviews and handle explicit negation
-Fixed (ja): 未確認の候補を順位から分離し、祝日・深夜・閉店間際の根拠を確認; 6言語のプライバシーポリシーを直接開けるようにし、フッターのリンクを修正; 口コミの長所・短所を重複除外した標本で集計し、否定表現の誤判定を抑制
-Fixed (ko): 미확인 후보를 순위에서 분리하고 공휴일·심야·영업 마감 전 근거를 확인; 6개 언어의 개인정보 처리방침을 직접 열 수 있도록 바꾸고 바닥글 링크 수정; 중복을 제외한 리뷰 표본으로 장단점을 집계하고 부정 표현 오분류를 줄임
-Fixed (es): Separa las opciones no confirmadas de la clasificación y aplica comprobaciones de festivos y horario de servicio; Abre la política de privacidad en seis idiomas mediante enlaces directos y corrige los enlaces del pie de página; Cuenta reseñas distintas de la muestra para opiniones positivas y negativas, con tratamiento de negación
+Fixed (zh-TW): 不將時間未確認的候補混入排名；假日、深夜與打烊前依據實際營業線索提示查證; 可直接開啟六種語言的隱私權政策，修正頁尾連結; 評論優缺點按去重樣本計數，避免否定句誤標; 隱私政策依瀏覽器語言自動開啟，移除多餘語言選單
+Fixed (zh-CN): 不将时间未确认的候补混入排名；假日、深夜与打烊前依据实际营业线索提示查证; 可直接打开六种语言的隐私政策，修正页脚链接; 评论优缺点按去重样本计数，避免否定句误标; 隐私政策按浏览器语言自动打开，移除多余语言菜单
+Fixed (en): Separate unconfirmed leads from ranks and picks; apply local holiday and service-window checks; Open the privacy policy in six languages via dedicated links, fix footer navigation; Review opinion pills count distinct sampled reviews and handle explicit negation; Open privacy in the browser's language automatically, without an extra language selector
+Fixed (ja): 未確認の候補を順位から分離し、祝日・深夜・閉店間際の根拠を確認; 6言語のプライバシーポリシーを直接開けるようにし、フッターのリンクを修正; 口コミの長所・短所を重複除外した標本で集計し、否定表現の誤判定を抑制; プライバシーポリシーはブラウザーの言語で自動表示し、重複する言語選択を廃止
+Fixed (ko): 미확인 후보를 순위에서 분리하고 공휴일·심야·영업 마감 전 근거를 확인; 6개 언어의 개인정보 처리방침을 직접 열 수 있도록 바꾸고 바닥글 링크 수정; 중복을 제외한 리뷰 표본으로 장단점을 집계하고 부정 표현 오분류를 줄임; 개인정보 처리방침을 브라우저 언어로 자동 표시하고 불필요한 언어 선택 메뉴 제거
+Fixed (es): Separa las opciones no confirmadas de la clasificación y aplica comprobaciones de festivos y horario de servicio; Abre la política de privacidad en seis idiomas mediante enlaces directos y corrige los enlaces del pie de página; Cuenta reseñas distintas de la muestra para opiniones positivas y negativas, con tratamiento de negación; Abre la política de privacidad en el idioma del navegador y elimina el selector de idioma adicional
 
 ### Fixed
 
 - Keep going-now recommendation cards, comparison and picks restricted to confirmed service. Offer positive-evidence leads separately, with local timing context and explicit choices to check or widen rather than silently expanding the search.
 - Publish dedicated privacy policy pages in six languages, fix localized footer links, and keep legacy bookmarks working without changing the policy's text.
 - Replace unqualified review-keyword pills with source-labeled counts of deduplicated text samples. Strong positive and negative observations have independent limits; insufficient evidence stays hidden. Existing ranking and provider requests are unchanged.
+- Detect the browser language at the generic privacy entry, preserve fixed locale links, and remove redundant privacy-page language controls.
 
 ### Changed
 

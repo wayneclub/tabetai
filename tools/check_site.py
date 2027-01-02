@@ -112,7 +112,7 @@ def privacy_links(site, home):
         about = page.read_text(encoding="utf-8")
         suffix = page.parent.relative_to(site / "about").as_posix()
         suffix = "" if suffix == "." else suffix + "/"
-        path = f"/privacy/{suffix}"
+        path = f"/privacy/{suffix or 'zh-tw/'}"
         lang = re.search(r'<html lang="([^"]+)">', about)
         if lang:
             languages[lang[1]] = path
@@ -130,14 +130,28 @@ def privacy_links(site, home):
     if 'id="privacy"' not in home or 'href="/privacy/"' not in home:
         problems.append("index.html lost: privacy link without JavaScript")
 
+    gateway = site / "privacy/index.html"
+    entry = gateway.read_text(encoding="utf-8") if gateway.is_file() else ""
+    if ('<script src="/assets/locale.js" data-privacy-gateway></script>' not in entry
+            or f'<link rel="canonical" href="{SITE_ORIGIN}/privacy/zh-tw/">' not in entry
+            or '<article class="privacy-document">' not in entry):
+        problems.append("/privacy/ lost: locale gateway with static fallback")
+    if '<script src="/assets/locale.js"></script>' not in home or not (site / "assets/locale.js").is_file():
+        problems.append("index.html lost: shared locale detector")
+    if any(marker in entry for marker in ('class="lang-dd"', 'class="privacy-languages"')):
+        problems.append("/privacy/ contains a language selector")
     sitemap = site / "sitemap.xml"
     listing = sitemap.read_text(encoding="utf-8") if sitemap.is_file() else ""
+    if f'<loc>{SITE_ORIGIN}/privacy/</loc>' in listing:
+        problems.append("sitemap.xml lists the non-canonical privacy gateway")
     for lang, path in languages.items():
         target = site / path.lstrip("/") / "index.html"
         if not target.is_file():
             problems.append(f"missing privacy page: {path}")
             continue
         html = target.read_text(encoding="utf-8")
+        if any(marker in html for marker in ('data-privacy-gateway', 'class="lang-dd"', 'class="privacy-languages"')):
+            problems.append(f"{path} contains privacy locale controls")
         canonical = SITE_ORIGIN + path
         if f'<html lang="{lang}">' not in html or f'<link rel="canonical" href="{canonical}">' not in html:
             problems.append(f"{path} lost: localized canonical URL")

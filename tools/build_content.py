@@ -239,6 +239,15 @@ ABOUT_META = {  # lang: (folder, html lang, og locale)
 ABOUT_ORDER = ["zh-TW", "zh-CN", "en", "ja", "ko", "es"]
 
 
+def privacy_folder(lang):
+    """All fixed policy URLs name their locale, even Traditional Chinese."""
+    return lang.lower() + "/"
+
+
+def privacy_path(lang):
+    return "/privacy/" + privacy_folder(lang)
+
+
 def esc(text):
     return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;"))
@@ -285,14 +294,14 @@ def site_template(name):
 
 
 def document(lang, data, *, route, title, description, og_description,
-             content, keywords=None, schema=None, analytics=False):
+             content, keywords=None, schema=None, analytics=False, gateway=False):
     """Shared document chrome and locale URLs; the page body has a single source."""
     folder, html_lang, og_locale = ABOUT_META[lang]
     labels = load(f"i18n/site/about-{lang}.json")
     require_same_keys(f"about {lang}", load("i18n/site/about-en.json"), labels)
 
     def path(language):
-        return f"/{route}/{ABOUT_META[language][0]}"
+        return privacy_path(language) if route == "privacy" else f"/{route}/{ABOUT_META[language][0]}"
 
     def url(language):
         return "https://tabetai.wayneclub.com" + path(language)
@@ -321,13 +330,14 @@ def document(lang, data, *, route, title, description, og_description,
         analytics=(ROOT / "content/site/analytics.html").read_text(encoding="utf-8").rstrip() if analytics else "",
         about_current=' aria-current="page"' if route == "about" else "",
         privacy_current=' aria-current="page"' if route == "privacy" else "",
+        privacy_href=privacy_path(lang),
+        locale_router='<script src="/assets/locale.js" data-privacy-gateway></script>\n' if gateway else "",
         faq_href="#faq" if route == "about" else f"/about/{folder}#faq",
-        desktop_lang_nav=(
-            f'<nav class="privacy-languages" aria-label="{esc(labels["languages_label"])}">{menu}</nav>\n'
-            if route == "privacy" else ""),
         page_content=content.rstrip(),
         **{f"footer_{key}": esc(value) for key, value in labels["footer"].items()},
     )
+    values["language_picker"] = (
+        fill_template(site_template("language-picker.html").strip(), values) if route != "privacy" else "")
     return fill_template(site_template("document-template.html"), values)
 
 
@@ -351,7 +361,7 @@ def render_about(lang, data):
                     keywords=text["keywords"], schema=faq_data(text, html_lang), analytics=True)
 
 
-def render_privacy(lang, data):
+def render_privacy(lang, data, *, gateway=False):
     # Use the existing translations verbatim, including the actual policy
     # revision date and formatted paragraph/list HTML. No new tracking.
     text = home_texts(lang)["privacy"]
@@ -366,7 +376,7 @@ def render_privacy(lang, data):
     # from the About page, product FAQ schema or analytics loader are copied.
     description = re.sub(r"<[^>]+>", "", sections[0][1].split("</p>", 1)[0])
     return document(lang, data, route="privacy", title=title, description=description,
-                    og_description=description, content=content)
+                    og_description=description, content=content, gateway=gateway)
 
 
 def about_pages(data):
@@ -375,8 +385,11 @@ def about_pages(data):
 
 
 def privacy_pages(data):
-    return {f"site/privacy/{ABOUT_META[lang][0]}index.html": render_privacy(lang, data)
-            for lang in ABOUT_ORDER}
+    fixed = {f"site{privacy_path(lang)}index.html": render_privacy(lang, data) for lang in ABOUT_ORDER}
+    # The language-neutral entry contains the same Traditional policy as a
+    # no-JavaScript fallback. Only its small router negotiates browser language.
+    fixed["site/privacy/index.html"] = render_privacy("zh-TW", data, gateway=True)
+    return fixed
 
 
 def js_string(text):
@@ -428,7 +441,7 @@ def install_sections(lang, data, box):
         f'<a href="/about/{folder}">' + esc_text(foot["about"]) + "</a>"
         f'<a href="/about/{folder}#faq">' + esc_text(foot["faq"]) + "</a>"
         f'<a href="/changelog/{folder}">' + esc_text(foot["changelog"]) + "</a>"
-        f'<a href="/privacy/{folder}" data-privacy>' + esc_text(foot["privacy"]) + "</a>"
+        f'<a href="{privacy_path(lang)}" data-privacy>' + esc_text(foot["privacy"]) + "</a>"
         '<a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a>'
         '<a href="https://buymeacoffee.com/wayneclub" target="_blank" rel="noopener">'
         + esc_text(foot["support"]) + "</a></footer></div>")
@@ -479,7 +492,7 @@ def render_i18n_js(data):
         body = dict(text["t"])
         box = body.pop("installBox")
         body["sections"] = install_sections(lang, data, box)
-        body["privacyHref"] = f"/privacy/{ABOUT_META[lang][0]}"
+        body["privacyHref"] = privacy_path(lang)
         functions = {
             "gotIt": js_template(body.pop("gotIt"), ["d"]),
             "peopleOpt": "function(n){return n>=5?" + js_string(body["peopleOpt"]["many"])
