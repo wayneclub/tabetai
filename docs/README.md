@@ -12,6 +12,7 @@
 - [Card integration guide](architecture/card-integration.md) covers provider fields, translation, media and acceptance.
 - [Japanese food understanding](architecture/food-understanding.md): lexical discovery, optional reasoning workflows and remaining rollout targets.
 - [Food knowledge authoring](development/food-knowledge-authoring.md) covers draft import, validation and release checks.
+- [Food evaluation](development/food-evaluation.md) covers synthetic baselines, checkpoints and independent comparison design.
 - [US, Korea and Taiwan food-depth review queue](development/food-depth-review-queue.md): proposed identities, evidence and review gates; not approved or promoted.
 - [Food knowledge releases](architecture/food-knowledge-releases.md) defines the single SQLite runtime, canonical authoring, preview and publication gates.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.

@@ -1,0 +1,12 @@
+{
+  "dataset_id": "food-synthetic-v1",
+  "files": {
+    "answers.jsonl": "26fb8597aa1aabfd849569e5b0823178294369b2df5e55ef53e12e64121f05a1",
+    "cases.jsonl": "c2ae8620637df24eb6238b7c2b64dcb667b227b781ba7ee888d63e9e5303a226",
+    "gold.jsonl": "43fba3db106582eeb4a3991aa84f1e0fd1aa54c39829d6f23540d2a0d3843b2c"
+  },
+  "license": "repository-original-synthetic",
+  "schema_version": 1,
+  "scope": "synthetic_fixture_only",
+  "split_sha256": "614bf4ae22c3eefcb79a3fd7a189f5b52f6071b6e275ddea82b06b6fe639bd0f"
+}
