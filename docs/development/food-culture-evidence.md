@@ -175,7 +175,7 @@ reviewed knowledge. It is a product-development acceptance source, not a
 representative sample, population denominator, causal trend, Google comparison,
 food-safety determination, or proof of any restaurant's current availability.
 Only the exact claim IDs and source record hashes in the new
-`provisional-claims/{jp,kr,tw,us}.json` admission ledgers are eligible. All six
+`provisional-claims/{jp,kr,tw,us}.json` admission ledgers are eligible. All five
 canonical authoring assertions still have `review_status: draft`, `confidence:
 tentative` and empty verification/review fields. No other draft content is
 implicitly admitted by source, market, relation, or kind. The receipts bind
@@ -185,11 +185,11 @@ terms URLs, and a dated recheck window; they do not attest human/editor review.
 | Market | Narrow, source-backed observation | Exact scope and evidence boundary |
 | --- | --- | --- |
 | JP | [MAFF Tokyo ozoni](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2449/index.html) associates ozoni with New Year. | `dish_variant:ozoni`, `place:jp:_:tokyo`, `occasion:new_year`; local custom, not every household or every ozoni preparation. |
-| KR | [RDA / NIHS 2022-08-26 article](https://rda.go.kr/board/board.do?dataNo=100000781667&mode=view&prgId=day_farmprmninfoEntry) documents apple and pear on Chuseok ceremonial tables. | `ingredient:apple` and `ingredient:pear`, `place:kr`, `occasion:kr_chuseok`; one source supporting two separate narrow food/occasion observations, no fixed date, crop harvest month or current supply assertion. |
+| KR | [RDA / NIHS 2022-08-26 article](https://rda.go.kr/board/board.do?dataNo=100000781667&mode=view&prgId=day_farmprmninfoEntry) documents apple and pear on Chuseok ceremonial tables. | Only `ingredient:apple`, `place:kr`, `occasion:kr_chuseok` is admitted; the source's general pear evidence is not sufficient to establish the catalog's narrower Japanese pear identity. No fixed date, crop harvest month or current supply assertion. |
 | TW | [MOA dataset 8120 / unit 061](https://data.gov.tw/en/datasets/8120) lists crop-specific peak production months. | `ingredient:mango` in `place:tw:_:tainan`: April, May, June, July, September; `ingredient:strawberry` in `place:tw:_:taipei`: January–April and December. Individual listed cultivars and localities only. The union is not a continuous supply window or all varieties. |
 | US | [NPS Lincoln and Thanksgiving](https://www.nps.gov/liho/learn/historyculture/lincoln-and-thanksgiving.htm), agency introductory description, identifies pumpkin pie in the customary Thanksgiving meal. | `dish_variant:pumpkin_pie`, `place:us`, `occasion:us_thanksgiving`; not Canadian Thanksgiving, a universal preference or an assumed date. |
 
-The four-market receipts cover six assertions from four independently acquired
+The four-market receipts cover five assertions from four independently acquired
 source URLs (one per market). The baseline P5 food identity
 and menu diagnostic denominators are unchanged; this is not a new measured
 accuracy or global coverage result. Exact raw HTTP response SHA-256 values are
@@ -240,7 +240,12 @@ food choice and rejection take precedence; provisional evidence must not overrid
 hard dietary/restriction assertions or affect restaurant availability, price,
 booking, allergy status or ranking scores.
 
-**Preserved evidence gaps.** The [MAFF beverage text](https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/inryou.html)
+**Preserved evidence gaps.** The RDA article names pears (배) generically in
+its holiday table description. The installed `ingredient:pear` identity denotes
+Japanese pear (水梨 / 일본배); no exact species equivalence was independently
+verified for the general holiday observation. The proposed pear assertion and
+receipt were removed rather than silently treating the broader term as a specific
+fruit. The [MAFF beverage text](https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/inryou.html)
 independently corroborates a contemporary New Year association for amazake, with
 historic summer usage and different variants. The runtime presently abstains
 on beverage context; no new beverage receipt, alcohol-free guarantee, eligibility

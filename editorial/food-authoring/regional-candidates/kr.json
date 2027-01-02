@@ -3211,52 +3211,6 @@
       "reviewer": null,
       "supersedes": [],
       "legacy": null
-    },
-    {
-      "schema_version": 2,
-      "id": "claim:regional:kr:p8-pear-chuseok",
-      "subject": "ingredient:pear",
-      "predicate": "contextual_affinity",
-      "value": {
-        "kind": "entity_ref",
-        "entity_id": "occasion:kr_chuseok"
-      },
-      "source_ids": [
-        "source:regional:kr:p8-rda-chuseok-fruit-kogl"
-      ],
-      "evidence": [
-        {
-          "source_id": "source:regional:kr:p8-rda-chuseok-fruit-kogl",
-          "locator": "Press release 2022-08-26, introductory discussion of earlier Chuseok ceremonial meal tables (추석 차례상; 사과, 배); page-level KOGL Type 1 display"
-        }
-      ],
-      "verified_at": null,
-      "scope": {
-        "region_ids": [
-          "place:kr"
-        ],
-        "months": [],
-        "year": null,
-        "conditions": []
-      },
-      "exceptions": [
-        "Documented Korea Chuseok ceremonial table food, not a requirement for all households, rituals or dietary preferences.",
-        "The source distinguishes past harvest/storage from holiday timing; no current crop-season months, product supply, menu availability, health or rank inference. Apply only to a proven Korea market and explicit or verified Chuseok occasion."
-      ],
-      "freshness": {
-        "layer": "static",
-        "expires_at": null,
-        "next_review_at": null
-      },
-      "confidence": "tentative",
-      "assertion": "documented",
-      "basis": "source_statement",
-      "evidence_group": "source:regional:kr:p8-rda-chuseok-fruit-kogl",
-      "review_status": "draft",
-      "reviewed_at": null,
-      "reviewer": null,
-      "supersedes": [],
-      "legacy": null
     }
   ],
   "typical_examples": [

@@ -19,23 +19,6 @@
           "evidence": "RDA / National Institute of Horticultural and Herbal Science, 2022-08-26 article; retrieved 2027-01-02. Exact source page bears KOGL Type 1 (attribution); original factual holiday-food projection only. No page narrative, health advice, cultivars, numeric measure, photographs, logos or endorsement reused."
         }
       ]
-    },
-    {
-      "claim_id": "claim:regional:kr:p8-pear-chuseok",
-      "claim_sha256": "dd9930164838919233a240e6f0471db7aabf8d93db5a1fd270e3009c7f163329",
-      "source_sha256": {
-        "source:regional:kr:p8-rda-chuseok-fruit-kogl": "cf0c3d52ab7b4317855668d148d60d3556a82cfc40cac72901d5087b90a1a883"
-      },
-      "checked_at": "2027-01-02T04:17:54Z",
-      "valid_until": "2028-01-02T04:17:54Z",
-      "rights": [
-        {
-          "source_id": "source:regional:kr:p8-rda-chuseok-fruit-kogl",
-          "basis": "open_license",
-          "terms_url": "https://www.mcst.go.kr/site/s_open/kogl/koglType.jsp",
-          "evidence": "RDA / National Institute of Horticultural and Herbal Science, 2022-08-26 article; retrieved 2027-01-02. Exact source page bears KOGL Type 1 (attribution); original factual holiday-food projection only. No page narrative, health advice, cultivars, numeric measure, photographs, logos or endorsement reused."
-        }
-      ]
     }
   ]
 }

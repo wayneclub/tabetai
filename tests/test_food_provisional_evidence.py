@@ -19,7 +19,6 @@ EXPECTED = {
     },
     "kr": {
         "p8-apple-chuseok": ("ingredient:apple", "occasion:kr_chuseok", "place:kr"),
-        "p8-pear-chuseok": ("ingredient:pear", "occasion:kr_chuseok", "place:kr"),
     },
     "tw": {
         "p8-tainan-mango-harvest": ("ingredient:mango", (4, 5, 6, 7, 9), "place:tw:_:tainan"),
@@ -102,7 +101,7 @@ class FoodProvisionalEvidenceTest(unittest.TestCase):
                     self.assertLessEqual(retrieved, checked)
                     self.assertEqual(expiry - checked, timedelta(days=365))
                     self.assertTrue(all(e["locator"] for e in c["evidence"]))
-        self.assertEqual(total, 6)
+        self.assertEqual(total, 5)
         self.assertEqual(len(all_sources), 4)
 
     def test_no_duplicate_candidate_triples_or_p5_promotions(self):
