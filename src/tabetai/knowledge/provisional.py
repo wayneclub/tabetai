@@ -22,7 +22,7 @@ from tabetai.knowledge.db_schema import (
 
 MAX_RECORDS = 64  # per market; at most one small, bounded context row per market
 MAX_ADMISSION_AGE = timedelta(days=366)
-FOOD_TYPES = frozenset(("dish_family", "dish_variant", "ingredient", "ingredient_variant", "beverage"))
+FOOD_TYPES = frozenset(("dish_family", "dish_variant", "ingredient", "ingredient_variant"))
 CONCEPTS = frozenset("context_concept:" + concept for concept in (
     "rain", "summer", "winter", "spring", "autumn", "hot", "cold", "humid", "dry",
 ))
@@ -100,7 +100,9 @@ def _project(claim, sources, admission, refs, market, built_at):
             and claim["basis"] == "source_statement" and claim["assertion"] in ("documented", "typical")
             and claim["confidence"] in ("tentative", "supported") and claim["review_status"] == "draft"
             and claim["reviewed_at"] is None and claim["reviewer"] is None
-            and claim["legacy"] is None and not claim["supersedes"],
+            and claim["legacy"] is None and not claim["supersedes"]
+            and (claim["freshness"]["layer"] == "static" or
+                 claim["predicate"] == "seasonal_window" and claim["freshness"]["layer"] == "slow_changing"),
             "provisional must remain a non-disputed source-statement draft")
     require(claim["subject"].split(":", 1)[0] in FOOD_TYPES and claim["subject"] in refs,
             "provisional subject requires existing approved food identity")

@@ -708,8 +708,9 @@ a license. A source record may remain reference-only where the admitted
 output is only an independently authored factual observation. Do not
 invent a content hash or rewrite a draft as reviewed.
 
-Only a source-statement, non-disputed draft with a bounded exact region
-and an existing approved food subject is eligible. Supported predicates
+Only a static (or slow-changing seasonal) source-statement, non-disputed draft with a bounded exact region
+and an existing approved dish or ingredient subject is eligible. Beverage and
+trend observations remain outside this contextual rollout. Supported predicates
 are `contextual_affinity`, `seasonal_window` and
 `associated_with_place`. Context/occasion/place object IDs are scoped
 context keys only, never added to the lexical identity registry. Weather

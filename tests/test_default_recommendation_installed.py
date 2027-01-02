@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _CHECK = r'''
 import io,json,os,socket,sys
 from contextlib import ExitStack,redirect_stdout
-from datetime import date,timedelta
+from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from unittest.mock import patch
 installed,output=map(Path,sys.argv[1:3])
@@ -29,12 +29,23 @@ from tabetai.domain.review_comparison import review_analysis
 assert str(Path(cli.__file__).resolve()).startswith(str(installed/"lib"))
 AS_OF="2027-01-03T00:00:00Z"
 DAY=date(2027,1,3)
+# Freeze only the real CLI argument-validation clock; still run actual
+# destination-local date/time validation, including the future-date gate.
+parse_original=cli.parse_args
+class FixtureClock(datetime):
+    @classmethod
+    def now(cls,tz=None):
+        moment=datetime(2027,1,3,tzinfo=timezone.utc)
+        return moment.astimezone(tz) if tz else moment.replace(tzinfo=None)
+def parse_at_fixture_clock(*args,**kwargs):
+    with patch("datetime.datetime",FixtureClock):
+        return parse_original(*args,**kwargs)
 CASES=(
   ("JP","東京","Tokyo","tabelog","ozoni","claim:regional:jp:p8-tokyo-ozoni-new-year",
    ["--occasion-id","occasion:new_year"]),
   ("TW","台南","台南","google_maps","mango","claim:regional:tw:p8-tainan-mango-harvest",
-   ["--date","2099-06-15"]),
-  ("KR","Seoul","Seoul","naver","apple","claim:regional:kr:p8-apple-chuseok",
+   ["--date","2027-06-15"]),
+  ("KR","Seoul","Seoul","naver","사과","claim:regional:kr:p8-apple-chuseok",
    ["--occasion-id","occasion:kr_chuseok"]),
   ("US","Los Angeles","Los Angeles","google_maps","pumpkin pie","claim:regional:us:p8-pumpkin-pie-thanksgiving",
    ["--occasion-id","occasion:us_thanksgiving"]),
@@ -59,6 +70,8 @@ class Catalog:
             detail["menu"]=[{"name":self.food,"source":"menu"}]
             if row["id"]=="fixture2":
                 detail["menu_hints_only"]=True
+        if self.market=="KR" and row["id"]=="fixture3":
+            detail["menu"]=[{"name":"apple","source":"menu"}]  # not an approved exact lexical label
         if self.market=="JP" and row["id"]=="fixture1":
             # Entirely synthetic complete native publication history: a
             # frequency shift observation is not a fraud or quality label.
@@ -91,6 +104,7 @@ def run(case,mode,folder):
         return prepare_context(options,as_of=AS_OF,**kw)
     with ExitStack() as stack:
         for target,kwargs in (
+            ("tabetai.cli.parse_args",{"side_effect":parse_at_fixture_clock}),
             ("tabetai.commands.recommendation._sources",{"return_value":(catalog,None)}),
             ("tabetai.commands.recommendation._google_facts",{"return_value":None}),
             ("tabetai.providers.knowledge_index.start",{}),
@@ -109,7 +123,11 @@ def run(case,mode,folder):
     result=json.loads(stdout.getvalue())
     assert len(result["restaurants"])==5,result
     counts=[len(catalog.asked),len(catalog.details),len(result["restaurants"])]
-    assert counts==[1,5,5],(market,mode,counts)
+    # Dated existing inventory discovery fans out to nearby-slot searches.
+    # The no-date scenarios are one directory search; default and rollback
+    # must execute exactly the same preexisting transport budget.
+    expected=[12,5,5] if "--date" in extra else [1,5,5]
+    assert counts==expected,(market,mode,counts)
     records=result["restaurants"]
     cards=[Path(row["card_html"]) for row in records]
     assert all(path.exists() for path in cards) and Path(result["compare_html"]).exists()
@@ -135,6 +153,7 @@ for case in CASES:
     assert off["context_recommendation"]["status"]=="off"
     assert off["review_recommendation"]["mode"]=="off"
     assert not any("provisional_context" in row for row in off["restaurants"])
+    assert counts==other_counts,(market,counts,other_counts)
     assert [(x["name"],x["score"]) for x in default["restaurants"]]==[(x["name"],x["score"]) for x in off["restaurants"]],market
     if market=="JP":
         assert analysis["coverage"]["review_frequency"]["observed"]==1,analysis

@@ -41,8 +41,10 @@ class FoodAuthoringRegistryTest(unittest.TestCase):
         self.assertEqual(a.source_hashes, actual)
         self.assertEqual(a.source_digest,
                          sha256(json.dumps(actual, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
-        self.assertEqual(a.release, {"schema_version": 2, "sequence": 2, "channel": "bundled",
-                                     "built_at": "2027-01-01T14:34:41Z"})
+        self.assertEqual(a.release, {"schema_version": 2, "sequence": 3, "channel": "bundled",
+                                     "built_at": "2027-01-02T04:21:16Z"})
+        self.assertEqual([p.name for p in a.provisional_paths], ["jp.json", "kr.json", "tw.json", "us.json"])
+        self.assertEqual(a.reviewed_paths, ())
         self.assertEqual(set(a.context), {"dish_cuisines.json", "food-situations.json", "food-watch.json",
                                          "place_evidence.json", "food-trends-jp.json", "food-trends-kr.json",
                                          "food-trends-tw.json", "food-trends-us.json"})

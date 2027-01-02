@@ -79,9 +79,9 @@
   ],
   "release": {
     "schema_version": 2,
-    "sequence": 2,
+    "sequence": 3,
     "channel": "bundled",
-    "built_at": "2027-01-01T14:34:41Z"
+    "built_at": "2027-01-02T04:21:16Z"
   },
   "context": {
     "dish_cuisines": "context/dish_cuisines.json",
@@ -94,5 +94,11 @@
       "TW": "context/food-trends-tw.json",
       "US": "context/food-trends-us.json"
     }
-  }
+  },
+  "provisional_claims": [
+    "provisional-claims/jp.json",
+    "provisional-claims/kr.json",
+    "provisional-claims/tw.json",
+    "provisional-claims/us.json"
+  ]
 }

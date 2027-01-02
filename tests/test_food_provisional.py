@@ -116,6 +116,8 @@ class ProvisionalTest(TestCase):
             lambda c,s,a: c.update(assertion="disputed"),
             lambda c,s,a: c.update(predicate="has_sensory_profile"),
             lambda c,s,a: c.update(subject="dish_variant:unknown"),
+            lambda c,s,a: c.update(subject="beverage:fixture"),
+            lambda c,s,a: c["freshness"].update(layer="trend"),
             lambda c,s,a: c["scope"].update(region_ids=["place:kr:_:seoul"]),
             lambda c,s,a: c["scope"].update(months=[3]),
             lambda c,s,a: s.update(kind="venue"),
