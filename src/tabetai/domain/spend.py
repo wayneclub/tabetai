@@ -308,3 +308,74 @@ def states_spend(provider, text):
     """Whether this is an amount per guest. A price level ($$), a package or a menu says something else."""
     return (isinstance(text, str) and any(char.isdigit() for char in text)
             and facts(provider).price_model not in ("ordinal", "ordinal_id", "package", "none"))
+
+
+# Comparative affordability must not reuse budget-estimate proxies, menu-item
+# prices, or a country/currency guessed for display. An adapter can retain these
+# qualifiers only when they actually occur in its existing price observation.
+def comparable_spend(row, meal, market):
+    """A bounded per-person meal/course observation with explicit comparability."""
+    from tabetai.domain.review_observation import branch_key, exact_date
+    if (row.get("market") != market or meal not in ("lunch", "dinner")
+            or row.get("price_meal") != meal or row.get("price_basis") != "person"
+            or row.get("price_portion") not in ("meal", "course")
+            or row.get("price_tax_basis") not in ("included", "excluded")
+            or row.get("price_fee_basis") not in ("included", "excluded", "none")
+            or not (branch := branch_key(row))
+            or not (day := exact_date(row.get("price_observed_on")))):
+        return None
+    spend = listing_spend(row, meal, market)
+    currency = row.get("price_currency") or row.get("currency")
+    if (not spend or spend.currency != currency or row.get("currency") not in (None, currency)
+            or spend.meal not in (None, meal)
+            or spend.kind not in ("amount", "range") or not positive(spend.low)
+            or not positive(spend.high) or spend.low > spend.high):
+        return None
+    return dict(branch=branch, source=spend.provider, market=market, currency=currency,
+                meal=meal, portion=row["price_portion"], tax=row["price_tax_basis"],
+                fee=row["price_fee_basis"], basis=facts(spend.provider).price_model,
+                low=spend.low, high=spend.high, observed_on=str(day))
+
+
+def comparable_price_positions(rests):
+    """Only identify a lowest range if it is below every other comparable range.
+
+    Require at least three independently identified venues on the same basis,
+    source and observation day. No midpoint, raw rating, or inferred CP score.
+    """
+    from collections import defaultdict
+    from tabetai.domain.review_observation import branch_key, exact_date
+    cohorts = defaultdict(list)
+    for row in rests:
+        item = row.get("comparable_spend")
+        if not isinstance(item, dict):
+            continue
+        source, market, code = (item.get(k) for k in ("source", "market", "currency"))
+        branch = branch_key(row) or branch_key(row.get("place") or {})
+        if (not branch or item.get("branch") != branch or source != row.get("provider")
+                or market != row.get("market") or not isinstance(market, str) or market not in MARKET_DIRECTORY
+                or code != MARKET_DIRECTORY[market][1]
+                or item.get("meal") not in ("lunch", "dinner")
+                or item.get("portion") not in ("meal", "course")
+                or item.get("tax") not in ("included", "excluded")
+                or item.get("fee") not in ("included", "excluded", "none")
+                or item.get("basis") != facts(source).price_model
+                or item.get("basis") in ("none", "ordinal", "ordinal_id")
+                or not exact_date(item.get("observed_on"))
+                or not positive(item.get("low")) or not positive(item.get("high"))
+                or item["low"] > item["high"] or type(row.get("rank")) is not int):
+            continue
+        key = tuple(item[k] for k in ("source", "market", "currency", "meal",
+                                      "portion", "tax", "fee", "basis", "observed_on"))
+        cohorts[key].append((row["rank"], item))
+    result = {}
+    for group in cohorts.values():
+        # Duplicate branch/rank evidence cannot inflate the denominator.
+        if len(group) < 3 or len({item["branch"] for _, item in group}) != len(group):
+            continue
+        if len({rank for rank, _ in group}) != len(group):
+            continue
+        for rank, item in group:
+            if all(item["high"] < peer["low"] for other, peer in group if other != rank):
+                result[rank] = {**item, "n": len(group)}
+    return result

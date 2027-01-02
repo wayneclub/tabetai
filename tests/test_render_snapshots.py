@@ -72,12 +72,9 @@ class RenderSnapshotTest(unittest.TestCase):
         self.assertIn("word-break:keep-all", value)
 
     def test_all_representative_cards_match_pre_split_bytes(self):
-        # Scoped card text updates only introduce two neutral
-        # data-translation-id spans in these recommendation fixtures.
-        # Independent renders of the upstream no-booking-card revision and
-        # this scoped implementation were
-        # byte-identical after removing just those spans in all five locales;
-        # all other 15 card hashes remained unchanged.
+        # The review-evidence change removed an unsupported CP tier from the
+        # one-venue comparison in each locale. The other 15 hashes remain
+        # byte-identical. Actual evidence blocks are covered separately.
         expected = json.loads(FIXTURE.read_text())
         actual = snapshots(_render_card, _write_compare, render_favorites, render_success_card)
         self.assertEqual(set(actual), set(expected))

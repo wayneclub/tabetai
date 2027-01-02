@@ -16,6 +16,8 @@ from datetime import date as _date, timedelta
 
 from tabetai.domain.review_distribution import counts
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_aspects import native_aspects
+from tabetai.domain.review_observation import branch_key
 from tabetai.domain.spend import normalize_price, overlaps
 from tabetai.domain.market_directory import MARKET_DIRECTORY
 from tabetai.domain.market_food import search_word
@@ -920,8 +922,9 @@ class OpenTableCatalog(VenueCatalog):
 
     lists_times = False  # cross-provider slot checks require a supported channel
 
-    def __init__(self, *, opener=None, places=None):
+    def __init__(self, *, opener=None, places=None, review_aspect_rights=None):
         self._opener, self._google = opener, places
+        self._review_aspect_rights = review_aspect_rights
 
     def restaurant_id(self, url: str) -> str | None:
         return restaurant_id(url)
@@ -970,6 +973,13 @@ class OpenTableCatalog(VenueCatalog):
             page = self._own_page(venue, locale)
             info = {**page, "name": venue["name"], "telephone": page.get("telephone") or venue.get("telephone")}
             texts = (written.result()[0] or {}).get("reviews") or []
+        # Reuse the same page of reviews; the source is language-prioritized.
+        rid = restaurant_id(venue.get("url") or "")
+        branch = branch_key(venue)
+        if rid and branch == "opentable:" + rid and page.get("_source_profile_verified") is True:
+            aspects = native_aspects("opentable", branch, texts, rights=self._review_aspect_rights)
+            if aspects:
+                info["review_aspects"] = aspects
         # Language prioritisation makes this an incomplete time series.
         if audit := audit_reviews(texts):
             info["review_integrity"] = {"opentable": audit}
@@ -1206,7 +1216,8 @@ class OpenTableCatalog(VenueCatalog):
         if facts.get("id") == ident:
             source_row.update(id=ident, name=facts.get("name") or row["name"], address=facts.get("address") or row.get("address"))
         menus = _with_catalog_menu(source_row, parse_menus(page)) if facts.get("id") in (None, ident) else parse_menus(page)
-        return {**source_row, "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
+        return {**source_row, "_source_profile_verified": facts.get("id") == ident,
+                "name": facts.get("name") or row["name"], "telephone": facts.get("phone"),
                 **{k: facts[k] for k in ("review_counts_by_rating", "rating_vote_count") if k in facts},
                 "rating": facts.get("rating"), "reviews": facts.get("review_count"),
                 "price_text": price_text(facts.get("price_range"), facts.get("currency_symbol")),
@@ -1290,6 +1301,11 @@ class OpenTableCatalog(VenueCatalog):
                 if info.get("review_count") is None and facts.get("review_count") is not None:
                     info["review_count"] = facts.get("review_count")
                 info.update(parse_menus(page[1]))
+                if facts.get("id") == rid:
+                    aspects = native_aspects("opentable", "opentable:" + rid, info.get("reviews"),
+                                             rights=self._review_aspect_rights)
+                    if aspects:
+                        info["review_aspects"] = aspects
                 if facts.get("id") == rid and facts.get("address"):
                     info["address"] = facts["address"]
                     info.update(_with_catalog_menu(info, info))

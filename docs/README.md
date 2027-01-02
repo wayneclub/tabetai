@@ -13,6 +13,7 @@
 - [Japanese food understanding](architecture/food-understanding.md): lexical discovery, optional reasoning workflows and remaining rollout targets.
 - [Food knowledge authoring](development/food-knowledge-authoring.md) covers draft import, validation and release checks.
 - [Food evaluation](development/food-evaluation.md) covers synthetic baselines, checkpoints and independent comparison design.
+- [Review and comparable-price evidence](development/review-comparison.md): source denominators, authorized native subratings, calibrated observations, and conservative price comparisons.
 - [US, Korea and Taiwan food-depth review queue](development/food-depth-review-queue.md): proposed identities, evidence and review gates; not approved or promoted.
 - [Food knowledge releases](architecture/food-knowledge-releases.md) defines the single SQLite runtime, canonical authoring, preview and publication gates.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.
@@ -20,6 +21,8 @@
 - [Destination markets and public indexes](architecture/market-routing.md) covers source selection, rollout and local lookup.
 - [Multi-provider search plan](architecture/multi-provider-search.md): implemented commands and original design.
 - [Data integration plan](architecture/data-integration.md): runtime facts, seller offers and rollout checks.
+- [Review comparison evidence](architecture/review-comparison.md): branch-bound, source-specific statistical inputs, abstention and validation.
+- [Review rank shadow evaluation](architecture/review-rank-shadow.md): independently reviewed outcomes, eligibility and bounded pair-only proposals.
 - [Ranking formula](architecture/ranking.md): weights, preference bonuses and penalties.
 - [Module design and reduction plan](architecture/module-design.md) (steps 1–8 built): the whole project, what to share, in which order, and the gate for each step.
 - [Development](development/README.md): naming, tests, and documentation rules.

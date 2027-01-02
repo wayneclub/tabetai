@@ -11,7 +11,9 @@ from tabetai.domain.review_food import sushi_review_hint
 from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
-from tabetai.domain.spend import budget_fields, budget_observation, listing_spend
+from tabetai.domain.spend import budget_fields, budget_observation, listing_spend, comparable_spend
+from tabetai.domain.review_aspects import visible_aspects
+from tabetai.domain.review_comparison import observed_signals
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import MAP_SOURCE, facts, five_point
 from tabetai.application.dietary import evidence, needs
@@ -222,6 +224,10 @@ def _place_fields(args, candidates, card):
         **({"review_integrity": integrity} if integrity else {}),
         **({"rating_gap": gap} if (gap := rating_gap(r, info)) else {}),
         **({"rating_distributions": dist} if (dist := review_evidence(r, info)) else {}),
+        **({"review_signals": info["review_signals"]} if "review_signals" in info else {}),
+        **({"review_aspects": aspects} if (aspects := visible_aspects(r, info)) else {}),
+        **({"comparable_spend": comparable} if (comparable := comparable_spend(
+            r, candidates.plan.meal, market_of(args))) else {}),
         "price_jpy": card.price,
         **(budget_fields(budget_price, args.budget) if args.budget else {}),
         **({"budget_evidence": {"currency": spend.currency, "kind": spend.kind,
@@ -476,6 +482,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             if "review_topics" not in card.info and card.info.get("reviews_read"):
                 topics = venue_topics(source, card.row, card.info, card.info["reviews_read"])
                 card.info["review_topics"] = [topics] if topics else []
+            card.info.pop("review_signals", None)
+            card.info["review_signals"] = observed_signals(args, card.row, card.info)
             with open(card.path, "w", encoding="utf-8") as f:
                 f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
                                     card.review, card.days))

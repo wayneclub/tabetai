@@ -7,6 +7,8 @@ from tabetai.presentation.muse.common import is_price_tier, over_budget_text
 from tabetai.domain.signals import WARN_PILLS, pick_for_me
 from tabetai.domain.platforms import facts
 from tabetai.domain.review_topics import strong_topics
+from tabetai.domain.spend import comparable_price_positions
+from tabetai.presentation.muse.review_evidence import review_rows, price_rows
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
@@ -17,7 +19,6 @@ from tabetai.presentation.muse.common import (
     _esc,
     _no_booking_text,
     face_row,
-    info_note,
     foreign_price,
     icon,
     market_currency,
@@ -26,7 +27,7 @@ from tabetai.presentation.muse.common import (
     venue_title,
     share_button,
 )
-from tabetai.presentation.muse.ratings import MAIN, distribution_notes, home, missing_text, ratings
+from tabetai.presentation.muse.ratings import MAIN, home, missing_text, ratings
 
 
 # ---------- compare (unified Obsidian × Champagne Gold flush-hairline card) ----------
@@ -173,15 +174,8 @@ def _verdict_text(args, rests, pick, wish=None, try_item=None):
     def L(zh, cn, en, ja, ko, es):
         return {"zh-TW": zh, "zh-CN": cn, "en": en, "ja": ja, "ko": ko, "es": es}.get(lang, en)
     strengths = []
-    avgs = {r["rank"]: (r.get("avg_price_jpy") or r.get("price_jpy")) for r in rests}
-    known = {k: v for k, v in avgs.items() if v}
-    _sorted_avgs = sorted(known.values())
-    _median = _sorted_avgs[len(_sorted_avgs) // 2] if _sorted_avgs else None
-    if (known and avgs.get(pick["rank"]) == min(known.values()) and len(known) >= 2
-            and _median and avgs[pick["rank"]] <= 0.9 * _median):
-        strengths.append(L("比較不傷荷包", "花费最省", "the easiest on the wallet",
-                           "お財布に優しい", "지갑 부담이 가장 적음",
-                           "el más amable con el bolsillo"))
+    if pick["rank"] in comparable_price_positions(rests):
+        strengths.append(_t(args, "comparable_price_lowest"))
     walks = {r["rank"]: r["distance_m"] for r in rests if r.get("distance_m")}
     if walks and walks.get(pick["rank"]) == min(walks.values()):
         strengths.append(L("離車站近", "离车站近", "close to the station",
@@ -274,16 +268,9 @@ def _cmp_tags(args, r):
 
 
 def _compare_marks(rests):
-    _avgs = sorted(r.get("avg_price_jpy") or r.get("price_jpy") for r in rests
-                   if r.get("avg_price_jpy") or r.get("price_jpy"))
-    _median_avg = _avgs[len(_avgs) // 2] if _avgs else None
-    def cp(r):
-        avg = r.get("avg_price_jpy") or r.get("price_jpy")
-        if not avg or not _median_avg:
-            return None
-        rating = r.get("rating") or 3.5
-        return max(0.0, min(1.0, 0.5 + 0.8 * (_median_avg - avg) / _median_avg
-                            + 0.5 * (rating - 3.5)))
+    positions = comparable_price_positions(rests)
+    def price_position(r):
+        return positions.get(r["rank"])
     best = {}
     def mark(key, fn, reverse=True):
         vals = [(fn(r), r) for r in rests if fn(r) is not None]
@@ -292,11 +279,10 @@ def _compare_marks(rests):
             first = [r for v, r in vals if v == top]
             if len(first) == 1:  # places that share the lowest price are not "the cheapest"
                 best.setdefault(first[0]["rank"], []).append(key)
-    if sum(1 for r in rests if r.get("avg_price_jpy") or r.get("price_jpy")) >= 3:
-        mark("cheapest", lambda r: r.get("avg_price_jpy") or r.get("price_jpy"), reverse=False)
+    for rank in positions:
+        best.setdefault(rank, []).append("cheapest")
     mark("nearest", lambda r: r.get("from_place_m"), reverse=False)
-    mark("best_cp", cp)
-    return best, cp
+    return best, price_position
 
 
 def _compare_pill(text, variant="tag", icon=None):
@@ -321,20 +307,11 @@ def review_topic_rows(args, evidence):
     return face_row("smile", "".join(rows["positive"])) + face_row("frown", "".join(rows["negative"]))
 
 
-def _comparison_features(best, r, cp, pill, args):
+def _comparison_features(best, r, pill, args):
     _mark_icons = {"cheapest": "tag_price", "nearest": "pin", "most_reviews": "chat"}
-    marks = "".join(pill(_t(args, k), "tag", _mark_icons.get(k, "crown"))
-                    for k in [k for k in best.get(r["rank"], []) if k != "best_cp"][:1])
-    cp_val = cp(r)
-    cp_pill, cp_is_caution = "", False
-    if cp_val is not None:
-        cp_score = max(0, min(100, float(cp_val) * 100))
-        cp_tier = ("cp_very_high" if cp_score >= 80 else
-                   "cp_high" if cp_score >= 60 else
-                   "cp_medium" if cp_score >= 40 else
-                   "cp_low" if cp_score >= 20 else "cp_very_low")
-        cp_is_caution = cp_score < 40
-        cp_pill = pill(f'{_t(args, "cp")}{" " if _lang(args) in ("en", "ko", "es") else ""}{_t(args, cp_tier)}', "caution" if cp_is_caution else "best" if cp_score >= 60 else "tag", "coin")
+    marks = "".join(pill(_t(args, "comparable_price_lowest" if k == "cheapest" else k),
+                         "tag", _mark_icons.get(k, "crown"))
+                    for k in best.get(r["rank"], [])[:1])
     warn = pill(_no_booking_text(args, r), "warn", "calendar_x") if r.get("online_booking") is False else ""
     cmp_tags = [x for x in _cmp_tags(args, r) if x[0] != _t(args, "no_online_booking")]
     feature = [pill(t, v, ic) for t, w, v, ic in cmp_tags if not w][:1]
@@ -343,13 +320,12 @@ def _comparison_features(best, r, cp, pill, args):
     if not honours:
         honours = [pill(re.sub(r"^Tabelog ", "", a), "gold", "medal")
                    for a in (r.get("awards") or [])[:2]]
-    return marks, cp_pill, cp_is_caution, warn, feature, caution, honours
+    return marks, warn, feature, caution, honours
 
 
-def _comparison_tags(r, args, best, cp, pill):
-    marks, cp_pill, cp_is_caution, warn, feature, caution, honours = _comparison_features(best, r, cp, pill, args)
+def _comparison_tags(r, args, best, price_position, pill):
+    marks, warn, feature, caution, honours = _comparison_features(best, r, pill, args)
     pros = ([marks] if marks else [])
-    if cp_pill and not cp_is_caution: honours.append(cp_pill)
     if r.get("smoking") == "non":
         pros.append(pill(_t(args, "smoking_non"), "veg", "no_smoking"))
     pros += feature
@@ -376,7 +352,6 @@ def _comparison_tags(r, args, best, cp, pill):
         cons.append(pill(_t(args, "basement"), "caution", "stairs_down"))
     if r.get("seats") is not None and r["seats"] <= 20:
         cons.append(pill(_t(args, "few_seats", n=r["seats"]), "caution", "chair"))
-    if cp_pill and cp_is_caution: cons.append(cp_pill)
     cons += caution
     if _fac.get("wifi") is False and _asked("wifi", "Wi-Fi", "網路", "網絡", "上網"):
         cons.append(pill(_t(args, "no_wifi"), "caution", "wifi"))
@@ -387,7 +362,7 @@ def _comparison_tags(r, args, best, cp, pill):
     if over:
         cons.insert(0, _compare_pill(over_budget_text(args, over, r.get("budget_evidence", {}).get("currency")), "warn", "tag_price"))
     return "".join(face_row(face, "".join(row)) for face, row in (("", honours), ("smile", pros), ("frown", cons))
-                   ) + review_topic_rows(args, r.get("review_topics")) + "".join(info_note(note) for note in distribution_notes(args, r.get("rating_distributions") or []))
+                   ) + review_topic_rows(args, r.get("review_topics")) + review_rows(args, r, r, pill) + price_rows(args, price_position(r))
 
 
 def _over_budget(args, r):
@@ -434,16 +409,16 @@ def _comparison_stats(r, args, rated):
             f'font-weight:700;font-variant-numeric:tabular-nums">{"".join(parts)}</div>') if parts else ""
 
 
-def _compare_row(r, args, provider_names, best, cp, pick):
+def _compare_row(r, args, provider_names, best, price_position, pick):
     from tabetai.localization.card_text import card_scope
     with card_scope(r,r):
-        return _compare_row_scoped(r,args,provider_names,best,cp,pick)
+        return _compare_row_scoped(r,args,provider_names,best,price_position,pick)
 
 
-def _compare_row_scoped(r, args, provider_names, best, cp, pick):
+def _compare_row_scoped(r, args, provider_names, best, price_position, pick):
     rated = ratings(r, provider_names)
     is_pick = r["rank"] == pick["rank"]
-    tags = _comparison_tags(r, args, best, cp, _compare_pill)
+    tags = _comparison_tags(r, args, best, price_position, _compare_pill)
     score = r.get("score")
     mark = ""
     if isinstance(score, (int, float)):
@@ -490,7 +465,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     rests = summary.get("restaurants") or []
     if not rests: raise ValueError("no restaurants in summary")
     os.makedirs(out_dir, exist_ok=True)
-    best, cp = _compare_marks(rests)
+    best, price_position = _compare_marks(rests)
     pick = pick_for_me(rests)
     area = (summary.get("query") or {}).get("area")
     title = _t(args, "cmp_title_area", area=area) if area else _t(args, "cmp_title")
@@ -501,7 +476,7 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
         title=_esc(title),
         share=share_button(args, title, f'{title}: {shared}\n#{pick["rank"]} {pick.get("name")} · {verdict}'),
         verdict=_compare_verdict(args, pick, verdict),
-        rows="".join(_compare_row(r, args, provider_names, best, cp, pick) for r in rests),
+        rows="".join(_compare_row(r, args, provider_names, best, price_position, pick) for r in rests),
         copy_script=COPY_SCRIPT,
     )
     cpath = os.path.join(out_dir, "compare-card.html")

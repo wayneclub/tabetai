@@ -110,11 +110,22 @@ class CardRatingsTest(TestCase):
 
     def test_only_one_place_is_the_cheapest(self):
         from tabetai.presentation.muse.compare import _compare_marks
-        def marked(*prices):
-            best, _ = _compare_marks([{"rank": i, "avg_price_jpy": price} for i, price in enumerate(prices, 1)])
+        from tabetai.domain.spend import comparable_spend
+        def marked(*prices, qualified=True):
+            rows = []
+            for i, price in enumerate(prices, 1):
+                row = dict(rank=i, id=str(i), provider="tabelog", market="JP", avg_price_jpy=price,
+                           budget_lunch=f"¥{price}", price_currency="JPY", price_basis="person",
+                           price_meal="lunch", price_portion="meal", price_tax_basis="included",
+                           price_fee_basis="none", price_observed_on="2026-12-20")
+                if qualified:
+                    row["comparable_spend"] = comparable_spend(row, "lunch", "JP")
+                rows.append(row)
+            best, _ = _compare_marks(rows)
             return [rank for rank, keys in best.items() if "cheapest" in keys]
         self.assertEqual(marked(4500, 4500, 4500, 5500), [])
         self.assertEqual(marked(4500, 3500, 5500), [2])
+        self.assertEqual(marked(4500, 3500, 5500, qualified=False), [])
 
     def test_lone_english_and_korean_reviews_do_not_give_frequency_tags(self):
         from tabetai.domain.signals import _review_pills

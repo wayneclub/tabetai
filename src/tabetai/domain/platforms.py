@@ -19,6 +19,8 @@ class Facts(NamedTuple):
     maintains_address: bool = False
     menu_page: str = ""
     mine_reviews: bool = True
+    native_review_aspects: tuple[str, ...] = ()
+    native_review_aspect_max: int = 0  # Capability, never a rights attestation.
     traditional_text: bool = False
     early_partner: bool = False
     map_identity: bool = False

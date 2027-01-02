@@ -23,13 +23,16 @@ def counts(raw, maximum):
     return raw if sum(raw) else None
 
 
-def _lower(n, total):
-    """Lower endpoint of the Wilson interval at 95 percent."""
-    z, p = 1.96, n / total
+def wilson_lower(n, total, z=1.96):
+    """Wilson score lower endpoint (95% two-sided by default)."""
+    p = n / total
     return (p + z*z/(2*total) - z*sqrt((p*(1-p)+z*z/(4*total))/total))/(1+z*z/total)
 
 
-def distribution(source, raw, reviews=None, *, bands=False):
+_lower = wilson_lower  # Existing opinion and offline audit readers use the 95% default.
+
+
+def distribution(source, raw, reviews=None, *, bands=False, strict_totals=False):
     maximum = facts(source).rating_max
     bins = counts(raw, 9 if bands else maximum)
     if not bins:
@@ -42,18 +45,21 @@ def distribution(source, raw, reviews=None, *, bands=False):
     agreement = sum(n*(n-1) for n in bins)/(total*(total-1)) if total > 1 else None
     result = dict(source=source, same_bucket=round(agreement, 4) if agreement is not None else None, basis="half_point_bands" if bands else "stars",
                   counts=bins, n=total, low=low, high=high, maximum=maximum)
-    if type(reviews) is int and reviews > 0 and abs(total-reviews) > max(2, reviews*.05):
+    if strict_totals and (type(reviews) is not int or reviews <= 0):
+        result["missing_total"] = True
+        return result
+    if type(reviews) is int and reviews > 0 and abs(total-reviews) > (0 if strict_totals else max(2, reviews*.05)):
         result["different_total"] = True
     if total < 30 or result.get("different_total"):
         return result
-    if _lower(low, total) >= .15 and _lower(high, total) >= .15 and low+high >= .8*total:
+    if wilson_lower(low, total) >= .15 and wilson_lower(high, total) >= .15 and low+high >= .8*total:
         result["signal"] = "split"
-    elif total >= 100 and _lower(bins[-1], total) >= .90:
+    elif total >= 100 and wilson_lower(bins[-1], total) >= .90:
         result["signal"] = "concentrated"
     return result
 
 
-def evidence(row, info):
+def evidence(row, info, *, strict_totals=False):
     """Never infer a population from selected excerpts or aggregate syndicated feeds twice."""
     source = row.get("rating_source") or row.get("provider") or DEFAULT
     result = {}
@@ -74,7 +80,7 @@ def evidence(row, info):
         reviews = entry.get("rating_vote_count") or entry.get("reviews") or entry.get("source_reviews")
         if not reviews and provider == source:
             reviews = row.get("source_reviews") or row.get("reviews")
-        if summary := distribution(provider, raw, reviews, bands=bands):
+        if summary := distribution(provider, raw, reviews, bands=bands, strict_totals=strict_totals):
             result[provider] = summary
     if source not in result:
         values = [r.get("rating") for r in info.get("reviews_recent") or () if isinstance(r, dict)]

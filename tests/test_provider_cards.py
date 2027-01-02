@@ -463,20 +463,21 @@ class RatingDistributionCards(TestCase):
             with self.subTest(source=source):
                 row = dict(provider=source, name="Shop", market="SG", url="https://shop.example/",
                            rating=facts.rating_max*.6, reviews=100)
-                for low, high, expected in ((50,50,"Split ratings"),(0,100,"100/100 top ratings")):
+                for low, high, expected in ((50,50,"Ratings cluster at both ends"),(0,100,"Mostly top ratings")):
                     bins = [low]+[0]*(facts.rating_max-2)+[high]
                     info = {"review_counts_by_rating": bins}
                     self.assertIn(expected, _render_card(1,row,info,None,args,""))
                 info = {"reviews_recent":[{"rating":facts.rating_max}]*100}
-                self.assertNotIn("top ratings", _render_card(1,row,info,None,args,""))
+                self.assertNotIn("Mostly top ratings", _render_card(1,row,info,None,args,""))
 
     def test_distribution_summary_survives_comparison_in_all_languages(self):
-        from tabetai.domain.review_distribution import evidence
+        from tabetai.domain.review_comparison import review_signals
         from tabetai.presentation.muse.compare import _comparison_tags, _compare_pill
         row = dict(rank=1, name="Shop", provider=MAP_SOURCE, rating=3, reviews=100)
-        row["rating_distributions"] = evidence(row, {"histogram": [50,0,0,0,50]})
-        for lang, text in (("zh-TW","評價兩極"),("zh-CN","评价两极"),("en","Split ratings"),
-                           ("ja","評価が二極化"),("ko","평가가 엇갈림")):
+        row["review_signals"] = review_signals(row, {"review_counts_by_rating": [50,0,0,0,50]})
+        for lang, text in (("zh-TW","評分集中在高低兩端"),("zh-CN","评分集中在高低两端"),
+                           ("en","Ratings cluster at both ends"),("ja","高評価と低評価に集中"),
+                           ("ko","높은 평점과 낮은 평점에 집중"),("es","Las valoraciones se concentran en los extremos")):
             args = Namespace(lang=lang, budget=None, date=None, time=None)
             tags = _comparison_tags(row, args, {}, lambda _: None, _compare_pill)
             self.assertIn(text, tags)

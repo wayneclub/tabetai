@@ -5,7 +5,6 @@ import json
 import re
 import urllib.parse
 
-from tabetai.domain.review_distribution import evidence as review_evidence
 from tabetai.domain.spend import listing_spend, states_spend
 from tabetai.presentation.muse.common import day_hint, day_hints, is_price_tier, over_budget_text
 from tabetai.domain.local_calendar import destination_for, market_of
@@ -57,7 +56,6 @@ from tabetai.presentation.muse.common import (
     _tel_html,
     _no_booking_text,
     face_row,
-    info_note,
     icon,
     shown_offers,
     time_slot,
@@ -65,7 +63,8 @@ from tabetai.presentation.muse.common import (
     cancel_terms,
 )
 from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon, review_topic_rows
-from tabetai.presentation.muse.ratings import GOOGLE, MAIN, distribution_notes, home, missing_text, rating_cell, ratings
+from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, ratings
+from tabetai.presentation.muse.review_evidence import review_rows
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import (
@@ -306,8 +305,7 @@ def _review_section(info, course, args, r, review_summary, _online_booking_val, 
                   + _row("frown", [t for t in pills if t in WARN_PILLS], "caution"))
     pills_html += review_topic_rows(args, info.get("review_topics"))
     google = info.get("google") or {}
-    notes = distribution_notes(args, review_evidence(r, info))
-    pills_html += "".join(info_note(note) for note in notes)
+    pills_html += review_rows(args, r, info, _compare_pill)
     google_note = _google_note(args, google, share_shown)
     google_entries = [
         {"rating": x.get("rating"), "text": x["text"]}
