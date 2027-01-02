@@ -138,11 +138,16 @@ def await_file(directory, *names, process=None, timeout=60):
     raise ValueError("Timed out waiting for the recommendation run")
 
 
+def _context_direction_command(command):
+    # Presence alone selects the text-only handoff; the actual CLI validates
+    # the identifier and all request constraints before provider discovery.
+    return any(arg == "--context-direction" or arg.startswith("--context-direction=") for arg in command)
+
+
 def detached_command():
     """This process's own command line, as the run that does the work."""
     command = [a for a in sys.orig_argv if a != "--detach"]
-    from tabetai.commands.warmup import _value
-    if _value(command, "--context-direction"):
+    if _context_direction_command(command):
         return command  # one evidence-targeted search, text-only card assistance
     return command + [flag for flag in ("--muse-once", "--next-batch") if flag not in command]
 
@@ -158,8 +163,7 @@ def detach(directory, command):
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                    stderr=errors, start_new_session=True)
         try:
-            from tabetai.commands.warmup import _value
-            if _value(command, "--context-direction"):
+            if _context_direction_command(command):
                 return await_file(directory, "text", "delivery", process=process)
             return await_file(directory, "decision", process=process)
         except (ValueError, RunFailed) as error:
