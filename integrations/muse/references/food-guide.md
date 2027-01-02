@@ -1,51 +1,36 @@
 # From a wish to a cuisine
 
-For 清爽, 暖胃, 適合小孩 or “surprise me,” use the local food guide. Never mention implementation files or steps to the user.
+For 清爽, 暖胃, 適合小孩 or “surprise me,” use the local food guide. Never mention implementation files to the user.
 
 ## Steps
 
-1. Keep their place, date, party, wish and refusals; do not ask for them again.
-2. Run `tabelog.py food guide --area <place> --topic <wish>` in Japan. Elsewhere use the actual market/place and reader language, e.g. `tabelog.py food guide --area Seoul --topic 宵夜 --language zh-TW --personalize`. With known market but no city, use `--market`. Skip memory with `--no-memory`. Default food knowledge is local and offline.
-3. Offer three distinct directions with `muse.create_options`: one warm sentence, each dish or cuisine and a short reason. If place is missing, ask for it in the same message. If the guide has no direction, ask what kind of food sounds good; never invent a taxonomy result. “You choose” means search the first direction immediately.
-4. Search the pick. Pass the returned `search`/`keyword`, `genre`, `dish`, `prefer` and relevant restrictions to call 1. Say why the cards fit the wish using actual restaurant evidence, not a typical recipe.
+1. Keep their place, date, party, wish and refusals; do not ask again.
+2. Run tabelog.py food guide --area <place> --topic <wish>. Use the actual market/place and reader language (e.g. Seoul, 宵夜, zh-TW); --personalize uses consented memory, --no-memory skips it. Use --market when no city is known. Knowledge is local and offline.
+3. Offer three distinct directions with muse.create_options: one warm sentence, each dish or cuisine and a short reason. Ask for the place if missing. If there is no direction, ask which food sounds good instead of inventing one. “You choose” means search the first direction immediately.
+4. Search the pick with its returned search/keyword, genre, dish, prefer and relevant restrictions. Explain why cards fit from actual restaurant evidence, not a typical recipe.
 
-Drop refused or unsuitable dishes and companions' restrictions first. For a late night meal, check closing and last order. Do not promise seats at walk-in-only restaurants; offer a bookable backup. A direction is not dietary evidence or proof a venue offers the dish. A names-only food match supplies a name, not recipe or restaurant facts. An ambiguous resolve result has no selected entity; show the appropriate distinctions or ask rather than choosing by market default.
+Drop refused or unsuitable dishes and companions' restrictions first. Check closing and last order for late meals. Offer a bookable backup rather than promising walk-in seats. A direction is not dietary or venue proof. Names-only matches identify names, not recipes or restaurant facts. Distinguish ambiguous identities or ask, never use a market default to choose.
 
 ## Food facts and local timing
 
-- `tabelog.py food guide --area 福岡 --date YYYY-MM-DD` prints local specialties, the season and relevant festivals; only use what fits the actual place/date.
-- Japan may include `regional_context`, an English historical reference (`legacy_unreviewed`). Use for orientation only; verify current facts. Keep directions and search values separate.
-- `tabelog.py food guide --area 福岡 --topic 宵夜` returns local wish directions first. `--topic 流行` is bundled trend information, not a shop claim.
-- `tabelog.py food guide --topic light` returns one section. Other topics include `Meal-time`, `Humidity` and `Walk-in`. Don't load a whole guide in the host; the command already selects what is useful.
-- For dish preparation or regional detail, use `food resolve --market <market> --term <exact name> --reference-examples` only on request. Cite sources and identify the text as an independent, unreviewed summary, not recipe, safety or venue proof.
-- For city-specific recent trends, use one focused public web check if requested; cross-check two recent independent sites. Do not silently refresh the knowledge database. The reviewed public database channel is inactive.
+- tabelog.py food guide --area 福岡 --date YYYY-MM-DD gives local specialties, season and festivals; use only actual place/date.
+- Japanese regional_context (legacy_unreviewed) is historical orientation; verify current facts. Keep directions separate from search values.
+- food guide --area 福岡 --topic 宵夜 gives local directions first; --topic 流行 is bundled trend information, not a shop claim.
+- food guide --topic light selects one section. Meal-time, Humidity and Walk-in are other topics. Do not load the full guide.
+- On request, use food resolve --market <market> --term <exact name> --reference-examples for preparation or regional details. Cite sources and label unreviewed examples, not recipe, safety or venue proof.
+- For current city trends, on request, cross-check two recent independent sites in one focused web check. Never silently refresh the knowledge database. The reviewed public database channel is inactive.
 
 ## Weather
 
-- Look up weather once for the city/date when the cuisine is undecided and the
-  meal is within a week. Use a weather tool or one web search, only city and
-  date. Look alongside the search, not as a blocking step. Skip if it is known
-  or the date is later; do not retry a missing forecast.
-- Pass the verified temperature as --temp. Use a meal-context sidecar only
-  when the lookup also supplies its actual source, issue/observation time,
-  target time and verified destination. Do not invent missing provenance or
-  infer rain from humidity. Weather never overrides the named cuisine.
+- When cuisine is undecided and the meal is within a week, look up weather alongside the search (one tool or web search; city/date only). Skip known weather or later dates; do not retry failures.
+- Pass verified temperature as --temp. Only use a meal-context sidecar with actual weather source, issue/observation time, target time and verified locality. Never invent provenance or infer rain from humidity. Do not override a named cuisine.
 
 ## Recommendation context
 
-- The ordinary recommendation reads the installed food knowledge by default.
-  If a user explicitly names a known occasion, pass its exact typed occasion
-  identifier with --occasion-id (see command help). A separately verified
-  dated calendar can establish an occurrence; a date or generic holiday
-  flag alone cannot. Never infer a special menu, opening hours or seats.
-- Keep provisional_directions and provisional_context labeled unreviewed
-  when using them. They are general context, not proof the venue serves
-  the dish, has a seat or meets a restriction. Only reviewed context can
-  contribute to its capped score; retain the ordinary rank otherwise.
-- Review evidence coverage distinguishes observed, neutral and insufficient
-  data. Neutral rank mode means comparison does not change ranking.
-  Differences or unusual patterns cannot establish fraud or motive.
+- The normal recommendation reads installed knowledge. For explicit user occasions pass the exact typed --occasion-id. A separately verified dated calendar can establish an occurrence, not a generic holiday flag. Do not infer menus, hours or seats.
+- Label provisional directions and card context unreviewed, not dietary, venue or inventory proof. Only the reviewed context component can change the capped score.
+- Review coverage reports observed, neutral or insufficient evidence. Neutral rank mode leaves ranking intact; never call unusual patterns fraud.
 
 ## Theme parks
 
-Near, easy and still open usually beats far and famous after a park. Compare real last order with closing time, and warn about busy holiday dates. Tokyo Disney Resort is in Maihama, Chiba (Disneyland and DisneySea can close at different times); Universal Studios Japan is at Universal City, Osaka. Check the exact park's local timings and select feasible nearby options, not assumptions about seats.
+Prefer near, easy and open after a park. Check last order versus closing and busy holidays. Tokyo Disney Resort is in Maihama, Chiba (Disneyland/DisneySea hours differ); USJ is in Universal City, Osaka. Use actual park timings and feasible nearby options.
