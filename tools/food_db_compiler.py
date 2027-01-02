@@ -24,7 +24,7 @@ from food_reference_examples import project_reference_examples
 from build_regional_candidate_corpus import load_regional_ledgers, validate_profile_evidence
 from sync_food_names import compile_category_names, compile_names
 from tabetai.knowledge.db_schema import (APPLICATION_ID, CONTEXT_NAMES, MAX_PAYLOAD_BYTES, META_KEYS,
-                                         SCHEMA_VERSION, SCHEMA_SQL, parse_manifest, semantic_hash)
+                                         SUPPORTED_SCHEMA_VERSIONS, schema_sql, tables_for_schema, counts_for_schema, parse_manifest, semantic_hash)
 from tabetai.storage.food_knowledge import decode, validate_search_pack
 from tabetai.storage.food_index import normalize
 
@@ -37,7 +37,6 @@ MAX_MANIFEST_BYTES = 64 * 1024
 _HASH = re.compile(r"[0-9a-f]{64}")
 _UTC = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z")
 _MAX_INT = 2**53 - 1
-_TABLES = ("entity", "ref", "lookup", "relation", "menu", "market", "profile", "context")
 _CHECKS = set("beef pork chicken poultry lamb fish shellfish shrimp crab crustacean seafood wheat gluten barley rye buckwheat milk egg soy sesame peanut nuts alliums alcohol raw honey mustard caffeine sugar meat".split())
 
 
@@ -67,7 +66,7 @@ def _str(value, limit):
 def _release(inputs, channel, sequence, built_at):
     authored = inputs.release
     _require(set(authored) == {"schema_version", "sequence", "channel", "built_at"}
-             and authored["schema_version"] == SCHEMA_VERSION and authored["channel"] == "bundled",
+             and authored["schema_version"] in SUPPORTED_SCHEMA_VERSIONS and authored["channel"] == "bundled",
              "authoring release metadata")
     selected = authored["channel"] if channel is None else channel
     number = authored["sequence"] if sequence is None else sequence
@@ -82,7 +81,7 @@ def _release(inputs, channel, sequence, built_at):
              "preview time before authored release")
     _require(selected != "bundled" or (number == authored["sequence"] and clock == authored["built_at"]),
              "bundled revision must be authored")
-    return {"schema_version": SCHEMA_VERSION, "channel": selected, "sequence": number,
+    return {"schema_version": authored["schema_version"], "channel": selected, "sequence": number,
             "revision": inputs.core["revision"], "authoring_revision": "sha256:" + inputs.source_digest,
             "built_at": clock}
 
@@ -194,8 +193,9 @@ def _write_db(path, inputs, registry, names, contexts, release):
         db.execute("PRAGMA journal_mode=DELETE")
         db.execute("PRAGMA foreign_keys=ON")
         db.execute(f"PRAGMA application_id={APPLICATION_ID}")
-        db.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
-        db.executescript(SCHEMA_SQL)
+        version = release["schema_version"]
+        db.execute(f"PRAGMA user_version={version}")
+        db.executescript(schema_sql(version))
         db.executemany("INSERT INTO entity VALUES(?,?,?,?)", registry["entity_rows"])
         db.executemany("INSERT INTO ref VALUES(?,?,?,?,?,?)", [
             (pk, key, canonical_pk, tier, _compact(payload), ordinal)
@@ -211,7 +211,13 @@ def _write_db(path, inputs, registry, names, contexts, release):
                        [(core_keys[k], v["market"], _compact(v), i) for i, (k, v) in enumerate(inputs.profiles.items())])
         db.executemany("INSERT INTO context VALUES(?,?)",
                        [(k, _compact(v)) for k, v in sorted(contexts.items())])
-        counts = {t: db.execute("SELECT count(*) FROM " + t).fetchone()[0] for t in _TABLES}
+        if version == 3:
+            from tabetai.knowledge.claims import project_ledgers, insert_projection
+            ledgers = [decode(_source_bytes(inputs, source).decode("utf-8")) for source in inputs.reviewed_paths]
+            refs = {key: canonical_pk for _, key, canonical_pk, _, _, _ in registry["ref_rows"]}
+            insert_projection(db, project_ledgers(ledgers, refs, release["built_at"]))
+        counts = {t: db.execute("SELECT count(*) FROM " + t).fetchone()[0] for t in tables_for_schema(version)}
+        _require(all(count <= counts_for_schema(version)[table] for table, count in counts.items()), "row count limits")
         meta = {**release, "crosswalk_status": registry["crosswalk_status"],
                 "crosswalk_revision": registry["crosswalk_revision"],
                 "crosswalk_approval_sha256": registry["crosswalk_approval_sha256"],
@@ -225,6 +231,9 @@ def _write_db(path, inputs, registry, names, contexts, release):
         _require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)] and
                  not db.execute("PRAGMA foreign_key_check").fetchall(), "SQLite integrity")
         _require(semantic_hash(db) == semantic, "semantic digest after VACUUM")
+        if version == 3:
+            from tabetai.knowledge.claims import validate_projection
+            validate_projection(db, release["built_at"])
         # Validate lossless reconstruction of runtime content and original
         # order, including independently selected origin market examples.
         for tier, expected in (("search_only", inputs.core["entities"]), ("names_only", names["entities"])):
@@ -251,7 +260,7 @@ def _write_db(path, inputs, registry, names, contexts, release):
 def _worker_projection(manifest, core_ids, market_ids, profile_count):
     # Only metadata and the exact core IDs used by Learning's aggregate scan.
     # The entire SQLite data and recipe bodies are deliberately not embedded.
-    projection = {"schema_version": SCHEMA_VERSION, "revision": manifest["revision"],
+    projection = {"schema_version": manifest["schema_version"], "revision": manifest["revision"],
                   "authoring_revision": manifest["authoring_revision"], "sequence": manifest["sequence"],
                   "db_sha256": manifest["db"]["sha256"], "semantic_sha256": manifest["db"]["semantic_sha256"],
                   "market_order": list(market_ids), "core_ids": list(core_ids), "profile_count": profile_count}
@@ -338,7 +347,7 @@ def _manifest_matches(raw, expected, db_bytes):
         return False
 
 
-def _verify_db_semantics(raw, expected_digest):
+def _verify_db_semantics(raw, expected_digest, version):
     try:
         with TemporaryDirectory(prefix="tabetai-food-db-check-") as folder:
             path = Path(folder) / "food.db"
@@ -348,14 +357,14 @@ def _verify_db_semantics(raw, expected_digest):
                 db.execute("PRAGMA query_only=ON")
                 expected = sqlite3.connect(":memory:")
                 try:
-                    expected.executescript(SCHEMA_SQL)
+                    expected.executescript(schema_sql(version))
                     query = "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name"
                     if db.execute(query).fetchall() != expected.execute(query).fetchall():
                         return False
                 finally:
                     expected.close()
                 return (db.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
-                        and db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+                        and db.execute("PRAGMA user_version").fetchone()[0] == version
                         and db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
                         and not db.execute("PRAGMA foreign_key_check").fetchall()
                         and semantic_hash(db) == expected_digest
@@ -376,7 +385,7 @@ def check_database(checkout=ROOT, planned=None):
     expected = decode(planned[MANIFEST_PATH].decode("utf-8"))
     db, manifest = existing[DB_PATH], existing[MANIFEST_PATH]
     drift = set()
-    if db != planned[DB_PATH] and (db is None or not _verify_db_semantics(db, expected["db"]["semantic_sha256"])):
+    if db != planned[DB_PATH] and (db is None or not _verify_db_semantics(db, expected["db"]["semantic_sha256"], expected["schema_version"])):
         drift.add(DB_PATH)
     if not _manifest_matches(manifest, expected, db):
         drift.add(MANIFEST_PATH)

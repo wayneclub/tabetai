@@ -1,7 +1,8 @@
 # Food knowledge authoring
 
-**Status:** authoring contract v2; one canonical authoring registry. The runtime commands (F3–F5) read this
-corpus; see [architecture](../architecture/food-understanding.md#implementation-status).
+**Status:** authoring record contract v2 and optional v3 SQLite projection;
+one canonical authoring registry. The legacy F3–F5 runtime commands can read
+an explicit separate developer corpus; see [architecture](../architecture/food-understanding.md#implementation-status).
 No reviewed release exists yet. This guide owns runnable authoring steps, schema interpretation
 and verification. [Architecture](../architecture/food-understanding.md) owns
 the design and [host requirements](../architecture/food-understanding-requirements.md)
@@ -117,6 +118,69 @@ or 2 for command-line usage errors. Diagnostics include record IDs or JSON
 paths and reason codes. No HTTP calls, LLM calls, browser use or booking
 actions occur. The runtime `food` commands accept an unpublished directory
 only with `--allow-draft`, and label every claim from it `unverified`.
+
+## Reviewed evidence for schema v3 (foundation)
+
+The v3 compiler consumes an explicit extension of the canonical authoring
+manifest, never the draft ledger inventory. Current distributed data remains
+v2. Do not promote drafts just to test the compiler. A v3 release requires
+at least one accepted claim or trend. In a selected isolated authoring
+checkout, declare release.schema_version: 3 and a sorted reviewed_claims list
+of ordinary reviewed-claims/<name>.json paths. Each ledger has only
+schema_version: 1, status: "reviewed", market, sources, claims, trends and
+review_receipt.
+
+- Sources use the existing v2 source record. Requires actual retrieval
+  timestamp/content digest and explicit redistribution rights/attribution.
+- Claims use the existing v2 claim record, typed identity references,
+  source statement or expert description, supported/strong confidence,
+  non-disputed assertion, reviewer, actual verified/reviewed timestamps,
+  freshness deadline and exact source IDs/evidence locators.
+- Trend observations contain id (trend-prefixed), entity_id, optional
+  region_id, metric, basis, unit, value, coverage, window_start, window_end,
+  observed_at, expires_at, verified_at, reviewed_at, reviewer, review_status,
+  source_ids and evidence. Allowed metric/basis/unit triples are
+  search_interest_index/search_interest/index (0–100);
+  search_yoy_ratio/search_interest/ratio; reported_sales/reported_sales/count;
+  observed_orders/observed_orders/count. Reported coverage must distinguish
+  search interest from actual sales or orders.
+- Use the existing developer CLI's read-only review-inventory command with
+  --ledger reviewed-claims/<name>.json to receive canonical SHA256 maps of
+  source, claim and trend records. An independently authorized editor
+  inspects source identity/content, exact locators, rights, attribution,
+  conflicting evidence, entity and scope. They add review_receipt:
+  schema_version: 1, actual reviewer ID (reviewer-prefixed pseudonymous
+  identifier), reviewed_at, sources/claims/trends exact hash maps, and
+  checks array containing conflicts_resolved, locators_checked,
+  redistribution_rights_checked, source_identity_checked in that order.
+  The CLI never writes a receipt or approval; the compiler validates
+  declaration/chronology/row hashes rather than proving human identity or truth.
+  Any changed reviewed record requires a new acceptance. Receipt time must
+  follow record review and source rights checks. Source disagreements
+  require genuine editorial resolution, not a machine-generated approval.
+
+All typed food/value references already exist in the approved identity
+registry. No food alias, classification or identity is inferred from the
+ledger. Region IDs are exact editorial place-prefixed identifiers matched
+against the verified destination route; the application must not invent
+ancestry or guess a translated city. Regions/months are OR within dimensions,
+year/conditions are AND. Different groups use separate claims. Unknown
+location does not match regional evidence. The compiler limits raw bytes,
+ledger and record inventory, evidence links, scope expansion and the final
+database under the unchanged 8 MiB cap; it rejects rights failures,
+dangling identities, reordered chronology, unrelated supersession,
+or inconsistent derived projections.
+
+The existing check/sync/build-db workflow remains the one compiler. An
+external v3 preview validates projection but cannot assert trusted reviewed
+evidence. Only a compatible verified installed package can serve it.
+FoodRepository.claims(subject=..., market=..., as_of=..., limit=24),
+context_claims(market, as_of, month=..., year=..., region_ids=...),
+and trends(market, as_of, region_id=...) provide bounded evidence records.
+P3 condition/exception evaluation remains independent of candidate selection.
+Typical food profiles are not venue menu or dietary guarantees. All three
+queries return empty for current v2. Tests use fictional acceptance fixtures;
+no production promotion is implied.
 
 ## Regional candidates
 

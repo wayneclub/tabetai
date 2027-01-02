@@ -28,7 +28,7 @@ function parseManifest(raw) {
   const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(raw);
   const v=JSON.parse(text);
   if(!exact(v,["schema_version","channel","sequence","revision","authoring_revision","built_at","db","withdrawals"])||
-      v.schema_version!==2||!["bundled","local_preview"].includes(v.channel)||
+      ![2,3].includes(v.schema_version)||!["bundled","local_preview"].includes(v.channel)||
       !integer(v.sequence)||!integer(v.revision)||typeof v.authoring_revision!=="string"||
       !/^sha256:[0-9a-f]{64}$/.test(v.authoring_revision)||!utc(v.built_at)||
       !exact(v.db,["key","sha256","semantic_sha256","size"])||v.db.key!=="food.db"||

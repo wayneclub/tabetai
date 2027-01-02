@@ -26,8 +26,11 @@ The previous 226 core search IDs, 3,251 lexical reference IDs, 202 typical
 examples and 14 market configurations survive migration. The approved `same`
 relations merge 155 lexical references into existing core canonical IDs; the
 result is 3,322 canonical identities and 3,477 origin/evidence references.
-Every non-same relation remains distinct. Candidate claims, original source
-records, review queues and raw acquired workbook are not installed.
+Every non-same relation remains distinct. Candidate/draft claims, raw source material, review queues and raw acquired
+workbook are not installed. An optional v3 compiler projects only explicit
+accepted claim/source review metadata into the same database; production
+remains v2. See the [runtime decision](../decisions/0003-food-knowledge-runtime.md)
+and the reviewed-evidence section of the developer authoring guide.
 
 Selected priority-market source examples are a separate opt-in context
 projection, not reviewed recipes or full source records. Exact resolved

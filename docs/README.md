@@ -1,7 +1,7 @@
 # Tabetai documentation
 
 - [Runtime boundaries and extension checklist](decisions/0002-runtime-boundaries.md) covers imports, directory feeds and installation compatibility.
-- [Food knowledge runtime and context redesign](decisions/0003-food-knowledge-runtime.md) defines the P1 read boundary and proposed later migration.
+- [Food knowledge runtime and context redesign](decisions/0003-food-knowledge-runtime.md) defines the P1 read boundary, P2 reviewed-evidence foundation and later integration.
 
 - [Market rating and ranking audit](operations/market-rating-audit.md)
 - [Ten-market evidence and pilot channels](integrations/v21-market-evidence.md) · [Reproducible V2.1 checks](operations/v21-validation.md)

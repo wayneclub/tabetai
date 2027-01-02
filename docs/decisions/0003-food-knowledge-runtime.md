@@ -1,7 +1,8 @@
 # Food knowledge runtime and context redesign
 
-Status: Phase P1 implementation; later schema and recommendation
-changes are proposals and require their own acceptance.
+Status: P1 read boundary and P2 v3-compatible reviewed-evidence foundation
+implemented. Distributed data remains v2 pending independently reviewed
+content and the later integration and quality gates.
 
 ## Decision
 
@@ -39,7 +40,7 @@ not activate remote knowledge refresh. The older reference format stays
 readable. Tests use fictional examples and an empty HOME; no live venues or
 bookings are requested.
 
-## Proposed P2+ model
+## P2 implementation and P3+ model
 
 The next schema should retain the canonical entity/reference IDs and approved
 crosswalk, exact alias index, menu-role eligibility, market routing, and
@@ -56,6 +57,44 @@ an exclusive property of an entity.
 | `context_link` | Compiler-derived indexed seed/relation/claim projection; never an independent fact. |
 | `trend_snapshot` | Market/region, food, metric/basis/window, as-of, expiry, coverage and source; separately identify popularity searches versus observed sales. |
 
+P2 implements an optional v3 extension of the same database. The existing
+v2 claim/source record schema remains authoritative. Explicit reviewed
+ledgers declare a market and retain original typed IDs in payloads; SQL
+subject/object keys resolve through the approved catalog crosswalk. A
+single claim owns an AND scope group, with OR among region IDs/months;
+distinct claims express alternative groups. Stable place-prefixed scope IDs
+are exact editorial geographic identifiers. The reader does not infer parent
+regions or an arbitrary city label's identity.
+
+The review_receipt table binds exact source/claim/observation row digests and
+the accepting editor/time to each compiled ledger. The read-only review
+inventory command never issues acceptance. Explicit redistribution rights,
+source digest, claim-specific evidence locators, reviewed metadata, ordered
+source/verification/receipt chronology, and freshness bounds are mandatory.
+The receipt gates the earliest usable evidence timestamp. Supersession must
+preserve canonical subject/predicate, market and scope, with a later
+effective review; cycles, duplicate canonical propositions and expired
+or contradictory acceptance records fail validation. Historical records
+retain original payloads, and as-of queries exclude superseded or expired
+evidence. Drafts and reference-only sources never enter this tier.
+
+The normalized claim_scope and context_link projections provide indexed
+market, predicate, month and region candidate selection. Trend observations
+keep search interest, reported sales and observed orders distinct with
+metric, unit, coverage and window. Larger immutable payload tables use
+ordinary rowid storage and explicit non-null primary keys; narrow join
+tables retain WITHOUT ROWID. Selecting bounded IDs before hydration avoids
+per-claim overflow pages and repeated scans. Resource caps remain unchanged.
+
+FoodRepository.claims, context_claims and trends return bounded typed records
+with original source evidence, canonical IDs, exact receipt and release
+provenance. Context candidate selection matches explicit region IDs/year/month;
+domain context still evaluates actual conditions and exceptions. Identity
+lookup requires a canonical subject or object. V2 and external previews
+cannot assert reviewed facts; all reads retain authorization and withdrawal
+checks. An empty v3 is rejected. The current v2 bundle remains unchanged
+until actual reviewed, rights-cleared records are independently accepted.
+
 Use the existing indexed exact alias lookup first. Index claims by
 `(subject, predicate)`, `(object, predicate)`, and bounded context retrieval
 by `(market, seed, relation, claim_id)`. Retrieve a small candidate batch
@@ -65,9 +104,9 @@ justify another index. Evaluate realistic artifact size and validator limits
 before changing the current 8 MiB database and other resource caps. Do not
 approve arbitrary schema/index extensions in a preview.
 
-The proposed repository operations are resolve, canonical labels, bounded
-claims and neighbor queries, batch features, sources, market directions and
-as-of trends. The repository owns retrieval; pure domain modules own context
+The implemented repository operations cover resolve, canonical labels, bounded
+claims and inverse/object queries, indexed context candidates and as-of trends.
+Additional batch feature composition remains an application concern. The repository owns retrieval; pure domain modules own context
 and evidence evaluation. The current `MealContext`, request, plan and
 evidence contracts provide the starting point, not another incompatible
 context object. Context includes the validated destination/zone and meal
@@ -94,10 +133,10 @@ observations remain separate from the public knowledge artifact.
 2. Keep the P1 read facade and backward-compatible command contracts. Verify
    identity collisions, normalized spellings, source label fallback, local
    preview trust/withdrawal and exact corpus snapshot validation.
-3. Implement the typed compiler/projections only after reviewed, rights-
-   cleared source data is ready. Preserve canonical IDs and version the
-   manifest/schema. Validate all rows, exact bytes, references, rights,
-   supersession, and artifact/resource bounds. Quarantined drafts stay out.
+3. P2 implements and tests the typed compiler/projections using synthetic
+   records. Accept actual reviewed, rights-cleared sources before distributing
+   v3. Validate all rows, exact bytes, references, rights, supersession and
+   artifact/resource bounds. Quarantined drafts stay out.
 4. Introduce opt-in structured recommendations using the existing provider
    pipeline; compare both modes with the same fixed evidence. Test multi-
    signal context, stale/missing information, explicit cravings, allergies,
@@ -111,5 +150,5 @@ and manifest bytes from different releases. If a pinned plan becomes stale,
 rebuild it rather than silently evaluating it with new evidence. Keep the
 legacy recommendation path available under an opt-in transition until the
 quality/latency gates are met. Roll back the entire verified artifact and
-runtime together, without bypassing withdrawals. No public database channel
-activation, version bump, data migration or release is part of P1.
+runtime together, without bypassing withdrawals. No public database activation, version bump, actual reviewed data promotion
+or release is part of this foundation.

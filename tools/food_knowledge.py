@@ -115,6 +115,20 @@ def run(options):
     inputs = load_authoring(checkout)
     if options.command == "inventory":
         return _inventory(inputs), 0
+    if options.command == "review-inventory":
+        from tabetai.knowledge.claims import review_inventory
+        from tabetai.knowledge.db_schema import decode_json
+        path = next((p for p in inputs.reviewed_paths
+                     if p.relative_to(inputs.root).as_posix() == options.ledger), None)
+        if path is None:
+            raise ValueError("Select an explicitly declared reviewed ledger")
+        raw = path.read_bytes()
+        if sha256(raw).hexdigest() != inputs.source_hashes[options.ledger]:
+            raise ValueError("Authoring changed during review inventory")
+        # This command never issues review checks, a reviewer identity or an
+        # approval. It supplies hashes to an independently authorized editor.
+        return {"status": "inventory_only", "source_digest": inputs.source_digest,
+                "row_sha256": review_inventory(decode_json(raw, 8 * 1024 * 1024))}, 0
     if options.command in {"build-draft", "build-db"}:
         return _build(options, checkout, inputs)
     writing = options.command == "sync" and options.write
@@ -150,6 +164,8 @@ def parser():
     top.add_argument("--checkout", type=Path, default=ROOT, help="Selected authoring repository (default: this checkout)")
     commands = top.add_subparsers(dest="command", required=True)
     commands.add_parser("inventory", help="List canonical source files and hashes; read-only")
+    review = commands.add_parser("review-inventory", help="Hash declared reviewed rows; never approve them")
+    review.add_argument("--ledger", required=True, help="Exact declared reviewed-claims relative path")
     commands.add_parser("check", help="Validate the canonical source and generated SQLite release; read-only")
     sync = commands.add_parser("sync", help="Check projections or write the complete verified database explicitly")
     sync.add_argument("--write", action="store_true", help="Apply the fixed generated database, manifest and Worker projection")

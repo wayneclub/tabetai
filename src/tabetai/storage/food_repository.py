@@ -180,3 +180,18 @@ class FoodRepository:
     def reference_examples(self, entity_id, term, market):
         """The pinned catalog alone decides whether an exact example is allowed."""
         return self.catalog.reference_examples(entity_id, term, market)
+
+    def claims(self, *, subject=None, predicate=None, object_id=None, market, as_of, limit=24):
+        """Return a bounded batch of current, reviewed, release-pinned evidence."""
+        return self.catalog.claims(subject=subject, predicate=predicate, object_id=object_id,
+                                   market=market, as_of=as_of, limit=limit)
+
+    def context_claims(self, market, as_of, *, predicates=("contextual_affinity", "seasonal_window"),
+                       month=None, region_ids=(), year=None, limit=24):
+        """Select scoped candidate claims; pure context evaluation owns applicability."""
+        return self.catalog.context_claims(market, as_of, predicates=predicates, month=month,
+                                   region_ids=region_ids, year=year, limit=limit)
+
+    def trends(self, market, as_of, *, region_id=None, limit=12):
+        """Dated observations, never a claim of actual restaurant popularity."""
+        return self.catalog.trends(market, as_of, region_id=region_id, limit=limit)

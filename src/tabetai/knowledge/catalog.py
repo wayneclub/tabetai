@@ -17,11 +17,11 @@ import threading
 from urllib.parse import quote
 
 from tabetai.knowledge.db_schema import (
-    APPLICATION_ID, APPROVED_CROSSWALK_SHA256, CONTEXT_NAMES, COUNT_LIMITS, MARKETS, MAX_DB_BYTES,
-    MAX_MANIFEST_BYTES, META_KEYS, SCHEMA_SQL, SCHEMA_VERSION, TABLES, CatalogError,
+    APPLICATION_ID, APPROVED_CROSSWALK_SHA256, CONTEXT_NAMES, MARKETS, MAX_DB_BYTES,
+    MAX_MANIFEST_BYTES, META_KEYS, SCHEMA_VERSION, CatalogError,
     canonical_bytes, decode_json, fold, hash_ok, normalize, parse_manifest,
     positive, require, semantic_hash, REFERENCE_CONTEXT_PREFIX,
-    MAX_REFERENCE_CONTEXTS,
+    MAX_REFERENCE_CONTEXTS, schema_sql, tables_for_schema, counts_for_schema,
 )
 
 from tabetai.knowledge.reference_examples import MAX_EXAMPLES_PER_ID, nfc, validate_row
@@ -92,11 +92,11 @@ def verify_db_bytes(manifest, raw):
             "database layout or journal mode")
 
 
-@lru_cache(maxsize=1)
-def _expected_schema():
+@lru_cache(maxsize=2)
+def _expected_schema(version=SCHEMA_VERSION):
     db = sqlite3.connect(":memory:")
     try:
-        db.executescript(SCHEMA_SQL)
+        db.executescript(schema_sql(version))
         return tuple(db.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema "
                                 "WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name"))
     finally:
@@ -127,12 +127,14 @@ def _authorizer(action, arg1, arg2, database, source):
 
 
 def _metadata(db, manifest):
+    version = manifest["schema_version"]
+    tables, limits = tables_for_schema(version), counts_for_schema(version)
     require(db.execute("PRAGMA application_id").fetchone() == (APPLICATION_ID,)
-            and db.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,),
+            and db.execute("PRAGMA user_version").fetchone() == (version,),
             "database schema identity")
     schema = tuple(db.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema "
                               "WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name"))
-    require(schema == _expected_schema(), "unexpected database schema")
+    require(schema == _expected_schema(version), "unexpected database schema")
     rows = list(db.execute("SELECT key,value FROM meta ORDER BY key LIMIT 100"))
     require(len(rows) == len(META_KEYS) and set(k for k, _ in rows) == META_KEYS, "database metadata fields")
     meta = {key: decode_json(value) for key, value in rows}
@@ -149,10 +151,13 @@ def _metadata(db, manifest):
     require(meta["crosswalk_status"] == "approved" and positive(meta["crosswalk_revision"])
             and meta["crosswalk_approval_sha256"] == APPROVED_CROSSWALK_SHA256, "database crosswalk metadata")
     counts = meta["counts"]
-    require(type(counts) is dict and set(counts) == set(TABLES)
-            and all(type(n) is int and 0 <= n <= COUNT_LIMITS[k] for k, n in counts.items())
+    require(type(counts) is dict and set(counts) == set(tables)
+            and all(type(n) is int and 0 <= n <= limits[k] for k, n in counts.items())
             and counts["market"] == len(MARKETS) and counts["context"] >= len(CONTEXT_NAMES)
             and counts["entity"] > 0 and counts["ref"] >= counts["entity"], "database count bounds")
+    if version == 3:
+        require(counts["review_receipt"] > 0 and counts["claim"] + counts["trend_snapshot"] > 0,
+                "reviewed database has no accepted evidence")
     return meta
 
 
@@ -247,7 +252,7 @@ def _validate_preview(db, meta):
     """
     require(db.execute("PRAGMA integrity_check(1)").fetchall() == [("ok",)]
             and db.execute("PRAGMA foreign_key_check").fetchone() is None, "SQLite integrity check failed")
-    for table in TABLES:
+    for table in tables_for_schema(meta["schema_version"]):
         require(db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == meta["counts"][table],
                 "database row count mismatch")
     require(semantic_hash(db) == meta["semantic_sha256"], "database semantic digest mismatch")
@@ -419,6 +424,9 @@ def _validate_preview(db, meta):
     extra = set(contexts) - CONTEXT_NAMES
     require(CONTEXT_NAMES <= set(contexts) and len(extra) <= MAX_REFERENCE_CONTEXTS
             and all(k.startswith(REFERENCE_CONTEXT_PREFIX) for k in extra), "context inventory mismatch")
+    if meta["schema_version"] == 3:
+        from tabetai.knowledge.claims import validate_projection
+        validate_projection(db, meta["built_at"])
 
 
 class KnowledgeCatalog:
@@ -470,6 +478,7 @@ class KnowledgeCatalog:
         self._thread = threading.local()
         self._topics = None
         self._topics_lock = threading.Lock()
+        self.schema_version = manifest["schema_version"]
         self.sequence = manifest["sequence"]
         self.revision = manifest["revision"]
         self.channel = manifest["channel"]
@@ -608,6 +617,10 @@ class KnowledgeCatalog:
         return self._trusted_installed
 
     @property
+    def trusted_reviewed_claims(self):
+        return self.schema_version == 3 and self._trusted_installed
+
+    @property
     def trusted_menu_labels(self):
         return self._trusted_installed
 
@@ -667,6 +680,21 @@ class KnowledgeCatalog:
             return []
         return [r for r in decode_json(row[0]) if r["market"] == market and
                 (term == r["entity_id"] or nfc(term.strip()) == r["source_name"])]
+
+    def claims(self, *, subject=None, predicate=None, object_id=None, market, as_of, limit=24):
+        from tabetai.knowledge.claims import read_claims
+        return read_claims(self, subject=subject, predicate=predicate, object_id=object_id,
+                           market=market, as_of=as_of, limit=limit)
+
+    def context_claims(self, market, as_of, *, predicates=("contextual_affinity", "seasonal_window"),
+                       month=None, region_ids=(), year=None, limit=24):
+        from tabetai.knowledge.claims import read_context_claims
+        return read_context_claims(self, market, as_of, predicates=predicates, month=month,
+                                   region_ids=region_ids, year=year, limit=limit)
+
+    def trends(self, market, as_of, *, region_id=None, limit=12):
+        from tabetai.knowledge.claims import read_trends
+        return read_trends(self, market, as_of, region_id=region_id, limit=limit)
 
     def categories(self):
         return self.context("categories")

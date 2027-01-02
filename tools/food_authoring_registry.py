@@ -61,6 +61,7 @@ class AuthoringInputs:
     shard_paths: tuple[Path, ...]
     projection_path: Path
     reference_paths: tuple[Path, ...]
+    reviewed_paths: tuple[Path, ...]
     source_hashes: dict[str, str]
     source_digest: str
 
@@ -116,7 +117,7 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
     manifest_path = _source(root, "manifest.json")
     manifest_bytes = manifest_path.read_bytes()
     manifest = _object(manifest_bytes, "manifest.json")
-    _require(set(manifest) == MANIFEST_FIELDS and type(manifest["schema_version"]) is int
+    _require(set(manifest) in (MANIFEST_FIELDS, MANIFEST_FIELDS | {"reviewed_claims"}) and type(manifest["schema_version"]) is int
              and manifest["schema_version"] == 1 and manifest["status"] == "authoring",
              "Invalid food authoring manifest")
     _require(all(manifest[key] == name for key, name in FIXED_PATHS.items()),
@@ -124,7 +125,7 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
 
     release = manifest["release"]
     _require(isinstance(release, dict) and set(release) == RELEASE_FIELDS
-             and type(release["schema_version"]) is int and release["schema_version"] == 2
+             and type(release["schema_version"]) is int and release["schema_version"] in (2, 3)
              and type(release["sequence"]) is int and 0 < release["sequence"] <= 2**53 - 1
              and release["channel"] == "bundled" and isinstance(release["built_at"], str)
              and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", release["built_at"]),
@@ -133,6 +134,10 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
         datetime.strptime(release["built_at"], "%Y-%m-%dT%H:%M:%SZ")
     except ValueError as error:
         raise ValueError("Invalid bundled food release built_at") from error
+    reviewed = _json_names(manifest.get("reviewed_claims", []), "reviewed-claims", required=False)
+    _require(("reviewed_claims" in manifest) == (release["schema_version"] == 3)
+             and (release["schema_version"] != 3 or bool(reviewed)),
+             "Reviewed ledgers require explicit schema v3 release")
     _require(manifest["context"] == CONTEXT_PATHS, "Invalid food context source declaration")
     context_paths = [value for key, value in CONTEXT_PATHS.items() if key != "trends"]
     context_paths.extend(CONTEXT_PATHS["trends"].values())
@@ -159,7 +164,7 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
              "Missing KFPI reference for label evidence")
 
     declared = [*FIXED_PATHS.values(), TOPOLOGY, *FRAGMENTS, LABELS, *drafts, *regional,
-                *shards, PROJECTION, *references, *context_paths]
+                *shards, PROJECTION, *references, *context_paths, *reviewed]
     _require(len(declared) == len(set(declared)), "Duplicate authoring source path")
     paths = {name: _source(root, name) for name in declared}
     # A new or renamed file must be declared deliberately. This avoids a
@@ -172,7 +177,12 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
         else:
             _require(path.is_dir(), "Unsupported entry inside food authoring authority")
     _require(actual == set(declared) | {"manifest.json"}, "Undeclared or missing food authoring source")
+    limit = 8 * 1024 * 1024
+    _require(len(reviewed) <= 256 and all(0 < paths[name].stat().st_size <= limit for name in reviewed)
+             and sum(paths[name].stat().st_size for name in reviewed) <= limit,
+             "Reviewed ledger byte limit")
     raw = {name: path.read_bytes() for name, path in paths.items()}
+    _require(sum(len(raw[name]) for name in reviewed) <= limit, "Reviewed ledger byte limit")
     source_hashes = {name: sha256(data).hexdigest() for name, data in sorted({**raw, "manifest.json": manifest_bytes}.items())}
     source_digest = sha256(json.dumps(source_hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     context = {Path(name).name: decode(raw[name].decode("utf-8")) for name in context_paths}
@@ -189,5 +199,6 @@ def load_authoring(checkout: Path = ROOT) -> AuthoringInputs:
         labels_path=paths[LABELS], draft_paths=tuple(paths[name] for name in drafts),
         regional_paths=tuple(paths[name] for name in regional), shard_paths=tuple(paths[name] for name in shards),
         projection_path=paths[PROJECTION], reference_paths=tuple(paths[name] for name in references),
+        reviewed_paths=tuple(paths[name] for name in reviewed),
         source_hashes=source_hashes, source_digest=source_digest,
     )

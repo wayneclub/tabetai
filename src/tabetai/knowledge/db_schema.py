@@ -13,7 +13,8 @@ import re
 import unicodedata
 from datetime import datetime
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 2  # Current bundled authoring default.
+SUPPORTED_SCHEMA_VERSIONS = frozenset((2, 3))
 APPLICATION_ID = 0x54424644  # TBFD
 APPROVED_CROSSWALK_SHA256 = "6967889334f247b93874aea209abdc8515f0befd7f0340f6874376d99ff4c682"
 MAX_DB_BYTES = 8 * 1024 * 1024
@@ -53,6 +54,50 @@ TABLES = {
     "profile": "entity_pk",
     "context": "name",
 }
+# V3 adds normalized projections without replacing v2 identity or routing.
+# Authored payloads retain source spellings; query keys use canonical entity PKs.
+V3_SCHEMA_SQL = """
+CREATE TABLE review_receipt(id TEXT PRIMARY KEY NOT NULL,market TEXT NOT NULL REFERENCES market(id),reviewer TEXT NOT NULL,reviewed_at TEXT NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE source(id TEXT PRIMARY KEY NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE claim(id TEXT PRIMARY KEY NOT NULL,subject_pk INTEGER NOT NULL REFERENCES entity(pk),predicate TEXT NOT NULL,object_pk INTEGER REFERENCES entity(pk),market TEXT NOT NULL REFERENCES market(id),valid_from TEXT NOT NULL,valid_until TEXT NOT NULL,superseded_at TEXT,receipt_id TEXT NOT NULL REFERENCES review_receipt(id),payload TEXT NOT NULL);
+CREATE TABLE claim_source(claim_id TEXT NOT NULL REFERENCES claim(id),source_id TEXT NOT NULL REFERENCES source(id),locator TEXT NOT NULL,PRIMARY KEY(claim_id,source_id,locator)) WITHOUT ROWID;
+CREATE TABLE claim_scope(claim_id TEXT PRIMARY KEY REFERENCES claim(id),year INTEGER,months INTEGER NOT NULL CHECK(months BETWEEN 0 AND 4095),regions TEXT NOT NULL,conditions TEXT NOT NULL) WITHOUT ROWID;
+CREATE TABLE context_link(market TEXT NOT NULL REFERENCES market(id),predicate TEXT NOT NULL,month INTEGER NOT NULL CHECK(month BETWEEN 0 AND 12),region_id TEXT NOT NULL,claim_id TEXT NOT NULL REFERENCES claim(id),seed_pk INTEGER NOT NULL REFERENCES entity(pk),PRIMARY KEY(market,predicate,month,region_id,claim_id)) WITHOUT ROWID;
+CREATE TABLE trend_snapshot(id TEXT PRIMARY KEY NOT NULL,entity_pk INTEGER NOT NULL REFERENCES entity(pk),market TEXT NOT NULL REFERENCES market(id),region_id TEXT NOT NULL,metric TEXT NOT NULL,valid_from TEXT NOT NULL,expires_at TEXT NOT NULL,receipt_id TEXT NOT NULL REFERENCES review_receipt(id),payload TEXT NOT NULL);
+CREATE TABLE trend_source(trend_id TEXT NOT NULL REFERENCES trend_snapshot(id),source_id TEXT NOT NULL REFERENCES source(id),locator TEXT NOT NULL,PRIMARY KEY(trend_id,source_id,locator)) WITHOUT ROWID;
+CREATE INDEX claim_subject ON claim(subject_pk,market,predicate,id);
+CREATE INDEX claim_object ON claim(object_pk,market,predicate,id);
+CREATE INDEX claim_subject_order ON claim(subject_pk,market,id);
+CREATE INDEX claim_object_order ON claim(object_pk,market,id);
+CREATE INDEX trend_market ON trend_snapshot(market,region_id,valid_from,id);
+"""
+V3_TABLES = {
+    "review_receipt": "id", "source": "id", "claim": "id", "claim_source": "claim_id,source_id,locator",
+    "claim_scope": "claim_id", "context_link": "market,predicate,month,region_id,claim_id",
+    "trend_snapshot": "id", "trend_source": "trend_id,source_id,locator",
+}
+V3_COUNT_LIMITS = {
+    "review_receipt": 256, "source": 4000, "claim": 6000, "claim_source": 24000,
+    "claim_scope": 6000, "context_link": 72000,
+    "trend_snapshot": 2000, "trend_source": 8000,
+}
+
+
+def schema_sql(version):
+    require(version in SUPPORTED_SCHEMA_VERSIONS, "unknown database schema")
+    return SCHEMA_SQL + (V3_SCHEMA_SQL if version == 3 else "")
+
+
+def tables_for_schema(version):
+    require(version in SUPPORTED_SCHEMA_VERSIONS, "unknown database schema")
+    return {**TABLES, **(V3_TABLES if version == 3 else {})}
+
+
+def counts_for_schema(version):
+    require(version in SUPPORTED_SCHEMA_VERSIONS, "unknown database schema")
+    return {**COUNT_LIMITS, **(V3_COUNT_LIMITS if version == 3 else {})}
+
+
 REFERENCE_CONTEXT_PREFIX = "reference_examples:"
 MAX_REFERENCE_CONTEXTS = 128
 
@@ -132,7 +177,7 @@ def parse_manifest(raw):
         "schema_version", "channel", "sequence", "revision", "authoring_revision",
         "built_at", "db", "withdrawals"}, "manifest fields")
     require(raw == canonical_bytes(obj), "noncanonical manifest")
-    require(type(obj["schema_version"]) is int and obj["schema_version"] == SCHEMA_VERSION,
+    require(type(obj["schema_version"]) is int and obj["schema_version"] in SUPPORTED_SCHEMA_VERSIONS,
             "manifest schema")
     require(obj["channel"] in ("bundled", "local_preview") and positive(obj["sequence"])
             and positive(obj["revision"]), "manifest version")
@@ -154,7 +199,8 @@ def parse_manifest(raw):
 def semantic_hash(db):
     """Digest exact table contents in fixed table/PK order; no self-hash."""
     hash_ = sha256()
-    for table, order in (("meta", "key"), *TABLES.items()):
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    for table, order in (("meta", "key"), *tables_for_schema(version).items()):
         hash_.update(canonical_bytes(["table", table]))
         if table == "meta":
             rows = db.execute("SELECT key,value FROM meta WHERE key<>'semantic_sha256' ORDER BY key")
