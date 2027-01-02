@@ -642,3 +642,33 @@ def visit_instant(day, clock, zone, offset=None):
     if offset is not None and offset not in choices:
         raise ValueError(f"Invalid offset for {zone} on {day} at {clock}")
     return choices[offset] if offset else next(iter(choices.values()))
+
+
+def context_scope_id(resolved):
+    """Stable exact city scope from existing validated destination, not a new taxonomy."""
+    if not isinstance(resolved, dict) or not resolved.get("timezone"):
+        return None
+    market, city, subdivision = (resolved.get(k) for k in ("market", "city", "subdivision"))
+    if not isinstance(market, str) or market not in MARKET_DIRECTORY or not isinstance(city, str):
+        return None
+    slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", city).encode("ascii", "ignore").decode().lower()).strip("-")
+    sub = (subdivision or "_").lower()
+    if not slug or not re.fullmatch(r"[a-z0-9_-]+", sub):
+        return None
+    return f"place:{market.lower()}:{sub}:{slug}"
+
+
+def exact_context_locality(area, resolved):
+    """Distinguish exact city/district labels from substring destination hints."""
+    if not context_scope_id(resolved):
+        return False
+    market, city = resolved["market"], resolved["city"]
+    for part in _parts(area):
+        found = _LOCALITIES.get(part)
+        if found and found[:3] == (market, resolved.get("subdivision"), city):
+            return True
+        if part == city.casefold() or (market in _CITY and _CITY[market].fullmatch(part)):
+            return True
+    local = _locality(area, market)
+    return bool(local and local[:3] == (market, resolved.get("subdivision"), city)
+                and (_guide_choice(_parts(area), market) or ", ".join(_parts(area)[:2]) in _LOCALITIES))

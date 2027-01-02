@@ -202,3 +202,21 @@ def select_provider(market, area, *, provider=None, command="search"):
     error.payload = {"error": what, "reason": reason, "market": market,
                      "platforms": list(route(market, "discover").direct), "next_step": step}
     raise error
+
+
+def verified_context_scope(area, market=None):
+    """An exact source locality with an established city, never a free-text address guess."""
+    from tabetai.domain.destination import context_scope_id, exact_context_locality
+    from tabetai.providers.geography.tabelog_areas import area_path
+    if not isinstance(area, str) or not area.strip() or len(area) > 180:
+        return None
+    try:
+        resolved = resolve_destination(area, market)
+    except ValueError:
+        return None
+    # The exact JP provider path is the established district-to-city mapping.
+    if resolved["market"] == HOME and area_path(area):
+        return context_scope_id(resolved)
+    if exact_context_locality(area, resolved):
+        return context_scope_id(resolved)
+    return None

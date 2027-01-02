@@ -453,6 +453,9 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         texts = text_request(eligible, pending, lang)
         for candidate, item in zip(batch["candidates"], eligible):
             samples = texts["summaries"].get(str(candidate["id"] + 1), {})
+            if (fit := item[1].get("context_fit")) and fit.get("mode") == "apply":
+                candidate["context_fit"] = fit
+                candidate["context_note"] = "General meal affinity already reflected in ranking; never venue, menu, seat or dietary-safety confirmation."
             if item[1].get("venue_alias"):
                 candidate["venue_alias"] = item[1]["venue_alias"]
             if visit := restaurant_visit(item[0], item[1], args.date, args.time, destination_for(args)):

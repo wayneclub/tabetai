@@ -227,7 +227,14 @@ class _Enrichment:
         info["honours"] = with_text_honours(held(r, info), _texts)
         _champion = any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())
         info["champion_counted"] = _champion
-        _sc = _score(r, self.args, ctx=self.candidates.ctx, info=info)
+        context_ranker = self.run.context_ranker
+        fit = context_ranker.assess(r, info, course) if context_ranker else None
+        if fit:
+            info["context_fit"] = fit
+        else:
+            info.pop("context_fit", None)
+        context_points = context_ranker.points(r, info, course, assessment=fit) if context_ranker else None
+        _sc = _score(r, self.args, ctx=self.candidates.ctx, info=info, context_points=context_points)
         _matches = _pref_matches(info, course, self.prefs)
         _bonus = _pref_bonus(_matches)  # matched adds, unmatched never subtracts; no hard filter
         _raw_pen, _raw_ri = _raw_penalty(r, info, course, self.args)

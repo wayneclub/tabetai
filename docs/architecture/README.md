@@ -11,6 +11,8 @@ describe design intent. Use the module map here for changes to shipped code.
 The [food knowledge runtime decision](../decisions/0003-food-knowledge-runtime.md)
 explains the local read boundary and proposed evidence/context migration.
 
+The [reviewed recommendation context bridge](recommendation-context-bridge.md) describes the opt-in single-pipeline adapter and legacy compatibility boundary.
+
 Before adding a platform or changing a card, follow the [card integration guide](card-integration.md).
 
 ## Ownership and imports

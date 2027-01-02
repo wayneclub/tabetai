@@ -253,6 +253,8 @@ def evaluate(
     index, supplied, *, catalog, as_of, memory=(), taste=None, area_known=None, limit=5, locale="tw"
 ):
     """Return (result, trace, picked offers, renderer arguments)."""
+    if not hasattr(index, "entities") or not hasattr(index, "by_subject"):
+        raise FoodError("corpus_missing", "Legacy offer evaluation requires a validated JSON corpus; use recommend --meal-context for reviewed SQLite context", fallback="recommend")
     plan = verify_plan(index, supplied, memory=memory, area_known=area_known)
     if not plan["queries"]:
         raise FoodError(

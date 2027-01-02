@@ -283,6 +283,7 @@ def _score_fields(args, candidates, card):
     r, info, course = card.row, card.info, card.course
     return {
         "score": card.score,
+        **({"context_fit": info["context_fit"]} if info.get("context_fit") else {}),
         "enrich_failed": bool(info.get("_enrich_failed")),
         "online_booking": card.online,
         **({"walk_in_only": True} if walk_in_only(info) else {}),
@@ -503,6 +504,8 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
 def _finish(run, candidates, selection, cards, write_compare):
     """What the whole answer says beside its places, and the summary file."""
     args, catalog, summary = run.args, run.catalog, candidates.summary
+    if run.context_ranker:
+        summary["context_recommendation"] = run.context_ranker.summary()
     if args.budget:
         from tabetai.domain.market_directory import MARKET_DIRECTORY
         summary["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]

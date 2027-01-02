@@ -540,7 +540,7 @@ class _Discovery:
     def list_rank(self, r, ctx=None):
         ctx = self.initial_context if ctx is None else ctx
         return -(
-            _score(r, self.args, ctx=ctx)
+            _score(r, self.args, ctx=ctx, context_points=self.run.context_ranker.points(r) if self.run.context_ranker else None)
             - _raw_penalty(r, None, None, self.args)[0]
             - _avoid_penalty(r, None, None, self.args)
         )

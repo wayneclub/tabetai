@@ -255,6 +255,8 @@ def _delivery(options, result, catalog, others, labels, started):
         for r in rows
     ]
     for item, row in zip(delivery["restaurants"], rows):
+        if (fit := row.get("context_fit")) and fit.get("mode") == "apply":
+            item["context_fit"] = fit
         item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
         item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then", "visit_assessment") if row.get(k)})
     if others:
@@ -319,6 +321,9 @@ def _run_recommend(options):
     _check_options(options)
     market = getattr(options, "market", None) or HOME
     options.locale = options.locale or page_locale(options.lang, market)
+    from tabetai.application.recommendation.context import prepare_context
+    from tabetai.providers.markets import verified_context_scope
+    context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
     catalog, others = _sources(options, market)
     exchange = Exchange(directory, destination=getattr(options, "destination", None)) if directory else None
 
@@ -377,6 +382,7 @@ def _run_recommend(options):
                 google=_google_facts(options, market),
                 render_card=render_card,
                 write_compare=write_compare,
+                context_ranker=context_ranker,
             )
         )
 
@@ -399,6 +405,7 @@ def _run_recommend(options):
                     google=_google_facts(options, market),
                     render_card=render_card,
                     write_compare=write_compare,
+                    context_ranker=context_ranker,
                     prepare_photos=prefetch,
                     selector=None if chosen else selector,
                     **chosen,

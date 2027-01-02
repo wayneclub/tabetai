@@ -181,6 +181,8 @@ def _emit(result, out):
 
 def _index(options, as_of):
     directory = corpus_path(options.corpus)
+    if directory and Path(directory).is_file():
+        raise CorpusError("corpus_missing", "Legacy food reasoning requires a validated JSON corpus directory; use recommend --meal-context for reviewed SQLite context")
     if directory or not options.allow_draft or (PACKAGED / "manifest.json").exists():
         return FoodIndex.open(directory, as_of=as_of, allow_draft=options.allow_draft)
 

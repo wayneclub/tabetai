@@ -267,6 +267,10 @@ def _recommend_options(sub, command_name):
         action="store_true",
         help="only restaurants with a confirmed slot at the requested date/time; widen candidates and filter out no-vacancy places, returning a fresh top 5",
     )
+    rc.add_argument("--meal-context", type=Path, help="optional local validated v2 meal context")
+    rc.add_argument("--context-mode", choices=("shadow", "apply"), help="reviewed context: shadow (default) or explicit apply")
+    rc.add_argument("--context-weather-area", help="exact locality for the provided weather evidence")
+    rc.add_argument("--context-precipitation-mm", type=float, help="precipitation amount at the supplied weather target (not probability)")
     _card_options_for_recommend(rc)
     _selection_options_for_recommend(rc)
     _preferences_options_for_recommend(rc)

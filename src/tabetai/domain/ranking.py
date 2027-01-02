@@ -310,7 +310,7 @@ def _score_parts(r, args, price=None, ctx=None, info=None):
     return parts
 
 
-def _score(r, args, price=None, ctx=None, info=None):
+def _score(r, args, price=None, ctx=None, info=None, *, context_points=None):
     parts = _score_parts(r, args, price, ctx, info)
     score = 100 * sum(SCORE_WEIGHTS[k] * parts[k] for k in SCORE_WEIGHTS)
     # Ambience deductions (Wayne): smoking allowed -3, separated -1.5,
@@ -321,7 +321,7 @@ def _score(r, args, price=None, ctx=None, info=None):
         score -= 2.0
     # Any-cuisine context (hour, season, temperature): a light nudge, capped
     # in context_fit, never applied over a named cuisine.
-    score += context_bonus(_genre_tokens(r, info), args)
+    score += context_bonus(_genre_tokens(r, info), args) if context_points is None else context_points
     seats = seat_count(info, r)  # few seats: harder to get in
     if seats is not None and seats <= 10:
         score -= 2.0
