@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "provisional",
+  "market": "JP",
+  "claims": [
+    {
+      "claim_id": "claim:regional:jp:p8-tokyo-ozoni-new-year",
+      "claim_sha256": "fc7ccaa90b62ee3bc1b830010d1ee9ba6f7655015b339a64230cd9cdd3159b28",
+      "source_sha256": {
+        "source:regional:jp:p8-maff-tokyo-ozoni-pdl": "35bfd9dc6b0d047f6ea2ec640587e27b845cc5957a5e7ea8edacd5d7f88480a5"
+      },
+      "checked_at": "2027-01-02T04:17:54Z",
+      "valid_until": "2028-01-02T04:17:54Z",
+      "rights": [
+        {
+          "source_id": "source:regional:jp:p8-maff-tokyo-ozoni-pdl",
+          "basis": "open_license",
+          "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+          "evidence": "MAFF, retrieved 2027-01-02; the MAFF terms apply Public Data License 1.0 to eligible agency content. This is an original factual projection (local food / occasion); no credited third-party photo, recipe, source prose, image, logo or endorsement is reused."
+        }
+      ]
+    }
+  ]
+}

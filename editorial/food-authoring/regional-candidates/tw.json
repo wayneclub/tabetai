@@ -477,6 +477,25 @@
         "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
       },
       "evidence_group": "source:regional:tw:p5-kinmen-distiller"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+      "kind": "official",
+      "publisher": "Taiwan Ministry of Agriculture (MOA)",
+      "title": "Produces agricultural products every month (dataset 8120 / unit 061)",
+      "url": "https://data.moa.gov.tw/Service/OpenData/DataFileService.aspx?FOTT=CSV&IsTransData=1&UnitId=061",
+      "language": "zh-TW",
+      "retrieved_at": "2027-01-02T04:09:53Z",
+      "published_at": null,
+      "content_hash": "c5f628e126938476ec1438d172d9ae9f6a5396dcd942330177b56cf7cd389b2d",
+      "rights": {
+        "status": "redistribution_approved",
+        "terms_url": "https://data.gov.tw/en/license",
+        "checked_at": "2027-01-02T04:17:54Z",
+        "attribution": "Taiwan MOA dataset 8120 (https://data.gov.tw/en/datasets/8120), retrieved 2027-01-02; catalogue last updated 2026-12-01; expressly specifies Open Government Data License 1.0. Unmodified month / crop / cultivar / county / town field observations are grouped by the exact city; this derivative projection excludes picture_url, images, recipe text and logos. Not an endorsement."
+      },
+      "evidence_group": "source:regional:tw:p8-moa-061-crop-months-ogdl"
     }
   ],
   "entities": [
@@ -880,6 +899,44 @@
       },
       "source_ids": [
         "source:regional:tw:p5-kinmen-distiller"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw:_:tainan",
+      "kind": "place",
+      "labels": {
+        "en": "Tainan",
+        "zh-TW": "臺南市"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p8-moa-061-crop-months-ogdl"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:tw:_:taipei",
+      "kind": "place",
+      "labels": {
+        "en": "Taipei",
+        "zh-TW": "臺北市"
+      },
+      "aliases": {
+        "en": [],
+        "zh-TW": []
+      },
+      "source_ids": [
+        "source:regional:tw:p8-moa-061-crop-months-ogdl"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -3094,6 +3151,128 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:tw:p5-kinmen-distiller",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p8-tainan-mango-harvest",
+      "subject": "ingredient:mango",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p8-moa-061-crop-months-ogdl"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+          "locator": "Dataset 8120 actual CSV: 30 rows, crop=芒果, county=臺南市, variety=在來種 / 愛文、聖心、金煌 / 凱特; union of month fields = 4,5,6,7,9."
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw:_:tainan"
+        ],
+        "months": [
+          4,
+          5,
+          6,
+          7,
+          9
+        ],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Listed cultivars and growing towns only; the month union indicates at least one listed cultivar in a peak production listing, not every cultivar or continuous supply.",
+        "August is not in these selected rows; absence is not evidence that mango is unavailable. Other areas, years, imported, frozen or stored products and actual venue/menu availability are unknown."
+      ],
+      "freshness": {
+        "layer": "slow_changing",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:tw:p8-taipei-strawberry-harvest",
+      "subject": "ingredient:strawberry",
+      "predicate": "seasonal_window",
+      "value": {
+        "kind": "season",
+        "season_type": "harvest",
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          12
+        ],
+        "regional_offset_days": null,
+        "supply": "local_fresh"
+      },
+      "source_ids": [
+        "source:regional:tw:p8-moa-061-crop-months-ogdl"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+          "locator": "Dataset 8120 actual CSV: 5 rows, crop=草莓, county=臺北市, town=內湖區, variety=內湖1號; month fields = 1,2,3,4,12."
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:tw:_:taipei"
+        ],
+        "months": [
+          1,
+          2,
+          3,
+          4,
+          12
+        ],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "One listed cultivar at one growing locality within Taipei; do not infer every strawberry variety or a Taiwan-wide growing season.",
+        "Peak production listing is an advisory seasonal cue, not current restaurant/menu availability, or absence outside listed months."
+      ],
+      "freshness": {
+        "layer": "slow_changing",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:tw:p8-moa-061-crop-months-ogdl",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

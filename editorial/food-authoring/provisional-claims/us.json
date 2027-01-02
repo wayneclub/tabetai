@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "provisional",
+  "market": "US",
+  "claims": [
+    {
+      "claim_id": "claim:regional:us:p8-pumpkin-pie-thanksgiving",
+      "claim_sha256": "69e70223bb8a9a48357662d52b8665f38f497f57168c5e4699879b2fa6c6fa17",
+      "source_sha256": {
+        "source:regional:us:p8-nps-thanksgiving-pumpkin-pie": "39f906bfaadffa6cfe55d08aff993f7faebdc8a1dcafe103af231d7d9ebe2018"
+      },
+      "checked_at": "2027-01-02T04:17:54Z",
+      "valid_until": "2028-01-02T04:17:54Z",
+      "rights": [
+        {
+          "source_id": "source:regional:us:p8-nps-thanksgiving-pumpkin-pie",
+          "basis": "public_domain",
+          "terms_url": "https://www.nps.gov/disclaimer.htm/index.htm",
+          "evidence": "NPS, retrieved 2027-01-02; NPS disclaimer Ownership section says NPS-created/owned information is public-domain unless indicated otherwise, subject to applicable law. Independently written factual holiday-food relation from the agency introduction; no historical quotations, credited photographs, marks, narrative text or endorsement reused."
+        }
+      ]
+    }
+  ]
+}

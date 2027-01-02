@@ -439,6 +439,25 @@
         "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
       },
       "evidence_group": "source:regional:us:p5-sc-sweet-tea"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:us:p8-nps-thanksgiving-pumpkin-pie",
+      "kind": "official",
+      "publisher": "U.S. National Park Service (NPS), Lincoln Home National Historic Site",
+      "title": "Lincoln and Thanksgiving",
+      "url": "https://www.nps.gov/liho/learn/historyculture/lincoln-and-thanksgiving.htm",
+      "language": "en",
+      "retrieved_at": "2027-01-02T04:13:49Z",
+      "published_at": null,
+      "content_hash": "a1f01a6264e49db6a4afcc598df20f16cd4c043fe3afb61a81e693098678d434",
+      "rights": {
+        "status": "redistribution_approved",
+        "terms_url": "https://www.nps.gov/disclaimer.htm/index.htm",
+        "checked_at": "2027-01-02T04:17:54Z",
+        "attribution": "NPS, retrieved 2027-01-02; NPS disclaimer Ownership section says NPS-created/owned information is public-domain unless indicated otherwise, subject to applicable law. Independently written factual holiday-food relation from the agency introduction; no historical quotations, credited photographs, marks, narrative text or endorsement reused."
+      },
+      "evidence_group": "source:regional:us:p8-nps-thanksgiving-pumpkin-pie"
     }
   ],
   "entities": [
@@ -779,6 +798,23 @@
       },
       "source_ids": [
         "source:regional:us:p5-sc-sweet-tea"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "occasion:us_thanksgiving",
+      "kind": "occasion",
+      "labels": {
+        "en": "US Thanksgiving"
+      },
+      "aliases": {
+        "en": []
+      },
+      "source_ids": [
+        "source:regional:us:p8-nps-thanksgiving-pumpkin-pie"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -2623,6 +2659,52 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:us:p5-sc-sweet-tea",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:us:p8-pumpkin-pie-thanksgiving",
+      "subject": "dish_variant:pumpkin_pie",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:us_thanksgiving"
+      },
+      "source_ids": [
+        "source:regional:us:p8-nps-thanksgiving-pumpkin-pie"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:us:p8-nps-thanksgiving-pumpkin-pie",
+          "locator": "NPS Lincoln and Thanksgiving, introductory agency-authored description of late-November family Thanksgiving meal"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:us"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Documented US holiday food custom, not a universal preference or meal practice.",
+        "Apply only to an explicit or verified US Thanksgiving occasion; not the Canadian holiday, not a fixed Gregorian day, and not proof of any current restaurant, recipe, ingredient or dietary safety."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:us:p8-nps-thanksgiving-pumpkin-pie",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

@@ -166,3 +166,95 @@ denominator, freshness and rights; do not turn static tourism storytelling,
 old popularity numbers, or normalized search interest into current restaurant
 demand. The project still lacks per-market reviewed coverage denominators, and
 cannot claim to outperform Google without the independent comparison.
+
+## Initial source-checked provisional runtime subset (2027-01-02)
+
+This small **provisional**, independently source-checked but not independently
+human-reviewed subset is separate from the frozen P5 review packet and from
+reviewed knowledge. It is a product-development acceptance source, not a
+representative sample, population denominator, causal trend, Google comparison,
+food-safety determination, or proof of any restaurant's current availability.
+Only the exact claim IDs and source record hashes in the new
+`provisional-claims/{jp,kr,tw,us}.json` admission ledgers are eligible. All six
+canonical authoring assertions still have `review_status: draft`, `confidence:
+tentative` and empty verification/review fields. No other draft content is
+implicitly admitted by source, market, relation, or kind. The receipts bind
+canonical records, selected permitted factual derivatives, source content hashes,
+terms URLs, and a dated recheck window; they do not attest human/editor review.
+
+| Market | Narrow, source-backed observation | Exact scope and evidence boundary |
+| --- | --- | --- |
+| JP | [MAFF Tokyo ozoni](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2449/index.html) associates ozoni with New Year. | `dish_variant:ozoni`, `place:jp:_:tokyo`, `occasion:new_year`; local custom, not every household or every ozoni preparation. |
+| KR | [RDA / NIHS 2022-08-26 article](https://rda.go.kr/board/board.do?dataNo=100000781667&mode=view&prgId=day_farmprmninfoEntry) documents apple and pear on Chuseok ceremonial tables. | `ingredient:apple` and `ingredient:pear`, `place:kr`, `occasion:kr_chuseok`; one source supporting two separate narrow food/occasion observations, no fixed date, crop harvest month or current supply assertion. |
+| TW | [MOA dataset 8120 / unit 061](https://data.gov.tw/en/datasets/8120) lists crop-specific peak production months. | `ingredient:mango` in `place:tw:_:tainan`: April, May, June, July, September; `ingredient:strawberry` in `place:tw:_:taipei`: January–April and December. Individual listed cultivars and localities only. The union is not a continuous supply window or all varieties. |
+| US | [NPS Lincoln and Thanksgiving](https://www.nps.gov/liho/learn/historyculture/lincoln-and-thanksgiving.htm), agency introductory description, identifies pumpkin pie in the customary Thanksgiving meal. | `dish_variant:pumpkin_pie`, `place:us`, `occasion:us_thanksgiving`; not Canadian Thanksgiving, a universal preference or an assumed date. |
+
+The four-market receipts cover six assertions from four independently acquired
+source URLs (one per market). The baseline P5 food identity
+and menu diagnostic denominators are unchanged; this is not a new measured
+accuracy or global coverage result. Exact raw HTTP response SHA-256 values are
+stored as `source.content_hash`; no raw HTML, source prose, third-party photo,
+recipe, confidential details or contact fields are included. The source
+consultation timestamps are the documented batch retrieval/observation times, not
+publisher publication timestamps. The source rights fields identify the scope of
+these **original factual projections only**, not a blanket license to redistribute
+all page assets:
+
+- MAFF's [terms](https://www.maff.go.jp/e/use/term_use.html) grant reuse of
+  eligible agency material under Public Data License 1.0, excluding third-party
+  rights. Exclude the credited ozoni photographs and media,
+  recipes and any source language beyond factual identifiers.
+- The exact RDA article expressly displays KOGL Type 1. The [official Korean
+  license explanation](https://www.mcst.go.kr/site/s_open/kogl/koglType.jsp)
+  allows attributed reuse and modification; retain attribution to RDA/NIHS and
+  source URL, omit any health, storage or historical price/volume assertions.
+- MOA dataset #8120's catalogue explicitly states the [Open Government Data
+  License 1.0](https://data.gov.tw/en/license), with irregular updates (last
+  catalogue update observed 2026-12-01). The actual official CSV download had
+  4,010 data rows. Exact projection:
+  - `crop=芒果`, `county=臺南市`: 30 rows, listed varieties `在來種`,
+    `愛文、聖心、金煌`, `凱特`; union of integer `month` fields
+    `[4, 5, 6, 7, 9]`. August is not listed in this slice; that is not evidence
+    of unavailability. It must not be silently added or interpolated.
+  - `crop=草莓`, `county=臺北市`, `town=內湖區`, `variety=內湖1號`:
+    5 rows; integer `month` fields `[1, 2, 3, 4, 12]`. This is a specific cultivar
+    in a specific area, not a national strawberry harvest calendar.
+  - The source catalogue describes **peak production**, not actual restaurant
+    sourcing. `picture_url` and all image assets were excluded. Attribution: MOA,
+    dataset 8120 / unit 061, retrieved 2027-01-02; independent field-grouping
+    transformation, no endorsement.
+- NPS [Ownership disclaimer](https://www.nps.gov/disclaimer.htm/index.htm)
+  states eligible NPS-created/owned information is public domain subject to
+  applicable law. Use the agency's own introductory factual observation only,
+  not separately credited pictures, quoted material, narrative text or marks.
+
+All admissions expire 365 days after their dated checks (2028-01-02 UTC; exact
+seconds in each ledger). Renew at or before expiration only after verifying
+actual source content, rights, factual scope and unchanged canonical identities;
+without renewal they cease to be eligible. A static cultural association is not
+fresh venue availability. Local seasonal observations require validated exact
+city scope **and** local date; national or ambiguous nearby place is not an
+acceptable substitute. Occasion observations require an exact explicitly chosen
+occasion or a separately verified date-specific calendar occurrence. Explicit
+food choice and rejection take precedence; provisional evidence must not override
+hard dietary/restriction assertions or affect restaurant availability, price,
+booking, allergy status or ranking scores.
+
+**Preserved evidence gaps.** The [MAFF beverage text](https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/inryou.html)
+independently corroborates a contemporary New Year association for amazake, with
+historic summer usage and different variants. The runtime presently abstains
+on beverage context; no new beverage receipt, alcohol-free guarantee, eligibility
+or admission is created. Existing P5 Korean Boknal/samgyetang is corroborated
+by the [RDA/NIAS 2024 Type 1 article](https://rda.go.kr/board/board.do?dataNo=100000796953&mode=view&prgId=day_farmprmninfoEntry),
+but its exact claim/scope matches the frozen P5 assertion; do not create a second
+logically duplicate claim or quietly change the P5 source receipt. Re-source
+and version that claim explicitly in a later evidence batch. KTO rain/jeon
+remains a draft reference: rights for its source material were not verified for
+this derivative use, and no rainfall/temperature threshold or current trend was
+invented; the generic weather path must abstain when scoped eligible evidence is
+absent. The P5 legacy junmai-ginjo wheat conflict remains quarantined for
+adjudication; neither the conflict nor a reference-only negative assertion can
+become a safety conclusion. No alcohol-content, allergen absence, hard ingredient,
+health, venue, popularity, current trend or meal-price assertion is in these
+receipts. Existing P5 source hashes, public menu diagnostics, and independent
+human evaluation requirements remain untouched.

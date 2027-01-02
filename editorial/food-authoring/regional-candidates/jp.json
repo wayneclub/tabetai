@@ -363,6 +363,25 @@
         "attribution": "Public first-party authority consulted. Independent factual identifiers and concise atomic observations only. No source prose, recipe, menu, images or content snapshot redistributed. No source-specific artifact redistribution grant or human review attested."
       },
       "evidence_group": "source:regional:jp:p5-nta-junmai-ginjo"
+    },
+    {
+      "schema_version": 2,
+      "id": "source:regional:jp:p8-maff-tokyo-ozoni-pdl",
+      "kind": "official",
+      "publisher": "Japan Ministry of Agriculture, Forestry and Fisheries (MAFF)",
+      "title": "Ozoni (Tokyo Prefecture)",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/2449/index.html",
+      "language": "en",
+      "retrieved_at": "2027-01-02T04:09:53Z",
+      "published_at": null,
+      "content_hash": "f75af3d08f35ca4e48e84a4e16ab63d5ec2df1d3a6c8b4a74444dd7245db256a",
+      "rights": {
+        "status": "redistribution_approved",
+        "terms_url": "https://www.maff.go.jp/e/use/term_use.html",
+        "checked_at": "2027-01-02T04:17:54Z",
+        "attribution": "MAFF, retrieved 2027-01-02; the MAFF terms apply Public Data License 1.0 to eligible agency content. This is an original factual projection (local food / occasion); no credited third-party photo, recipe, source prose, image, logo or endorsement is reused."
+      },
+      "evidence_group": "source:regional:jp:p8-maff-tokyo-ozoni-pdl"
     }
   ],
   "entities": [
@@ -596,6 +615,25 @@
       },
       "source_ids": [
         "source:regional:jp:p5-maff-amazake"
+      ],
+      "review_status": "draft",
+      "classification_candidates": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "place:jp:_:tokyo",
+      "kind": "place",
+      "labels": {
+        "en": "Tokyo",
+        "ja": "東京"
+      },
+      "aliases": {
+        "en": [],
+        "ja": []
+      },
+      "source_ids": [
+        "source:regional:jp:p8-maff-tokyo-ozoni-pdl"
       ],
       "review_status": "draft",
       "classification_candidates": [],
@@ -2919,6 +2957,52 @@
       "assertion": "documented",
       "basis": "source_statement",
       "evidence_group": "source:regional:jp:p5-nta-junmai-ginjo",
+      "review_status": "draft",
+      "reviewed_at": null,
+      "reviewer": null,
+      "supersedes": [],
+      "legacy": null
+    },
+    {
+      "schema_version": 2,
+      "id": "claim:regional:jp:p8-tokyo-ozoni-new-year",
+      "subject": "dish_variant:ozoni",
+      "predicate": "contextual_affinity",
+      "value": {
+        "kind": "entity_ref",
+        "entity_id": "occasion:new_year"
+      },
+      "source_ids": [
+        "source:regional:jp:p8-maff-tokyo-ozoni-pdl"
+      ],
+      "evidence": [
+        {
+          "source_id": "source:regional:jp:p8-maff-tokyo-ozoni-pdl",
+          "locator": "Tokyo Prefecture; Main lore areas; History/origin/related events (New Year food)"
+        }
+      ],
+      "verified_at": null,
+      "scope": {
+        "region_ids": [
+          "place:jp:_:tokyo"
+        ],
+        "months": [],
+        "year": null,
+        "conditions": []
+      },
+      "exceptions": [
+        "Tokyo-specific documented custom, not a mandatory Japanese meal or a universal ozoni preparation.",
+        "Association is limited to an explicitly selected or verified local New Year occasion; not evidence of opening hours, availability, recipe contents, dietary or allergen suitability."
+      ],
+      "freshness": {
+        "layer": "static",
+        "expires_at": null,
+        "next_review_at": null
+      },
+      "confidence": "tentative",
+      "assertion": "documented",
+      "basis": "source_statement",
+      "evidence_group": "source:regional:jp:p8-maff-tokyo-ozoni-pdl",
       "review_status": "draft",
       "reviewed_at": null,
       "reviewer": null,

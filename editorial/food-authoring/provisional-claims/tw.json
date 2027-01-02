@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "provisional",
+  "market": "TW",
+  "claims": [
+    {
+      "claim_id": "claim:regional:tw:p8-tainan-mango-harvest",
+      "claim_sha256": "20ebb9dc368e248f6dd9148cb78add39337d0dae01a767bf025192cae6dd66d2",
+      "source_sha256": {
+        "source:regional:tw:p8-moa-061-crop-months-ogdl": "2a8e7c5e7364f4e65010d06528145038766efefaa5d1df0950657dfa5cbb847b"
+      },
+      "checked_at": "2027-01-02T04:17:54Z",
+      "valid_until": "2028-01-02T04:17:54Z",
+      "rights": [
+        {
+          "source_id": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+          "basis": "open_license",
+          "terms_url": "https://data.gov.tw/en/license",
+          "evidence": "Taiwan MOA dataset 8120 (https://data.gov.tw/en/datasets/8120), retrieved 2027-01-02; catalogue last updated 2026-12-01; expressly specifies Open Government Data License 1.0. Unmodified month / crop / cultivar / county / town field observations are grouped by the exact city; this derivative projection excludes picture_url, images, recipe text and logos. Not an endorsement."
+        }
+      ]
+    },
+    {
+      "claim_id": "claim:regional:tw:p8-taipei-strawberry-harvest",
+      "claim_sha256": "bc6687ddd7b30b850a3599ba6b29b9778de883b40871c54e195ed5920d5fb40c",
+      "source_sha256": {
+        "source:regional:tw:p8-moa-061-crop-months-ogdl": "2a8e7c5e7364f4e65010d06528145038766efefaa5d1df0950657dfa5cbb847b"
+      },
+      "checked_at": "2027-01-02T04:17:54Z",
+      "valid_until": "2028-01-02T04:17:54Z",
+      "rights": [
+        {
+          "source_id": "source:regional:tw:p8-moa-061-crop-months-ogdl",
+          "basis": "open_license",
+          "terms_url": "https://data.gov.tw/en/license",
+          "evidence": "Taiwan MOA dataset 8120 (https://data.gov.tw/en/datasets/8120), retrieved 2027-01-02; catalogue last updated 2026-12-01; expressly specifies Open Government Data License 1.0. Unmodified month / crop / cultivar / county / town field observations are grouped by the exact city; this derivative projection excludes picture_url, images, recipe text and logos. Not an endorsement."
+        }
+      ]
+    }
+  ]
+}
