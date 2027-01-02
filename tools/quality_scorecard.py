@@ -188,10 +188,12 @@ def validate_section(section):
     counts = section["counts"]
     object_keys(counts, COUNT_KEYS, "counts")
     for key, value in counts.items():
+        if comparison and key in ("abstained", "insufficient") and value is None:
+            continue  # v2 source does not measure these query-level outcomes
         integer(value, f"counts.{key}")
     require(0 <= counts["judged"] <= counts["eligible"] <= counts["captured"] <= counts["planned"]
             and counts["excluded"] == counts["captured"] - counts["eligible"]
-            and counts["abstained"] + counts["insufficient"] <= counts["judged"]
+            and sum(counts[key] or 0 for key in ("abstained", "insufficient")) <= counts["judged"]
             and counts["exact_dish_planned"] <= counts["planned"]
             and counts["exact_dish_judged"] <= min(counts["judged"], counts["exact_dish_planned"]),
             "inconsistent counts")
@@ -281,7 +283,11 @@ def comparator_source(data, section, report):
             and section["conditions"]["tool_profile"] == metadata["settings_sha256"]
             and section["conditions"]["budget_profile"] == report["registration_sha256"],
             "comparator host/model/settings/budget not bound to registration")
+    from tools.food_eval.host_protocol import SIZES
     arm = report["arms"][section["arm"]]
+    require(arm["planned"] == SIZES["full"], "comparator source is not the full registered workload")
+    require(section["counts"]["abstained"] is None and section["counts"]["insufficient"] is None,
+            "unmeasured comparator outcome counts must remain null")
     count_map = dict(planned=arm["planned"], captured=arm["captured"],
                      eligible=arm["eligible"]["numerator"], judged=arm["judged"]["numerator"],
                      checked_claims=arm["verified_claim_precision"]["denominator"],
@@ -332,7 +338,10 @@ def bound_source_reports(data, reports):
             else:
                 require(section["platform"] == "curated", "unknown inventory partition")
                 row = runtime["curated_exact_typed"][section["market"]]
-            require(section["counts"]["planned"] == row["rows"], "inventory row count differs")
+            counts = section["counts"]
+            require(all(counts[key] == row["rows"] for key in ("planned", "captured", "eligible"))
+                    and all(counts[key] == 0 for key in COUNT_KEYS - {"planned", "captured", "eligible"}),
+                    "inventory row count differs or invents adjudication")
             require({m["id"] for m in section["metrics"]} == KNOWLEDGE_METRICS,
                     "inventory candidate must report every bounded partition")
             require(all(m["numerator"] == row[m["id"]] and m["denominator"] == row["rows"]
@@ -448,7 +457,7 @@ def section_html(section, text):
     meta += "".join(term(text["fields"][key], esc(conditions[key] or text["unknown"]))
                     for key in ("tool_profile", "budget_profile"))
     entries = "".join(metric_html(metric, text) for metric in section["metrics"])
-    accounting = "".join(term(text["counts"][key], str(counts[key]))
+    accounting = "".join(term(text["counts"][key], esc(text["reason"]["not_measured"]) if counts[key] is None else str(counts[key]))
                          for key in ("planned", "captured", "eligible", "judged", "excluded",
                                      "abstained", "insufficient", "checked_claims", "unknown_claims",
                                      "exact_dish_planned", "exact_dish_judged"))

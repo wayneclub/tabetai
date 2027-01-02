@@ -249,14 +249,19 @@ class ApprovalTest(unittest.TestCase):
             sec.update(comparison_status="matched_reviewed", platform="test-host+1",
                        model="test-model+2", market="MULTI", locale="MULTI")
             sec["conditions"].update(tool_profile="d" * 64, budget_profile="e" * 64)
-            sec["metrics"][2].update(numerator=15, reason=None)
+            sec["counts"].update(planned=240, captured=240, eligible=240, judged=240, excluded=0,
+                                 abstained=None, insufficient=None, checked_claims=480, unknown_claims=2,
+                                 exact_dish_planned=120, exact_dish_judged=120)
+            sec["metrics"][0].update(numerator=160, denominator=240)
+            sec["metrics"][1].update(numerator=100, denominator=120)
+            sec["metrics"][2].update(numerator=450, denominator=480, reason=None)
             sec["metrics"].append({"id": "critical_failures", "numerator": 0,
-                                   "denominator": 11, "reason": None})
-        arm = dict(planned=11, captured=9, eligible={"numerator": 8},
-                   judged={"numerator": 7}, unknown_claims=2, exact_dish_judged=2,
-                   evidence_actionable_all={"numerator": 4, "denominator": 11, "ratio": 4 / 11},
-                   exact_dish_all={"numerator": 0, "denominator": 5, "ratio": 0},
-                   verified_claim_precision={"numerator": 15, "denominator": 20, "ratio": .75},
+                                   "denominator": 240, "reason": None})
+        arm = dict(planned=240, captured=240, eligible={"numerator": 240},
+                   judged={"numerator": 240}, unknown_claims=2, exact_dish_judged=120,
+                   evidence_actionable_all={"numerator": 160, "denominator": 240, "ratio": 160 / 240},
+                   exact_dish_all={"numerator": 100, "denominator": 120, "ratio": 100 / 120},
+                   verified_claim_precision={"numerator": 450, "denominator": 480, "ratio": 450 / 480},
                    critical_failures=0)
         report = {
             "schema": 2, "scope": "same_host_skill_comparator", "split": "full",
@@ -275,6 +280,17 @@ class ApprovalTest(unittest.TestCase):
         }
         quality.validate(data)
         quality.bound_source_reports(data, {"b" * 64: report})
+        # No fictitious measured zeros for unreported query-level outcomes.
+        for sec in data["sections"]:
+            self.assertIn(quality.labels("en")["reason"]["not_measured"], quality.section_html(sec, quality.labels("en")))
+        changed_data=deepcopy(data)
+        changed_data["sections"][0]["counts"]["abstained"]=0
+        with self.assertRaisesRegex(ValueError,"must remain null"):
+            quality.bound_source_reports(changed_data,{"b" * 64:report})
+        changed=deepcopy(report)
+        changed["arms"]["tabi_skill"]["planned"]=11
+        with self.assertRaisesRegex(ValueError,"full registered workload"):
+            quality.bound_source_reports(data,{"b" * 64:changed})
         # Not enough to reuse an approved report hash for a different statistic.
         for key, value in (("captured", 10), ("unknown_claims", 3)):
             changed = deepcopy(report)
@@ -289,6 +305,24 @@ class ApprovalTest(unittest.TestCase):
         changed["metadata"]["model_version"] = "other"
         with self.assertRaisesRegex(ValueError, "host/model"):
             quality.bound_source_reports(data, {"b" * 64: changed})
+
+    def test_inventory_bound_counts_do_not_invent_human_review(self):
+        data=fixture()
+        sec=data["sections"][0]
+        sec.update(lane="knowledge_inventory",market="KR",task="food_knowledge",unit="rows",platform="kfpi")
+        sec["source"].update(kind="knowledge_inventory_not_accuracy",schema_version=1)
+        counts=dict.fromkeys(quality.COUNT_KEYS,0)
+        counts.update(planned=800,captured=800,eligible=800)
+        sec["counts"]=counts
+        row=dict(rows=800,unique_typed=124,ambiguous_typed=0,no_typed_match=676,search_only_without_typed=5)
+        sec["metrics"]=[dict(id=k,numerator=row[k],denominator=800,reason=None) for k in sorted(quality.KNOWLEDGE_METRICS)]
+        report=dict(schema_version=1,scope="knowledge_inventory_not_accuracy",runtime=dict(
+            catalog_db_sha256=sec["source"]["artifact_sha256"],kfpi_exact_typed=row))
+        quality.validate(data)
+        quality.bound_source_reports(data,{"b" * 64:report})
+        sec["counts"]["judged"]=1
+        with self.assertRaisesRegex(ValueError,"invents adjudication"):
+            quality.bound_source_reports(data,{"b" * 64:report})
 
     def test_comparator_gate_must_be_independently_passed(self):
         data = comparator_fixture()

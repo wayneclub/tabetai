@@ -88,7 +88,9 @@ Each section has:
   `exact_dish_planned`, and `exact_dish_judged`.
   Judged ≤ eligible ≤ captured ≤ planned; excluded = captured − eligible.
   Abstained and insufficient count distinct adjudicated outcomes and cannot
-  sum above judged. Exact-dish counts are subsets of the corresponding
+  sum above judged. The v2 same-host comparator does not classify these
+  query-level outcomes, so source-bound comparator candidates must use JSON
+  `null` for both; they render as not measured, never a guessed zero. Exact-dish counts are subsets of the corresponding
   workload counts. Claims are separate units, never substituted for query
   counts. Inventory rows are parsed/categorized rather than judged for
   correctness; use the row count for planned/captured/eligible and do not
