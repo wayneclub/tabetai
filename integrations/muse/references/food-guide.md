@@ -18,6 +18,7 @@ Drop refused dishes and companions' restrictions first. If context selection is 
 - food guide --area 福岡 --topic 宵夜 gives local directions first; --topic 流行 is bundled trend information, not a shop claim.
 - food guide --topic light selects one section; Meal-time, Humidity and Walk-in are other topics.
 - On request, use food resolve --market <market> --term <exact name> --reference-examples for preparation or regional details. Cite sources and label unreviewed examples, not recipe, safety or venue proof.
+- Only for an explicitly requested shadow graph explanation or development test, use `food paths --market <CC> --term <exact name>` with the actual place/date and, when relevant, `--intent seasonal` or `--intent alternative --dimension <soft sensory dimension> --max-level <0–4>`. Unknown, ambiguous, names-only and provisional-only results are not reviewed culinary claims. Do not add a second search, change recommendations or ranking, propagate graph evidence to actual menus, or assess dietary safety from paths. Never use this opt-in shadow tool automatically in the normal guide/recommendation workflow.
 - For current city trends, check two recent independent sites once, on request. The reviewed public database channel is inactive.
 
 ## Weather

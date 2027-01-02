@@ -109,3 +109,9 @@ holdout. Count unknown, missing, ineligible and timeout attempts; retain
 reviewer judgments and adjudication. Measure host tokens/cost/usable latency
 as observed or unknown, not derived from local byte counts. Existing
 `food-comparator.md` governs the distinct same-host skill/no-skill comparator.
+
+For maintenance, the [structural inventory and candidate queue](food-learning-quality.md)
+are distinct from these reviewed-edge reads; the
+[local vocabulary-only map](food-graph-preview.md) is a separately governed
+representation. The [graph ablation](food-graph-evaluation.md) measures any
+future benefit without changing the existing same-host comparison.
