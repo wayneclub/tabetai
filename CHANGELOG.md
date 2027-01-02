@@ -13,18 +13,18 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
-Summary (zh-TW): 現在去優先呈現已確認營業的餐廳，不足時分開提供最多三個值得查證的候補。 GitHub 發版頁以英文呈現，六語更新通知與網站更新紀錄維持原樣。 新增選用的已審核用餐情境接入；缺少證據時維持原有推薦。
-Summary (zh-CN): 现在去优先呈现已确认营业的餐厅，不足时分开提供最多三个值得查证的候补。 GitHub 发布页以英文呈现，六语更新通知与网站更新记录保持不变。 新增可选的已审核用餐情境接入；缺少证据时保持原有推荐。
-Summary (en): Going-now searches keep confirmed restaurants first and offer up to three independent, clearly labeled leads when the list is short. GitHub release pages display English while localized update notices and the website changelog stay intact. Optional reviewed meal-context integration falls back to ordinary recommendations without evidence.
-Summary (ja): 今から行く検索では営業を確認できた店舗を優先し、不足時は要確認の候補を別枠で最大3件表示します。 GitHubのリリースページは英語表示となり、6言語の更新通知とウェブサイトの更新履歴は維持されます。 審査済みの食事コンテキストを任意で利用でき、根拠がない場合は従来のおすすめを維持します。
-Summary (ko): 지금 갈 곳 검색은 영업이 확인된 식당을 우선하고 부족하면 확인이 필요한 후보를 별도로 최대 3개 보여 줍니다. GitHub 릴리스 페이지는 영어로 표시되며 6개 언어 업데이트 알림과 웹사이트 변경 기록은 그대로 유지됩니다. 검토된 식사 상황을 선택적으로 반영하고 근거가 없으면 기존 추천을 유지합니다.
-Summary (es): Las búsquedas para ir ahora priorizan locales con apertura confirmada y ofrecen hasta tres opciones aparte que requieren comprobación. Las páginas de versiones de GitHub se muestran en inglés y se conservan las notificaciones en seis idiomas y el registro de cambios del sitio web. La integración opcional del contexto de comida revisado conserva las recomendaciones habituales cuando faltan pruebas.
-New (zh-TW): 新增選用的已審核用餐情境接入；缺少證據時維持原有推薦。
-New (zh-CN): 新增可选的已审核用餐情境接入；缺少证据时保持原有推荐。
-New (en): Optional reviewed meal-context integration falls back to ordinary recommendations without evidence.
-New (ja): 審査済みの食事コンテキストを任意で利用でき、根拠がない場合は従来のおすすめを維持します。
-New (ko): 검토된 식사 상황을 선택적으로 반영하고 근거가 없으면 기존 추천을 유지합니다.
-New (es): La integración opcional del contexto de comida revisado conserva las recomendaciones habituales cuando faltan pruebas.
+Summary (zh-TW): 餐飲情境知識有明確來源與證據狀態，暫定建議不等同已審核的餐廳或菜單事實；只有符合審核與店家證據門檻的情境才可能影響排名，缺少證據則維持原推薦。現在去只將確認營業的店家列入排名，候補另行呈現；評價與價格比較顯示可驗證的依據。隱私政策自動選擇語言，GitHub 發版頁以英文呈現，六語通知與網站更新紀錄保留。
+Summary (zh-CN): 餐饮情境知识明确标注来源和证据状态，暂定建议不等同已审核的餐厅或菜单事实；只有符合审核和商家证据门槛的情境才可能影响排名，缺少证据则保持原推荐。现在去仅将确认营业的商家列入排名，候补另行展示；评价与价格比较显示可验证的依据。隐私政策自动选择语言，GitHub 发布页以英文呈现，六语通知和网站更新记录保留。
+Summary (en): Meal-context guidance identifies its source and evidence status; provisional guidance is not a reviewed restaurant or menu fact. Only eligible reviewed context can influence ranking, with ordinary recommendations preserved when evidence is missing. Going-now leads stay separate; reviews and price comparisons disclose qualified evidence. Privacy follows the browser language, and English GitHub release notes retain localized notices and website history.
+Summary (ja): 食事の状況に応じた知識は出典と根拠の状態を明示し、暫定的な提案を審査済みの店舗・メニュー情報と区別します。審査済みで店舗の根拠も満たす場合に限って順位に反映し、根拠がなければ従来のおすすめを維持します。今から行く検索の未確認候補を分離し、評価・価格比較には十分な根拠を表示します。プライバシーポリシーはブラウザー言語で表示し、英語のGitHubリリースページでも6言語の更新通知とウェブ履歴を維持します。
+Summary (ko): 식사 상황에 맞는 지식에 출처와 근거 상태를 표시하고 잠정적 안내를 검토된 식당·메뉴 사실과 구분합니다. 검토 및 식당 근거 조건을 충족할 때만 순위에 반영하며 근거가 없으면 기존 추천을 유지합니다. 지금 갈 곳의 미확인 후보는 별도로 표시하고 평점·가격 비교에는 충분한 근거를 제시합니다. 개인정보 처리방침은 브라우저 언어로 표시하고 영문 GitHub 릴리스 페이지에서도 6개 언어 알림과 웹사이트 이력을 유지합니다.
+Summary (es): La orientación gastronómica contextual identifica su fuente y estado de evidencia; las sugerencias provisionales no son hechos revisados sobre locales o menús. Solo el contexto revisado que cumple los requisitos puede influir en el orden; sin evidencia se mantienen las recomendaciones habituales. Las opciones no confirmadas se muestran aparte y las comparaciones de reseñas y precios indican sus pruebas válidas. La privacidad sigue el idioma del navegador, y las notas de GitHub en inglés conservan los avisos localizados y el historial web.
+New (zh-TW): 依明確來源提供另標為暫定的情境建議，不用於評分、菜單或飲食安全判定; 已審核的情境僅在證據門檻通過時接入既有推薦流程，沒有證據則維持原推薦; 評價分析明確呈現可用證據與缺口，未經獨立驗證的觀察不會改變排名
+New (zh-CN): 依明确来源提供单独标为暂定的情境建议，不用于评分、菜单或饮食安全判断; 已审核情境仅在证据门槛通过时接入现有推荐流程，没有证据则保持原推荐; 评价分析明确展示可用证据和缺口，未经独立验证的观察不会改变排名
+New (en): Show separately labeled, source-attributed provisional context guidance without treating it as a score, menu or dietary fact; apply reviewed meal context through the existing recommendation flow only when its evidence qualifies, otherwise keep ordinary recommendations; Report review evidence coverage and abstentions; observations without independent validation do not change ranking
+New (ja): 出典を明示した暫定の食事コンテキストを評価点・メニュー・食事の安全性の根拠とは区別して表示; 審査済みの食事コンテキストは根拠が十分な場合のみ従来のおすすめに反映し、不足時は従来の結果を維持; 評価分析の根拠と不足を明示し、独立検証されていない観察結果は順位に反映しない
+New (ko): 출처가 명확한 잠정적 식사 상황 안내를 평점·메뉴·식이 안전성 근거와 구분해 표시; 근거 조건을 충족한 검토된 식사 상황만 기존 추천에 반영하고 부족하면 기존 결과 유지; 평점 분석의 근거와 부족한 부분을 표시하며 독립 검증되지 않은 관찰은 순위를 변경하지 않음
+New (es): Muestra orientación contextual provisional con fuente y etiqueta separada, sin convertirla en puntuación ni hecho de menú o dieta; aplica el contexto revisado a la recomendación existente solo si cumple los requisitos, de lo contrario conserva los resultados habituales; Indica la cobertura y las abstenciones de la evidencia de reseñas; las observaciones sin validación independiente no cambian la clasificación
 Fixed (zh-TW): 不將時間未確認的候補混入排名；假日、深夜與打烊前依據實際營業線索提示查證; 可直接開啟六種語言的隱私權政策，修正頁尾連結; 評論優缺點按去重樣本計數，避免否定句誤標; 隱私政策依瀏覽器語言自動開啟，移除多餘語言選單; 符合證據門檻才顯示評分分布、來源差異、近期趨勢及已授權原生細項評分；同基準價格至少三間且不重疊才標示最低，不再猜測性價比
 Fixed (zh-CN): 不将时间未确认的候补混入排名；假日、深夜与打烊前依据实际营业线索提示查证; 可直接打开六种语言的隐私政策，修正页脚链接; 评论优缺点按去重样本计数，避免否定句误标; 隐私政策按浏览器语言自动打开，移除多余语言菜单; 符合证据门槛才显示评分分布、来源差异、近期趋势及已授权原生细项评分；同基准价格至少三家且不重叠才标示最低，不再猜测性价比
 Fixed (en): Separate unconfirmed leads from ranks and picks; apply local holiday and service-window checks; Open the privacy policy in six languages via dedicated links, fix footer navigation; Review opinion pills count distinct sampled reviews and handle explicit negation; Open privacy in the browser's language automatically, without an extra language selector; Show rating distributions, source differences, recent trends and permitted native subratings only when the evidence qualifies; identify lowest prices only across at least three nonoverlapping comparable observations, without guessing value
@@ -34,7 +34,9 @@ Fixed (es): Separa las opciones no confirmadas de la clasificación y aplica com
 
 ### Added
 
-- Connect optional reviewed meal context to the existing recommendation ranking and host handoff, with neutral fallback, shadow by default and no additional provider reads.
+- Apply eligible reviewed meal context through the existing recommendation ranking and host handoff, with bounded contribution, explicit off/shadow/apply controls, and neutral fallback without qualifying evidence.
+- Expose permission-eligible, source-attributed provisional contextual guidance separately. It cannot establish verified restaurant, menu, dietary or booking facts and contributes no ranking points.
+- Enable evidence-qualified review observations and report missing coverage in the existing recommendation flow; review observations remain rank-neutral without independent outcome validation.
 
 ### Fixed
 
