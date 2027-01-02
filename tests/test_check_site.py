@@ -81,6 +81,20 @@ class CheckSiteTest(unittest.TestCase):
                           sitemap)
         self.assertEqual(check_site.check(self.site), [])
 
+    def test_privacy_routes_and_metadata_are_checked_before_publish(self):
+        page = self.site / "privacy" / "en" / "index.html"
+        html = page.read_text(encoding="utf-8")
+        page.write_text(html.replace('<link rel="canonical" href="https://tabetai.wayneclub.com/privacy/en/">', ""), encoding="utf-8")
+        self.assertIn("/privacy/en/ lost: localized canonical URL", check_site.check(self.site))
+        page.unlink()
+        self.assertIn("missing privacy page: /privacy/en/", check_site.check(self.site))
+
+    def test_missing_localized_privacy_href_in_js_is_checked(self):
+        path = self.site / "assets/i18n.js"
+        js = path.read_text(encoding="utf-8")
+        path.write_text(js.replace('"privacyHref": "/privacy/ja/"', '"privacyHref": "/#privacy"'), encoding="utf-8")
+        self.assertIn("assets/i18n.js lost: localized privacy links", check_site.check(self.site))
+
     def test_deploy_generated_paths_are_not_broken_links(self):
         # favicon.ico, the logo PNGs, the social preview and /changelog/ are
         # written during the deploy, so their absence here is not a 404.

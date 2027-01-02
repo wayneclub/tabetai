@@ -104,6 +104,54 @@ def broken_links(site):
     return problems
 
 
+def privacy_links(site, home):
+    """Guard localized document routes and the generated homepage's links."""
+    problems = []
+    languages = {}
+    for page in (site / "about").rglob("index.html"):
+        about = page.read_text(encoding="utf-8")
+        suffix = page.parent.relative_to(site / "about").as_posix()
+        suffix = "" if suffix == "." else suffix + "/"
+        path = f"/privacy/{suffix}"
+        lang = re.search(r'<html lang="([^"]+)">', about)
+        if lang:
+            languages[lang[1]] = path
+        if f'href="{path}"' not in about:
+            problems.append(f"{page.relative_to(site)} lost: privacy link {path}")
+    translations = site / "assets/i18n.js"
+    js = translations.read_text(encoding="utf-8") if translations.is_file() else ""
+    expected = set(languages.values())
+    # The footer is stored in JS strings; it is intentionally outside the
+    # generic HTML link checker. Validate both entry points independently.
+    hrefs = set(re.findall(r'href=\\"(/privacy/[^"\\]*)\\" data-privacy', js))
+    hashes = set(re.findall(r'"privacyHref":\s*"([^"]+)"', js))
+    if not expected or expected != hrefs or expected != hashes:
+        problems.append("assets/i18n.js lost: localized privacy links")
+    if 'id="privacy"' not in home or 'href="/privacy/"' not in home:
+        problems.append("index.html lost: privacy link without JavaScript")
+
+    sitemap = site / "sitemap.xml"
+    listing = sitemap.read_text(encoding="utf-8") if sitemap.is_file() else ""
+    for lang, path in languages.items():
+        target = site / path.lstrip("/") / "index.html"
+        if not target.is_file():
+            problems.append(f"missing privacy page: {path}")
+            continue
+        html = target.read_text(encoding="utf-8")
+        canonical = SITE_ORIGIN + path
+        if f'<html lang="{lang}">' not in html or f'<link rel="canonical" href="{canonical}">' not in html:
+            problems.append(f"{path} lost: localized canonical URL")
+        if (f'<meta property="og:url" content="{canonical}">' not in html
+                or f'<loc>{canonical}</loc>' not in listing):
+            problems.append(f"{path} lost: privacy URL metadata")
+        for locale, alternate in {**languages, "x-default": languages.get("en")}.items():
+            if alternate and f'<link rel="alternate" hreflang="{locale}" href="{SITE_ORIGIN}{alternate}">' not in html:
+                problems.append(f"{path} lost: hreflang {locale}")
+        if not re.search(r'<article class="privacy-document">.*?<h1>.+?</h1>.*?<h2>.+?</h2>', html, re.S):
+            problems.append(f"{path} lost: static privacy policy")
+    return problems
+
+
 def check(site):
     """Return a list of problems; an empty list means the site may be published."""
     site = Path(site)
@@ -135,6 +183,7 @@ def check(site):
             page = site / path / "index.html" if not path or path.endswith("/") else site / path
             if not page.is_file():
                 problems.append(f"sitemap.xml lists a missing page: /{path}")
+    problems += privacy_links(site, html)
     problems += broken_links(site)
     return problems
 

@@ -14,7 +14,9 @@ or a translation lost a key.
 | README structure | `content/readme/template.md` | `README.md`, `README.zh-TW.md`, `README.zh-CN.md`, `README.ja.md`, `README.ko.md`, `README.es.md` |
 | README English text | `content/readme/en.json` | (same) |
 | README translations | `i18n/readme/<lang>.json` | (same) |
+| Document chrome (About and Privacy) | `content/site/document-template.html` | shared generated static pages |
 | About pages | `content/site/about-template.html`, `i18n/site/about-<lang>.json` | `site/about/**/index.html` |
+| Privacy policy (all locales) | `i18n/site/home-<lang>.json` → `privacy` | `site/privacy/**/index.html` |
 | Homepage strings, including the demo's dates, stations and areas (`demo`) | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
 | Demo card translations | `i18n/site/cards-<lang>.json` | the `CARD_TR` line of `site/assets/cards.js` |
 | llms.txt | `i18n/site/llms.json` (+ facts) | `site/llms.txt` |
@@ -43,7 +45,9 @@ python3 tools/build_content.py --check   # what the test runs
   what guarantees that. Do not reword them casually.
 - The homepage install box hint is one line ("copy this and paste it").
   Install-statistics disclosure lives in the privacy section, not in the
-  install box.
+  install box. Its existing translated policy text and revision date
+  are rendered as static privacy pages, not copied into the demo JavaScript.
+  The privacy pages do not load the analytics tag.
 - Demo cards are fictional data written in zh-TW. `i18n/site/cards-<lang>.json`
   maps each zh-TW text to its translation, and every file lists the same
   texts. `null` means the language has no entry of its own: the page then

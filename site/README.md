@@ -37,6 +37,11 @@ Public copy is generated from single sources; see
   loads that file; do not paste translations back into it.
 - `about/**/index.html` are generated from
   `content/site/about-template.html` plus `i18n/site/about-<lang>.json`.
+- `privacy/**/index.html` use the same `content/site/document-template.html`
+  chrome and the existing `privacy` block in each `i18n/site/home-<lang>.json`.
+  The policy is readable without JavaScript in all six languages. No analytics
+  loader is added on these pages. The homepage's old `/#privacy` bookmarks
+  route to the dedicated policy, with a link fallback without JavaScript.
 - `llms.txt` is generated from `i18n/site/llms.json` plus
   `content/facts.json` (countries, platforms, install commands, slogans).
 - Demo card translations live in `i18n/site/cards-<lang>.json` and are

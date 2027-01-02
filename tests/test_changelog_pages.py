@@ -74,6 +74,8 @@ class ChangelogPagesTest(unittest.TestCase):
             self.assertNotIn("wayneclub.com/about/", html)
             self.assertNotIn('href="#faq"', html)
             self.assertIn(f'href="/about/{folder}#faq"', html)
+            self.assertIn(f'href="/privacy/{folder}"', html)
+            self.assertNotIn('href="/#privacy"', html)
             self.assertRegex(html, rf'<a href="{path}" lang="[^"]+" hreflang="[^"]+" aria-current="page">')
             self.assertIn(f'<a href="{path}" aria-current="page">', html.split("<footer>")[1])
 

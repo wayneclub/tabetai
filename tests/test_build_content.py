@@ -78,6 +78,49 @@ class GeneratedContentTest(unittest.TestCase):
             asked = [item["q"] for item in build_content.load(f"i18n/site/about-{lang}.json")["faq"]]
             self.assertEqual([item["name"] for item in found["mainEntity"]], asked, lang)
 
+    def test_privacy_pages_keep_the_existing_policy_verbatim(self):
+        """The policy lives only in the home locale files, not a second translation table."""
+        home_js = (ROOT / "site/assets/i18n.js").read_text(encoding="utf-8")
+        self.assertNotIn("var PRIVACY=", home_js)
+        for lang in build_content.LANGS:
+            folder, html_lang, og_locale = build_content.ABOUT_META[lang]
+            policy = build_content.home_texts(lang)["privacy"]
+            html = (ROOT / f"site/privacy/{folder}index.html").read_text(encoding="utf-8")
+            self.assertIn(f'<html lang="{html_lang}">', html, lang)
+            self.assertIn(f'<h1>{build_content.esc(policy["title"])}</h1>', html, lang)
+            self.assertIn(f'<p class="privacy-updated">{build_content.esc(policy["updated"])}</p>', html, lang)
+            article = html.split('<article class="privacy-document">', 1)[1].split("</article>", 1)[0]
+            self.assertEqual(article.count("<h2>"), len(policy["sections"]), lang)
+            for title, body in policy["sections"]:
+                self.assertIn(f'<h2>{build_content.esc(title)}</h2>\n{body}', article, lang)
+            self.assertNotIn("googletagmanager.com", html, lang)
+            self.assertNotIn("FAQPage", html, lang)
+            self.assertIn(f'<meta property="og:locale" content="{og_locale}">', html, lang)
+            self.assertIn(f'href="/privacy/{folder}" aria-current="page"', html, lang)
+            self.assertIn(f'href="/about/{folder}#faq"', html, lang)
+            self.assertIn(f'href="/changelog/{folder}"', html, lang)
+            desktop = re.search(r'<nav class="privacy-languages" .*?</nav>', html, re.S)[0]
+            mobile = re.search(r'<nav class="lang-menu" .*?</nav>', html, re.S)[0]
+            self.assertEqual(desktop.split(">", 1)[1], mobile.split(">", 1)[1])
+            self.assertEqual(desktop.count('aria-current="page"'), 1)
+            for other, (other_folder, other_lang, _) in build_content.ABOUT_META.items():
+                self.assertIn(f'<a href="/privacy/{other_folder}" lang="{other_lang}" hreflang="{other_lang}"', desktop, other)
+        llms = (ROOT / "site/llms.txt").read_text(encoding="utf-8")
+        self.assertIn("https://tabetai.wayneclub.com/privacy/en/", llms)
+
+    def test_privacy_sitemap_reciprocal_alternates(self):
+        from xml.etree import ElementTree
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
+        rows = ElementTree.parse(ROOT / "site/sitemap.xml").findall("sm:url", ns)
+        privacy = {r.findtext("sm:loc", namespaces=ns): r for r in rows
+                   if r.findtext("sm:loc", namespaces=ns).startswith("https://tabetai.wayneclub.com/privacy/")}
+        expected = {lang: "https://tabetai.wayneclub.com/privacy/" + folder
+                    for folder, lang, _ in build_content.ABOUT_META.values()}
+        self.assertEqual(set(privacy), set(expected.values()))
+        expected["x-default"] = expected["en"]
+        for url, row in privacy.items():
+            self.assertEqual({a.get("hreflang"): a.get("href") for a in row.findall("x:link", ns)}, expected, url)
+
     def test_homepage_keeps_no_demo_translations(self):
         home = (ROOT / "site/index.html").read_text(encoding="utf-8")
         script = home.split('<script src="assets/i18n.js"></script>', 1)[1]

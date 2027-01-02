@@ -11,11 +11,9 @@
 
 /* 1. Single theme-matched logo & clean #sheet modal (no duplicate footer) */
 html[data-theme="light"] .logo-dark,
-html[data-theme="light"] .sheet-logo.logo-dark,
-html[data-theme="light"] .privacy-logo.logo-dark { display: none !important; }
+html[data-theme="light"] .sheet-logo.logo-dark { display: none !important; }
 html[data-theme="dark"] .logo-light,
-html[data-theme="dark"] .sheet-logo.logo-light,
-html[data-theme="dark"] .privacy-logo.logo-light { display: none !important; }
+html[data-theme="dark"] .sheet-logo.logo-light { display: none !important; }
 #sheet .sitefoot { display: none !important; }
 
 /* 2. Flex mobile topbar container (zero hardcoded absolute right:px collisions) */

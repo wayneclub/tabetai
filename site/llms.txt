@@ -58,6 +58,7 @@ Outside Japan, Tabi also checks the booking page on a restaurant's own website, 
 
 ## Source and documentation
 
+- [Privacy Policy](https://tabetai.wayneclub.com/privacy/en/): website and skill privacy, in six languages
 - [GitHub repository](https://github.com/wayneclub/tabetai): source code, MIT License
 - [README](https://raw.githubusercontent.com/wayneclub/tabetai/main/README.md): overview in English
 - [Installation guide](https://raw.githubusercontent.com/wayneclub/tabetai/main/INSTALL.md): how a Muse installs Tabetai

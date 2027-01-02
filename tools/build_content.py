@@ -1,4 +1,4 @@
-"""Generate README files, site/llms.txt, about pages and site/assets/i18n.js from single sources.
+"""Generate README files, site/llms.txt, static pages and site/assets/i18n.js from single sources.
 
     python3 tools/build_content.py [--check]
 
@@ -8,7 +8,9 @@ Sources (edit these, never the generated files):
 - content/readme/template.md README structure shared by every language
 - i18n/readme/<lang>.json   README translations, same keys as en.json
 - i18n/site/llms.json       llms.txt summaries per language
+- content/site/document-template.html  shared document chrome
 - content/site/about-template.html + i18n/site/about-<lang>.json  about pages
+- i18n/site/home-<lang>.json (privacy)  privacy pages
 - i18n/site/home-<lang>.json  homepage strings, emitted as site/assets/i18n.js
 - i18n/site/cards-<lang>.json  demo card translations, emitted as the CARD_TR line of
                               site/assets/cards.js; the rest of that file is hand-kept
@@ -216,6 +218,7 @@ def render_llms(data=None):
         "",
         "## Source and documentation",
         "",
+        "- [Privacy Policy](https://tabetai.wayneclub.com/privacy/en/): website and skill privacy, in six languages",
         "- [GitHub repository](https://github.com/wayneclub/tabetai): source code, MIT License",
         "- [README](https://raw.githubusercontent.com/wayneclub/tabetai/main/README.md): overview in English",
         "- [Installation guide](https://raw.githubusercontent.com/wayneclub/tabetai/main/INSTALL.md): how a Muse installs Tabetai",
@@ -268,48 +271,111 @@ def faq_data(text, html_lang):
     return json.dumps(page, ensure_ascii=False).replace("</", "<\\/")
 
 
-def render_about(lang, data):
+def fill_template(template, values):
+    for key, value in values.items():
+        template = template.replace("{{" + key + "}}", value)
+    if "{{" in template:
+        raise ValueError("Unfilled placeholder in site template")
+    return template
+
+
+def site_template(name):
+    # The first line describes the source, never public page content.
+    return (ROOT / "content/site" / name).read_text(encoding="utf-8").split("\n", 1)[1]
+
+
+def document(lang, data, *, route, title, description, og_description,
+             content, keywords=None, schema=None, analytics=False):
+    """Shared document chrome and locale URLs; the page body has a single source."""
     folder, html_lang, og_locale = ABOUT_META[lang]
-    text = load(f"i18n/site/about-{lang}.json")
-    require_same_keys(f"about {lang}", load("i18n/site/about-en.json"), text)
-    template = (ROOT / "content/site/about-template.html").read_text(encoding="utf-8")
-    template = template.split("\n", 1)[1]  # drop the source comment line
+    labels = load(f"i18n/site/about-{lang}.json")
+    require_same_keys(f"about {lang}", load("i18n/site/about-en.json"), labels)
+
+    def path(language):
+        return f"/{route}/{ABOUT_META[language][0]}"
+
+    def url(language):
+        return "https://tabetai.wayneclub.com" + path(language)
+
     menu = "".join(
-        f'<a href="/about/{ABOUT_META[other][0]}" lang="{ABOUT_META[other][1]}" '
+        f'<a href="{path(other)}" lang="{ABOUT_META[other][1]}" '
         f'hreflang="{ABOUT_META[other][1]}"'
         + (' aria-current="page"' if other == lang else "")
-        + f'>{data["language_names"][other]}</a>'
+        + f'>{esc(data["language_names"][other])}</a>'
         for other in ABOUT_ORDER)
     alternates = "\n".join(
+        f'<link rel="alternate" hreflang="{ABOUT_META[other][1]}" href="{url(other)}">'
+        for other in ABOUT_ORDER)
+    alternates += f'\n<link rel="alternate" hreflang="x-default" href="{url("en")}">'
+    og_alternates = "\n".join(
         f'<meta property="og:locale:alternate" content="{ABOUT_META[other][2]}">'
         for other in ABOUT_ORDER if other != lang)
-    values = {key: esc(value) for key, value in text.items() if isinstance(value, str)}
+    values = {key: esc(value) for key, value in labels.items() if isinstance(value, str)}
     values.update(
         folder=folder, html_lang=html_lang, og_locale=og_locale,
-        og_alternates=alternates, lang_menu=menu,
+        page_url=url(lang), page_alternates=alternates,
+        og_alternates=og_alternates, lang_menu=menu,
+        title=esc(title), description=esc(description), og_description=esc(og_description),
+        keywords_meta=f'<meta name="keywords" content="{esc(keywords)}">' if keywords else "",
+        page_schema=f'<script type="application/ld+json">{schema}</script>' if schema else "",
+        analytics=(ROOT / "content/site/analytics.html").read_text(encoding="utf-8").rstrip() if analytics else "",
+        about_current=' aria-current="page"' if route == "about" else "",
+        privacy_current=' aria-current="page"' if route == "privacy" else "",
+        faq_href="#faq" if route == "about" else f"/about/{folder}#faq",
+        desktop_lang_nav=(
+            f'<nav class="privacy-languages" aria-label="{esc(labels["languages_label"])}">{menu}</nav>\n'
+            if route == "privacy" else ""),
+        page_content=content.rstrip(),
+        **{f"footer_{key}": esc(value) for key, value in labels["footer"].items()},
+    )
+    return fill_template(site_template("document-template.html"), values)
+
+
+def render_about(lang, data):
+    text = load(f"i18n/site/about-{lang}.json")
+    require_same_keys(f"about {lang}", load("i18n/site/about-en.json"), text)
+    html_lang = ABOUT_META[lang][1]
+    values = {key: esc(value) for key, value in text.items() if isinstance(value, str)}
+    values.update(
         install_command=esc(data["install_command"][lang]),
         features="\n".join(f"<li><b>{esc(item['head'])}</b>{esc(item['body'])}</li>"
                            for item in text["features"]),
         countries=about_countries(lang, data),
         countries_note=esc(data["known_venue"]["note"][lang]),
-        faq_data=faq_data(text, html_lang),
         faq="\n".join(f"<h3>{esc(item['q'])}</h3>\n<p>{esc(item['a'])}</p>"
                       for item in text["faq"]),
-        footer_about=esc(text["footer"]["about"]), footer_faq=esc(text["footer"]["faq"]),
-        footer_changelog=esc(text["footer"]["changelog"]),
-        footer_privacy=esc(text["footer"]["privacy"]),
-        footer_support=esc(text["footer"]["support"]),
     )
-    out = template
-    for key, value in values.items():
-        out = out.replace("{{" + key + "}}", value)
-    if "{{" in out:
-        raise ValueError(f"about {lang}: unfilled placeholder in template")
-    return out
+    return document(lang, data, route="about", title=text["title"],
+                    description=text["description"], og_description=text["og_description"],
+                    content=fill_template(site_template("about-template.html"), values),
+                    keywords=text["keywords"], schema=faq_data(text, html_lang), analytics=True)
+
+
+def render_privacy(lang, data):
+    # Use the existing translations verbatim, including the actual policy
+    # revision date and formatted paragraph/list HTML. No new tracking.
+    text = home_texts(lang)["privacy"]
+    require_same_keys(f"privacy {lang}", home_texts("en")["privacy"], text)
+    sections = text["sections"]
+    content = (f'<article class="privacy-document">\n<h1>{esc(text["title"])}</h1>\n'
+               f'<p class="privacy-updated">{esc(text["updated"])}</p>\n'
+               + "\n".join(f"<h2>{esc(heading)}</h2>\n{body}" for heading, body in sections)
+               + "\n</article>")
+    title = f'{text["title"]} | tabetai × Muse'
+    # The existing first paragraph describes the policy's scope. No claims
+    # from the About page, product FAQ schema or analytics loader are copied.
+    description = re.sub(r"<[^>]+>", "", sections[0][1].split("</p>", 1)[0])
+    return document(lang, data, route="privacy", title=title, description=description,
+                    og_description=description, content=content)
 
 
 def about_pages(data):
     return {f"site/about/{ABOUT_META[lang][0]}index.html": render_about(lang, data)
+            for lang in ABOUT_ORDER}
+
+
+def privacy_pages(data):
+    return {f"site/privacy/{ABOUT_META[lang][0]}index.html": render_privacy(lang, data)
             for lang in ABOUT_ORDER}
 
 
@@ -362,7 +428,7 @@ def install_sections(lang, data, box):
         f'<a href="/about/{folder}">' + esc_text(foot["about"]) + "</a>"
         f'<a href="/about/{folder}#faq">' + esc_text(foot["faq"]) + "</a>"
         f'<a href="/changelog/{folder}">' + esc_text(foot["changelog"]) + "</a>"
-        '<a href="#privacy" data-privacy>' + esc_text(foot["privacy"]) + "</a>"
+        f'<a href="/privacy/{folder}" data-privacy>' + esc_text(foot["privacy"]) + "</a>"
         '<a href="https://github.com/wayneclub/tabetai" target="_blank" rel="noopener">GitHub</a>'
         '<a href="https://buymeacoffee.com/wayneclub" target="_blank" rel="noopener">'
         + esc_text(foot["support"]) + "</a></footer></div>")
@@ -413,6 +479,7 @@ def render_i18n_js(data):
         body = dict(text["t"])
         box = body.pop("installBox")
         body["sections"] = install_sections(lang, data, box)
+        body["privacyHref"] = f"/privacy/{ABOUT_META[lang][0]}"
         functions = {
             "gotIt": js_template(body.pop("gotIt"), ["d"]),
             "peopleOpt": "function(n){return n>=5?" + js_string(body["peopleOpt"]["many"])
@@ -462,7 +529,6 @@ def render_i18n_js(data):
                                        ensure_ascii=False) + ";",
         "const META_DESC=" + json.dumps({lang: per_lang[lang]["metaDesc"] for lang in LANGS},
                                         ensure_ascii=False) + ";",
-        table("PRIVACY", lambda lang, text: json.dumps(text["privacy"], ensure_ascii=False)),
         table("THEME_LABEL", lambda lang, text: json.dumps(text["theme"], ensure_ascii=False)),
         table("INSTALL_L10N", lambda lang, text: json.dumps(text["install"], ensure_ascii=False)),
         "var INSTALL_COMMAND=" + json.dumps(data["install_command"], ensure_ascii=False) + ";",
@@ -481,6 +547,7 @@ def generated():
     out = {README_FILES[lang]: render_readme(lang, data) for lang in LANGS}
     out["site/llms.txt"] = render_llms(data)
     out.update(about_pages(data))
+    out.update(privacy_pages(data))
     js = render_i18n_js(data)
     if js:
         out["site/assets/i18n.js"] = js

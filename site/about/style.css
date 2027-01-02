@@ -176,6 +176,16 @@ main>h3+p{
 p,ul,ol{margin:0 0 14px}
 ul,ol{padding-left:1.3em}
 li{margin-bottom:6px}
+/* The shared mobile header has a language menu. Desktop privacy visitors
+   have the same native links within the card; the About layout is unchanged. */
+.privacy-languages{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 14px;margin:0 0 16px;font-size:13px}
+.privacy-languages a{padding:4px 2px;white-space:nowrap}
+.privacy-languages a[aria-current="page"]{font-weight:700;color:var(--ink)}
+@media(max-width:760px){.privacy-languages{display:none}}
+/* Static privacy document reuses the ordinary About card and typography. */
+.privacy-document .privacy-updated{font-size:13px;color:var(--sub)}
+.privacy-document p,.privacy-document li{font-size:15px;line-height:1.82}
+.privacy-document a{overflow-wrap:anywhere}
 /* Feature cards grid with crisp stroke icons (theme-aware via CSS mask) */
 .features{
   list-style:none;padding:0;margin:0;
