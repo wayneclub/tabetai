@@ -13,6 +13,7 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.2.2] - 2027-01-02
 
 Summary (zh-TW): 修正情境料理的原生搜尋、分店地點與店家套餐證據；相容的料理類型可同時篩選，只有明確允許彈性選餐時才另外顯示一般備選，不冒充已驗證的情境料理。評論使用同一來源快照的有效票數與分布並說明不足原因；未確認的飲食限制提示也保留在零結果與主機交付。
 Summary (zh-CN): 修正情境菜品的原生搜索、分店地点和商家套餐证据；兼容的菜系可同时筛选，仅在明确允许灵活选餐时另列普通备选，不冒充已验证的情境菜品。评价使用同一来源快照的有效票数与分布并说明不足原因；未确认的饮食限制提示也保留在零结果与主机交付。
