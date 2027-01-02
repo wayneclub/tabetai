@@ -1,0 +1,29 @@
+{
+  "schema": 2,
+  "scope": "capability_check_not_model_execution",
+  "observed_local_date": "2027-01-02",
+  "checked_entrypoints": [
+    {
+      "name": "Codex CLI",
+      "observed_version": "0.172.0-alpha.2",
+      "same_host_model_and_skill_pair_verified": false
+    },
+    {
+      "name": "Muse CLI",
+      "entrypoint_found": false
+    },
+    {
+      "name": "Claude CLI",
+      "entrypoint_found": false
+    }
+  ],
+  "model_prompts_sent": 0,
+  "provider_queries_sent": 0,
+  "bookings_sent": 0,
+  "paid_requests_sent": 0,
+  "eligible_captures": 0,
+  "independent_judgments": 0,
+  "paired_cases": 0,
+  "status": "unmeasured",
+  "next_gate": "Confirm isolated matching host/model versions, normal search capability, free execution and candidate skill pins, then run the twelve-prompt shakedown with independent review."
+}
