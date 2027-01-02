@@ -1,0 +1,101 @@
+{
+  "heading": "How we measure Tabetai’s recommendations",
+  "intro": "A good recommendation should match what you asked for, explain its evidence, and distinguish a confirmed result from an unknown one.",
+  "preview": "LOCAL PREVIEW — Not published. Any example counts are synthetic test data, not measured results.",
+  "snapshot": "Dated benchmark snapshot. These results describe only the stated sample; they do not establish a guarantee or a population-wide rate.",
+  "awaiting": "No publishable, independently reviewed measurements are available for this page yet.",
+  "languages": "Languages",
+  "method_title": "Method and limits",
+  "method_body": "Report results against a fixed workload and its stated denominator. Unmeasured results have a reason instead of a number. Live tests, source inventories, and offline fixtures are separate evidence types.",
+  "limits": "An exact-match source inventory is not recommendation accuracy. A software test passing is not proof of a reservation. No comparison here establishes superiority over another assistant or search service.",
+  "freshness": "Check the tested release, capture dates and expiry. An expired snapshot is historical evidence, not a current availability or quality estimate.",
+  "method_link": "Read the evaluation methodology",
+  "evidence_details": "Evidence, sample accounting and source digests",
+  "unknown": "Not disclosed",
+  "fields": {
+    "market": "Market",
+    "locale": "Request language",
+    "platform": "Host or platform",
+    "model": "Model",
+    "task": "Task",
+    "arm": "Evaluation arm",
+    "comparison_status": "Comparison status",
+    "schema_version": "Source schema",
+    "report_sha256": "Report SHA-256",
+    "artifact_sha256": "Source artifact SHA-256",
+    "version": "Tested release",
+    "sha": "Release commit",
+    "started_at_utc": "Capture began (UTC)",
+    "ended_at_utc": "Capture ended (UTC)",
+    "expires_at_utc": "Valid until (UTC)",
+    "dataset": "Dataset version",
+    "rubric": "Scoring rubric version",
+    "kind": "Source type",
+    "run_id": "Run ID",
+    "session": "Session state",
+    "tool_profile": "Tool profile",
+    "budget_profile": "Budget profile"
+  },
+  "lane": {
+    "live": "Real-world evaluation",
+    "comparator": "Same-host comparison sample",
+    "fixture": "Offline test fixture",
+    "knowledge_inventory": "Source inventory (not accuracy)"
+  },
+  "task": {
+    "recommendation": "Recommendations",
+    "exact_dish": "Exact dish",
+    "availability": "Availability",
+    "food_knowledge": "Food knowledge",
+    "mixed": "Mixed tasks"
+  },
+  "arm": {
+    "tabi_skill": "With Tabi skill",
+    "assistant_native": "Assistant alone"
+  },
+  "comparison": {
+    "withheld": "Comparison not established",
+    "matched_reviewed": "Matched sample reviewed; no winner declared"
+  },
+  "unit": {
+    "queries": "Queries",
+    "cases": "Cases",
+    "rows": "Source rows",
+    "claims": "Claims"
+  },
+  "counts": {
+    "planned": "Planned",
+    "captured": "Captured",
+    "eligible": "Eligible",
+    "judged": "Judged",
+    "excluded": "Excluded",
+    "abstained": "Abstained",
+    "insufficient": "Insufficient evidence",
+    "checked_claims": "Claims checked",
+    "unknown_claims": "Unverified claims",
+    "exact_dish_planned": "Planned exact-dish queries",
+    "exact_dish_judged": "Judged exact-dish queries"
+  },
+  "metrics": {
+    "evidence_actionable_all": "Evidence-backed actionable answers",
+    "exact_dish_all": "Exact dish match",
+    "verified_claim_precision": "Correct checked claims",
+    "availability_confirmed": "Confirmed available",
+    "critical_failures": "Critical failures",
+    "unique_typed": "Unique typed matches",
+    "ambiguous_typed": "Ambiguous typed matches",
+    "no_typed_match": "No typed match",
+    "search_only_without_typed": "Search only, no typed match"
+  },
+  "reason": {
+    "not_measured": "Not measured",
+    "insufficient_evidence": "Insufficient evidence",
+    "not_applicable": "Not applicable",
+    "withheld": "Withheld pending review"
+  },
+  "session": {
+    "fresh": "Fresh session",
+    "personalized": "Personalized session",
+    "unknown": "Unknown"
+  }
+}

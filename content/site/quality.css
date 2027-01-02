@@ -1,0 +1,22 @@
+/* Quality pages use the shared About chrome and design tokens. */
+.quality-document{overflow-wrap:anywhere;min-width:0}
+.quality-notice{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink)}
+.quality-languages{display:flex;flex-wrap:wrap;gap:8px 16px;margin:20px 0}
+.quality-languages a{display:inline-block;padding:6px 0;min-height:32px}
+.quality-languages a[aria-current="page"]{font-weight:700}
+.quality-meta{margin:12px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px}
+.quality-meta>div{border-bottom:1px solid var(--line-soft);padding-bottom:8px;min-width:0}
+.quality-meta dt,.quality-denominator{font-size:.88rem;color:var(--sub)}
+.quality-meta dd{margin:0;overflow-wrap:anywhere}
+.quality-section{padding:16px;border:1px solid var(--line);border-radius:16px;margin:16px 0}
+.quality-section h2{margin:0 0 12px}
+.quality-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.quality-metric{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.quality-metric dd{margin:6px 0 0}
+.quality-ratio{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.quality-document details>summary{cursor:pointer;color:var(--accent);padding:10px 0;font-weight:600}
+.quality-document a:focus-visible,.quality-document summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:540px){
+  .quality-meta,.quality-metrics{grid-template-columns:minmax(0,1fr)}
+  .quality-section{padding:12px}
+}

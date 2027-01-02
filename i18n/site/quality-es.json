@@ -1,0 +1,101 @@
+{
+  "heading": "Cómo medimos las recomendaciones de Tabetai",
+  "intro": "Una buena recomendación responde a tu solicitud, explica sus pruebas y distingue un resultado confirmado de uno desconocido.",
+  "preview": "VISTA PREVIA LOCAL — Sin publicar. Las cifras de ejemplo son datos sintéticos de prueba, no mediciones.",
+  "snapshot": "Instantánea de evaluación fechada: describe únicamente la muestra indicada, no una garantía ni una tasa poblacional.",
+  "awaiting": "Aún no hay mediciones publicables con revisión independiente para esta página.",
+  "languages": "Idiomas",
+  "method_title": "Método y límites",
+  "method_body": "Usamos un conjunto fijo de tareas y denominadores explícitos. Los resultados no medidos indican el motivo, no una cifra. Las pruebas reales, el inventario de fuentes y las pruebas sin conexión son evidencias distintas.",
+  "limits": "El recuento de coincidencias de fuentes no es precisión de recomendación. Superar una prueba de software no prueba una reserva. Las comparaciones no demuestran superioridad sobre otro asistente o buscador.",
+  "freshness": "Comprueba la versión evaluada, las fechas y la caducidad. Una instantánea caducada es evidencia histórica, no disponibilidad ni calidad actual.",
+  "method_link": "Leer la metodología de evaluación",
+  "evidence_details": "Evidencias, recuento de muestras y huellas de fuentes",
+  "unknown": "No divulgado",
+  "fields": {
+    "market": "Mercado",
+    "locale": "Idioma solicitado",
+    "platform": "Plataforma",
+    "model": "Modelo",
+    "task": "Tarea",
+    "arm": "Grupo de evaluación",
+    "comparison_status": "Estado de comparación",
+    "schema_version": "Esquema de origen",
+    "report_sha256": "SHA-256 del informe",
+    "artifact_sha256": "SHA-256 del artefacto",
+    "version": "Versión evaluada",
+    "sha": "Commit de versión",
+    "started_at_utc": "Inicio de captura (UTC)",
+    "ended_at_utc": "Fin de captura (UTC)",
+    "expires_at_utc": "Válido hasta (UTC)",
+    "dataset": "Versión del conjunto",
+    "rubric": "Versión de criterios",
+    "kind": "Tipo de fuente",
+    "run_id": "ID de ejecución",
+    "session": "Estado de sesión",
+    "tool_profile": "Perfil de herramientas",
+    "budget_profile": "Perfil de recursos"
+  },
+  "lane": {
+    "live": "Evaluación real",
+    "comparator": "Muestra comparativa en la misma plataforma",
+    "fixture": "Datos de prueba sin conexión",
+    "knowledge_inventory": "Inventario de fuentes (no precisión)"
+  },
+  "task": {
+    "recommendation": "Recomendaciones",
+    "exact_dish": "Plato exacto",
+    "availability": "Disponibilidad",
+    "food_knowledge": "Conocimiento gastronómico",
+    "mixed": "Tareas mixtas"
+  },
+  "arm": {
+    "tabi_skill": "Con la habilidad Tabi",
+    "assistant_native": "Solo el asistente"
+  },
+  "comparison": {
+    "withheld": "Comparación no establecida",
+    "matched_reviewed": "Muestra emparejada revisada; sin ganador declarado"
+  },
+  "unit": {
+    "queries": "Consultas",
+    "cases": "Casos",
+    "rows": "Filas de origen",
+    "claims": "Afirmaciones"
+  },
+  "counts": {
+    "planned": "Planificadas",
+    "captured": "Recogidas",
+    "eligible": "Elegibles",
+    "judged": "Evaluadas",
+    "excluded": "Excluidas",
+    "abstained": "Abstenciones",
+    "insufficient": "Evidencia insuficiente",
+    "checked_claims": "Afirmaciones comprobadas",
+    "unknown_claims": "Afirmaciones sin comprobar",
+    "exact_dish_planned": "Consultas de plato exacto planificadas",
+    "exact_dish_judged": "Consultas de plato exacto evaluadas"
+  },
+  "metrics": {
+    "evidence_actionable_all": "Respuestas útiles respaldadas por pruebas",
+    "exact_dish_all": "Coincidencia exacta del plato",
+    "verified_claim_precision": "Afirmaciones comprobadas correctas",
+    "availability_confirmed": "Disponibilidad confirmada",
+    "critical_failures": "Fallos críticos",
+    "unique_typed": "Coincidencias tipadas únicas",
+    "ambiguous_typed": "Coincidencias tipadas ambiguas",
+    "no_typed_match": "Sin coincidencia tipada",
+    "search_only_without_typed": "Solo búsqueda, sin coincidencia tipada"
+  },
+  "reason": {
+    "not_measured": "No medido",
+    "insufficient_evidence": "Evidencia insuficiente",
+    "not_applicable": "No aplicable",
+    "withheld": "Retenido hasta su revisión"
+  },
+  "session": {
+    "fresh": "Sesión nueva",
+    "personalized": "Sesión personalizada",
+    "unknown": "Desconocido"
+  }
+}

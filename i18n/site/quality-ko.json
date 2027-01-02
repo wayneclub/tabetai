@@ -1,0 +1,101 @@
+{
+  "heading": "Tabetai의 추천 품질 측정 방법",
+  "intro": "좋은 추천은 요청에 맞고, 근거를 설명하며, 확인된 결과와 알 수 없는 결과를 구분해야 합니다.",
+  "preview": "로컬 미리보기 · 미공개. 예시 수치는 합성 테스트 데이터이며 실측값이 아닙니다.",
+  "snapshot": "날짜가 명시된 평가 스냅샷입니다. 해당 표본만 설명하며 보장이나 전체 모집단 비율을 의미하지 않습니다.",
+  "awaiting": "이 페이지에 게시할 수 있는 독립 검토 완료 실측 결과가 아직 없습니다.",
+  "languages": "언어",
+  "method_title": "방법 및 한계",
+  "method_body": "고정 평가 문항과 명시한 분모를 사용합니다. 미측정 결과는 수치 대신 이유를 표시합니다. 실환경 평가, 자료 목록, 오프라인 테스트는 서로 다른 근거입니다.",
+  "limits": "자료의 정확 일치 목록은 추천 정확도가 아닙니다. 소프트웨어 테스트 통과는 예약 성공의 증거가 아닙니다. 다른 어시스턴트나 검색 서비스보다 우수하다고 결론짓지 않습니다.",
+  "freshness": "평가 버전, 수집 날짜, 유효 기간을 확인하세요. 만료된 스냅샷은 과거 근거이며 현재 예약 가능 여부나 품질 추정치가 아닙니다.",
+  "method_link": "평가 방법 읽기",
+  "evidence_details": "근거, 표본 집계 및 출처 해시",
+  "unknown": "미공개",
+  "fields": {
+    "market": "시장",
+    "locale": "요청 언어",
+    "platform": "호스트 또는 플랫폼",
+    "model": "모델",
+    "task": "평가 과제",
+    "arm": "평가 그룹",
+    "comparison_status": "비교 상태",
+    "schema_version": "출처 스키마",
+    "report_sha256": "보고서 SHA-256",
+    "artifact_sha256": "출처 파일 SHA-256",
+    "version": "평가 릴리스",
+    "sha": "릴리스 커밋",
+    "started_at_utc": "수집 시작(UTC)",
+    "ended_at_utc": "수집 종료(UTC)",
+    "expires_at_utc": "유효 기한(UTC)",
+    "dataset": "데이터셋 버전",
+    "rubric": "채점 기준 버전",
+    "kind": "출처 유형",
+    "run_id": "실행 ID",
+    "session": "세션 상태",
+    "tool_profile": "도구 프로필",
+    "budget_profile": "리소스 프로필"
+  },
+  "lane": {
+    "live": "실환경 평가",
+    "comparator": "동일 호스트 비교 표본",
+    "fixture": "오프라인 테스트 데이터",
+    "knowledge_inventory": "자료 목록(정확도 아님)"
+  },
+  "task": {
+    "recommendation": "추천",
+    "exact_dish": "지정 요리",
+    "availability": "예약 가능 여부",
+    "food_knowledge": "음식 지식",
+    "mixed": "혼합 과제"
+  },
+  "arm": {
+    "tabi_skill": "Tabi 스킬 사용",
+    "assistant_native": "어시스턴트만 사용"
+  },
+  "comparison": {
+    "withheld": "비교 결론 미확립",
+    "matched_reviewed": "짝지은 표본 검토 완료, 우위 판정 없음"
+  },
+  "unit": {
+    "queries": "질의",
+    "cases": "사례",
+    "rows": "자료 행",
+    "claims": "진술"
+  },
+  "counts": {
+    "planned": "계획 수",
+    "captured": "수집됨",
+    "eligible": "적격",
+    "judged": "채점됨",
+    "excluded": "제외됨",
+    "abstained": "응답 유보",
+    "insufficient": "근거 부족",
+    "checked_claims": "확인한 진술",
+    "unknown_claims": "미확인 진술",
+    "exact_dish_planned": "계획한 지정 요리 질의",
+    "exact_dish_judged": "채점한 지정 요리 질의"
+  },
+  "metrics": {
+    "evidence_actionable_all": "근거가 있고 실행 가능한 답변",
+    "exact_dish_all": "요리 정확 일치",
+    "verified_claim_precision": "확인 결과 정확한 진술",
+    "availability_confirmed": "예약 가능 확인",
+    "critical_failures": "중대한 실패",
+    "unique_typed": "유일한 유형 일치",
+    "ambiguous_typed": "모호한 유형 일치",
+    "no_typed_match": "유형 일치 없음",
+    "search_only_without_typed": "검색만 가능, 유형 일치 없음"
+  },
+  "reason": {
+    "not_measured": "미측정",
+    "insufficient_evidence": "근거 부족",
+    "not_applicable": "해당 없음",
+    "withheld": "검토 대기 중 비공개"
+  },
+  "session": {
+    "fresh": "새 세션",
+    "personalized": "개인화 세션",
+    "unknown": "알 수 없음"
+  }
+}

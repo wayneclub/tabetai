@@ -20,6 +20,7 @@ or a translation lost a key.
 | Homepage strings, including the demo's dates, stations and areas (`demo`) | `i18n/site/home-<lang>.json` | `site/assets/i18n.js` |
 | Demo card translations | `i18n/site/cards-<lang>.json` | the `CARD_TR` line of `site/assets/cards.js` |
 | llms.txt | `i18n/site/llms.json` (+ facts) | `site/llms.txt` |
+| Quality scorecard (unpublished staging only) | `content/site/quality-template.html`, `content/site/quality.css`, `i18n/site/quality-<lang>.json`, reviewed aggregate | Isolated staging via `tools/quality_scorecard.py`; see [contract](../../content/quality/README.md) |
 | Changelog page | `CHANGELOG.md`; its headings and labels in `i18n/site/changelog.json` | `site/changelog/**` at deploy time (`tools/changelog_pages.py`) |
 
 After editing any source, regenerate and commit sources and generated
@@ -63,3 +64,8 @@ python3 tools/build_content.py --check   # what the test runs
 - `tools/changelog_pages.py` borrows the about pages' head, header and
   footer with regular expressions. Keep the about template's tag and
   attribute order; `tests/test_changelog_pages.py` guards the contract.
+
+Quality-scorecard metrics are language-neutral; translate labels, never the
+measurements. The staging tool does not generate or modify any production
+route or sitemap without a distinct publication workflow. Its default local
+preview is methodology-only and carries no public SEO identity.

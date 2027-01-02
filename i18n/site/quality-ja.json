@@ -1,0 +1,101 @@
+{
+  "heading": "Tabetai のおすすめ精度を測る方法",
+  "intro": "希望に合い、根拠を示し、確認できた結果と不明な結果を区別することを重視します。",
+  "preview": "ローカルプレビュー（未公開）。例の数値は合成テストデータであり、実測値ではありません。",
+  "snapshot": "日付付きの評価スナップショットです。記載のサンプルのみを示し、保証や母集団全体の割合ではありません。",
+  "awaiting": "このページで公開できる独立レビュー済みの実測結果はまだありません。",
+  "languages": "言語",
+  "method_title": "評価方法と限界",
+  "method_body": "固定の評価問題と明示した分母を使います。未測定の結果は数値ではなく理由を示します。実環境の評価、資料の棚卸し、オフラインのテストは別の証拠です。",
+  "limits": "資料の完全一致件数はおすすめ精度ではありません。ソフトウェアテストの合格は予約成立の証明ではありません。他のアシスタントや検索サービスへの優位性を示すものではありません。",
+  "freshness": "評価バージョン、収集日、有効期限をご確認ください。期限後は過去の証拠であり、現在の空席や品質を示しません。",
+  "method_link": "評価方法を読む",
+  "evidence_details": "証拠・サンプル内訳・資料のハッシュ",
+  "unknown": "非公開",
+  "fields": {
+    "market": "市場",
+    "locale": "リクエスト言語",
+    "platform": "ホスト・プラットフォーム",
+    "model": "モデル",
+    "task": "評価タスク",
+    "arm": "評価グループ",
+    "comparison_status": "比較の状態",
+    "schema_version": "資料スキーマ",
+    "report_sha256": "レポート SHA-256",
+    "artifact_sha256": "資料ファイル SHA-256",
+    "version": "評価バージョン",
+    "sha": "リリースコミット",
+    "started_at_utc": "収集開始（UTC）",
+    "ended_at_utc": "収集終了（UTC）",
+    "expires_at_utc": "有効期限（UTC）",
+    "dataset": "データセット版",
+    "rubric": "採点基準版",
+    "kind": "資料の種類",
+    "run_id": "実行 ID",
+    "session": "セッション状態",
+    "tool_profile": "ツール条件",
+    "budget_profile": "リソース条件"
+  },
+  "lane": {
+    "live": "実環境評価",
+    "comparator": "同一ホストの比較サンプル",
+    "fixture": "オフラインテスト",
+    "knowledge_inventory": "資料の棚卸し（精度ではない）"
+  },
+  "task": {
+    "recommendation": "おすすめ",
+    "exact_dish": "指定料理",
+    "availability": "空席",
+    "food_knowledge": "食文化の知識",
+    "mixed": "複数タスク"
+  },
+  "arm": {
+    "tabi_skill": "Tabi スキルあり",
+    "assistant_native": "アシスタントのみ"
+  },
+  "comparison": {
+    "withheld": "比較の結論は未確立",
+    "matched_reviewed": "対応サンプルを確認済み、優劣は判定しない"
+  },
+  "unit": {
+    "queries": "クエリ",
+    "cases": "ケース",
+    "rows": "資料行",
+    "claims": "主張"
+  },
+  "counts": {
+    "planned": "計画数",
+    "captured": "収集済み",
+    "eligible": "対象",
+    "judged": "採点済み",
+    "excluded": "除外",
+    "abstained": "回答保留",
+    "insufficient": "証拠不足",
+    "checked_claims": "照合した主張",
+    "unknown_claims": "未照合の主張",
+    "exact_dish_planned": "指定料理の計画クエリ",
+    "exact_dish_judged": "指定料理の採点済みクエリ"
+  },
+  "metrics": {
+    "evidence_actionable_all": "根拠があり行動可能な回答",
+    "exact_dish_all": "料理の完全一致",
+    "verified_claim_precision": "照合して正しかった主張",
+    "availability_confirmed": "空席確認済み",
+    "critical_failures": "重大な失敗",
+    "unique_typed": "一意の型付き一致",
+    "ambiguous_typed": "曖昧な型付き一致",
+    "no_typed_match": "型付き一致なし",
+    "search_only_without_typed": "検索のみ・型付き一致なし"
+  },
+  "reason": {
+    "not_measured": "未測定",
+    "insufficient_evidence": "証拠不足",
+    "not_applicable": "対象外",
+    "withheld": "レビュー待ちのため非公開"
+  },
+  "session": {
+    "fresh": "新規セッション",
+    "personalized": "個人化セッション",
+    "unknown": "不明"
+  }
+}

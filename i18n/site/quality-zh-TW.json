@@ -1,0 +1,101 @@
+{
+  "heading": "Tabetai 如何衡量推薦品質",
+  "intro": "好的推薦應符合你的需求、說明依據，並區分已確認與未知的結果。",
+  "preview": "本機預覽，未發布。若有示例數字，皆為合成測試資料，並非實測。",
+  "snapshot": "具日期的基準測試快照，僅描述所列樣本，不代表保證或整體涵蓋率。",
+  "awaiting": "此頁尚無可發布且經獨立審查的實測結果。",
+  "languages": "語言",
+  "method_title": "方法與限制",
+  "method_body": "以固定題集及其明確分母呈現結果。未測量的項目列明原因，不填數字。現場測試、知識資料盤點與離線測試樣本為不同證據。",
+  "limits": "來源資料的精確匹配盤點不等於推薦準確率。程式測試通過不代表訂位成功。本頁比較不證明優於其他助理或搜尋服務。",
+  "freshness": "請核對測試版本、採集日期與有效期限。已過期的快照是歷史證據，不代表當前空位或品質。",
+  "method_link": "閱讀評估方法",
+  "evidence_details": "證據、樣本明細與來源雜湊",
+  "unknown": "未公開",
+  "fields": {
+    "market": "市場",
+    "locale": "請求語言",
+    "platform": "宿主或平台",
+    "model": "模型",
+    "task": "題型",
+    "arm": "測試組別",
+    "comparison_status": "比較狀態",
+    "schema_version": "來源格式版本",
+    "report_sha256": "報告 SHA-256",
+    "artifact_sha256": "來源檔案 SHA-256",
+    "version": "測試版本",
+    "sha": "版本提交",
+    "started_at_utc": "開始採集（UTC）",
+    "ended_at_utc": "結束採集（UTC）",
+    "expires_at_utc": "有效期限（UTC）",
+    "dataset": "題集版本",
+    "rubric": "評分規則版本",
+    "kind": "來源類型",
+    "run_id": "執行編號",
+    "session": "工作階段狀態",
+    "tool_profile": "工具設定版本",
+    "budget_profile": "資源條件版本"
+  },
+  "lane": {
+    "live": "現場評估",
+    "comparator": "同宿主比較樣本",
+    "fixture": "離線測試樣本",
+    "knowledge_inventory": "來源盤點（非準確率）"
+  },
+  "task": {
+    "recommendation": "推薦",
+    "exact_dish": "指定菜色",
+    "availability": "可訂時段",
+    "food_knowledge": "飲食知識",
+    "mixed": "多種題型"
+  },
+  "arm": {
+    "tabi_skill": "使用 Tabi 技能",
+    "assistant_native": "僅使用助理"
+  },
+  "comparison": {
+    "withheld": "比較結論未成立",
+    "matched_reviewed": "配對樣本已審查，不判定優勝"
+  },
+  "unit": {
+    "queries": "查詢",
+    "cases": "案例",
+    "rows": "來源資料列",
+    "claims": "陳述"
+  },
+  "counts": {
+    "planned": "計畫樣本",
+    "captured": "已採集",
+    "eligible": "符合資格",
+    "judged": "已評分",
+    "excluded": "排除",
+    "abstained": "拒答",
+    "insufficient": "證據不足",
+    "checked_claims": "核對的陳述",
+    "unknown_claims": "未核對陳述",
+    "exact_dish_planned": "計畫指定菜色查詢",
+    "exact_dish_judged": "已評分指定菜色查詢"
+  },
+  "metrics": {
+    "evidence_actionable_all": "有依據且可採取行動的答案",
+    "exact_dish_all": "菜色精確匹配",
+    "verified_claim_precision": "核對後正確的陳述",
+    "availability_confirmed": "已確認有位",
+    "critical_failures": "重大失誤",
+    "unique_typed": "唯一類型匹配",
+    "ambiguous_typed": "多義類型匹配",
+    "no_typed_match": "沒有類型匹配",
+    "search_only_without_typed": "僅可搜尋，無類型匹配"
+  },
+  "reason": {
+    "not_measured": "尚未測量",
+    "insufficient_evidence": "證據不足",
+    "not_applicable": "不適用",
+    "withheld": "待審查，不公開"
+  },
+  "session": {
+    "fresh": "新工作階段",
+    "personalized": "個人化工作階段",
+    "unknown": "未知"
+  }
+}

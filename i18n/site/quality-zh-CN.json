@@ -1,0 +1,101 @@
+{
+  "heading": "Tabetai 如何衡量推荐质量",
+  "intro": "好的推荐应符合你的需求、说明依据，并区分已确认与未知的结果。",
+  "preview": "本地预览，未发布。如有示例数字，均为合成测试数据，并非实测。",
+  "snapshot": "带日期的基准测试快照，仅描述所列样本，不代表保证或总体覆盖率。",
+  "awaiting": "此页尚无可发布且经独立审查的实测结果。",
+  "languages": "语言",
+  "method_title": "方法与限制",
+  "method_body": "按固定题集及其明确分母呈现结果。未测量的项目列明原因，不填数字。现场测试、知识资料盘点与离线测试样本为不同证据。",
+  "limits": "来源资料的精确匹配盘点不等于推荐准确率。程序测试通过不代表订位成功。本页比较不证明优于其他助手或搜索服务。",
+  "freshness": "请核对测试版本、采集日期与有效期限。已过期的快照是历史证据，不代表当前空位或质量。",
+  "method_link": "阅读评估方法",
+  "evidence_details": "证据、样本明细与来源哈希",
+  "unknown": "未公开",
+  "fields": {
+    "market": "市场",
+    "locale": "请求语言",
+    "platform": "宿主或平台",
+    "model": "模型",
+    "task": "题型",
+    "arm": "测试组别",
+    "comparison_status": "比较状态",
+    "schema_version": "来源格式版本",
+    "report_sha256": "报告 SHA-256",
+    "artifact_sha256": "来源文件 SHA-256",
+    "version": "测试版本",
+    "sha": "版本提交",
+    "started_at_utc": "开始采集（UTC）",
+    "ended_at_utc": "结束采集（UTC）",
+    "expires_at_utc": "有效期限（UTC）",
+    "dataset": "题集版本",
+    "rubric": "评分规则版本",
+    "kind": "来源类型",
+    "run_id": "执行编号",
+    "session": "会话状态",
+    "tool_profile": "工具设置版本",
+    "budget_profile": "资源条件版本"
+  },
+  "lane": {
+    "live": "现场评估",
+    "comparator": "同宿主比较样本",
+    "fixture": "离线测试样本",
+    "knowledge_inventory": "来源盘点（非准确率）"
+  },
+  "task": {
+    "recommendation": "推荐",
+    "exact_dish": "指定菜品",
+    "availability": "可订时段",
+    "food_knowledge": "饮食知识",
+    "mixed": "多种题型"
+  },
+  "arm": {
+    "tabi_skill": "使用 Tabi 技能",
+    "assistant_native": "仅使用助手"
+  },
+  "comparison": {
+    "withheld": "比较结论未成立",
+    "matched_reviewed": "配对样本已审查，不判定优胜"
+  },
+  "unit": {
+    "queries": "查询",
+    "cases": "案例",
+    "rows": "来源数据行",
+    "claims": "陈述"
+  },
+  "counts": {
+    "planned": "计划样本",
+    "captured": "已采集",
+    "eligible": "符合资格",
+    "judged": "已评分",
+    "excluded": "排除",
+    "abstained": "拒答",
+    "insufficient": "证据不足",
+    "checked_claims": "核对的陈述",
+    "unknown_claims": "未核对陈述",
+    "exact_dish_planned": "计划指定菜品查询",
+    "exact_dish_judged": "已评分指定菜品查询"
+  },
+  "metrics": {
+    "evidence_actionable_all": "有依据且可采取行动的答案",
+    "exact_dish_all": "菜品精确匹配",
+    "verified_claim_precision": "核对后正确的陈述",
+    "availability_confirmed": "已确认有位",
+    "critical_failures": "重大失误",
+    "unique_typed": "唯一类型匹配",
+    "ambiguous_typed": "多义类型匹配",
+    "no_typed_match": "没有类型匹配",
+    "search_only_without_typed": "仅可搜索，无类型匹配"
+  },
+  "reason": {
+    "not_measured": "尚未测量",
+    "insufficient_evidence": "证据不足",
+    "not_applicable": "不适用",
+    "withheld": "待审查，不公开"
+  },
+  "session": {
+    "fresh": "新会话",
+    "personalized": "个性化会话",
+    "unknown": "未知"
+  }
+}

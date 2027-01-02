@@ -56,6 +56,15 @@ Edit the sources, run `python3 tools/build_content.py`, and commit sources
 and generated files together. `tests/test_build_content.py` fails when a
 generated file was hand-edited or a translation lost a key.
 
+## Quality scorecard (staged, not public)
+
+The quality page uses this site’s shared document chrome and design tokens.
+Its six-language rendering and aggregate validation live in
+`tools/quality_scorecard.py`; the [data and review contract](../content/quality/README.md)
+explains the local preview, source denominators, and publication gates.
+No approved real-capture aggregate is checked in. Do not link, index, deploy,
+or advertise synthetic preview results. The tool never modifies this folder.
+
 ## Syncing the page
 
 This folder is the source of truth. A design made elsewhere, such as in Muse, is
