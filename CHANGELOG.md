@@ -13,6 +13,8 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+## [2.2.3] - 2027-01-02
+
 Summary (zh-TW): 查指定料理時會區分已核實的分店菜單與有出處、仍待確認的招牌菜。允許彈性選餐後，即使指定料理查無名單，也能有限度地查其他餐廳。
 Summary (zh-CN): 查询指定菜品时区分已核实的门店菜单和有出处、仍待确认的招牌菜。允许灵活选择后，即使指定菜品没有结果，也能有限度地查找其他餐厅。
 Summary (en): Named dishes distinguish verified branch menu entries from reported specialties that still need confirmation. Flexible searches can now check for other restaurants when the dish search returns no listings.
