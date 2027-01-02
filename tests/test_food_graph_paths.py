@@ -229,6 +229,33 @@ class BundledPathsTest(TestCase):
                 self.assertEqual(ans["status"], expected)
                 self.assertFalse(ans["paths"])
 
+    def test_installed_bundle_read_only_graph_entry_and_artifact(self):
+        with TemporaryDirectory() as tmp:
+            installed = Path(tmp) / "skill"
+            env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+            env.pop("PYTHONPATH", None)
+            subprocess.run([sys.executable, str(ROOT / "tools/build_skill_bundle.py"), "--host", "muse",
+                            str(installed)], cwd=ROOT, env=env, check=True, capture_output=True, timeout=60)
+            manifest = json.loads((installed / "MANIFEST.json").read_text())
+            self.assertIn("lib/tabetai/application/food/paths.py", manifest["files"])
+            self.assertNotIn("content/graph/atlas.js", manifest["files"])
+            self.assertNotIn("tools/food_graph_audit.py", manifest["files"])
+            for market, term, expected in (("KR", "떡국", "unknown_seed"),
+                                           ("US", "Pumpkin pie", "insufficient_evidence")):
+                row = subprocess.run([sys.executable, str(installed / "bin/tabelog.py"), "food", "paths",
+                                      "--market", market, "--term", term, "--as-of", AS_OF],
+                                     cwd=tmp, env=env, capture_output=True, text=True, check=True, timeout=15)
+                self.assertEqual(json.loads(row.stdout)["status"], expected)
+            row = subprocess.run([sys.executable, str(installed / "bin/tabelog.py"), "food", "paths",
+                                  "--market", "TW", "--term", "芒果", "--intent", "seasonal",
+                                  "--area", "Tainan", "--date", "2099-06-05", "--as-of", AS_OF],
+                                 cwd=tmp, env=env, capture_output=True, text=True, check=True, timeout=15)
+            result = json.loads(row.stdout)
+            self.assertEqual(result["status"], "provisional_only")
+            self.assertEqual(result["paths"], [])
+            self.assertEqual(len(result["provisional_directions"]), 1)
+            self.assertEqual(result["knowledge"]["db_sha256"], bundled_catalog().db_sha256)
+
     def test_ambiguous_exact_term_never_enters_traversal_and_budget(self):
         repo = FoodRepository(bundled_catalog())
         with patch.object(repo, "resolve_identity", return_value=[{"id":str(i)} for i in range(8)]), \
