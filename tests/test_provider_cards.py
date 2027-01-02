@@ -465,7 +465,7 @@ class RatingDistributionCards(TestCase):
                            rating=facts.rating_max*.6, reviews=100)
                 for low, high, expected in ((50,50,"Ratings cluster at both ends"),(0,100,"Mostly top ratings")):
                     bins = [low]+[0]*(facts.rating_max-2)+[high]
-                    info = {"review_counts_by_rating": bins}
+                    info = {"review_counts_by_rating": bins,"rating_vote_count":100}
                     self.assertIn(expected, _render_card(1,row,info,None,args,""))
                 info = {"reviews_recent":[{"rating":facts.rating_max}]*100}
                 self.assertNotIn("Mostly top ratings", _render_card(1,row,info,None,args,""))

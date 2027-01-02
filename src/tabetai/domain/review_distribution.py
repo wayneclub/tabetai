@@ -68,7 +68,7 @@ def distribution(source, raw, reviews=None, *, bands=False, strict_totals=False)
     return result
 
 
-def evidence(row, info, *, strict_totals=False):
+def evidence(row, info, *, strict_totals=False, capture=None):
     """Never infer a population from selected excerpts or aggregate syndicated feeds twice."""
     source = row.get("rating_source") or row.get("provider") or DEFAULT
     result = {}
@@ -89,8 +89,25 @@ def evidence(row, info, *, strict_totals=False):
         reviews = entry.get("rating_vote_count") or entry.get("reviews") or entry.get("source_reviews")
         if not reviews and provider == source:
             reviews = row.get("source_reviews") or row.get("reviews")
-        if summary := distribution(provider, raw, reviews, bands=bands, strict_totals=strict_totals):
+        if strict_totals and facts(provider).histogram_requires_native_total:
+            # A text-review or visit count is not an independently published native vote total.
+            reviews = entry.get("rating_vote_count")
+            if reviews is None and provider == source:
+                reviews = row.get("rating_vote_count")
+        summary = distribution(provider, raw, reviews, bands=bands, strict_totals=strict_totals)
+        if summary:
             result[provider] = summary
+        if capture is not None:
+            # Only aggregate reason codes, never raw rating vectors or venue IDs.
+            if summary:
+                reason = ("native_vote_total_missing" if summary.get("missing_total") else
+                          "native_vote_total_mismatch" if summary.get("different_total") else
+                          "too_few_votes" if summary["n"] < 30 else "complete_source_histogram")
+                capture[provider] = dict(reason=reason, n=summary["n"])
+            elif provider not in result:
+                reason = "no_native_histogram" if raw is None else "partial_or_invalid_histogram"
+                if reason != "no_native_histogram" or provider not in capture:
+                    capture[provider] = dict(reason=reason)
     if source not in result:
         values = [r.get("rating") for r in info.get("reviews_recent") or () if isinstance(r, dict)]
         values = [x for x in values if type(x) in (int, float) and 0 < x <= facts(source).rating_max and isfinite(x)]

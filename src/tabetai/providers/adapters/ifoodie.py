@@ -14,6 +14,8 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_capture import sample_capture
+from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.spend import overlaps
 from tabetai.domain.market_food import BUNDLED, search_word
 from tabetai.providers.menu_evidence import taiwan_delivery
@@ -280,6 +282,11 @@ class IFoodieCatalog(ReviewList):
             if len(batch) < per_page:
                 break
         row = _normalize_row(info)
+        verified = bool(row.get("id") and str(row["id"]) == str(ident))
+        if capture := sample_capture("ifoodie", reviews, basis="bounded_review_list", branch_verified=verified):
+            row["_review_capture"] = [capture]
+        if verified and (topics := venue_topics("ifoodie", row, row, reviews)):
+            row["review_topics"] = [topics]
         if audit := audit_reviews([dict(id=r.get("id"), text=r.get("excerpt")) for r in reviews]):
             row["review_integrity"] = {"ifoodie": audit}
         row.update({

@@ -19,6 +19,7 @@ class Facts(NamedTuple):
     maintains_address: bool = False
     menu_page: str = ""
     mine_reviews: bool = True
+    histogram_requires_native_total: bool = False
     native_review_aspects: tuple[str, ...] = ()
     native_review_aspect_max: int = 0  # Capability, never a rights attestation.
     traditional_text: bool = False

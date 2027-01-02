@@ -17,10 +17,10 @@
     "logo_bg": "#e01a1a"
   },
   "omakase": {"logo_bg": "#ffffff", "price_market": "JP", "price_model": "budget_bounds", "badge": "OMAKASE"},
-  "opentable": {"native_review_aspects": ["food", "service", "ambience", "value"], "native_review_aspect_max": 5, "branch_menu_read": true, "name_lookup_priority": 2, "logo_bg": "#e41f2b", "price_model": "budget_band", "badge": "OpenTable", "listing_link": "opentable_url"},
+  "opentable": {"histogram_requires_native_total": true, "native_review_aspects": ["food", "service", "ambience", "value"], "native_review_aspect_max": 5, "branch_menu_read": true, "name_lookup_priority": 2, "logo_bg": "#e41f2b", "price_model": "budget_band", "badge": "OpenTable", "listing_link": "opentable_url"},
   "resy": {"logo_bg": "#ff462d", "price_model": "ordinal_id", "official_lookup": true, "listing_link": "resy_url"},
   "google_maps": {"price_model": "guest_text", "map_identity": true, "rating": "Google", "mine_reviews": false, "logo_bg": "transparent", "logo_size": "cover"},
-  "ifoodie": {"name_lookup_priority": 1, "logo_bg": "#07507b", "price_market": "TW"},
+  "ifoodie": {"histogram_requires_native_total": true, "name_lookup_priority": 1, "logo_bg": "#07507b", "price_market": "TW"},
   "inline": {"logo_bg": "#fe5627", "price_market": "TW", "price_model": "price_bounds", "verified_map_link": true, "traditional_text": true},
   "naver": {"name_lookup_priority": 1, "logo_bg": "#03c75a", "price_model": "none", "rating": "Naver", "mine_reviews": false, "guest_photos": ["pup-review-phinf."], "traditional_text": true, "map_search": "https://map.naver.com/p/search/{q}", "map_country": ["KR", "+82"]},
   "kakao": {"name_lookup_priority": 1, "logo_bg": "#fbe208", "price_model": "none", "rating": "Kakao", "mine_reviews": false, "guest_photos": ["/kakaomapPhoto/review/", "/review_placeapp/", "postfiles.pstatic.net/"], "map_search": "https://map.kakao.com/?q={q}", "map_country": ["KR", "+82"]},

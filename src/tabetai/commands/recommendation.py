@@ -254,6 +254,8 @@ def _delivery(options, result, catalog, others, labels, started):
         delivery["context_recommendation"] = ({k: v for k, v in ctx.items()
                                                if k not in ("provisional_directions", "provisional_note")}
                                               if ctx.get("mode") == "shadow" else ctx)
+    if result.get("context_directions"):
+        delivery["context_directions"] = result["context_directions"]
     if result.get("review_recommendation"):
         delivery["review_recommendation"] = result["review_recommendation"]
     if result.get("budget_currency"):
@@ -271,6 +273,10 @@ def _delivery(options, result, catalog, others, labels, started):
             item["review_signals"] = row["review_signals"]
         if row.get("review_analysis_coverage"):
             item["review_analysis_coverage"] = row["review_analysis_coverage"]
+        if row.get("review_analysis_diagnostics"):
+            item["review_analysis_diagnostics"] = row["review_analysis_diagnostics"]
+        if row.get("dietary_confirmation"):
+            item["dietary_confirmation"] = row["dietary_confirmation"]
         item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
         item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then", "visit_assessment") if row.get(k)})
     if others:

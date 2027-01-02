@@ -9,8 +9,9 @@ from tabetai.domain.platforms import facts
 from tabetai.domain.review_topics import strong_topics
 from tabetai.domain.spend import comparable_price_positions
 from tabetai.presentation.muse.review_evidence import provisional_context_row, review_rows, price_rows
+from tabetai.presentation.muse.dietary_confirmation import confirmation_text
 from tabetai.domain.values import small_photo
-from tabetai.localization.i18n import food_alternative_label, _lang, _pill_text, _t, _translate_text
+from tabetai.localization.i18n import food_alternative_label, _food_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
 from tabetai.presentation.muse.common import (
     CHEVRON,
@@ -346,6 +347,16 @@ def _comparison_tags(r, args, best, price_position, pill):
     if r.get("regional_dish"):
         pros.insert(0, pill(food_alternative_label(args, r)))
     cons = []
+    if confirmation := confirmation_text(args, r.get("dietary_confirmation")):
+        cons.append(pill(confirmation,"caution","chat"))
+        for warning in r.get("allergy_warnings") or ():
+            if not isinstance(warning,dict) or warning.get("level") not in ("direct","category"):
+                continue
+            allergen = warning.get("allergen")
+            if not isinstance(allergen,str) or not allergen:
+                continue
+            key = "allergy_seafood" if warning["level"] == "category" else "allergy_warn"
+            cons.append(pill(_t(args,key,food=_food_label(args,allergen,warning.get("label") or allergen)),"caution","chat"))
     if r.get("smoking") in ("allowed", "separated"):
         cons.append(pill(_t(args, f"smoking_{r['smoking']}"), "caution", "cigarette"))
     if r.get("basement"):

@@ -8,7 +8,9 @@ from time import monotonic, sleep
 from tabetai.application.recommendation import review_stats
 from tabetai.domain.local_calendar import market_of
 from tabetai.domain.review_integrity import audit as audit_reviews
-from tabetai.domain.review_topics import for_venue as venue_topics
+from tabetai.domain.review_topics import for_venue as venue_topics, matches_venue
+from tabetai.domain.review_capture import sample_capture
+from tabetai.domain.review_observation import branch_key
 from tabetai.application.dietary import needs
 from tabetai.application.host.card_assist import start_mentions, words_of
 from tabetai.domain.platforms import DEFAULT, facts
@@ -286,15 +288,29 @@ class Reader:
             pages = {key: found for key, found in pages.items() if key[0] != own}  # older ones alone mislead
         names = {name for (name, _), found in pages.items() if found}
         integrity = dict(info.get("review_integrity") or {})
-        topics = []
+        # A native detail reader may have aggregated an already-read source
+        # before rendering excerpts. Reuse it, do not sum duplicate samples.
+        matched_own = matches_venue(own, row, info)
+        topics = {own: item for item in info.get("review_topics") or []
+                  if matched_own and isinstance(item, dict) and item.get("source") == own}
+        captures = {own: item for item in info.get("_review_capture") or []
+                    if matched_own and isinstance(item, dict) and item.get("source") == own}
         for name in sorted(names):
             records = [r for (provider, _), batch in pages.items() if provider == name for r in batch]
             # Count only the received list of the exact own/matched branch.
             # Never combine syndicated feeds or the small selected display sample.
             listed = row if name == own else self._review_sources.get((row["url"], name))
             if listed:
-                if summary := venue_topics(name, listed, info if name == own else {}, records):
-                    topics.append(summary)
+                detail = info if name == own else {}
+                verified = bool(branch_key(listed) and matches_venue(name, listed, detail))
+                capture = sample_capture(name,records,basis="bounded_review_list",branch_verified=verified)
+                if capture:
+                    captures[name] = capture
+                if summary := venue_topics(name, listed, detail, records):
+                    # Prefer the larger eligible source sample; never combine overlapping pages from two captures.
+                    previous = topics.get(name)
+                    if not previous or summary["sample_size"] >= previous["sample_size"]:
+                        topics[name] = summary
             if name == own and records and records[0].get("review_counts_by_rating"):
                 info = dict(info, review_counts_by_rating=records[0]["review_counts_by_rating"])
             if name == DEFAULT:
@@ -303,7 +319,7 @@ class Reader:
                 integrity[name] = audit
                 if name != own and (listed := self._review_sources.get((row["url"], name))):
                     review_stats.remember(market_of(self._run.args), listed, dict(review_integrity={name: audit}))
-        info = dict(info, review_topics=topics)
+        info = dict(info, review_topics=[topics[k] for k in sorted(topics)], _review_capture=[captures[k] for k in sorted(captures)])
         if integrity:
             info = dict(info, review_integrity=integrity)
         if integrity or info.get("review_counts_by_rating"):

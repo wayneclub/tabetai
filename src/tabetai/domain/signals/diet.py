@@ -5,7 +5,7 @@ from tabetai.domain.cuisines import CUISINES
 from tabetai.domain.labels import in_traditional
 
 from .allergen_words import ABROAD, gluten_pattern, without_lookalikes, without_wheat_lookalikes
-from .preferences import _HALAL_WORDS, _VEG_WORDS
+from .preferences import _HALAL_WORDS, _VEG_WORDS, _pref_list
 from .text import _info_blob, _word_hit
 
 # Allergy warnings: if the user is allergic to shrimp, a seafood restaurant
@@ -379,3 +379,18 @@ def _avoid_booking_note_ja(args):
     if not avoid: return None
     labels = [_avoid_entry(k)[1] for k in avoid]
     return "・".join(labels) + "は食べられません。ほかの食材の料理でお願いいたします。"
+
+
+def dietary_confirmation(args, stored=None):
+    """An explicit restriction requires venue confirmation, even without a detected word."""
+    if _allergy_list(args):
+        kind = "allergy"
+    elif _avoid_list(args) or _no_raw(args) or set(_pref_list(args)) & {"vegetarian","halal","vegan","kosher"}:
+        kind = "restriction"
+    elif (isinstance(stored,dict) and stored.get("dietary_status") == "unverified"
+          and stored.get("requires_restaurant_confirmation") is True
+          and stored.get("kind") in ("allergy","restriction")):
+        kind = stored["kind"]
+    else:
+        return None
+    return dict(dietary_status="unverified", requires_restaurant_confirmation=True, kind=kind)

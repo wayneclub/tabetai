@@ -14,6 +14,8 @@ from dataclasses import replace
 from typing import Any
 
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_capture import sample_capture
+from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.market_places import aliases
 from tabetai.domain.market_food import search_word
 from tabetai.domain.values import clean_html
@@ -189,10 +191,18 @@ def _normalize_detail(
     photo = ((((content or {}).get("primaryMedia") or {}).get("photo") or {}).get("photoSizeDynamic") or {})
     hours = _hours(detail.get("open_hours") or detail.get("openHours"))
     english = detail.get("name") or info.get("localizedName")
-    records = [dict(id=r.get("id"), text=r.get("text"))
+    records = [dict(id=r.get("id"), text=r.get("text"), published_at=r.get("publishedDate"))
                for r in reviews or [] if (r.get("translationInfo") or {}).get("translationType") == "NONE"]
+    returned = info.get("locationId") or detail.get("locationId")
+    requested = client.location_id(url) if url else None
+    verified = bool(returned and requested and str(returned) == str(requested))
+    capture = sample_capture("tripadvisor", records, basis="native_review_sample", branch_verified=verified)
+    sample_row = dict(provider="tripadvisor", provider_id=f"tripadvisor:{returned}") if verified else {}
+    topics = venue_topics("tripadvisor", sample_row, sample_row, records) if verified else None
     return {
         **({"review_integrity": {"tripadvisor": audit}} if (audit := audit_reviews(records)) else {}),
+        **({"_review_capture": [capture]} if capture else {}),
+        **({"review_topics": [topics]} if topics else {}),
         "provider": "tripadvisor",
         "provider_id": f"tripadvisor:{location}" if location else None,
         "locationId": location,

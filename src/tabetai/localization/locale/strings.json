@@ -1,6 +1,8 @@
 {
   "I18N": {
     "zh-TW": {
+      "allergy_confirmation_required": "過敏安全尚未確認。訂位或用餐前，請向餐廳確認食材、湯底、醬料與交叉接觸。",
+      "dietary_confirmation_required": "飲食限制尚未確認。訂位或用餐前，請向餐廳確認食材、湯底、醬料與共用廚具。",
       "review_signal_frequency_higher": "近期每日發布評論較多",
       "review_signal_frequency_lower": "近期每日發布評論較少",
       "review_signal_frequency": "{source}：{prior} 起的 28 天共 {a} 則，{recent} 至 {end} 的 7 天共 {b} 則；比較每日發布數量，不代表原因或品質。",
@@ -430,6 +432,8 @@
       "seats_behind_login": "登入看日期"
     },
     "en": {
+      "allergy_confirmation_required": "Allergy safety is not verified. Confirm ingredients, stocks, sauces and cross-contact with the restaurant before booking or eating.",
+      "dietary_confirmation_required": "Dietary requirements are not verified. Confirm ingredients, stocks, sauces and shared equipment with the restaurant before booking or eating.",
       "review_signal_frequency_higher": "More reviews published per day recently",
       "review_signal_frequency_lower": "Fewer reviews published per day recently",
       "review_signal_frequency": "{source}: {a} reviews in 28 days from {prior}; {b} in 7 days from {recent} to {end}. Compares daily publication rates, not reasons or quality.",
@@ -859,6 +863,8 @@
       "seats_behind_login": "Log in for days"
     },
     "ja": {
+      "allergy_confirmation_required": "アレルギー対応は未確認です。予約・飲食前に、食材・だし・ソース・交差接触について店舗に確認してください。",
+      "dietary_confirmation_required": "食事制限への対応は未確認です。予約・飲食前に、食材・だし・ソース・共用調理器具について店舗に確認してください。",
       "review_signal_frequency_higher": "最近の1日あたり投稿数が増加",
       "review_signal_frequency_lower": "最近の1日あたり投稿数が減少",
       "review_signal_frequency": "{source}：{prior} から28日間で {a} 件、{recent} から {end} まで7日間で {b} 件。1日あたりの投稿件数を比較したもので、理由や品質は示しません。",
@@ -1288,6 +1294,8 @@
       "seats_behind_login": "日付はログインで"
     },
     "ko": {
+      "allergy_confirmation_required": "알레르기 안전은 확인되지 않았습니다. 예약하거나 식사하기 전에 식재료, 육수, 소스 및 교차 접촉 여부를 식당에 확인하세요.",
+      "dietary_confirmation_required": "식이 제한 대응은 확인되지 않았습니다. 예약하거나 식사하기 전에 식재료, 육수, 소스 및 공용 조리기구를 식당에 확인하세요.",
       "review_signal_frequency_higher": "최근 일평균 게시 리뷰 증가",
       "review_signal_frequency_lower": "최근 일평균 게시 리뷰 감소",
       "review_signal_frequency": "{source}: {prior}부터 28일간 {a}건, {recent}부터 {end}까지 7일간 {b}건. 일평균 게시 빈도이며 원인이나 품질을 뜻하지 않습니다.",
@@ -1717,6 +1725,8 @@
       "seats_behind_login": "로그인 후 날짜 확인"
     },
     "zh-CN": {
+      "allergy_confirmation_required": "过敏安全尚未确认。预订或用餐前，请向餐厅确认食材、汤底、酱料和交叉接触。",
+      "dietary_confirmation_required": "饮食限制尚未确认。预订或用餐前，请向餐厅确认食材、汤底、酱料和共用厨具。",
       "review_signal_frequency_higher": "近期每日发布评论较多",
       "review_signal_frequency_lower": "近期每日发布评论较少",
       "review_signal_frequency": "{source}：{prior} 起的 28 天共 {a} 条，{recent} 至 {end} 的 7 天共 {b} 条；比较每日发布数量，不代表原因或品质。",
@@ -2146,6 +2156,8 @@
       "seats_behind_login": "登录看日期"
     },
     "es": {
+      "allergy_confirmation_required": "No se ha verificado la seguridad frente a alergias. Confirma ingredientes, caldos, salsas y contacto cruzado con el restaurante antes de reservar o comer.",
+      "dietary_confirmation_required": "No se ha verificado el cumplimiento de las restricciones alimentarias. Confirma ingredientes, caldos, salsas y utensilios compartidos con el restaurante antes de reservar o comer.",
       "review_signal_frequency_higher": "Más reseñas publicadas al día recientemente",
       "review_signal_frequency_lower": "Menos reseñas publicadas al día recientemente",
       "review_signal_frequency": "{source}: {a} reseñas en 28 días desde {prior}; {b} en 7 días de {recent} a {end}. Compara la frecuencia diaria, no causas ni calidad.",

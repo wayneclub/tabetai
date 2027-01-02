@@ -13,6 +13,8 @@ from tabetai.domain.review_integrity import audit as audit_reviews
 from tabetai.domain.review_distribution import evidence as review_evidence, rating_gap
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend, comparable_spend
 from tabetai.domain.review_aspects import visible_aspects
+from tabetai.domain.review_diagnostics import group_coverage
+from tabetai.domain.signals.diet import dietary_confirmation
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import MAP_SOURCE, facts, five_point
 from tabetai.application.dietary import evidence, needs
@@ -225,6 +227,7 @@ def _place_fields(args, candidates, card):
         **({"rating_distributions": dist} if (dist := review_evidence(r, info)) else {}),
         **({"review_signals": info["review_signals"]} if "review_signals" in info else {}),
         **({"review_analysis_coverage": info["review_analysis_coverage"]} if "review_analysis_coverage" in info else {}),
+        **({"review_analysis_diagnostics": info["review_analysis_diagnostics"]} if "review_analysis_diagnostics" in info else {}),
         **({"provisional_context": info["provisional_context"]} if info.get("provisional_context") else {}),
         **({"review_aspects": aspects} if (aspects := visible_aspects(r, info)) else {}),
         **({"comparable_spend": comparable} if (comparable := comparable_spend(
@@ -419,6 +422,7 @@ def _visit_fields(args, candidates, card, assist):
         "preferences_matched": card.pref_matches,
         "preference_bonus": card.pref_bonus,
         "allergy_warnings": _allergy_warnings(info, course, allergies),
+        **({"dietary_confirmation": confirmation} if (confirmation := dietary_confirmation(args)) else {}),
         "allergy_booking_note_ja": _allergy_booking_note_ja(allergies),
         "raw_food": {**card.raw, "penalty": card.raw_penalty},
         "no_raw_booking_note_ja": _no_raw_booking_note_ja(args),
@@ -475,9 +479,14 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                         late_rejected.append((row, info))
                     continue
                 info["_visit_assessment"] = assessment
-            rank += 1
-            texts = cards.summaries if rank == source_rank else {str(rank): cards.summaries.get(str(source_rank)) or cards.summaries.get(row["name"])}
-            card = _shown(args, match, texts, rank, item, prefetched)
+            proposed_rank = rank + 1
+            texts = cards.summaries if proposed_rank == source_rank else {str(proposed_rank): cards.summaries.get(str(source_rank)) or cards.summaries.get(row["name"])}
+            card = _shown(args, match, texts, proposed_rank, item, prefetched)
+            if getattr(run.context_ranker,"selected",False) and not run.context_ranker.selected_match(card.row,card.info,card.course):
+                continue
+            rank = proposed_rank
+            if callable(record_match := getattr(run.context_ranker,"record_candidate_match",None)):
+                record_match(card.row,card.info,card.course)
             # Non-assisted paths can bring a whole list in the detail page.
             # Do not derive a denominator from the five display excerpts.
             source = card.row.get("provider") or candidates.primary_name
@@ -486,6 +495,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 card.info["review_topics"] = [topics] if topics else []
             card.info.pop("review_signals", None)
             card.info.pop("review_analysis_coverage", None)
+            card.info.pop("review_analysis_diagnostics", None)
             card.info.pop("provisional_context", None)
             if run.context_ranker:
                 if provisional := run.context_ranker.provisional_for(card.row, card.info, card.course):
@@ -499,6 +509,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
                 analysis = review_analysis(args, card.row, card.info)
                 card.info["review_signals"] = analysis["signals"]
                 card.info["review_analysis_coverage"] = analysis["coverage"]
+                card.info["review_analysis_diagnostics"] = analysis["diagnostics"]
             with open(card.path, "w", encoding="utf-8") as f:
                 f.write(render_card(rank, {**card.row, "score": card.score}, card.info, card.course, args, card.reason,
                                     card.review, card.days))
@@ -507,9 +518,11 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
             summary[shown].append(_record(args, candidates, card, assist))
             published.append((row, info))
         if getattr(args, "now", False):
+            selected = bool(getattr(run.context_ranker,"selected",False))
+            leads = [] if selected else [*selection.visit_leads,*late_leads]
+            rejected = [] if selected else [*selection.rejected_visits,*late_rejected]
             summary["alternatives"], summary["visit_metrics"] = alternatives(
-                args, published, [*selection.visit_leads, *late_leads],
-                [*selection.rejected_visits, *late_rejected], count=len(summary["restaurants"]))
+                args,published,leads,rejected,count=len(summary["restaurants"]))
             summary.update(delivery_fields(args, summary["alternatives"], count=len(summary["restaurants"])))
         _finish(run, candidates, selection, cards, write_compare)
         return summary
@@ -523,22 +536,29 @@ def _finish(run, candidates, selection, cards, write_compare):
     # Existing ranking and eligibility run exactly once. No independently
     # approved blind holdout for a live review policy is shipped.
     enabled = getattr(args, "review_mode", "observations") != "off"
-    coverage = {kind: {status: 0 for status in ("observed", "neutral", "insufficient")}
-                for kind in ("platform_difference", "distribution", "aspects", "review_frequency", "trend_90d")}
-    if enabled:
-        for row in (*summary["restaurants"], *summary["more_restaurants"]):
-            row_coverage = row.get("review_analysis_coverage") or {}
-            for kind in coverage:
-                status = row_coverage.get(kind, "insufficient")
-                coverage[kind][status if status in coverage[kind] else "insufficient"] += 1
+    # Preserve the combined historical counter while separating delivered and
+    # backup denominators. A missing comparator is not an adverse score.
+    groups = {name: group_coverage(summary[key] if enabled else []) for name,key in
+              (("emitted","restaurants"),("backup","more_restaurants"))}
+    if not enabled:
+        groups["emitted"]["cards"], groups["backup"]["cards"] = len(summary["restaurants"]),len(summary["more_restaurants"])
+        for group in groups.values():
+            group["analysis_enabled"] = False
+    coverage = group_coverage((*summary["restaurants"],*summary["more_restaurants"]) if enabled else [])["coverage"]
     summary["review_recommendation"] = {
         "mode": "observations" if enabled else "off",
         "enabled": list(coverage) if enabled else [],
         "rank_mode": "neutral", "points_changed_candidates": 0,
         "reason": "independent_blind_holdout_missing" if enabled else "review_comparison_disabled",
-        "coverage": coverage,
+        "coverage": coverage, "groups": groups,
         "note": "Observed differences describe evidence only; insufficiency is not a penalty or proof of fraud.",
     }
+    selected_context = bool(getattr(run.context_ranker,"selected",False))
+    if selected_context:
+        summary["expected"] = len(summary["restaurants"])
+    context = summary.get("context_recommendation",{})
+    if run.context_ranker and context.get("mode") != "shadow" and (directions := context.get("context_directions")):
+        summary["context_directions"] = directions
     if args.budget:
         from tabetai.domain.market_directory import MARKET_DIRECTORY
         summary["budget_currency"] = MARKET_DIRECTORY[market_of(args) or "JP"][1]
@@ -564,7 +584,7 @@ def _finish(run, candidates, selection, cards, write_compare):
     }
     if run.assist:
         summary["translation"]["note"] = "Host text applied before rendering."
-    if run.others and not candidates.ranks_ten and run.first_rank == 1:
+    if run.others and not candidates.ranks_ten and run.first_rank == 1 and not selected_context:
         summary.update(run.others.preview(listed + _known_places(cards.emitted), getattr(args, "skip_urls", ())))
     summary["elapsed_s"] = round(time.monotonic() - run.started, 3)
     artifacts = [item.get("card_html") for item in summary["restaurants"]]
@@ -578,7 +598,10 @@ def _finish(run, candidates, selection, cards, write_compare):
     # The comparison is generated when the user asks for it. The pick is needed at once.
     summary["pick"] = pick_for_me(summary["restaurants"])
     summary["compare_html"] = None
-    if getattr(args, "now", False) and len(summary["restaurants"]) < args.limit:
+    if selected_context and len(summary["restaurants"]) < args.limit:
+        summary["next_step"] = ("Only show places whose actual evidence matches the chosen context direction. "
+                                "If none match, say so; ask whether to widen or choose another direction.")
+    elif getattr(args, "now", False) and len(summary["restaurants"]) < args.limit:
         summary["next_step"] = ("Show the independent checkable alternatives, if any. Offer to verify one, change the time, "
                                 "or widen the area only if the user wants. Do not treat leads as open.")
     elif not summary["restaurants"]:

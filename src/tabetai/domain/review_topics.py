@@ -164,18 +164,22 @@ def summarize(source, records):
                 basis="deduplicated_text_sample", topics=topics)
 
 
-def for_venue(source, listing, detail, records):
+def matches_venue(source, listing, detail):
     """Use the branch already established by the reader, never a conflicting
     identity or rating feed. Other catalogs' reviews require their own matched
     listing, not the leading listing's ID.
     """
     if (any(entry.get("provider") not in (None, source) or entry.get("rating_source") not in (None, source)
             for entry in (listing, detail)) or identity_conflict(listing, detail)):
-        return None
+        return False
     for key in ("provider_id", "id"):
         if listing.get(key) and detail.get(key) and str(listing[key]) != str(detail[key]):
-            return None
-    return summarize(source, records)
+            return False
+    return True
+
+
+def for_venue(source, listing, detail, records):
+    return summarize(source, records) if matches_venue(source, listing, detail) else None
 
 
 def strong_topics(evidence, *, per_polarity=2):

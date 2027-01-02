@@ -7,20 +7,19 @@ from tabetai.domain.local_day import today_in
 from tabetai.domain.platforms import MAP_SOURCE, PLATFORMS, facts
 from tabetai.domain.review_calibration import compare_sources, MIN_PEERS, P_LIMIT, GAP_FLOOR
 from tabetai.domain.review_distribution import evidence, shape_signal
-from tabetai.domain.review_aspects import visible_aspects
 from tabetai.domain.review_frequency import compare_frequency, frequency_label, MIN_POSTS, MIN_PRIOR, KIND as FREQUENCY
-from tabetai.domain.review_topics import MIN_SAMPLE, strong_topics
+from tabetai.domain.review_diagnostics import describe
 from tabetai.domain.review_observation import branch_key, exact_date, number, result, token
 from tabetai.domain.review_windows import compare_windows, trend_label
 from tabetai.domain.venue import identity_conflict
 
 
-def _shapes(row, info):
+def _shapes(row, info, capture=None):
     # Use the adapter's native scale/complete buckets, not an inferred population.
     labels = {"split": "distribution_split", "concentrated": "distribution_concentrated"}
     if not token(row.get("provider")) or row["provider"] not in PLATFORMS:
         return
-    for obs in evidence(row, info, strict_totals=True):
+    for obs in evidence(row, info, strict_totals=True, capture=capture):
         source, basis = obs["source"], obs["basis"]
         meta = dict(sources=[source], n=[obs["n"]], maximum=obs["maximum"])
         if source not in PLATFORMS or basis == "sample" or obs.get("different_total") or obs.get("missing_total"):
@@ -46,7 +45,7 @@ def _matched_info(row, info):
     return info
 
 
-def review_signals(row, info, *, as_of=None):
+def review_signals(row, info, *, as_of=None, capture=None):
     """Current histogram and eligible comparisons, never inventing missing evidence."""
     row = row if isinstance(row, dict) else {}
     info = _matched_info(row, info)
@@ -54,7 +53,7 @@ def review_signals(row, info, *, as_of=None):
     spec = spec if isinstance(spec, dict) else {}
     anchor, market, day = branch_key(row), row.get("market"), exact_date(as_of)
     trend = compare_windows(spec.get("windows"), anchor, market, day)
-    return [*_shapes(row, info), compare_sources(spec.get("platforms"), anchor, market, day),
+    return [*_shapes(row, info, capture), compare_sources(spec.get("platforms"), anchor, market, day),
             trend, compare_frequency(spec, trend, anchor, market, day)]
 
 
@@ -176,34 +175,14 @@ def observed_signals(args, row, info):
     return [item for item in items if _displayable(item)]
 
 
-def _aspect_coverage(row, info):
-    samples = info.get("review_topics")
-    if visible_aspects(row, info) or (isinstance(samples, list) and strong_topics(samples)):
-        return "observed"
-    if isinstance(samples, list) and any(
-            isinstance(s, dict) and s.get("basis") == "deduplicated_text_sample"
-            and type(s.get("sample_size")) is int and s["sample_size"] >= MIN_SAMPLE
-            and token(s.get("source")) and s["source"] in PLATFORMS and s["source"] != MAP_SOURCE
-            and facts(s["source"]).mine_reviews and isinstance(s.get("topics"), dict)
-            for s in samples):
-        return "neutral"
-    return "insufficient"
-
-
 def review_analysis(args, row, info):
-    """Five default evidence gates. Publish only verified observations and coverage counts."""
-    coverage = {kind: "insufficient" for kind in
-                ("platform_difference", "distribution", "aspects", FREQUENCY, "trend_90d")}
+    """Five default evidence gates. Publish observed DTOs and typed coverage reasons."""
     row = row if isinstance(row, dict) else {}
-    info = _matched_info(row, info)
-    signals = review_signals(row, info, as_of=today_at_destination(args))
-    visible = []
-    for item in signals:
-        kind, status = item["kind"], item["status"]
-        if _displayable(item):
-            visible.append(item)
-            coverage[kind] = "observed"
-        elif coverage[kind] != "observed" and status == "neutral":
-            coverage[kind] = "neutral"
-    coverage["aspects"] = _aspect_coverage(row, info)
-    return {"signals": visible, "coverage": coverage}
+    matched = _matched_info(row, info)
+    if info and not matched and token(row.get("provider")) and row["provider"] in PLATFORMS:
+        matched = {"_review_capture":[dict(source=row["provider"],reason="unverified_branch",complete=False)]}
+    info = matched
+    day, captured = today_at_destination(args), {}
+    signals = review_signals(row, info, as_of=day, capture=captured)
+    visible = [item for item in signals if _displayable(item)]
+    return {"signals": visible, **describe(row,info,day,signals,visible,captured)}

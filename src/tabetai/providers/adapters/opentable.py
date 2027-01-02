@@ -16,6 +16,8 @@ from datetime import date as _date, timedelta
 
 from tabetai.domain.review_distribution import counts
 from tabetai.domain.review_integrity import audit as audit_reviews
+from tabetai.domain.review_capture import sample_capture
+from tabetai.domain.review_topics import for_venue as venue_topics
 from tabetai.domain.review_aspects import native_aspects
 from tabetai.domain.review_observation import branch_key
 from tabetai.domain.spend import normalize_price, overlaps
@@ -976,7 +978,12 @@ class OpenTableCatalog(VenueCatalog):
         # Reuse the same page of reviews; the source is language-prioritized.
         rid = restaurant_id(venue.get("url") or "")
         branch = branch_key(venue)
-        if rid and branch == "opentable:" + rid and page.get("_source_profile_verified") is True:
+        verified = bool(rid and branch == "opentable:" + rid and page.get("_source_profile_verified") is True)
+        if capture := sample_capture("opentable", texts, basis="language_prioritized", branch_verified=verified):
+            info["_review_capture"] = [capture]
+        if verified:
+            if topics := venue_topics("opentable", venue, info, texts):
+                info["review_topics"] = [topics]
             aspects = native_aspects("opentable", branch, texts, rights=self._review_aspect_rights)
             if aspects:
                 info["review_aspects"] = aspects

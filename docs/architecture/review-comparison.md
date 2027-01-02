@@ -126,6 +126,50 @@ cohorts or coverage abstain rather than extrapolating. The only visible
 frequency data is the source, two period counts and date ranges. Stored
 summary labels are checked against the original statistical thresholds.
 
+## Capture coverage and visible uncertainty
+
+The existing source detail readers reuse allowed verified native text samples
+before selecting display excerpts: the original OpenTable language-prioritized
+list, iFoodie checkins for the exact returned restaurant ID, and untranslated
+Tripadvisor records for the exact returned location. The ordinary paged
+review-list path preserves a valid source aggregate rather than summing
+overlapping captures. These changes add no source request or persisted raw
+text, and do not enable the separately attested native aspect-score capability.
+A text topic needs its existing sample and confidence thresholds, not a
+population-size or quality claim. A provider's published text review or visit
+count is not a native vote total; OpenTable and iFoodie histograms therefore
+require the explicit native vote-total field in addition to complete buckets.
+
+The default five-way coverage records a controlled reason and independent
+source statuses for each emitted candidate. Missing or incomplete native
+vectors, missing/mismatched native totals, small samples, unverified source
+branches, incomplete publication date coverage, unavailable reference cohorts,
+and derivation restrictions are distinguishable. The previously stored
+short-lived anonymous integrity counters are not a posting-date population.
+No ordinary capture in this version attests a representative 200-peer matched
+cohort or a complete 35-/180-day population. An existing language-prioritized
+or bounded visit/checkin sample can support source-local opinions where
+eligible, but never a frequency or trend assertion. No new entitlement,
+review-fetching option, peer history store, or synthetic cohort is introduced.
+
+The summary retains the combined coverage counters for compatibility and
+separately reports the emitted and backup groups. Each group has actual
+card counts, counts per status, reasons and source/status/reason counts.
+Eligible is observed plus neutral; eligible-per-card and observed-per-eligible
+are null when their respective denominators are absent. Source counts are
+card observations, not pooled guest denominators. Review output contains
+only source labels, counts, declared bases and allowed reason codes; no raw
+review text, reviewer IDs or source permission reference leaves the aggregation.
+
+Every explicitly requested allergy or dietary restriction requires a visible
+restaurant-confirmation cue even when the searched menu does not mention
+the ingredient. Recommendation and comparison cards use the same localized
+confirmation helper and the host delivery carries the structured
+`dietary_confirmation` status. Existing direct or category risks remain
+separate from the always-unverified confirmation status. The cue does not
+assert an ingredient is absent, that the kitchen prevents cross-contact, or
+that a booking satisfies a restriction.
+
 ## Validation and limits
 
 The fixture tests include a large raw-star gap with matched percentiles, a
