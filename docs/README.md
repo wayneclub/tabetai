@@ -15,6 +15,7 @@
 - [Food evaluation](development/food-evaluation.md) covers synthetic baselines, checkpoints and independent comparison design.
 - [Review and comparable-price evidence](development/review-comparison.md): source denominators, authorized native subratings, calibrated observations, and conservative price comparisons.
 - [Food culture evidence and menu diagnostics](development/food-culture-evidence.md): pending source review, bounded exact-name coverage, and public operator case pack.
+- [Prospective food comparator](development/food-comparator.md) covers frozen workload, manual capture and blinded comparison gates.
 - [US, Korea and Taiwan food-depth review queue](development/food-depth-review-queue.md): proposed identities, evidence and review gates; not approved or promoted.
 - [Food knowledge releases](architecture/food-knowledge-releases.md) defines the single SQLite runtime, canonical authoring, preview and publication gates.
 - [Food-understanding requirements](architecture/food-understanding-requirements.md): host requirements for the Tabi knowledge engine.

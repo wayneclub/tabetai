@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scope": "manual_access_diagnostic_not_workload_results",
+  "session": "preexisting_personalized_profile_observed",
+  "observed_region": null,
+  "requested_market_only": "JP",
+  "locale_requested": "en",
+  "notes": "No account sign-in or sign-out was performed. No account details, screenshots, page exports, paid API calls, subsequent queries, or bookings were retained or made. Only product access and personalization state were recorded. The one hypothetical search was exploratory and outside the frozen workload. No website response was used as benchmark gold.",
+  "observations": [
+    {
+      "product": "google_search",
+      "observed_at_utc": "2027-01-02T01:17:00Z",
+      "clock_precision": "minute",
+      "requested_parameters": {"hl": "en", "gl": "jp"},
+      "query": "restaurants for a rainy lunch in Kyoto no alcohol",
+      "state": "personalized",
+      "public_entry_rendered": true,
+      "eligible_baseline": false,
+      "reason": "existing account and explicit personalized-results notice; no signed-out comparison"
+    },
+    {
+      "product": "google_maps",
+      "observed_at_utc": "2027-01-02T01:17:44Z",
+      "clock_precision": "second",
+      "query": null,
+      "state": "personalized",
+      "public_entry_rendered": true,
+      "eligible_baseline": false,
+      "reason": "existing account control rendered on entry; no query submitted"
+    },
+    {
+      "product": "gemini",
+      "observed_at_utc": "2027-01-02T01:18:12Z",
+      "clock_precision": "second",
+      "query": null,
+      "state": "personalized",
+      "public_entry_rendered": true,
+      "eligible_baseline": false,
+      "reason": "existing account control rendered on entry; no prompt submitted"
+    },
+    {
+      "product": "google_ai_overview",
+      "observed_at_utc": null,
+      "clock_precision": null,
+      "query": null,
+      "state": "not_run",
+      "public_entry_rendered": null,
+      "eligible_baseline": false,
+      "reason": "ordinary Search was personalized; AI Overview not separately captured"
+    }
+  ],
+  "eligible_captures": 0,
+  "independent_judgments": 0,
+  "tabi_comparisons": 0
+}
