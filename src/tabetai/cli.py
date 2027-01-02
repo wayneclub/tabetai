@@ -664,7 +664,8 @@ def main(argv=None):
                 args.destination["visit_utc"] = args.visit_utc
             if args.cmd in ("recommend", "search"):
                 args.provider = chosen
-                if not getattr(args, "context_direction", None):
+                if not (args.cmd=="recommend" and any(getattr(args,key,None)
+                        for key in ("context_direction","occasion_id","meal_context"))):
                     from tabetai.providers.knowledge_index import start
                     start(args)
             if args.cmd == "recommend":

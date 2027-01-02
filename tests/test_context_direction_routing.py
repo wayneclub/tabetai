@@ -122,7 +122,12 @@ class ContextDirectionRoutingTest(TestCase):
                     self.assertFalse(ranker.signals)
                     self.assertEqual(ranker.directions[0]["claim_id"], claim)
                     apply_context_direction(requested, ranker)
-                    self.assertEqual((requested.keyword, requested.genre, requested.dish), before)
+                    self.assertTrue(ranker.selected)
+                    self.assertEqual(ranker.selection_source,"explicit_food")
+                    self.assertEqual(requested.keyword,native)
+                    self.assertEqual(requested.dish[0],native)
+                    self.assertEqual(requested.genre,before[1])
+                    self.assertTrue(set(before[2]).issubset(requested.dish))
 
                     contrary = parsed(argv(case, "--genre", "sushi"))
                     ranker = context(contrary)
@@ -139,6 +144,21 @@ class ContextDirectionRoutingTest(TestCase):
                     self.assertEqual((query.keyword, query.dish, query.area), (native, (native,), area))
                     self.assertEqual(chosen.budget, 40)
                     self.assertEqual(chosen.date, day)
+
+    def test_compatible_venue_genre_and_same_named_dish_are_intersections(self):
+        jp=CASES[0]
+        for suffix in (("--genre","washoku"),("--dish","雑煮"),("--keyword","年糕湯","--genre","washoku")):
+            args=parsed(argv(jp,"--context-direction",jp[-1],*suffix))
+            ranker=context(args)
+            self.assertTrue(ranker.selected)
+            apply_context_direction(args,ranker)
+            self.assertEqual(args.keyword,"雑煮")
+            self.assertEqual(args.dish[0],"雑煮")
+        for suffix in (("--genre","sushi"),("--dish","ramen"),("--dish","雑煮","--context-flexible")):
+            with self.assertRaises(FoodError):
+                context(parsed(argv(jp,"--context-direction",jp[-1],*suffix)))
+        with self.assertRaises(FoodError):
+            context(parsed(argv(jp,"--context-flexible")))
 
     def test_selected_direction_fail_closed_for_contradictions_and_missing_scope(self):
         jp, tw = CASES[0], CASES[2]
@@ -239,6 +259,44 @@ class ContextDirectionRoutingTest(TestCase):
             self.assertEqual([item["name"] for item in emitted], ["Fictional Venue 1"])
             self.assertTrue(emitted[0]["provisional_context"]["matches"])
             self.assertEqual(results["selected"]["context_recommendation"]["points_changed_candidates"], 0)
+
+    def test_flexible_leads_are_separate_from_verified_cards_and_picks(self):
+        case=CASES[-1]
+        with TemporaryDirectory() as directory:
+            results={}
+            for mode,flags in (("strict",()),("flexible",("--context-flexible",))):
+                catalog=QueryCatalog()
+                values=argv(case,"--context-direction",case[-1],*flags,"--provider","opentable",
+                            "--search-pages","1","--out-dir",str(Path(directory)/mode),"--with-compare")
+                i=values.index("--budget");del values[i:i+2]
+                output=StringIO()
+                with ExitStack() as stack:
+                    for target,kw in (
+                        ("tabetai.cli.parse_args",{"side_effect":parsed}),
+                        ("tabetai.commands.recommendation._sources",{"return_value":(catalog,None)}),
+                        ("tabetai.commands.recommendation._google_facts",{"return_value":None}),
+                        ("tabetai.application.recommendation.context.prepare_context",{"side_effect":lambda args,**kw:prepare_context(args,as_of=AS_OF,**kw)}),
+                        ("tabetai.providers.knowledge_index.start",{}),
+                        ("tabetai.providers.learned_menu.read",{"return_value":{}}),
+                        ("socket.socket.connect",{"side_effect":forbidden}),
+                        ("socket.getaddrinfo",{"side_effect":forbidden}),
+                    ):
+                        stack.enter_context(patch(target,**kw))
+                    stack.enter_context(redirect_stdout(output))
+                    cli.main(values)
+                results[mode]=(json.loads(output.getvalue()),len(catalog.searches),len(catalog.details))
+            strict,flex=results["strict"],results["flexible"]
+            self.assertEqual(strict[1:],flex[1:])
+            self.assertEqual([r["name"] for r in strict[0]["restaurants"]],
+                             [r["name"] for r in flex[0]["restaurants"]])
+            self.assertEqual(strict[0]["context_alternatives"],[])
+            general=flex[0]["context_alternatives"]
+            self.assertTrue(1<=len(general)<=3)
+            self.assertNotIn("Fictional Venue 3",[r["name"] for r in general])
+            self.assertTrue(all(r["context_status"]=="unverified" and r["requires_restaurant_confirmation"] for r in general))
+            self.assertEqual(flex[0]["context_recommendation"]["context_general_alternatives"],len(general))
+            for lead in general:
+                self.assertNotIn(lead["name"],Path(flex[0]["compare_html"]).read_text())
 
     def test_invalid_selection_never_constructs_provider(self):
         case = CASES[-1]

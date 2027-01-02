@@ -124,6 +124,40 @@ class ProviderContextEvidenceTest(unittest.TestCase):
         self.assertIsNone(source_menu_title(row, info, {**item, "variant": "without pumpkin"}))
         self.assertEqual(source_menu_title(row, info, {**item, "name": "南瓜派"}), "Pumpkin Pie Slice")
 
+    def test_actual_opentable_shortlist_preserves_detail_locality_and_conflicts(self):
+        from types import SimpleNamespace
+        for listing_city,detail_city,ident,expected in (
+                (None,"Los Angeles",RID,{"place:us:ca:los-angeles"}),
+                ("Los Angeles","San Diego",RID,set()),
+                ("Los Angeles","Los Angeles","53259",set())):
+            with self.subTest(listing=listing_city,detail=detail_city,ident=ident):
+                row=ot_listing(listing_city,"CA","US")
+                page=ot_html(detail_city,"CA","US",rid=ident)
+                session=SimpleNamespace(fetch_text=lambda *a:(row["url"],page))
+                catalog=opentable.OpenTableCatalog()
+                with patch.object(opentable.browser_http,"get_session",return_value=session),                      patch.object(catalog,"reviews",return_value={"reviews":[]}) as written:
+                    info=catalog.enrich_shortlist(row,"en")
+                self.assertEqual(regions(row,info,"US"),expected)
+                self.assertEqual(written.call_count,1)
+                if ident!=RID:
+                    self.assertTrue(info["_identity_conflict"])
+                    self.assertIsNone(source_menu_title(row,info,info["menu"][0]))
+                else:
+                    self.assertEqual(source_menu_title(row,info,info["menu"][0]),"Pumpkin Pie Slice")
+
+    def test_tabelog_linked_same_branch_course_title_not_summary_or_wrong_branch(self):
+        row={"provider":"tabelog","id":JP_ID,"url":JP_URL}
+        info=jp_detail()
+        def course(link,title="お雑煮"):
+            html='<div class="rstdtl-course-list"><a href="'+link+'"><p class="rstdtl-course-list__course-title-text">'+title+'</p></a><p class="rstdtl-course-list__desc">お雑煮</p></div>'
+            return tabelog.parse_courses(html,source_url=JP_URL+"party/")[0]
+        item=course(JP_URL+"party/123/")
+        self.assertEqual(source_menu_title(row,info,item),"お雑煮")
+        self.assertIsNone(source_menu_title(row,info,course(JP_URL.replace(JP_ID,"13012346")+"party/123/")))
+        self.assertIsNone(source_menu_title(row,info,course("https://example.invalid/"+JP_ID+"/party/123/")))
+        self.assertIsNone(source_menu_title(row,info,{**item,"name":"Without お雑煮"}))
+        self.assertEqual(source_menu_title(row,info,course(JP_URL+"party/123/","Sushi")),"Sushi")
+
     def test_tablecheck_native_ward_and_alternate_localized_address(self):
         native = {"slug": "sample", "name_translations": [{"locale": "en", "translation": "Sample"}],
                   "address": {"region": "東京都", "city": "港区", "country": "JP"},

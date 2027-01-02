@@ -375,9 +375,9 @@ def _run_recommend(options):
     from tabetai.providers.markets import verified_context_scope
     context_ranker = prepare_context(options, scope_resolver=verified_context_scope)
     apply_context_direction(options, context_ranker)
-    if context_ranker.selected:
-        # CLI deferred the ordinary cache lookup until the selected claim and
-        # request were verified. Do not prewarm an unrelated directory query.
+    if any(getattr(options,key,None) for key in ("context_direction","occasion_id","meal_context")):
+        # Exactly one cache lookup, after explicit context is validated and
+        # the native term fixed. No generic prewarm followed by target warm.
         from tabetai.providers.knowledge_index import start
         start(options)
     catalog, others = _sources(options, market)

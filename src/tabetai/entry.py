@@ -136,7 +136,11 @@ def main():
         sys.exit(1)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):
-        if not _value(sys.argv, "--context-direction") and (
+        # Context may narrow a named dish after the full CLI validates
+        # custody and intent. Do not prewarm a generic cuisine in advance.
+        context_pending = cmd == "recommend" and any(
+            _value(sys.argv, flag) for flag in ("--context-direction","--occasion-id","--meal-context"))
+        if not context_pending and (
                 cmd != "search" or not _value(sys.argv, "--name") or "--live" in sys.argv):
             warm(sys.argv[1:])
     elif sys.argv[1:3] == ["itinerary", "plan"]:
