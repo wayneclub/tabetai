@@ -59,9 +59,8 @@ python3 ~/workspace/custom-skills/tabelog-booking/bin/tabelog.py recommend --det
 
 `--lang` is the chat language: zh-TW, zh-CN, en, ja, ko or es.
 For one dish, add it to its cuisine: `--genre chinese --dish 小籠包`.
-Saved dietary memory applies. For this chat add
-`--allergy shrimp,peanut`, `--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian` or
-`--prefer quiet,view`, and save a lasting restriction as `references/recommendation.md` says.
+Map every stated allergy to `--allergy shrimp,peanut` (never only wish/avoid). Saved needs apply; use
+`--avoid beef,lamb`, `--no-raw`, `--prefer-vegetarian`, or `--prefer quiet,view`. See `references/recommendation.md` for memory.
 Anything else goes in word for word: `--wish "帶爸媽，不要觀光客店"`, with
 `--look-for 觀光客,外國,常客,長輩,樓梯`: words reviews would use, in Traditional Chinese.
 Dates use destination-local time.
@@ -100,7 +99,7 @@ If a reply is rejected, fix what the error names and send call 2 again. With `st
 the call 2 command. On "See ranks 6-10", show those cards with their own `options` the same way.
 If not ready, do it on the tap after one waiting line.
 
-When dietary confirmation is required, say it even without a detected word; name detected conflicts. Confirm with the restaurant; an unknown menu is not proof of safety. Say so if `stage` is `incomplete` or `online_booking` is false. An unknown slot is not sold out.
+If `dietary_confirmation` is present, explain it in the chat language before choices, also on error/zero cards: confirm with the venue before booking/eating. Name detected conflicts; no hits never mean safe. Say if `stage` is `incomplete` or `online_booking` is false. Unknown is not sold out.
 Restaurant names stay original, ratings and prices as output.
 
 ## When to read more

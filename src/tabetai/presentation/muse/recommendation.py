@@ -65,7 +65,7 @@ from tabetai.presentation.muse.common import (
 from tabetai.presentation.muse.compare import _compare_pill, _honour_pill, _honour_rank, _tag_icon, review_topic_rows
 from tabetai.presentation.muse.ratings import GOOGLE, MAIN, home, missing_text, rating_cell, ratings
 from tabetai.presentation.muse.review_evidence import provisional_context_row, review_rows
-from tabetai.presentation.muse.dietary_confirmation import confirmation_text
+from tabetai.presentation.muse.dietary_confirmation import confirmation_alert
 from tabetai.domain.awards import held
 from tabetai.domain.course_rules import shown_courses
 from tabetai.domain.values import (
@@ -265,8 +265,6 @@ def _plan_notes(course, r, args, note_parts, times, _online_booking_val, info, d
     _rules = _house_rules(info, course)
     _allergies = _allergy_list(args)
     _allergy_warns = _allergy_warnings(info, course, _allergies)
-    if confirmation := confirmation_text(args, info.get("dietary_confirmation")):
-        note_parts.insert(0, confirmation)
     _plan_text = " ".join(filter(None, ((course or {}).get(k) for k in ("name", "summary", "summary_original"))))
     _unlisted = lambda label: _t(args, "plan_unlisted", food=label)
     for _aw in _allergy_warns:
@@ -1105,6 +1103,7 @@ def _render_card_scoped(rank, r, info, course, args, reason, review_summary=None
         card_css=CARD_CSS,
         hero_block=hero_block,
         venue_name=_esc(title), original_name=subtitle,
+        dietary_alert=confirmation_alert(args, info.get("dietary_confirmation") or r.get("dietary_confirmation")),
         facts_line=facts_line,
         title_actions=share_button(args, r["name"], shared, r["url"]) + fav_html,
         meta_block=meta_block,

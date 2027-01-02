@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 from tabetai.domain import food_policy
+from tabetai.domain.signals.diet import confirmation_fields
 from tabetai.domain.food_policy import whole_word
 from tabetai.domain.ranking import _genre_tokens
 from tabetai.domain.signals import (_ALLERGENS, _PREF_ALIASES, _RAW_WORDS, _allergy_list, _allergy_warnings,
@@ -20,7 +21,8 @@ SHOWN = ("type", "ingredient", "scope", "person", "severity", "stated_at")
 
 def _entries(data):
     if isinstance(data, dict):
-        data = next((value for value in data.values() if isinstance(value, list)), None)
+        lists = [value for value in data.values() if isinstance(value, list)]
+        data = lists[0] if len(lists) == 1 else None
     if not isinstance(data, list) or not all(isinstance(entry, dict) for entry in data):
         raise ValueError("Unexpected dietary memory")
     return [entry for entry in data if entry.get("status", "active") == "active"]
@@ -32,7 +34,7 @@ def apply_memory(args, path):
     try:
         path = path.expanduser()
         data = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(data, dict) and data.get("schema_version") == 1 and "dietary" in data:
+        if isinstance(data, dict) and "schema_version" in data:
             from tabetai.application.food.memory import Preferences
             entries = Preferences(path).dietary(None)
         else:
@@ -66,6 +68,16 @@ def apply_memory(args, path):
             args.avoid = ",".join(filter(None, (args.avoid, ingredient)))
         else:
             args.saved_needs.append({k: entry[k] for k in SHOWN if entry.get(k)})
+
+
+def request_confirmation_fields(args, stored=None):
+    """For an early failure, read only the specified local memory if it was not yet applied."""
+    path = getattr(args, "dietary_memory", None)
+    if path and not hasattr(args, "saved_needs"):
+        from copy import copy
+        args = copy(args)
+        apply_memory(args, path)
+    return confirmation_fields(args, stored)
 
 
 def needs(args):

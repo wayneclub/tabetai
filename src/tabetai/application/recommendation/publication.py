@@ -14,7 +14,7 @@ from tabetai.domain.review_distribution import evidence as review_evidence, rati
 from tabetai.domain.spend import budget_fields, budget_observation, listing_spend, comparable_spend
 from tabetai.domain.review_aspects import visible_aspects
 from tabetai.domain.review_diagnostics import group_coverage
-from tabetai.domain.signals.diet import dietary_confirmation
+from tabetai.domain.signals.diet import confirmation_fields
 from tabetai.domain.local_calendar import destination_for, market_of
 from tabetai.domain.platforms import MAP_SOURCE, facts, five_point
 from tabetai.application.dietary import evidence, needs
@@ -399,10 +399,11 @@ def _visit_fields(args, candidates, card, assist):
     allergies, service = _allergy_list(args), _meal_service(r, info)
     charge, rules = _service_charge(info, course), _house_rules(info, course)
     payment = _payment_info(info, args.genre, r.get("name"), market_of(args))
+    confirmation = confirmation_fields(args)
     to_confirm = [] if card.online is False else [
         "card_binding_or_prepay", "cancellation_policy", "final_course_and_total", "meal_service"]
     to_confirm += [name for name, needed in (
-        ("allergy_confirmation", allergies),
+        ("allergy_confirmation", confirmation.get("allergy_confirmation")),
         ("raw_food_confirmation", _no_raw(args)),
         ("avoided_ingredient_confirmation", _avoid_list(args)),
         ("service_charge_confirmation", charge["has_service_charge"] is None),
@@ -422,7 +423,7 @@ def _visit_fields(args, candidates, card, assist):
         "preferences_matched": card.pref_matches,
         "preference_bonus": card.pref_bonus,
         "allergy_warnings": _allergy_warnings(info, course, allergies),
-        **({"dietary_confirmation": confirmation} if (confirmation := dietary_confirmation(args)) else {}),
+        **confirmation,
         "allergy_booking_note_ja": _allergy_booking_note_ja(allergies),
         "raw_food": {**card.raw, "penalty": card.raw_penalty},
         "no_raw_booking_note_ja": _no_raw_booking_note_ja(args),
@@ -531,6 +532,7 @@ def publish(run: Run, candidates: Candidates, selection: Selection, cards: Cards
 def _finish(run, candidates, selection, cards, write_compare):
     """What the whole answer says beside its places, and the summary file."""
     args, catalog, summary = run.args, run.catalog, candidates.summary
+    summary.update(confirmation_fields(args))
     if run.context_ranker:
         summary["context_recommendation"] = run.context_ranker.summary()
     # Existing ranking and eligibility run exactly once. No independently

@@ -382,15 +382,38 @@ def _avoid_booking_note_ja(args):
 
 
 def dietary_confirmation(args, stored=None):
-    """An explicit restriction requires venue confirmation, even without a detected word."""
-    if _allergy_list(args):
+    """Typed request-level caution, never a verified diet or ingredient claim.
+
+    Unresolved active companion/meal conditions require confirmation as well;
+    no detected ingredient and a missing menu never clear them. A stored cue
+    survives display/compare, and a generic restriction cannot downgrade one
+    that explicitly concerns an allergy.
+    """
+    saved = [entry for entry in (getattr(args, "saved_needs", None) or ())
+             if isinstance(entry, dict) and entry.get("status", "active") == "active"]
+    remembered_allergy = any(e.get("type") == "allergy" for e in saved)
+    remembered_restriction = any(e.get("type") in ("religious_ethical", "no_raw", "dislike")
+                                  or e.get("error") for e in saved)
+    valid_stored = (isinstance(stored, dict) and stored.get("dietary_status") == "unverified"
+                    and stored.get("requires_restaurant_confirmation") is True)
+    # Kosher is not a search/ranking preference in this version. An explicitly
+    # typed request still needs confirmation, not a silently dropped condition.
+    kosher = "kosher" in re.split(r"[,，、/ ]+", (getattr(args, "prefer", None) or "").lower().strip())
+    if _allergy_list(args) or remembered_allergy or (valid_stored and stored.get("kind") == "allergy"):
         kind = "allergy"
-    elif _avoid_list(args) or _no_raw(args) or set(_pref_list(args)) & {"vegetarian","halal","vegan","kosher"}:
+    elif (_avoid_list(args) or _no_raw(args) or kosher or remembered_restriction
+          or set(_pref_list(args)) & {"vegetarian", "halal", "vegan"}
+          or (valid_stored and stored.get("kind") == "restriction")):
         kind = "restriction"
-    elif (isinstance(stored,dict) and stored.get("dietary_status") == "unverified"
-          and stored.get("requires_restaurant_confirmation") is True
-          and stored.get("kind") in ("allergy","restriction")):
-        kind = stored["kind"]
     else:
         return None
     return dict(dietary_status="unverified", requires_restaurant_confirmation=True, kind=kind)
+
+
+def confirmation_fields(args, stored=None):
+    """One canonical DTO and legacy-friendly presence marker, with no personal details."""
+    cue = dietary_confirmation(args, stored)
+    if not cue:
+        return {}
+    return {"dietary_confirmation": cue,
+            **({"allergy_confirmation": True} if cue["kind"] == "allergy" else {})}

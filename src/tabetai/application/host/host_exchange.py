@@ -165,7 +165,7 @@ def detach(directory, command):
         try:
             if _context_direction_command(command):
                 return await_file(directory, "text", "delivery", process=process)
-            return await_file(directory, "decision", process=process)
+            return await_file(directory, "decision", "text", "delivery", process=process)
         except (ValueError, RunFailed) as error:
             if process.poll() is None or "run ended" not in str(error):
                 raise

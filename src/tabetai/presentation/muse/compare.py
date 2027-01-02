@@ -9,7 +9,8 @@ from tabetai.domain.platforms import facts
 from tabetai.domain.review_topics import strong_topics
 from tabetai.domain.spend import comparable_price_positions
 from tabetai.presentation.muse.review_evidence import provisional_context_row, review_rows, price_rows
-from tabetai.presentation.muse.dietary_confirmation import confirmation_text
+from tabetai.presentation.muse.dietary_confirmation import confirmation_text, confirmation_alert
+from tabetai.domain.signals.diet import dietary_confirmation
 from tabetai.domain.values import small_photo
 from tabetai.localization.i18n import food_alternative_label, _food_label, _lang, _pill_text, _t, _translate_text
 from tabetai.presentation.muse.assets import CARD_CSS, platform_logo_html, render_template
@@ -482,10 +483,18 @@ def _write_compare(summary, out_dir, args, *, provider_names=None):
     title = _t(args, "cmp_title_area", area=area) if area else _t(args, "cmp_title")
     verdict = _verdict_text(args, rests, pick, getattr(args, "wish", None), getattr(args, "try_item", None))
     shared = " / ".join(f'#{r["rank"]} {r.get("name")}' for r in rests)
+    # Legacy summaries have row-only cues; the top alert must not disappear
+    # when comparison is regenerated without dietary CLI flags.
+    cue = dietary_confirmation(args, summary.get("dietary_confirmation"))
+    for row in rests:
+        row_cue = dietary_confirmation(args, row.get("dietary_confirmation"))
+        if row_cue and (not cue or row_cue["kind"] == "allergy"):
+            cue = row_cue
     html = render_template("compare.html",
         card_css=CARD_CSS,
         title=_esc(title),
         share=share_button(args, title, f'{title}: {shared}\n#{pick["rank"]} {pick.get("name")} · {verdict}'),
+        dietary_alert=confirmation_alert(args, cue),
         verdict=_compare_verdict(args, pick, verdict),
         rows="".join(_compare_row(r, args, provider_names, best, price_position, pick) for r in rests),
         copy_script=COPY_SCRIPT,

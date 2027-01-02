@@ -8,6 +8,7 @@ from tabetai.domain.venue import identity_conflict
 from tabetai.domain.values import card_menu_items, menu_description, venue_address, venue_labels
 from tabetai.application.host.host_exchange import Exchange, check_reply, check_text, kept_places  # noqa: F401
 from tabetai.application.dietary import dishes, evidence, needs
+from tabetai.domain.signals.diet import confirmation_fields
 from tabetai.application.search.dish import found_in
 from tabetai.application.integration.combined import distinct
 from tabetai.application.search.regional import choose_batch
@@ -326,6 +327,7 @@ def screen(items, show, exchange, args, lang, name, answer, first_rank=1):
     pending, _ = collect_pending(visible_items(items,scoped=True), lang)
     pending=[entry for entry in pending if from_entry(entry).renderable]
     request = text_request(items, pending, lang, first_rank)
+    request.update(confirmation_fields(args))
     asks = asks_for_facts(args)
     places = {}
     for key, (row, info, course, *_) in enumerate(items, first_rank):
@@ -538,7 +540,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         exchange.publish("decision", {"task": task + hint,
                                       "reply_shape": REPLY_SHAPE, **({"needs": wanted} if wanted else {}),
                                       **{k: v for k, v in context.items() if v is not None},
-                                      **batch, "translations": texts["translations"],
+                                      **batch, **confirmation_fields(args), "translations": texts["translations"],
                                       **({"translation_context":texts["translation_context"]} if "translation_context" in texts else {})})
         if google:
             # The newest reviews take about 4 s, which the host's own thinking covers.
@@ -655,7 +657,7 @@ def combined_choice(enriched, limit, intent, exchange, args, lang, *, listed=(),
         if missing["summaries"] or missing["translations"]:
             hints={key:value for key,value in (request.get("translation_context") or {}).items()
                    if key in missing["translations"]}
-            reply = ask_for_text(exchange, "text", "text-reply", {"lang": lang, **missing,
+            reply = ask_for_text(exchange, "text", "text-reply", {"lang": lang, **missing, **confirmation_fields(args),
                                  **({"translation_context":hints} if hints else {})})
             for field, wanted in missing.items():
                 if not isinstance(reply, dict) or set(reply.get(field) or {}) != set(wanted):

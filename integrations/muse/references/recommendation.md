@@ -78,11 +78,21 @@ Draft lookup: `food resolve --allow-draft --term NAME`. `example_only`: unverifi
 | Booking note | `allergy_booking_note_ja` | `avoid_booking_note_ja` | `no_raw_booking_note_ja` |
 
 - In the two-command flow you decide. The decision carries `needs`, and each read candidate
-  has `diet` (words found) and `dishes` from its menu and reviews, split by conflict. A place
-  with a shrimp dish may still suit a shrimp allergy, so look at what is left and at shared
-  broth or sauce. The program removes only a place whose every label is refused food.
+  has `diet` (words found) and `dishes` from its menu and reviews, split by conflict. Other dishes at a place serving shrimp do not establish allergy safety; shared broth,
+  sauces and equipment still require confirmation. The program removes only a place whose every label is refused food.
 - Unread places are never left out by name. Their dishes are checked in the same reply that
   writes their text, and spares fill the gaps. Fewer than five means nothing else fitted.
+- Always map an explicitly stated allergy to `--allergy`, including an unfamiliar ingredient or
+  a companion's allergy for this meal. Do not put it only in `--wish` or `--avoid`; never infer
+  an allergy from unrelated free text, review mentions or a soft preference.
+- Read the request-level `dietary_confirmation` on summary, delivery, candidate/decision/text,
+  and search-error payloads, even with zero restaurants. It contains only
+  `dietary_status: "unverified"`, `requires_restaurant_confirmation: true`, and
+  `kind: "allergy" | "restriction"`. `allergy_confirmation: true` is a presence alias for
+  allergy only; its absence does not mean safe. The same fields occur on restaurant rows.
+  Say the localized caution in chat **before** choices or booking, including zero results,
+  and never let a ranking, missing menu, or absence of detections substitute for venue confirmation.
+  For an unreadable memory use the general restriction cue, not an invented allergy.
 - Warnings are not safety proof; zero hits still require venue confirmation. Tell the user about
   every `direct` warning before the options. If `pick` has one, pick the next
   place without one. Book it only if the user insists after the warning.

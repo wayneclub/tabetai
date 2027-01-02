@@ -117,7 +117,22 @@ def main():
             return
     except Exception as error:
         from tabetai.providers.transport.cooldown import failure
-        print(json.dumps(failure(error), ensure_ascii=False))
+        payload = failure(error)
+        if sys.argv[1:2] == ["recommend"]:
+            from pathlib import Path
+            from types import SimpleNamespace
+            from tabetai.application.dietary import request_confirmation_fields
+
+            argv = sys.argv[1:]
+            memory = _value(argv, "--dietary-memory")
+            if not memory and _value(argv, "--muse-assist") == "auto":
+                memory = Path.home() / "workspace" / "tabetai-preferences.json"
+            typed = SimpleNamespace(allergy=_value(argv, "--allergy"), avoid=_value(argv, "--avoid"),
+                                    prefer=_value(argv, "--prefer"), no_raw="--no-raw" in argv,
+                                    prefer_vegetarian="--prefer-vegetarian" in argv,
+                                    dietary_memory=Path(memory) if memory else None)
+            payload.update(request_confirmation_fields(typed, payload.get("dietary_confirmation")))
+        print(json.dumps(payload, ensure_ascii=False))
         sys.exit(1)
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd in ("recommend", "search", "detail", "vacancy", "booking-check") and not {"-h", "--help"} & set(sys.argv):

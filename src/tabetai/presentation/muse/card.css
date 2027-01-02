@@ -33,6 +33,8 @@ details[open]>summary .chev{transform:rotate(180deg)}
 /* Title and round buttons */
 .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .title-row>div:first-child{min-width:0}
+.dietary-alert{box-sizing:border-box;margin:10px 0;padding:10px 12px;border:1px solid var(--c-bad-bd);border-left:3px solid var(--c-bad);border-radius:8px;background:var(--c-bad-bg);color:var(--c-bad);font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.cmp-h+.dietary-alert{margin:0 16px 12px}
 .title-actions{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px}
 .favbtn,.share-btn{flex:0 0 auto;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--c-line);background:var(--c-soft);color:var(--c-ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .favbtn svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round}

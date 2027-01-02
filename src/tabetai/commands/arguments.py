@@ -32,6 +32,9 @@ def parse_args(argv=None):
     import re as _re
 
     def _bad(msg):
+        if args.cmd == "recommend":
+            from tabetai.application.dietary import request_confirmation_fields
+            ap.error_fields = request_confirmation_fields(args)
         ap.error(msg)
 
     for _f in ("people", "limit", "pages", "budget", "budget_min", "budget_max", "min_reviews", "max_lunch_budget", "reviews"):

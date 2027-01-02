@@ -680,4 +680,9 @@ def main(argv=None):
         print(json.dumps(answer, ensure_ascii=False, separators=(",", ":") if compact else None,
                          indent=None if compact else 2))
     except Exception as e:
-        print(json.dumps(failure(e), ensure_ascii=False)); sys.exit(1)
+        if args.cmd == "recommend":
+            from tabetai.commands.recommendation import recommendation_failure
+            payload = recommendation_failure(args, e)
+        else:
+            payload = failure(e)
+        print(json.dumps(payload, ensure_ascii=False)); sys.exit(1)

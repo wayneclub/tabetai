@@ -9,7 +9,7 @@ class JsonArgumentParser(argparse.ArgumentParser):
     """Return the established JSON error envelope without the full usage list."""
 
     def error(self, message):
-        print(json.dumps({"error": message}, ensure_ascii=False))
+        print(json.dumps({"error": message, **getattr(self, "error_fields", {})}, ensure_ascii=False))
         self.exit(2, f"{self.prog}: error: {message}\n")
 
 

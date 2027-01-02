@@ -44,17 +44,37 @@ def run_recommendation(options):
         with provider.limits():
             return _run_recommend(options)
     except Exception as error:
-        # A detached host only sees this directory.
-        if (
-            options.muse_assist
-            and options.muse_assist.is_dir()
-            and not (options.muse_assist / "delivery.json").exists()
-        ):
-            (options.muse_assist / "error.tmp").write_text(
-                json.dumps(failure(error), ensure_ascii=False), encoding="utf-8"
-            )
-            (options.muse_assist / "error.tmp").replace(options.muse_assist / "error.json")
+        error.payload = recommendation_failure(options, error)
         raise
+
+
+def recommendation_failure(options, error):
+    """Carry typed dietary caution even when failure precedes the first card.
+
+    The detached worker's private run directory is also its error channel.
+    Never overwrite a previous run or a successful delivery.
+    """
+    from tabetai.application.dietary import request_confirmation_fields
+    from tabetai.application.host.host_exchange import Exchange
+
+    payload = failure(error)
+    cue = request_confirmation_fields(options, payload.get("dietary_confirmation"))
+    payload.update(cue)
+    directory = getattr(options, "muse_assist", None) or getattr(options, "muse_exchange", None)
+    if directory and not getattr(options, "detach", False):
+        directory = Path(directory)
+        try:
+            if not directory.exists():
+                Exchange(directory).publish("error", payload)
+            elif ((directory / "run.pid").read_text(encoding="utf-8") == str(os.getpid())
+                  and not (directory / "delivery.json").exists()
+                  and not (directory / "error.json").exists()):
+                temporary = directory / "error.tmp"
+                temporary.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                temporary.replace(directory / "error.json")
+        except OSError:
+            pass  # the caller still receives the same caution in stdout
+    return payload
 
 
 DELIVERED = ("rank", "name", "rating", "reviews", "price_jpy", "online_booking", "quality_band", "regional_dish",
@@ -252,6 +272,8 @@ def _delivery(options, result, catalog, others, labels, started):
         "warnings": result["translation"]["lint_warnings"],
         "timings_s": dict(result["timings_s"], total=round(time.monotonic() - started, 3)),
     }
+    from tabetai.domain.signals.diet import confirmation_fields
+    delivery.update(confirmation_fields(options, result.get("dietary_confirmation")))
     if result.get("context_recommendation"):
         ctx = result["context_recommendation"]
         # Shadow evidence is private diagnostics, not a host decision.
@@ -282,8 +304,7 @@ def _delivery(options, result, catalog, others, labels, started):
             item["review_analysis_coverage"] = row["review_analysis_coverage"]
         if row.get("review_analysis_diagnostics"):
             item["review_analysis_diagnostics"] = row["review_analysis_diagnostics"]
-        if row.get("dietary_confirmation"):
-            item["dietary_confirmation"] = row["dietary_confirmation"]
+        item.update(confirmation_fields(options, row.get("dietary_confirmation")))
         item.update({k: row[k] for k in ("budget_status", "budget_price", "over_budget") if k in row})
         item.update({k: row[k] for k in ("source_rating", "source_reviews", "walk_in_only", "open_then", "visit_assessment") if row.get(k)})
     if others:
@@ -365,6 +386,8 @@ def _run_recommend(options):
     assist = exchange if options.muse_assist else None
 
     def select_batch(batch):
+        from tabetai.domain.signals.diet import confirmation_fields
+
         payload = {
             "stage": "candidates",
             "area": options.area,
@@ -376,6 +399,7 @@ def _run_recommend(options):
             "time": options.time,
             "people": options.people,
             **batch,
+            **confirmation_fields(options),
         }
         if exchange:
             exchange.publish("candidates", payload)
@@ -485,4 +509,5 @@ def _next_cards(options, rows, cards, first_rank, shown=()):
     try:
         cards(later, exchange, chosen=rows, first_rank=first_rank)
     except Exception as error:
-        exchange.publish("error", failure(error))
+        from tabetai.domain.signals.diet import confirmation_fields
+        exchange.publish("error", {**failure(error), **confirmation_fields(later)})

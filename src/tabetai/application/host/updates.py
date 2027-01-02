@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from tabetai.application.host.media import card_path, card_rows, inline_files
+from tabetai.domain.signals.diet import confirmation_fields
 from tabetai.localization.i18n import DEFAULT_LANG
 from tabetai.localization.card_text import branch_scope, from_entry
 from tabetai.localization.translate import _clean_text, _echo, lint_text, save_translations
@@ -145,7 +146,7 @@ def update_cards(args, *, fetch_image, edit_card, edit_translation_ids, write_co
 def _comparison(summary, root, output, args, write_compare, fetch_image):
     """Keep the image policy when only the comparison was regenerated."""
     path, pick = write_compare(summary, str(output), args)
-    out = {"compare_html": path, "pick": pick}
+    out = {"compare_html": path, "pick": pick, **confirmation_fields(args, summary.get("dietary_confirmation"))}
     if output == root:
         summary.update(out)
     media = summary.get("media") or {}
