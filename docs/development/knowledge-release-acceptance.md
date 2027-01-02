@@ -67,9 +67,32 @@ pre-release update transport fixture, not proof of public availability. Check:
   unsupported ranking changes, unsafe certainty and accidental personal data;
   do not substitute a synthetic candidate ranking for a real provider result.
 - run the existing context-bridge, source gate, anomaly, install trust and
-  card regression tests from the selected candidate. The offline knowledge
-  smoke proves the installed path, not live restaurant inventory, booking
-  success, weather service reachability or actual Muse rendering.
+  card regression tests from the selected candidate. For any discovery repair,
+  a controlled provider fixture must actually distinguish the query it receives:
+  return the corresponding fictional dish/venue only for a matching resolved
+  query and market, rather than returning the expected menu independently of
+  the requested query. Compare generic discovery with an eligible contextual
+  direction, preserve explicitly named contrary cuisine, and exercise missing or
+  conflicting locale, occasion, menu and exact-branch evidence. Trace the
+  locale-specific query, normal serialized adapter mapping, provider selection,
+  candidate identity, recommendation summary, comparison and card output.
+  Count normal provider calls; an extra bounded query must be reported separately,
+  not hidden in a fixture that already contains the correct menu.
+- for review or safety-output repairs, feed the actual adapter parser or producer
+  a small synthetic or authorised redacted payload (not a pre-filled final
+  observation). Test eligible evidence and genuine missing, ineligible, stale
+  or conflicting coverage; verify the public source/sample labels and explicit
+  abstention. Review observations remain non-ranking unless their independent
+  qualification gate is met. Where an allergy cannot be verified, the user must
+  see the need to confirm with the restaurant in both recommendation and
+  comparison, in every supported locale. No unverified claim is allergy-safe.
+- record which end-to-end cases were replayed from a redacted host report and
+  which were deliberately constructed controls. Include time/place and intended
+  user input only; do not ship private identity, booking identifiers, review
+  text, authentication material or captured provider payloads in the fixture.
+  The offline knowledge smoke proves the installed path, not live restaurant
+  inventory, booking success, weather service reachability or actual Muse
+  device rendering. Treat an untested host screen or missing field as such.
 
 For all four scenarios, freeze prompt, resolved market/place, input-local date
 and language, supplied or unavailable context facts, selected release, and
@@ -80,14 +103,16 @@ Do not claim an improvement over Google or publish a win rate.
 
 ## 3. Prepare the next release without publishing
 
-A feature release increments the minor version. Inspect the current
+A feature release increments the minor version; a corrective fix increments
+only the patch version. Inspect the current
 `VERSION`, latest public GitHub Release, tags and any running Release job
 immediately before dispatch. There must be one authoritative six-language
 `[Unreleased]` entry. In a disposable copy, run the existing release
 formatter with the selected kind and inspect the candidate output:
 
 ```sh
-python3 tools/release.py feature --notes "$QA/release-notes.md" \
+# Use feature for an approved feature or fix for a corrective patch.
+python3 tools/release.py "$KIND" --notes "$QA/release-notes.md" \
   --recovery-target "$QA/recovery-target"
 ```
 
@@ -109,12 +134,13 @@ or publish directly from a local test artifact.
   Tests workflow succeeded. Check no overlapping Release job or existing
   next tag/release (including draft or prerelease). A manual dispatch is
   appropriate for an explicitly approved feature release ahead of the
-  scheduled Tuesday release; use `kind=feature`, `dry_run=false`,
+  scheduled Tuesday release, or for an explicitly approved corrective patch;
+  use `kind=feature` or `kind=fix` as appropriate, `dry_run=false`,
   `scheduled=false`, `attempt=1` on `main`, once.
 - The workflow prepares VERSION/CHANGELOG, verifies the intended package,
   runs the complete offline suite, commits the version and publishes the
   exact tested target. The live platform comparison runs only under
-  `kind=auto`; an explicitly scoped manual feature dispatch does not
+  `kind=auto`; an explicitly scoped manual dispatch does not
   claim that the platform comparison passed. Wait for actual results.
 - If main moves during checks, do not force push. The workflow bounds its
   retry; inspect the newly selected commit and do not approve a different
