@@ -140,7 +140,8 @@ class FoodIdMapTest(unittest.TestCase):
     def test_preview_cannot_self_authorize_a_deterministic_menu_label(self):
         sys.path.insert(0, str(ROOT / "tools"))
         from food_db_compiler import DB_PATH, MANIFEST_PATH, compile_database
-        outputs = compile_database(ROOT, channel="local_preview", sequence=3, built_at="2027-01-02T00:00:00Z")
+        from tests.food_release_fixtures import preview_release_args
+        outputs = compile_database(ROOT, **preview_release_args(ROOT))
         with KnowledgeCatalog.from_bytes(outputs[MANIFEST_PATH], outputs[DB_PATH]) as preview:
             self.assertEqual({hit["id"] for hit in resolve_identity("ラーメン", catalog=preview)}, {"ramen"})
             with patch.object(preview, "lookup", side_effect=AssertionError("unauthorized menu lookup")):

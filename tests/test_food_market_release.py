@@ -1,6 +1,5 @@
 """One immutable local-preview SQLite release, never a publication grant."""
 from copy import deepcopy
-from datetime import datetime, timedelta
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from food_db_compiler import DB_PATH, MANIFEST_PATH, WORKER_PATH, compile_database
 from food_authoring_registry import load_authoring
+from tests.food_release_fixtures import preview_release_args
 from tabetai.knowledge.db_schema import canonical_bytes, parse_manifest, MAX_DB_BYTES, MAX_MANIFEST_BYTES, semantic_hash
 
 
@@ -20,10 +20,9 @@ from tabetai.knowledge.db_schema import canonical_bytes, parse_manifest, MAX_DB_
 class MarketReleaseTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        authored = load_authoring(ROOT).release
-        cls.sequence = authored["sequence"] + 1
-        clock = (datetime.fromisoformat(authored["built_at"].replace("Z", "+00:00")) + timedelta(hours=1)).isoformat().replace("+00:00", "Z")
-        cls.outputs = compile_database(ROOT, channel="local_preview", sequence=cls.sequence, built_at=clock)
+        preview = preview_release_args(ROOT)
+        cls.sequence = preview["sequence"]
+        cls.outputs = compile_database(ROOT, **preview)
         cls.raw = cls.outputs[MANIFEST_PATH]
         cls.manifest = parse_manifest(cls.raw)
 

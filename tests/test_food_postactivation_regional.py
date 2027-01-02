@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from food_db_compiler import compile_database
+from tests.food_release_fixtures import preview_release_args
 from tabetai import cli
 from tabetai.application.food.memory import Preferences
 from tabetai.providers import food_trend_feed
@@ -81,7 +82,7 @@ class FoodPostactivationRegionalTest(unittest.TestCase):
             self.assertTrue(restricted["requires_menu_check"])
             self.assertEqual(restricted["dietary_status"], "unverified")
             preview = root / "preview"; preview.mkdir()
-            planned = compile_database(ROOT, channel="local_preview", sequence=3, built_at="2027-01-02T00:00:00Z")
+            planned = compile_database(ROOT, **preview_release_args(ROOT))
             for name in ("food.db", "food-manifest.json"):
                 (preview / name).write_bytes(planned["src/tabetai/knowledge/" + name])
             ordinary = guide("--market", "JP", "--area", "福岡", "--language", "en", "--no-memory",

@@ -10,10 +10,10 @@ import unittest
 from unittest.mock import patch
 
 from tests.test_food_market_runtime import run
+from tests.food_release_fixtures import preview_release_args
 from tabetai.application.food.memory import Preferences
 
 ROOT = Path(__file__).resolve().parents[1]
-CLOCK = "2027-01-02T00:00:00Z"
 
 
 class FoodDatabasePreviewTest(unittest.TestCase):
@@ -22,9 +22,11 @@ class FoodDatabasePreviewTest(unittest.TestCase):
         cls.temp = TemporaryDirectory(); cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name)
         cls.first = cls.root / "first"; cls.second = cls.root / "second"
+        preview = preview_release_args(ROOT, sequence_offset=2)
+        cls.sequence = preview["sequence"]
         for directory in (cls.first, cls.second):
             subprocess.run([sys.executable, str(ROOT / "tools/food_knowledge.py"), "build-db", "--out", str(directory),
-                            "--sequence", "5", "--as-of", CLOCK], cwd=ROOT, check=True, capture_output=True)
+                            "--sequence", str(cls.sequence), "--as-of", preview["built_at"]], cwd=ROOT, check=True, capture_output=True)
         cls.db = cls.first / "food.db"
 
     def ask(self, operation, market, *args, directory=None):
@@ -35,7 +37,7 @@ class FoodDatabasePreviewTest(unittest.TestCase):
         for name in ("food.db", "food-manifest.json"):
             self.assertEqual((self.first / name).read_bytes(), (self.second / name).read_bytes())
         manifest = json.loads((self.first / "food-manifest.json").read_bytes())
-        self.assertEqual((manifest["schema_version"], manifest["channel"], manifest["sequence"]), (2, "local_preview", 5))
+        self.assertEqual((manifest["schema_version"], manifest["channel"], manifest["sequence"]), (2, "local_preview", self.sequence))
         self.assertEqual(manifest["db"]["sha256"], sha256(self.db.read_bytes()).hexdigest())
         self.assertEqual(manifest["db"]["size"], self.db.stat().st_size)
         self.assertEqual(len(manifest["db"]["semantic_sha256"]), 64)

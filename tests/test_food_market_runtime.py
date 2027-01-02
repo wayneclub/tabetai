@@ -15,6 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from food_db_compiler import compile_database
+from tests.food_release_fixtures import preview_release_args
 from tabetai import cli
 from tabetai.application.food.memory import Preferences
 from tabetai.domain.market_food import BUNDLED
@@ -23,11 +24,10 @@ from tabetai.providers import food_trend_feed
 from tabetai.knowledge.catalog import bundled_catalog
 
 LOCALES = ("en", "ja", "ko", "zh-TW", "zh-CN", "es")
-CLOCK = "2027-01-02T00:00:00Z"
 
 
-def stage(dest, *, selected=ROOT, sequence=5):
-    plan = compile_database(selected, channel="local_preview", sequence=sequence, built_at=CLOCK)
+def stage(dest, *, selected=ROOT, sequence_offset=2):
+    plan = compile_database(selected, **preview_release_args(selected, sequence_offset=sequence_offset))
     dest.mkdir()
     for name in ("food.db", "food-manifest.json"):
         (dest / name).write_bytes(plan["src/tabetai/knowledge/" + name])
@@ -68,12 +68,12 @@ class FoodMarketRuntimeTest(unittest.TestCase):
         data = json.loads(core_path.read_text()); picks = data["markets"]["TW"]["picks"]
         picks[0], picks[1] = picks[1], picks[0]
         core_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-        cls.next = stage(cls.root / "changed-order", selected=changed, sequence=6)
+        cls.next = stage(cls.root / "changed-order", selected=changed, sequence_offset=3)
 
     def test_selected_preview_order_and_provenance(self):
         result = run("guide", "--market", "TW", "--language", "ja", "--knowledge-db", self.next)
         self.assertEqual((result["source"], result["knowledge"]["channel"], result["knowledge"]["status"], result["knowledge"]["sequence"]),
-                         ("local_preview", "local_preview", "activated", 6))
+                         ("local_preview", "local_preview", "activated", preview_release_args(ROOT, sequence_offset=3)["sequence"]))
         self.assertEqual(result["knowledge"]["db_sha256"], sha256(self.next.read_bytes()).hexdigest())
         item = result["directions"][0]
         self.assertEqual((item["id"], item["name"], item["search"]),

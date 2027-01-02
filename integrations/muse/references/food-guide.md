@@ -22,7 +22,7 @@ Drop refused or unsuitable dishes and companions' restrictions first. Check clos
 
 ## Weather
 
-- When cuisine is undecided and the meal is within a week, look up weather alongside the search (one tool or web search; city/date only). Skip known weather or later dates; do not retry failures.
+- When cuisine is undecided and the meal is within a week, look it up once alongside the search (one weather tool or web search; city/date only). If it fails, use the month; do not try again. Skip if cuisine/date/weather is already known or the date is later.
 - Pass verified temperature as --temp. Only use a meal-context sidecar with actual weather source, issue/observation time, target time and verified locality. Never invent provenance or infer rain from humidity. Do not override a named cuisine.
 
 ## Recommendation context
