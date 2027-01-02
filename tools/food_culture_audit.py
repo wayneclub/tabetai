@@ -184,15 +184,20 @@ if __name__ == "__main__":
     parser.add_argument("--review-queue-limit", type=int, default=0,
                         help="Include at most 40 source-frame review candidates in the developer report")
     parser.add_argument("--review-queue-offset", type=int, default=0, help="Review queue page offset")
+    parser.add_argument("--claim-review-limit", type=int, default=0,
+                        help="Include at most 40 pending draft claim review records")
+    parser.add_argument("--claim-review-offset", type=int, default=0, help="Draft claim review page offset")
     options = parser.parse_args()
     if options.learning_report:
         if not options.as_of:
             parser.error("--learning-report requires --as-of")
         from food_learning_quality import learning_report
         result = learning_report(options.as_of, queue_limit=options.review_queue_limit,
-                                 queue_offset=options.review_queue_offset)
+                                 queue_offset=options.review_queue_offset,
+                                 claim_limit=options.claim_review_limit, claim_offset=options.claim_review_offset)
     else:
-        if options.as_of or options.review_queue_limit or options.review_queue_offset:
-            parser.error("--as-of and --review-queue-limit require --learning-report")
+        if (options.as_of or options.review_queue_limit or options.review_queue_offset
+                or options.claim_review_limit or options.claim_review_offset):
+            parser.error("--as-of and review queue options require --learning-report")
         result = {"validation": validate_pack(), "runtime": measure_runtime()}
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))

@@ -16,13 +16,15 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "evals/food/learning-v1/source-pilot.json"
+RECHECK = ROOT / "evals/food/learning-v1/source-recheck-v1.json"
 MARKETS = ("JP", "KR", "TW", "US")
 TYPED = {"dish_family", "dish_variant", "beverage"}
 GAPS = ("unique_typed", "ambiguous_typed", "search_only", "other_identity", "no_exact_identity")
 PILOT_FIELDS = {"id", "market", "claim_id", "claim_sha256", "url", "publisher", "observation", "locator",
                 "rights_status", "terms_url", "content_sha256", "finding", "next_gate", "independent_review"}
 GATES = {"corroborate_existing_claim_and_review_exact_variant", "review_new_scoped_occasion_and_source_rights",
-         "hold_identity_change_until_source_and_native_review", "corroborate_existing_claim_and_review_historical_scope"}
+         "hold_identity_change_until_source_and_native_review", "corroborate_existing_claim_and_review_historical_scope",
+         "recheck_authored_claim_scope_and_source_rights"}
 
 
 def instant(value):
@@ -50,24 +52,29 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip()) and value.isprintable() and len(value) <= 1000
 
 
-def pilot_report(path=PILOT, authoring=None):
+def pilot_report(path=PILOT, authoring=None, *, markets=MARKETS, include_claim_ids=False):
     """Bind re-observations to unchanged draft rows; never issue review receipts."""
     authoring = authoring or ROOT / "editorial/food-authoring"
-    data = json.loads(path.read_text(encoding="utf-8"))
+    from food_authoring_registry import MARKETS as ALL_MARKETS
+    if not markets or not set(markets) <= set(ALL_MARKETS):
+        raise ValueError("Invalid pilot scope")
+    raw = path.read_bytes()
+    data = json.loads(raw)
     if (set(data) != {"schema_version", "status", "observed_date", "base_catalog_sha256", "observations"}
             or data["schema_version"] != 1 or data["status"] != "candidate_only_not_reviewed"
             or not re.fullmatch(r"[a-f0-9]{64}", data["base_catalog_sha256"])
             or not isinstance(data["observations"], list) or not 1 <= len(data["observations"]) <= 32):
         raise ValueError("Invalid bounded pilot")
     date.fromisoformat(data["observed_date"])
-    claims = {}
-    for market in MARKETS:
+    claims, sources = {}, {}
+    for market in markets:
         ledger = json.loads((authoring / "regional-candidates" / f"{market.lower()}.json").read_text(encoding="utf-8"))
         claims[market] = {row["id"]: row for row in ledger["claims"]}
-    ids, urls, states, markets = set(), set(), Counter(), Counter()
+        sources[market] = {row["id"]: row for row in ledger["sources"]}
+    ids, urls, states, market_counts = set(), set(), Counter(), Counter()
     for row in data["observations"]:
         if (set(row) != PILOT_FIELDS or not re.fullmatch(r"[a-z][a-z0-9-]{1,79}", row["id"])
-                or row["id"] in ids or row["url"] in urls or row["market"] not in MARKETS
+                or row["id"] in ids or row["url"] in urls or row["market"] not in markets
                 or not _https(row["url"]) or not _text(row["publisher"]) or not _text(row["locator"])
                 or row["rights_status"] != "reference_only" or row["content_sha256"] is not None
                 or row["independent_review"] is not None or row["next_gate"] not in GATES
@@ -77,6 +84,11 @@ def pilot_report(path=PILOT, authoring=None):
         if (not claim or _digest(claim) != row["claim_sha256"] or claim["review_status"] != "draft"
                 or any(claim[key] is not None for key in ("reviewed_at", "verified_at", "reviewer"))):
             raise ValueError("Pilot target changed; recheck its exact draft provenance")
+        if row["next_gate"] == "recheck_authored_claim_scope_and_source_rights" and not any(
+                sources[row["market"]][key]["url"] == row["url"]
+                and sources[row["market"]][key]["publisher"] == row["publisher"]
+                for key in claim["source_ids"]):
+            raise ValueError("Recheck must bind an authored claim source")
         if row["observation"] == "opened_public_text":
             if not _text(row["finding"]) or row["next_gate"].startswith("hold_"):
                 raise ValueError("Missing bounded observation")
@@ -85,12 +97,14 @@ def pilot_report(path=PILOT, authoring=None):
         ids.add(row["id"])
         urls.add(row["url"])
         states[row["observation"]] += 1
-        markets[row["market"]] += 1
+        market_counts[row["market"]] += 1
     return {"status": data["status"], "observed_date": data["observed_date"],
-            "base_catalog_sha256": data["base_catalog_sha256"], "packet_sha256": sha256(path.read_bytes()).hexdigest(),
+            "base_catalog_sha256": data["base_catalog_sha256"], "packet_sha256": sha256(raw).hexdigest(),
             "source_attempts": len(ids), "opened_public_text": states["opened_public_text"],
-            "excerpt_only_open_failed": states["excerpt_only_open_failed"], "by_market": dict(sorted(markets.items())),
-            "raw_acquired": 0, "human_reviewed": 0, "runtime_admissions": 0}
+            "excerpt_only_open_failed": states["excerpt_only_open_failed"], "by_market": dict(sorted(market_counts.items())),
+            "raw_acquired": 0, "human_reviewed": 0, "runtime_admissions": 0,
+            **({"claim_ids": sorted({row["claim_id"] for row in data["observations"]})}
+               if include_claim_ids else {})}
 
 
 def identity_gap(matches):
@@ -171,7 +185,7 @@ def trend_inventory(db, now):
     return result
 
 
-def learning_report(as_of, *, queue_limit=0, queue_offset=0):
+def learning_report(as_of, *, queue_limit=0, queue_offset=0, claim_limit=0, claim_offset=0):
     from food_culture_audit import AUTHORING, measure_runtime, validate_pack
 
     if (type(queue_limit) is not int or not 0 <= queue_limit <= 40
@@ -191,6 +205,11 @@ def learning_report(as_of, *, queue_limit=0, queue_offset=0):
             or counts["search_only"] != expected["search_only_without_typed"]
             or sum(counts.values()) != expected["rows"]):
         raise ValueError("Identity gap denominators disagree")
+    from food_graph_audit import graph_learning_audit
+    from food_authoring_registry import MARKETS as ALL_MARKETS
+    pilot = pilot_report(include_claim_ids=True)
+    recheck = pilot_report(RECHECK, markets=ALL_MARKETS, include_claim_ids=True)
+    priority_claims = set(pilot.pop("claim_ids")) | set(recheck.pop("claim_ids"))
     db_path = ROOT / "src/tabetai/knowledge/food.db"
     with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
         tables = {name for (name,) in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
@@ -198,10 +217,13 @@ def learning_report(as_of, *, queue_limit=0, queue_offset=0):
         receipts = db.execute("SELECT COUNT(*) FROM review_receipt").fetchone()[0] if "review_receipt" in tables else 0
         provisional = provisional_inventory(db, now)
         trends = trend_inventory(db, now)
+        graph, claim_queue = graph_learning_audit(db, as_of=now, limit=claim_limit, offset=claim_offset,
+                                                  priority_claims=priority_claims)
     if sha256(db_path.read_bytes()).hexdigest() != runtime["catalog_db_sha256"]:
         raise ValueError("Catalog changed during measurement")
     return {"schema_version": 1, "scope": "knowledge_inventory_not_accuracy", "as_of": now.isoformat(),
             "runtime": runtime, "knowledge_quality": {"provisional_by_market": provisional,
                 "reviewed_sql_claim_rows": reviewed, "reviewed_sql_receipt_rows": receipts,
                 "candidate_packet": validate_pack(), "trend_snapshots": trends},
-            "learning": {"kfpi_identity_gaps": identities, "source_pilot": pilot_report()}}
+            "learning": {"kfpi_identity_gaps": identities, "source_pilot": pilot,
+                         "source_recheck": recheck, "graph_audit": graph, "claim_review_queue": claim_queue}}

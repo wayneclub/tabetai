@@ -180,3 +180,87 @@ report (never the detailed review queue). Keep exact pinned catalog/source
 frame, as-of instant, market label and metric definition. Display unknown or
 not evaluated as such. A rise in typed membership, more review candidates, or
 more trend records is not automatically better recommendations or user value.
+
+## Structural graph audit and claim-review pages
+
+The same offline command reports two intentionally separate graph inventories:
+`learning.graph_audit.identity_projection` and
+`learning.graph_audit.legacy_japan_reference`. It also reports
+`learning.claim_review_queue`, with a stable digest for all draft candidates
+and a separate bounded page of detailed review records:
+
+```sh
+python3 tools/food_culture_audit.py --learning-report --as-of 2027-01-02T11:16:00Z
+python3 tools/food_culture_audit.py --learning-report --as-of 2027-01-02T11:16:00Z \
+  --claim-review-limit 40 --claim-review-offset 0
+python3 tools/food_culture_audit.py --learning-report --as-of 2027-01-02T11:16:00Z \
+  --claim-review-limit 40 --claim-review-offset 40
+python3 -m unittest discover -s tests -p 'test_food_graph_audit.py' -v
+```
+
+The pinned authoring revision and DB hash identify the inspected artifact
+and canonical records. The two paginations (Korean identity and draft
+claim) are independent, and default to aggregate counts with no review rows.
+Claim pages use the same record schemas and authority manifest as the
+existing compiler. They expose claim, ledger and source-record digests,
+exact ID mappings, unresolved references, typed values, scoped conditions,
+evidence locators, original draft confidence and publication blockers.
+A fixed as-of instant and unchanged authoring yield the same queue digest
+across pages. Source observations are prioritized, then contextual/seasonal
+and variant questions, then missing subject identities and specific
+ingredient/technique claims; remaining rows follow stable market/ID order.
+The ordering is a reviewer worklist, not ranking or confidence scoring.
+
+On the same revision-8 database and the authoring snapshot cited above:
+
+- **Canonical identity projection:** 3,412 nodes, 226 crosswalk rows,
+  including 155 canonical self-equivalence rows and 42 without an edge.
+  Only 29 non-self directed typed edges (18 broader, 9 narrower, 2 related)
+  connect 57 canonical nodes; 3,355 nodes are isolated *in this projection*.
+  Crosswalk degree is an identity-mapping diagnostic. It is not a food
+  popularity measure and does not represent all parent, locale or context
+  relationships. Market breakdowns count configured guide picks with
+  crosswalk connectivity, not national cuisine coverage.
+- **Legacy Japanese reference:** 202 nodes, 756 source edge rows, 680 unique
+  directed typed triples, 76 repeated triple rows and two isolated nodes.
+  It spans season, weather, locality, ingredients, service and other types.
+  These are historically authored reference patterns, not reviewed SQL
+  facts; deduplication for a count does not approve their contents.
+- **Pending editorial claims:** 262 existing draft records across all 14
+  registered markets, including the 70 frozen P5 candidates. All 262 have
+  tentative confidence, no independently reviewed receipt and a missing
+  reviewed freshness window at the audit instant. There are 152 source
+  records (139 linked to claims); 146 are reference-only, six carry
+  recorded redistribution approval, and four carry recorded content
+  digests. The latter are metadata counts, not new source acquisition or
+  independent verification in this audit. 257 draft claims lack source
+  approval and a content digest; 207 have missing exact subject, object or
+  auxiliary value references in the current catalog. A scope region is a
+  string in the reviewed schema, so an absent catalog reference for that
+  region is reported separately and not counted as a failed foreign key.
+  These blocker counts overlap. This audit creates zero review receipts
+  or runtime admissions.
+
+The separate [source recheck packet](../../evals/food/learning-v1/source-recheck-v1.json)
+adds four narrowly scoped public-text re-observations (AU, CA, GB, SG) on
+2027-01-02 UTC. Each points to an existing authored source and exact draft
+claim, and retains reference-only status, a locator, an original factual
+paraphrase and the next review gate. It does not replace the earlier
+five-source pilot, expand the frozen evaluation cases, preserve external
+source prose/images, or claim a new content hash or independent review.
+It uses the same pilot validator and no new crawler or external model.
+
+The [Graphify project](https://github.com/Graphify-Labs/graphify/tree/v0.9.140)
+inspired the distinction between explicit and inferred edges, and
+[Obsidian's backlinks and local graph](https://obsidian.md/help/plugins/backlinks)
+inspired navigable reverse references. Neither is an implementation
+dependency. A source statement, a broader/narrower link, high degree,
+an unlinked mention, a probable interpretation, and a reviewed evidence
+receipt remain different concepts. No package, model, graph database,
+service or public runtime asset is required for this diagnostic. The
+existing v3 compiler/receipt workflow, not this report, remains the
+publication gate. A future installed claim sharing a draft ID is shown
+as a counterpart requiring reconciliation, not as proof that the draft
+itself was approved. Detailed draft pages and source rechecks are for
+developer review only; they must not be displayed as verified facts on
+the public Index or Learning screens.

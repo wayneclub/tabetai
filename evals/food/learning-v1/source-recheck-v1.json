@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "candidate_only_not_reviewed",
+  "observed_date": "2027-01-02",
+  "base_catalog_sha256": "7cc9f7ec427a9b6d5cd1d22d150689877e42fd45fcf8f5f6d6f9174e680a2c2f",
+  "observations": [
+    {
+      "id": "au-damper",
+      "market": "AU",
+      "claim_id": "claim:regional:au:damper:associated_with_place:place-au-australia",
+      "claim_sha256": "0f14622ede8540418afe8568ad5ec2ebc7577178984654f1af64706619c61a21",
+      "url": "https://www.nationalparks.nsw.gov.au/get-inspired/stories/the-10-best-camp-meals-youll-ever-eat",
+      "publisher": "NSW National Parks and Wildlife Service",
+      "observation": "opened_public_text",
+      "locator": "Damper subsection",
+      "rights_status": "reference_only",
+      "terms_url": "https://www.nationalparks.nsw.gov.au/copyright-disclaimer",
+      "content_sha256": null,
+      "finding": "The NSW parks article places damper in Australian campsite bread culture. It is a cooking example, not evidence of normal restaurant menus or exclusive ownership.",
+      "next_gate": "recheck_authored_claim_scope_and_source_rights",
+      "independent_review": null
+    },
+    {
+      "id": "ca-nanaimo-bar",
+      "market": "CA",
+      "claim_id": "claim:regional:ca:nanaimo_bar:associated_with_place:place-ca-british-columbia",
+      "claim_sha256": "1d05ce7f8b5e26954dcbd85914b0d7d035b7e30ab88b2fe637f5ec9b02fd9fd7",
+      "url": "https://www.nanaimo.ca/NewsReleases/NR190730SweetNanaimoBarStampOfficiallyPresentedToTheCityAndMayor.html",
+      "publisher": "City of Nanaimo",
+      "observation": "opened_public_text",
+      "locator": "2019-07-30 release, summary and key points",
+      "rights_status": "reference_only",
+      "terms_url": "https://www.nanaimo.ca/legal-disclaimer",
+      "content_sha256": null,
+      "finding": "The city's announcement associates the dessert with Nanaimo and describes its commemorative 2019 postage stamp. The stamp represents a variant; do not infer a sole recipe or exclusive place of origin.",
+      "next_gate": "recheck_authored_claim_scope_and_source_rights",
+      "independent_review": null
+    },
+    {
+      "id": "gb-cawl",
+      "market": "GB",
+      "claim_id": "claim:regional:gb:cawl:associated_with_place:place-gb-wales",
+      "claim_sha256": "c1bed10e8a5f660b682135a4fad95fe6f94b8107d80a1bda1d5fd33b2117d4a5",
+      "url": "https://www.gov.uk/government/news/from-cawl-to-rarebit-a-greek-food-bloggers-guide-to-welsh-traditions",
+      "publisher": "UK Government",
+      "observation": "opened_public_text",
+      "locator": "British Embassy Athens 2014-09-09 news item, recipe index",
+      "rights_status": "reference_only",
+      "terms_url": "https://www.gov.uk/help/terms-conditions",
+      "content_sha256": null,
+      "finding": "The embassy includes cawl in a Welsh cultural promotion. It links adaptations by Greek bloggers, so the association can be reviewed without treating their recipes as a canonical Welsh preparation.",
+      "next_gate": "recheck_authored_claim_scope_and_source_rights",
+      "independent_review": null
+    },
+    {
+      "id": "sg-nasi-lemak",
+      "market": "SG",
+      "claim_id": "claim:regional:sg:w_nasi_lemak:associated_with_place:place-sg-singapore",
+      "claim_sha256": "f21c6ee6fd88834b41417f17c30384d8a5197cc4a30fd170a3e7441d16f128c8",
+      "url": "https://www.sg101.gov.sg/resources/archives/heritage-nasi-lemak-in-singapore/",
+      "publisher": "Singapore Government / SG101",
+      "observation": "opened_public_text",
+      "locator": "2022-05-13 heritage article, food culture paragraph",
+      "rights_status": "reference_only",
+      "terms_url": "https://www.sg101.gov.sg/terms-of-use/",
+      "content_sha256": null,
+      "finding": "SG101 connects nasi lemak with Singapore's food culture while acknowledging Malay origins and multiple local interpretations. The page is not proof of universal ingredients, present restaurant availability or exclusive origin.",
+      "next_gate": "recheck_authored_claim_scope_and_source_rights",
+      "independent_review": null
+    }
+  ]
+}
