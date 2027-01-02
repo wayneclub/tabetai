@@ -13,6 +13,25 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
+Summary (zh-TW): 修正已選定的用餐情境未進入實際搜尋的問題，提供附來源的暫定方向，由使用者明確選擇後才查相應料理。保留指定料理，仍須店家與分店證據。評論分析說明資料不足的原因，不憑空推算評價。未確認的過敏與必要飲食限制會在推薦卡及比較卡提醒向餐廳確認。
+Summary (zh-CN): 修正已选定的用餐情境未进入实际搜索的问题，提供附来源的暂定方向，由用户明确选择后才查询相应菜品。保留指定菜品，仍需商家与分店证据。评价分析说明数据不足的原因，不凭空推算评价。未确认的过敏与必要饮食限制会在推荐卡及比较卡提醒向餐厅确认。
+Summary (en): Repair meal-context discovery so a selected, source-attributed provisional direction reaches the actual restaurant query without overriding named food or assuming a branch serves it. Review analysis explains eligible evidence and missing coverage without inventing ratings. Unverified allergies and hard dietary restrictions visibly require restaurant confirmation in recommendations and comparisons.
+Summary (ja): 選択された食事コンテキストが実際の検索に反映されない問題を修正し、出典付きの暫定候補を明示的に選んだ場合のみ対応する料理を検索します。指定された料理は優先し、店舗・支店の根拠を必要とします。口コミ分析は根拠の不足を説明し、評価を推測しません。未確認のアレルギーや必須の食事制限はおすすめカードと比較カードで店舗への確認を促します。
+Summary (ko): 선택한 식사 상황이 실제 검색에 반영되지 않는 문제를 수정하여 출처가 명확한 잠정 후보를 사용자가 선택하면 해당 음식을 검색합니다. 명시한 음식은 유지하고 매장과 지점의 근거를 요구합니다. 리뷰 분석은 근거가 부족한 이유를 설명하며 평점을 추정하지 않습니다. 확인되지 않은 알레르기와 필수 식이 제한은 추천 카드와 비교 카드에서 매장 확인이 필요하다고 표시합니다.
+Summary (es): Corrige la búsqueda contextual: una orientación provisional atribuida a su fuente solo dirige la consulta real tras una elección explícita. Respeta el plato pedido y exige evidencia del local y la sucursal. El análisis de reseñas explica la evidencia insuficiente sin inventar valoraciones. Las recomendaciones y comparaciones advierten que las alergias y restricciones dietéticas estrictas no verificadas requieren confirmación del restaurante.
+Fixed (zh-TW): 情境方向須由使用者明確選擇才形成實際料理查詢，保留指定料理與地區分店證據門檻; 評論分析顯示可用證據與不足原因，不將缺失資料換算為評價或排名; 未確認的過敏與必要飲食限制在推薦及比較卡提示向餐廳確認
+Fixed (zh-CN): 情境方向须由用户明确选择才形成实际菜品查询，保留指定菜品与地区分店证据门槛; 评价分析展示可用证据与不足原因，不将缺失数据换算为评价或排名; 未确认的过敏与必要饮食限制在推荐及比较卡提示向餐厅确认
+Fixed (en): Use an explicitly selected eligible contextual direction in the actual dish query while preserving named food and locality/branch evidence checks; Explain review evidence coverage and abstentions without turning missing fields into ratings or ranks; Show restaurant-confirmation warnings for unverified allergies and hard dietary restrictions in recommendation and comparison cards
+Fixed (ja): 明示的に選ばれた適格な食事コンテキストを実際の料理検索に使用し、指定料理と地域・支店の根拠を維持; 評価データの不足理由と根拠を表示し、欠落を評価や順位に変換しない; 未確認のアレルギー・必須の食事制限はおすすめカードと比較カードで店舗確認を促す
+Fixed (ko): 사용자가 명시적으로 선택한 적격 식사 상황을 실제 음식 검색에 반영하고 지정 음식 및 지역·지점 근거 유지; 리뷰 근거의 충족 여부와 부족한 이유를 표시하며 누락된 값을 평점이나 순위로 환산하지 않음; 확인되지 않은 알레르기와 필수 식이 제한은 추천 및 비교 카드에서 매장 확인을 안내
+Fixed (es): Usa una orientación contextual válida elegida explícitamente en la búsqueda real del plato y mantiene los controles de plato, localidad y sucursal; Explica la evidencia de reseñas y las abstenciones sin convertir datos ausentes en puntuaciones ni rangos; Advierte en las tarjetas de recomendación y comparación que las alergias y restricciones dietéticas estrictas no verificadas requieren confirmación del restaurante
+
+### Fixed
+
+- Route explicitly selected, scope-eligible provisional food directions into the existing bounded provider search. Keep explicitly requested dishes and ordinary discovery intact; a search direction is not verified restaurant, menu, availability or dietary evidence.
+- Carry qualified branch and provider evidence into recommendation output with per-source review coverage and explicit reasons for insufficient evidence. Review observations remain rank-neutral without independent validation; do not certify unavailable native fields or incomplete review populations.
+- Carry the unverified allergy and hard dietary confirmation state into recommendation and comparison cards in all six supported languages. A menu hint or a dish suggestion does not verify safety.
+
 ## [2.2.0] - 2027-01-02
 
 Summary (zh-TW): 餐飲情境知識有明確來源與證據狀態，暫定建議不等同已審核的餐廳或菜單事實；只有符合審核與店家證據門檻的情境才可能影響排名，缺少證據則維持原推薦。現在去只將確認營業的店家列入排名，候補另行呈現；評價與價格比較顯示可驗證的依據。隱私政策自動選擇語言，GitHub 發版頁以英文呈現，六語通知與網站更新紀錄保留。
