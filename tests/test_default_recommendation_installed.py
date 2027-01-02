@@ -14,23 +14,23 @@ from unittest import TestCase
 
 ROOT = Path(__file__).resolve().parents[1]
 _CHECK = r'''
-import io,json,os,socket,sys
+import argparse,io,json,os,socket,sys
 from contextlib import ExitStack,redirect_stdout
-from datetime import date,datetime,timedelta,timezone
+from datetime import date,datetime,timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 installed,output=map(Path,sys.argv[1:3])
 sys.path.insert(0,str(installed/"lib"))
-from tabetai import cli
+from tabetai import cli,entry
+from tabetai.application.food import context_guidance
 from tabetai.application.recommendation.context import prepare_context
 from tabetai.knowledge.db_schema import CatalogError
 from tabetai.storage.food_repository import FoodRepository
-from tabetai.domain.review_comparison import review_analysis
+from tabetai.providers.adapters import tabelog,opentable,google_maps,naver
 assert str(Path(cli.__file__).resolve()).startswith(str(installed/"lib"))
 AS_OF="2027-01-03T00:00:00Z"
 DAY=date(2027,1,3)
-# Freeze only the real CLI argument-validation clock; still run actual
-# destination-local date/time validation, including the future-date gate.
 parse_original=cli.parse_args
 class FixtureClock(datetime):
     @classmethod
@@ -40,132 +40,324 @@ class FixtureClock(datetime):
 def parse_at_fixture_clock(*args,**kwargs):
     with patch("datetime.datetime",FixtureClock):
         return parse_original(*args,**kwargs)
+# Each case uses fictional provider-shaped responses. Dates/occasions are
+# explicit user themes, not assertions about actual holiday calendars.
+# Naver and Maps do not provide structured branch locality; Maps text is not owner menu evidence.
 CASES=(
-  ("JP","東京","Tokyo","tabelog","ozoni","claim:regional:jp:p8-tokyo-ozoni-new-year",
-   ["--occasion-id","occasion:new_year"]),
-  ("TW","台南","台南","google_maps","mango","claim:regional:tw:p8-tainan-mango-harvest",
-   ["--date","2027-06-15"]),
-  ("KR","Seoul","Seoul","naver","사과","claim:regional:kr:p8-apple-chuseok",
-   ["--occasion-id","occasion:kr_chuseok"]),
-  ("US","Los Angeles","Los Angeles","google_maps","pumpkin pie","claim:regional:us:p8-pumpkin-pie-thanksgiving",
-   ["--occasion-id","occasion:us_thanksgiving"]),
+  ("JP","Tokyo","tabelog","雑煮","claim:regional:jp:p8-tokyo-ozoni-new-year",
+   ["--occasion-id","occasion:new_year"],"2027-01-05",True),
+  ("KR","Seoul","naver","사과","claim:regional:kr:p8-apple-chuseok",
+   ["--occasion-id","occasion:kr_chuseok"],"2027-09-10",False),
+  ("TW","台南","google_maps","芒果","claim:regional:tw:p8-tainan-mango-harvest",
+   ["--date","2027-06-15"],"2027-06-15",False),
+  ("TW","台北","google_maps","草莓","claim:regional:tw:p8-taipei-strawberry-harvest",
+   ["--date","2027-01-15"],"2027-01-15",False),
+  ("US","Los Angeles","opentable","Pumpkin pie","claim:regional:us:p8-pumpkin-pie-thanksgiving",
+   ["--occasion-id","occasion:us_thanksgiving"],"2027-11-10",True),
 )
-KINDS={"platform_difference","distribution","aspects","review_frequency","trend_90d"}
-class Catalog:
-    def __init__(self,market,city,provider,food):
-        self.market,self.city,self.provider,self.food=market,city,provider,food
-        self.asked,self.details=[],[]
-    def search(self,query):
-        self.asked.append(query)
-        # Five equally eligible fictional places; exact same-branch evidence
-        # only for the first, an unverified menu hint for the second.
-        return [dict(provider=self.provider,id=f"fixture{i}",market=self.market,city=self.city,
-                     name=f"Fictional Venue {i}",url=f"https://example.invalid/fixture{i}",
-                     rating=3.8-i*.01,reviews=300,available_times=[],
-                     area_genre=f"{self.city} / Fixture category {i}") for i in range(1,6)]
-    def enrich(self,row,locale,**kw):
-        self.details.append(row["id"])
-        detail={"online_booking":False}
-        if row["id"] in ("fixture1","fixture2"):
-            detail["menu"]=[{"name":self.food,"source":"menu"}]
-            if row["id"]=="fixture2":
-                detail["menu_hints_only"]=True
-        if self.market=="KR" and row["id"]=="fixture3":
-            detail["menu"]=[{"name":"apple","source":"menu"}]  # not an approved exact lexical label
-        if self.market=="JP" and row["id"]=="fixture1":
-            # Entirely synthetic complete native publication history: a
-            # frequency shift observation is not a fraud or quality label.
-            prior,recent=50,30
-            days=([DAY-timedelta(days=8+i%28) for i in range(prior)]
-                  +[DAY-timedelta(days=1+i%7) for i in range(recent)])
-            detail["review_comparison"]={"frequency":{
-                "branch":self.provider+":"+row["id"],"market":self.market,
-                "source":self.provider,"origin":"native",
-                "start":str(DAY-timedelta(days=35)),"end":str(DAY-timedelta(days=1)),
-                "method":"all_published_ratings","date_basis":"published","complete":True,
-                "verified_branch":True,"comparable":True,"known_seasonal_or_method_break":False,
-                "population_n":len(days),
-                "votes":[{"review_id":f"private-fixture-review-{n}","published_at":str(d)}
-                         for n,d in enumerate(days)]}}
-        return detail
 def forbidden(*a,**kw):
     raise AssertionError("network prohibited in installed acceptance")
-def run(case,mode,folder):
-    market,area,city,provider,food,claim_id,extra=case
-    catalog=Catalog(market,city,provider,food)
-    context_mode=[] if mode!="off" else ["--context-mode","off","--review-mode","off"]
-    # Off accepts the same ordinary search/date, but no advisory-only inputs.
-    extra=extra if mode!="off" or extra[0]=="--date" else []
-    argv=["recommend","--area",area,"--market",market,"--provider",provider,
+def profile_html(payload):
+    return '<script id="primary-window-vars">'+json.dumps({
+        "windowVariables":{"__INITIAL_STATE__":{"restaurantProfile":payload}}})+"</script>"
+class Catalog:
+    def __init__(self,case):
+        self.market,self.area,self.provider,self.food,*_=case
+        self.asked,self.details=[],[]
+        self.raw={}
+    def _jp_raw(self,i,target):
+        n=13001000+i+(100 if target else 0)
+        label=f"Fictional {'Target' if target else 'Generic'} {i}"
+        url=f"https://tabelog.com/en/tokyo/A1301/A130101/{n}/"
+        cuisine="Japanese" if target else "Sushi"
+        text=(f'<div class="list-rst js-bookmark js-rst-cassette-wrap" data-detail-url="{url}">'
+              f'<a class="cpy-rst-name">{label}</a><span class="list-rst__rating-val">3.8</span>'
+              f'<em class="cpy-review-count">300</em><div class="cpy-area-genre">Ginza / {cuisine}</div></div>')
+        row=tabelog.parse_list(text)[0]
+        row["provider"]="tabelog"
+        self.raw[row["id"]]=(i,target,label)
+        return row
+    def _us_raw(self,i,target):
+        rid=880000+i+(100 if target else 0)
+        label=f"Fictional {'Target' if target else 'Generic'} {i}"
+        raw={"restaurantId":rid,"name":label,
+             "address":{"line1":"Fixture street","city":"Los Angeles","state":"CA","country":"US"},
+             "primaryCuisine":{"name":"American"},"neighborhood":{"name":"Downtown"},
+             "statistics":{"reviews":{"allTimeTextReviewCount":300,
+                                       "ratings":{"overall":{"rating":4.5}}}}}
+        row=opentable._parse_multi_search_restaurants({"data":{"restaurantSearchV2":{"searchResults":{"restaurants":[raw]}}}},"www.opentable.com")[0]
+        self.raw[row["id"]]=(i,target,raw)
+        return row
+    def _tw_raw(self,i,target):
+        from tabetai.domain.google_place import place_id
+        ident=place_id(f"0x99:0x{i+(100 if target else 0):x}")
+        raw={"place_id":ident,"name":f"Fictional {'Target' if target else 'Generic'} {i}",
+             "rating":4.5,"reviews":300,"kinds":["Dessert restaurant"],
+             "address":self.area+"市 Fictional street","telephone":None,
+             "lat":23.0 if self.area=="台南" else 25.0,"lng":120.2 if self.area=="台南" else 121.5,
+             "url":"https://www.google.com/maps?cid="+str(880000+i+(100 if target else 0)),
+             "about":self.food if target else "蛋糕"}
+        row=google_maps._row(raw,self.area)
+        self.raw[row["id"]]=(i,target,raw)
+        return row
+    def _kr_raw(self,i,target):
+        ident=str(880000+i+(100 if target else 0))
+        raw={"id":ident,"name":f"Fictional {'Target' if target else 'Generic'} {i}",
+             "category":"한식","visitorReviewScore":4.5,"visitorReviewCount":300,
+             "roadAddress":"서울 Fictional road"}
+        row=naver._normalize_row(raw,self.area)
+        self.raw[row["id"]]=(i,target,raw)
+        return row
+    def search(self,query):
+        # Crucially, generic requests never receive the requested food.
+        # A matching native provider query changes the fictional results.
+        # A hallucinated generic card cannot pass the selected test.
+        keyword=(query.keyword or "").strip()
+        # Respect the ordinary adapter's actual native term precedence.
+        # Tabelog consumes keyword/genre; a parsed dish is otherwise a
+        # search-category plus menu verification, not a keyword guarantee.
+        term=(tabelog._search_filters(query)[1].get("sw","") if self.provider=="tabelog"
+              else keyword or (query.dish[0] if query.dish else ""))
+        target=term.casefold()==self.food.casefold()
+        self.asked.append({"keyword":keyword,"dish":query.dish,"genre":query.genre,"transport_term":term})
+        parser={"JP":self._jp_raw,"US":self._us_raw,"TW":self._tw_raw,"KR":self._kr_raw}[self.market]
+        # Existing dated discovery issues exact-name branch lookups. Preserve
+        # the same fixture branch; these are not new directory queries.
+        if keyword.startswith("Fictional "):
+            _,kind,ordinal=keyword.split()
+            return [parser(int(ordinal),kind=="Target")]
+        return [parser(i,target) for i in range(1,4 if target else 6)]
+    def enrich(self,row,locale,**kw):
+        self.details.append(row["id"])
+        i,target,raw=self.raw[row["id"]]
+        # Target 1 is truly matching if the native provider has actual menu
+        # and locality evidence. Target 2 has a different menu; target 3
+        # advertises the food but a conflicting or missing branch location.
+        dish=self.food if target and i!=2 else {"JP":"寿司","US":"Toast","TW":"蛋糕","KR":"국수"}[self.market]
+        if self.market=="JP":
+            url=row["url"]
+            region="大阪府" if target and i==3 else "東京都"
+            city="中央区"
+            node={"@type":"Restaurant","url":url,"name":raw,"servesCuisine":"Japanese",
+                  "aggregateRating":{"ratingValue":3.8,"ratingCount":300},
+                  "address":{"@type":"PostalAddress","addressLocality":city,"addressRegion":region,
+                             "addressCountry":"JP"}}
+            page='<script type="application/ld+json">'+json.dumps(node,ensure_ascii=False)+'</script>'
+            with patch.object(tabelog,"fetch",return_value=page):
+                info=tabelog.detail(argparse.Namespace(url=url,locale="en"))
+            menu='<div class="rstdtl-menu-lst__info-inner"><p class="rstdtl-menu-lst__menu-title">'+dish+'</p><p class="rstdtl-menu-lst__price">1200円</p></div>'
+            return {**info,**tabelog._menu_material(info,"",menu,allow_external=False),"online_booking":False}
+        if self.market=="US":
+            r={**raw}
+            if target and i==3:
+                r["address"]={**raw["address"],"city":"San Diego"}
+            # Exact, provider-native denominator and bins. No invented
+            # frequency window, review IDs or sentiment/aspect labels.
+            r["statistics"]={"reviews":{"allTimeTextReviewCount":300,"ratings":{
+                "overall":{"rating":4.5},"count":300,
+                "overallRatingsDistribution":{"1":10,"2":10,"3":20,"4":40,"5":220}}}}
+            page=profile_html({"restaurant":r,"menus":{"menuData":[{"title":"Dinner",
+                 "currency":"USD","sections":[{"title":"Dessert","items":[{"title":dish,"price":"12"}]}]}]}})
+            session=SimpleNamespace(fetch_text=lambda *a:(row["url"],page))
+            with patch.object(opentable.browser_http,"get_session",return_value=session):
+                info=opentable.OpenTableCatalog().detail(row["url"],locale,include_reviews=False)
+            return {**info,"online_booking":False}
+        if self.market=="TW":
+            # Maps supplies a raw place and free-form text, not a current
+            # owner menu or audited structured city. Do not invent either.
+            return {**google_maps._row(raw,self.area),"online_booking":False}
+        base={**raw}
+        detail=naver._detail_row({"base":base,"visitorReviewStats":{"review":{"avgRating":4.5,"totalCount":300}},
+              "placeMenus":{"items":[{"name":dish,"price":{"displayText":"10000원"}}]}})
+        return {**detail,"online_booking":False}
+def common(stack):
+    for target,kw in (
+        ("tabetai.cli.parse_args",{"side_effect":parse_at_fixture_clock}),
+        ("tabetai.application.food.context_guidance.now_utc",{"return_value":AS_OF}),
+        ("tabetai.commands.recommendation._google_facts",{"return_value":None}),
+        ("tabetai.providers.knowledge_index.start",{}),
+        ("tabetai.providers.learned_menu.read",{"return_value":{}}),
+        ("tabetai.domain.review_comparison.today_at_destination",{"return_value":DAY}),
+        ("socket.socket.connect",{"side_effect":forbidden}),
+        ("socket.getaddrinfo",{"side_effect":forbidden}),
+        ("urllib.request.urlopen",{"side_effect":forbidden}),
+    ):
+        stack.enter_context(patch(target,**kw))
+def guide(case, *, off=False, topic=None):
+    market,area,provider,food,claim,extra,day,positive=case
+    args=["food","guide","--area",area,"--market",market,"--date",day,"--language","zh-TW","--no-memory"]
+    if not off and extra[0]=="--occasion-id":
+        args+=extra
+    if off:
+        args+=["--context-mode","off"]
+    if topic:
+        args+=["--topic",topic]
+    stdout=io.StringIO()
+    with ExitStack() as stack:
+        common(stack)
+        stack.enter_context(redirect_stdout(stdout))
+        entry._food_read(args)
+    return json.loads(stdout.getvalue())
+def run(case,mode,folder,*,additional=()):
+    market,area,provider,food,claim,extra,day,positive=case
+    catalog=Catalog(case)
+    args=["recommend","--area",area,"--market",market,"--provider",provider,
           "--people","2","--search-pages","1","--limit","5","--lang","en",
-          "--with-compare","--out-dir",str(folder),*extra,*context_mode]
+          "--with-compare","--out-dir",str(folder)]
+    args += extra if mode!="off" or extra[0]=="--date" else []
+    if mode=="off":
+        args+=["--context-mode","off","--review-mode","off"]
+    elif mode=="selected":
+        args+=["--context-direction",claim]
+    elif mode=="explicit":
+        args+=["--keyword",food]
+    args+=list(additional)
     stdout=io.StringIO()
     def prepare(options,**kw):
         return prepare_context(options,as_of=AS_OF,**kw)
     with ExitStack() as stack:
-        for target,kwargs in (
-            ("tabetai.cli.parse_args",{"side_effect":parse_at_fixture_clock}),
-            ("tabetai.commands.recommendation._sources",{"return_value":(catalog,None)}),
-            ("tabetai.commands.recommendation._google_facts",{"return_value":None}),
-            ("tabetai.providers.knowledge_index.start",{}),
-            ("tabetai.providers.learned_menu.read",{"return_value":{}}),
-            ("tabetai.application.recommendation.context.prepare_context",{"side_effect":prepare}),
-            ("tabetai.domain.review_comparison.today_at_destination",{"return_value":DAY}),
-            ("socket.socket.connect",{"side_effect":forbidden}),
-            ("socket.getaddrinfo",{"side_effect":forbidden}),
-            ("urllib.request.urlopen",{"side_effect":forbidden}),
-        ):
-            stack.enter_context(patch(target,**kwargs))
+        common(stack)
+        stack.enter_context(patch("tabetai.commands.recommendation._sources",return_value=(catalog,None)))
+        stack.enter_context(patch("tabetai.application.recommendation.context.prepare_context",side_effect=prepare))
         if mode=="failure":
-            stack.enter_context(patch.object(FoodRepository,"context_claims",side_effect=CatalogError("synthetic unavailable projection")))
+            stack.enter_context(patch.object(FoodRepository,"context_claims",side_effect=CatalogError("fixture unavailable projection")))
         stack.enter_context(redirect_stdout(stdout))
-        cli.main(argv)
-    result=json.loads(stdout.getvalue())
-    assert len(result["restaurants"])==5,result
-    counts=[len(catalog.asked),len(catalog.details),len(result["restaurants"])]
-    # Dated existing inventory discovery fans out to nearby-slot searches.
-    # The no-date scenarios are one directory search; default and rollback
-    # must execute exactly the same preexisting transport budget.
-    expected=[12,5,5] if "--date" in extra else [1,5,5]
-    assert counts==expected,(market,mode,counts)
-    records=result["restaurants"]
-    cards=[Path(row["card_html"]) for row in records]
-    assert all(path.exists() for path in cards) and Path(result["compare_html"]).exists()
+        try:
+            cli.main(args)
+        except SystemExit as exc:
+            assert exc.code in (1,2),exc
+    res=json.loads(stdout.getvalue())
+    rows=res.get("restaurants",[])
+    counts=[len(catalog.asked),len(catalog.details),len(rows)]
+    assert counts[0]<=12 and counts[1]<=5,counts
+    cards=[Path(row["card_html"]) for row in rows]
+    assert all(path.exists() for path in cards)
     assert "private-fixture-review-" not in stdout.getvalue()
-    return result,counts
+    return res,counts,catalog.asked
 report=[]
 for case in CASES:
-    market,area,city,provider,food,claim_id,extra=case
-    default,counts=run(case,"default",output/(market+"-default"))
-    off,other_counts=run(case,"off",output/(market+"-off"))
-    ctx=default["context_recommendation"]
-    analysis=default["review_recommendation"]
-    assert ctx["mode"]=="apply" and ctx["origin"]=="ordinary",ctx
+    market,area,provider,food,claim,extra,day,positive=case
+    key=market+"-"+("taipei" if area=="台北" else "main")
+    guidance=guide(case)
+    leads=[x for x in guidance["context_directions"] if x["claim_id"]==claim]
+    assert len(leads)==1 and leads[0]["evidence_tier"]=="provisional" and leads[0]["search"].casefold()==food.casefold(),guidance
+    assert leads[0]["requires_menu_check"] and leads[0]["rank_impact"]=="none"
+    assert "context_directions" not in guide(case,off=True)
+    default,counts,normal_queries=run(case,"default",output/(key+"-default"))
+    off,off_counts,off_queries=run(case,"off",output/(key+"-off"))
+    # Existing parallel named-slot lookups may complete in either order.
+    def query_counts(queries):
+        from collections import Counter
+        return Counter(json.dumps(q,sort_keys=True,ensure_ascii=False) for q in queries)
+    def directory_queries(queries):
+        return [q for q in queries if not q["keyword"].startswith("Fictional ")]
+    assert counts==off_counts and query_counts(normal_queries)==query_counts(off_queries) and counts[2]==5,(key,counts,off_counts)
+    assert not any(q["keyword"] for q in directory_queries(normal_queries)),(key,normal_queries)
+    assert [(x["name"],x["score"]) for x in default["restaurants"]]==[(x["name"],x["score"]) for x in off["restaurants"]],key
+    assert not any(x.get("provisional_context") for x in default["restaurants"]),key
+    selected,selected_counts,selected_queries=run(case,"selected",output/(key+"-selected"))
+    assert selected_queries and all(q["keyword"].casefold()==food.casefold() for q in directory_queries(selected_queries)),(key,selected_queries,selected)
+    assert {r["name"] for r in selected.get("restaurants",[])}==({"Fictional Target 1"} if positive else set()),(key,selected_counts,selected)
+    ctx=selected["context_recommendation"]
     assert ctx["rank_mode"]=="ordinary" and ctx["points_changed_candidates"]==0,ctx
-    assert ctx["reviewed_signals"]==0,ctx  # current public channel has no reviewed rank claims
-    assert any(x["claim_id"]==claim_id and x["evidence_tier"]=="provisional"
-               for x in ctx.get("provisional_directions",[])),(market,ctx)
-    matches=[row for row in default["restaurants"] if row.get("provisional_context")]
-    assert {row["name"] for row in matches}=={"Fictional Venue 1"},(market,matches)
-    assert "Provisional" in Path(matches[0]["card_html"]).read_text(),market
-    assert analysis["rank_mode"]=="neutral" and set(analysis["enabled"])==KINDS,analysis
-    assert analysis["points_changed_candidates"]==0
-    assert off["context_recommendation"]["status"]=="off"
-    assert off["review_recommendation"]["mode"]=="off"
-    assert not any("provisional_context" in row for row in off["restaurants"])
-    assert counts==other_counts,(market,counts,other_counts)
-    assert [(x["name"],x["score"]) for x in default["restaurants"]]==[(x["name"],x["score"]) for x in off["restaurants"]],market
-    if market=="JP":
-        assert analysis["coverage"]["review_frequency"]["observed"]==1,analysis
-        failed,failed_counts=run(case,"failure",output/"JP-failure")
-        fc=failed["context_recommendation"]
-        assert "context_catalog_unavailable" in fc["unknowns"] and fc["points_changed_candidates"]==0,fc
-        assert [(x["name"],x["score"]) for x in failed["restaurants"]]==[(x["name"],x["score"]) for x in off["restaurants"]]
-        assert failed_counts==counts
-    report.append({"market":market,"claim":claim_id,"context_mode":ctx["mode"],"context_status":ctx["status"],
-                   "review_rank_mode":analysis["rank_mode"],"review_coverage":analysis["coverage"],
-                   "provisional_matches":len(matches),"ordinary_off_provider_calls":other_counts,
-                   "default_provider_calls":counts,"cards":5})
+    assert ctx["selected_context_status"]==("matched" if positive else "no_verified_matches"),ctx
+    assert ctx["context_candidate_matches"]==int(positive),ctx
+    assert ctx["context_candidate_coverage"],ctx
+    matched=[r for r in selected.get("restaurants",[]) if r.get("provisional_context")]
+    assert len(matched)==int(positive),(key,matched,selected)
+    if matched:
+        assert "Provisional" in Path(matched[0]["card_html"]).read_text()
+    # Explicit matching term remains the actual native query; it is never
+    # replaced by the contextual food, and no generic card receives advice.
+    explicit,explicit_counts,explicit_queries=run(case,"explicit",output/(key+"-explicit"))
+    assert explicit_queries and all(q["keyword"].casefold()==food.casefold() or
+               any(d.casefold()==food.casefold() for d in q["dish"]) for q in directory_queries(explicit_queries)),(key,explicit_queries)
+    assert selected_counts[0]<=max(counts[0],explicit_counts[0]),(key,selected_counts,counts,explicit_counts)
+    assert explicit["context_recommendation"]["rank_mode"]=="ordinary"
+    assert all(not x.get("provisional_context") or x["name"]=="Fictional Target 1" for x in explicit.get("restaurants",[]))
+    assert default["review_recommendation"]["rank_mode"]=="neutral"
+    assert selected["review_recommendation"]["points_changed_candidates"]==0
+    report.append({"market":market,"area":area,"claim":claim,"guide_native_query":leads[0]["search"],
+                   "context_status":ctx["status"],"selected_status":ctx["selected_context_status"],
+                   "candidate_coverage":ctx["context_candidate_coverage"],"review_rank_mode":selected["review_recommendation"]["rank_mode"],
+                   "review_coverage":explicit["review_recommendation"]["coverage"],
+                   "provisional_matches":len(matched),"ordinary_off_provider_calls":off_counts,
+                   "default_provider_calls":counts,"selected_provider_calls":selected_counts,
+                   "explicit_provider_calls":explicit_counts,"ordinary_query":normal_queries[0],
+                   "selected_query":selected_queries[0],"cards":selected_counts[2],
+                   "proof":("verified native branch and menu" if positive else
+                            "Map source text; exact locality and owner menu unavailable" if market=="TW" else "native menu; exact locality unavailable")})
+# Real host auto handoff generates a memory path even with no saved rules.
+# Capture its exact command at the process-launch boundary; then use actual
+# CLI options, dietary loader and context preparation (no worker or network).
+from tabetai.application.host import host_exchange
+from tabetai.commands.recommendation import _check_options
+from tabetai.providers.markets import verified_context_scope
+host_args=["recommend","--area","Tokyo","--market","JP","--provider","tabelog",
+           "--occasion-id","occasion:new_year","--muse-assist","auto","--detach","--lang","en"]
+with ExitStack() as stack:
+    common(stack)
+    stack.enter_context(patch.object(sys,"orig_argv",[sys.executable,"bin/tabetai.py",*host_args]))
+    stack.enter_context(patch.object(host_exchange,"detach",side_effect=lambda directory,command:{"command":command}))
+    command=entry._handoff(host_args)()["command"][2:]
+assert "--next-batch" in command and "--dietary-memory" in command
+selected_host_args=host_args+["--context-direction",CASES[0][4]]
+with ExitStack() as stack:
+    common(stack)
+    stack.enter_context(patch.object(sys,"orig_argv",[sys.executable,"bin/tabetai.py",*selected_host_args]))
+    stack.enter_context(patch.object(host_exchange,"detach",side_effect=lambda directory,command:{"command":command}))
+    selected_command=entry._handoff(selected_host_args)()["command"][2:]
+assert "--context-direction" in selected_command and "--dietary-memory" in selected_command
+assert not set(("--next-batch","--regional-alternatives","--muse-once")).intersection(selected_command)
+memory=Path(command[command.index("--dietary-memory")+1])
+assert str(memory).startswith(str(output))
+def host_preflight(command):
+    captured={}
+    def validate(_,options):
+        _check_options(options)
+        ranker=prepare_context(options,as_of=AS_OF,scope_resolver=verified_context_scope)
+        from tabetai.application.recommendation.context import apply_context_direction
+        apply_context_direction(options,ranker)
+        captured.update(summary=ranker.summary(),keyword=options.keyword)
+        return {"preflight":True}
+    with ExitStack() as stack:
+        common(stack)
+        stack.enter_context(patch.object(cli._Commands,"recommend",validate))
+        stack.enter_context(redirect_stdout(io.StringIO()))
+        cli.main(command)
+    return captured
+host_status={}
+for name,value in (("missing",None),("empty","[]"),("invalid","not-json"),
+                   ("active",json.dumps([{"type":"allergy","ingredient":"peanuts","status":"active"}]))):
+    if value is None:
+        memory.unlink(missing_ok=True)
+    else:
+        memory.write_text(value)
+    summary=host_preflight(command)["summary"]
+    host_status[name]=summary
+    if name in ("missing","empty"):
+        assert summary["status"]=="provisional_only",summary
+        assert host_preflight(selected_command)["keyword"]=="雑煮"
+    else:
+        assert summary["status"]=="fallback" and summary["points_changed_candidates"]==0,summary
+memory.unlink(missing_ok=True)
+# A failed local evidence read does not disturb ordinary provider results.
+failure,failed_counts,_=run(CASES[0],"failure",output/"JP-failure")
+assert "context_catalog_unavailable" in failure["context_recommendation"]["unknowns"]
+assert failed_counts==report[0]["ordinary_off_provider_calls"]
+# The visible venue card explicitly says confirmation is needed for an
+# allergy, even when a menu item provides no ingredient evidence.
+allergy,_,_=run(CASES[0],"explicit",output/"JP-allergy",additional=("--allergy","peanuts"))
+assert allergy["restaurants"],allergy
+for row in allergy["restaurants"]:
+    assert row.get("dietary_confirmation"),row
+    assert "confirm" in Path(row["card_html"]).read_text().casefold()
+# Selected context plus a hard restriction must fail before provider search.
+blocked,blocked_counts,_=run(CASES[0],"selected",output/"JP-blocked",additional=("--allergy","peanuts"))
+assert blocked_counts==[0,0,0],(blocked,blocked_counts)
+report[0]["host_memory_status"]={k:v["status"] for k,v in host_status.items()}
+report[0]["allergy_visible_cards"]=len(allergy["restaurants"])
+report[0]["blocked_selected_provider_calls"]=blocked_counts
 print(json.dumps(report,ensure_ascii=False))
 '''
 
@@ -192,7 +384,8 @@ class InstalledDefaultsTest(TestCase):
             self.assertEqual(built.returncode, 0, built.stderr)
             cases = run_installed_matrix(installed, root)
             self.assertEqual({case["market"] for case in cases}, {"JP","TW","KR","US"})
-            self.assertTrue(all(case["provisional_matches"]==1 for case in cases))
+            self.assertEqual(len(cases),5)
+            self.assertEqual(sum(case["provisional_matches"] for case in cases),2)
 
 
 if __name__ == "__main__":

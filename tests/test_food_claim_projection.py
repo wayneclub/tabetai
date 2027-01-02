@@ -394,6 +394,7 @@ attempts=_block_network()
 from tabetai.cli import main
 from tabetai.knowledge.catalog import bundled_catalog
 from tabetai.application.recommendation.context import prepare_context
+from tabetai.providers.adapters.opentable import _parse_multi_search_restaurants
 from tests.food_fixtures import context
 root=pathlib.Path(sys.argv[1]); version=int(sys.argv[2])
 installed=root/("skill-v2" if version==2 else "skill")/"lib"/"tabetai"
@@ -406,16 +407,23 @@ class VenueFixture:
         self.calls=[]
     def search(self,query):
         self.calls.append(("search",query))
-        return [{"id":str(i),"name":f"Fixture {i}","url":f"https://example.invalid/{i}/",
-                 "market":"AU","city":"Sydney","provider":"google_maps",
-                 "rating":3.8,"reviews":500,"area_genre":"Sydney / "+("Ramen" if i==4 else "Other category"),
-                 "budget_lunch_low":1500,"available_times":["13:00"]} for i in range(5)]
+        # Source-native structured locality, not a query-derived "city".
+        raw=[{"restaurantId":880000+i,"name":f"Fixture {i}",
+              "address":{"line1":"Fixture street","city":"Sydney","state":"NSW","country":"AU"},
+              "neighborhood":{"name":"Sydney"},
+              "primaryCuisine":{"name":"Ramen" if i==4 else "Other category"},
+              "statistics":{"reviews":{"allTimeTextReviewCount":500,
+                                        "ratings":{"overall":{"rating":3.8}}}}} for i in range(5)]
+        rows=_parse_multi_search_restaurants({"data":{"restaurantSearchV2":{
+            "searchResults":{"restaurants":raw}}}},"www.opentable.com")
+        return [{**row,"market":"AU","area_genre":row["area"]+" / "+row["cuisine"],
+                 "budget_lunch_low":1500,"available_times":["13:00"]} for row in rows]
     def search_page(self,query):
         return self.search(query),False
     def enrich_shortlist(self,row,locale,**kwargs):
         self.calls.append(("detail",row["id"]))
-        label="Ramen" if row["id"]=="4" else "Other category"
-        return {"id":row["id"],"market":"AU","city":"Sydney","provider":"google_maps",
+        label=row["cuisine"]
+        return {"id":row["id"],"market":"AU","provider":"opentable",
                 "courses":[{"name":label,"meal":"lunch","price_jpy":1500}],
                 "menu":[{"name":label}],"reviews_recent":[{"excerpt":"Sample review","rating":4.0}],
                 "hero_photo_urls":[f"https://example.invalid/{i}.jpg" for i in range(5)],

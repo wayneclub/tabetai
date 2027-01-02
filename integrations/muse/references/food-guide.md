@@ -28,7 +28,7 @@ Drop refused dishes and companions' restrictions first. If context selection is 
 ## Recommendation context
 
 - Exact explicit themes: Japanese New Year (occasion:new_year), Korean Chuseok (occasion:kr_chuseok), US Thanksgiving (occasion:us_thanksgiving). Pass --occasion-id only when asked or independently calendar-verified; a generic holiday flag is not an actual dated event.
-- Label `context_directions` provisional when unreviewed. A selected direction runs a single existing search; in Muse auto-detach, respond to its text task or finished delivery, not a second venue-selection task. Preserve date, party, budget and restrictions. Report `selected_context_status`, actual `context_candidate_matches`, and fewer/zero verified matches honestly; offer separately labeled alternatives only if useful.
+- Label `context_directions` provisional when unreviewed. A selected direction runs a single existing search; in Muse auto-detach, respond to its text task or finished delivery, not a second venue-selection task. Preserve date, party, budget and restrictions. Report `selected_context_status` and `context_candidate_matches`; explain unclear menu/location, offer verification or broader search, never unrelated padding.
 - Only reviewed evidence may change the capped context score. Review coverage is observed, neutral or insufficient, not fraud proof.
 
 ## Theme parks
