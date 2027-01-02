@@ -13,12 +13,12 @@ update check compares it against the latest GitHub Release.
 Keep one Summary, Fixed and New line per language (zh-TW, zh-CN, en, ja, ko, es).
 Separate Fixed/New items with semicolons; mark Importance: important only when needed. -->
 
-Summary (zh-TW): 現在去優先呈現已確認營業的餐廳，不足時分開提供最多三個值得查證的候補。
-Summary (zh-CN): 现在去优先呈现已确认营业的餐厅，不足时分开提供最多三个值得查证的候补。
-Summary (en): Going-now searches keep confirmed restaurants first and offer up to three independent, clearly labeled leads when the list is short.
-Summary (ja): 今から行く検索では営業を確認できた店舗を優先し、不足時は要確認の候補を別枠で最大3件表示します。
-Summary (ko): 지금 갈 곳 검색은 영업이 확인된 식당을 우선하고 부족하면 확인이 필요한 후보를 별도로 최대 3개 보여 줍니다.
-Summary (es): Las búsquedas para ir ahora priorizan locales con apertura confirmada y ofrecen hasta tres opciones aparte que requieren comprobación.
+Summary (zh-TW): 現在去優先呈現已確認營業的餐廳，不足時分開提供最多三個值得查證的候補。 GitHub 發版頁以英文呈現，六語更新通知與網站更新紀錄維持原樣。
+Summary (zh-CN): 现在去优先呈现已确认营业的餐厅，不足时分开提供最多三个值得查证的候补。 GitHub 发布页以英文呈现，六语更新通知与网站更新记录保持不变。
+Summary (en): Going-now searches keep confirmed restaurants first and offer up to three independent, clearly labeled leads when the list is short. GitHub release pages display English while localized update notices and the website changelog stay intact.
+Summary (ja): 今から行く検索では営業を確認できた店舗を優先し、不足時は要確認の候補を別枠で最大3件表示します。 GitHubのリリースページは英語表示となり、6言語の更新通知とウェブサイトの更新履歴は維持されます。
+Summary (ko): 지금 갈 곳 검색은 영업이 확인된 식당을 우선하고 부족하면 확인이 필요한 후보를 별도로 최대 3개 보여 줍니다. GitHub 릴리스 페이지는 영어로 표시되며 6개 언어 업데이트 알림과 웹사이트 변경 기록은 그대로 유지됩니다.
+Summary (es): Las búsquedas para ir ahora priorizan locales con apertura confirmada y ofrecen hasta tres opciones aparte que requieren comprobación. Las páginas de versiones de GitHub se muestran en inglés y se conservan las notificaciones en seis idiomas y el registro de cambios del sitio web.
 Fixed (zh-TW): 不將時間未確認的候補混入排名；假日、深夜與打烊前依據實際營業線索提示查證
 Fixed (zh-CN): 不将时间未确认的候补混入排名；假日、深夜与打烊前依据实际营业线索提示查证
 Fixed (en): Separate unconfirmed leads from ranks and picks; apply local holiday and service-window checks
@@ -29,6 +29,10 @@ Fixed (es): Separa las opciones no confirmadas de la clasificación y aplica com
 ### Fixed
 
 - Keep going-now recommendation cards, comparison and picks restricted to confirmed service. Offer positive-evidence leads separately, with local timing context and explicit choices to check or widen rather than silently expanding the search.
+
+### Changed
+
+- Render future GitHub release pages in English while retaining all six locales in the raw update metadata and canonical website changelog.
 
 ## [2.1.1] - 2027-01-01
 

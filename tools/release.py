@@ -16,7 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from tabetai.application.update_check import NOTICE, parse_summaries, parse_version  # noqa: E402
+from tabetai.application.update_check import NOTICE, parse_highlights, parse_summaries, parse_version  # noqa: E402
 
 PARTS = {"breaking": 0, "feature": 1, "fix": 2}
 CHANGES = re.compile(r"^### (?:Added|Changed|Fixed|Removed|Security)\n+- ", re.M)
@@ -59,12 +59,42 @@ def section(changelog, title):
     return re.sub(r"<!--.*?-->\n*", "", found[1], flags=re.S).strip()
 
 
+def format_release_notes(notes):
+    """Keep the release page English-only while preserving raw-body locale metadata."""
+    def languages(text):
+        highlights = parse_highlights(text)
+        return set(parse_summaries(text)) | set(highlights["fixed"]) | set(highlights["new"])
+
+    visible, localized = [], []
+    for line in notes.splitlines():
+        # Use the installed update reader's parsers, including their accepted
+        # spacing and locales, rather than introduce another metadata syntax.
+        if languages(line) - {"en"}:
+            if any(delimiter in line for delimiter in ("<!--", "-->", "--!>")):
+                raise ValueError("Localized release metadata contains an HTML comment delimiter")
+            localized.append(line)
+        else:
+            visible.append(line)
+    text = "\n".join(visible).rstrip()
+    if languages(text) - {"en"}:
+        raise ValueError("Localized release metadata must use single lines")
+    rendered = text
+    if localized:
+        rendered += "\n\n<!-- tabetai-update-locales-v1\n" + "\n".join(localized) + "\n-->"
+    if (parse_summaries(rendered) != parse_summaries(notes)
+            or parse_highlights(rendered) != parse_highlights(notes)):
+        raise ValueError("Release formatting changed localized update metadata")
+    return rendered
+
+
 def check(notes):
     if not CHANGES.search(notes):
         raise ValueError("The notes list no change under Added, Changed, Fixed, Removed or Security")
     missing = [lang for lang in NOTICE if lang not in parse_summaries(notes)]
     if missing:
         raise ValueError("The notes have no `Summary (<lang>):` line for " + ", ".join(missing))
+    # Validate the final release presentation before prepare() changes either file.
+    format_release_notes(notes)
 
 
 def prepare(root, kind, today):
@@ -160,7 +190,7 @@ def main():
             version, notes = prepare(ROOT, kind, date.today().isoformat())
     except (ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Not released. {error}.")
-    args.notes.write_text(notes + "\n", encoding="utf-8")
+    args.notes.write_text(format_release_notes(notes) + "\n", encoding="utf-8")
     if args.recovery_target:
         args.recovery_target.write_text(target + "\n", encoding="utf-8")
     print(version)

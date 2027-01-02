@@ -55,6 +55,15 @@ only for a release users should not sit on — a fix that affects booking or wro
 makes the wording firmer, never compulsory. Being two minor versions behind does the same on
 its own. The full list stays in the release notes, one link from the question.
 
+The canonical changelog keeps all six languages. The generated GitHub Release page
+shows English Summary, Fixed, New, Importance and English detail groups. Its raw
+Markdown also includes the five non-English locales in an HTML comment, preserving
+the original metadata lines for the installed update reader without a second request.
+This metadata is public in the GitHub API; do not put secrets in it. The localized
+website changelog is generated independently from the canonical changelog.
+Formatting does not change version selection, the tagged commit or the install bundle,
+and historical published releases are not rewritten.
+
 ```
 Summary (zh-TW): 一句話講這版新增或修了什麼。
 Summary (zh-CN): 一句话讲这版新增或修了什么。

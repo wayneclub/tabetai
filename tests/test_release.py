@@ -4,6 +4,7 @@ from datetime import date
 from io import StringIO
 from pathlib import Path
 import os
+import re
 import shutil
 import textwrap
 import subprocess
@@ -15,11 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools import release  # noqa: E402
-from tabetai.application.update_check import NOTICE  # noqa: E402
+from tabetai.application.update_check import NOTICE, parse_highlights, parse_summaries, select_highlights  # noqa: E402
 
 SUMMARIES = "\n".join(f"Summary ({lang}): text" for lang in NOTICE)
 MONDAY, TUESDAY = date(2027, 1, 4), date(2027, 1, 5)
 OLD = "## [1.2.3] - 2026-01-01\n\nold notes\n"
+
+
+def workflow_step(workflow, name, following):
+    block = workflow.split(f"      - name: {name}\n", 1)[1].split(f"      - name: {following}\n", 1)[0]
+    return textwrap.dedent(block.split("        run: |\n", 1)[1])
 
 
 class ReleaseTest(unittest.TestCase):
@@ -54,6 +60,71 @@ class ReleaseTest(unittest.TestCase):
                 release.prepare(self.root, "fix", "2027-01-02")
             self.assertEqual((self.root / "CHANGELOG.md").read_text(), before)
             self.assertEqual((self.root / "VERSION").read_text(), "1.2.3\n")
+
+    def test_release_page_is_english_and_raw_body_preserves_all_locales(self):
+        summaries = "\n".join(f"Summary ({lang}): summary-{lang}" for lang in NOTICE)
+        fixed = "\n".join(f"Fixed ({lang}): repair-{lang}; follow-up-{lang}" for lang in NOTICE)
+        new = "\n".join(f"New ({lang}): feature-{lang}" for lang in NOTICE)
+        notes = f"{summaries}\n{fixed}\n{new}\nImportance: important\n\n### Fixed\n\n- Exact English details.\n  Continuation."
+        body = release.format_release_notes(notes)
+        visible = re.sub(r"<!--.*?-->", "", body, flags=re.S).strip()
+        self.assertEqual(visible, "Summary (en): summary-en\nFixed (en): repair-en; follow-up-en\n"
+                         "New (en): feature-en\nImportance: important\n\n### Fixed\n\n"
+                         "- Exact English details.\n  Continuation.")
+        self.assertEqual(body.count("<!-- tabetai-update-locales-v1"), 1)
+        self.assertEqual(parse_summaries(body), parse_summaries(notes))
+        self.assertEqual(parse_highlights(body), parse_highlights(notes))
+        self.assertEqual(set(parse_summaries(body)), set(NOTICE))
+        original = {"summaries": parse_summaries(notes), **parse_highlights(notes)}
+        published = {"summaries": parse_summaries(body), **parse_highlights(body)}
+        for lang in NOTICE:
+            self.assertEqual(select_highlights(published, lang), select_highlights(original, lang))
+
+    def test_summary_only_release_preserves_legacy_update_fallback(self):
+        body = release.format_release_notes(f"{SUMMARIES}\n\n### Fixed\n\n- A bug.")
+        self.assertEqual(parse_summaries(body), parse_summaries(SUMMARIES))
+        self.assertEqual(parse_highlights(body), {"fixed": {}, "new": {}, "importance": None})
+        self.assertIn("Summary (en): text", body.split("<!--", 1)[0])
+
+    def test_unsafe_localized_comments_fail_before_preparing_files(self):
+        for delimiter in ("-->", "--!>", "<!--"):
+            notes = f"{SUMMARIES}\nFixed (ko): words {delimiter} after\n\n### Fixed\n\n- A bug."
+            self.write(notes)
+            before = (self.root / "CHANGELOG.md").read_bytes()
+            with self.assertRaisesRegex(ValueError, "HTML comment delimiter"):
+                release.prepare(self.root, "fix", "2027-01-02")
+            self.assertEqual((self.root / "CHANGELOG.md").read_bytes(), before)
+            self.assertEqual((self.root / "VERSION").read_text(), "1.2.3\n")
+
+    def test_normal_workflow_writes_formatted_body_but_keeps_canonical_notes(self):
+        (self.root / "tools").mkdir()
+        shutil.copy2(ROOT / "tools/release.py", self.root / "tools/release.py")
+        notes = f"{SUMMARIES}\nNew (zh-TW): 新功能\nNew (en): new feature\n\n### Added\n\n- A feature."
+        self.write(notes)
+        # Execute the exact workflow's prepare shell step with a local fake
+        # GitHub CLI; it reports the new version is not already published.
+        fake = self.root / "gh"
+        fake.write_text("#!/bin/sh\nexit 1\n")
+        fake.chmod(0o700)
+        output = self.root / "notes.md"
+        target = self.root / "recovery-target"
+        github_output = self.root / "github-output"
+        env = {**os.environ,
+               "PATH": str(self.root) + os.pathsep + os.environ["PATH"],
+               "PYTHONPATH": str(ROOT / "src") + os.pathsep + os.environ.get("PYTHONPATH", ""),
+               "KIND": "feature", "SCHEDULED": "", "RUNNER_TEMP": str(self.root),
+               "GITHUB_OUTPUT": str(github_output), "GITHUB_STEP_SUMMARY": str(self.root / "summary")}
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        result = subprocess.run(["sh", "-ec", workflow_step(workflow, "Write the version and its notes",
+                                                          "Install the dependencies")],
+                                cwd=self.root, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(github_output.read_text(), "version=1.3.0\nrecovery=\n")
+        self.assertEqual(target.read_text(), "\n")
+        self.assertEqual((self.root / "VERSION").read_text(), "1.3.0\n")
+        self.assertEqual(release.section((self.root / "CHANGELOG.md").read_text(), "1.3.0"), notes)
+        self.assertEqual(output.read_text().strip(), release.format_release_notes(notes))
+        self.assertEqual(parse_highlights(output.read_text()), parse_highlights(notes))
 
     def test_the_version_in_this_repository_can_be_released(self):
         version = (ROOT / "VERSION").read_text().strip()
@@ -177,10 +248,6 @@ class ReleaseTest(unittest.TestCase):
         # Exercise the actual GitHub workflow's two shell steps. The remote is
         # a local bare test fixture; fake gh only reports an unpublished tag.
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
-        def step(name, following):
-            block = workflow.split(f"      - name: {name}\n", 1)[1].split(f"      - name: {following}\n", 1)[0]
-            return textwrap.dedent(block.split("        run: |\n", 1)[1])
-
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)
             remote = run / "remote.git"
@@ -195,14 +262,15 @@ class ReleaseTest(unittest.TestCase):
                    "PYTHONPATH": str(ROOT / "src")+os.pathsep+os.environ.get("PYTHONPATH", ""),
                    "KIND":"auto", "SCHEDULED":"", "RUNNER_TEMP":str(run),
                    "GITHUB_OUTPUT":str(output), "GITHUB_STEP_SUMMARY":str(run / "summary")}
-            result = subprocess.run(["sh", "-ec", step("Write the version and its notes", "Install the dependencies")],
+            result = subprocess.run(["sh", "-ec", workflow_step(workflow, "Write the version and its notes", "Install the dependencies")],
                                     cwd=self.root, env=env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(git("rev-parse", "HEAD"), prepared)
             self.assertEqual((self.root / "src/a.py").read_bytes(), prepared_bytes)
-            self.assertEqual((run / "notes.md").read_text().strip(), prepared_notes)
+            self.assertEqual((run / "notes.md").read_text().strip(), release.format_release_notes(prepared_notes))
+            self.assertEqual(parse_summaries((run / "notes.md").read_text()), parse_summaries(prepared_notes))
             self.assertIn("recovery="+prepared, output.read_text())
-            result = subprocess.run(["sh", "-ec", step("Commit the version", "Publish")], cwd=self.root,
+            result = subprocess.run(["sh", "-ec", workflow_step(workflow, "Commit the version", "Publish")], cwd=self.root,
                                     env={**env,"VERSION":version,"RECOVERY":prepared}, text=True,capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("target="+prepared, output.read_text())
