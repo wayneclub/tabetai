@@ -28,6 +28,9 @@ Drop refused or unsuitable dishes and companions' restrictions first. Check clos
 ## Recommendation context
 
 - The normal recommendation reads installed knowledge. For explicit user occasions pass the exact typed --occasion-id. A separately verified dated calendar can establish an occurrence, not a generic holiday flag. Do not infer menus, hours or seats.
+- Current explicit themes: Japanese New Year (occasion:new_year), Korean
+  Chuseok (occasion:kr_chuseok), US Thanksgiving (occasion:us_thanksgiving).
+  Use only when requested or verified; do not guess other identifiers.
 - Label provisional directions and card context unreviewed, not dietary, venue or inventory proof. Only the reviewed context component can change the capped score.
 - Review coverage reports observed, neutral or insufficient evidence. Neutral rank mode leaves ranking intact; never call unusual patterns fraud.
 
