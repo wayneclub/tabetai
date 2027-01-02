@@ -272,10 +272,14 @@ class GoogleListTest(TestCase):
         url, asked = place_link("Sample", pid), []
         def read(wanted, **spoken):
             asked.append((wanted, spoken["lang"]))
-            return {**PLACE, "time_zone": "America/New_York"}
+            return {**PLACE, "place_id": wanted, "time_zone": "America/New_York"}
         self.assertEqual(registry.resolve(url=url).name, "google_maps")
         self.assertEqual(google_maps.GoogleMapsCatalog(read=read).detail(url)["telephone"], PLACE["telephone"])
         self.assertEqual(asked, [(pid, "en")])
+        # A different returned branch must not provide the selected place's
+        # phone, histogram or any other venue-specific facts.
+        with self.assertRaisesRegex(ValueError, "gave no facts"):
+            google_maps.GoogleMapsCatalog(read=lambda *_a, **_k: PLACE).detail(url)
         self.assertEqual(feature_id(pid), "0x89c25921cef8e9f7:0xaa99e5a67275f635")
         self.assertIsNone(feature_id("ChIJbroken"))
 

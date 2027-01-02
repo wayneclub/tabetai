@@ -732,8 +732,13 @@ def _read_meta(feature, lang, gl, fetch):
         out["reviews"] = total
     if histogram:
         out["histogram"] = histogram
-    out.update(_native_rating(_at(record, 175, 3), total,
-                              verified=returned == feature and _at(record, 78) in (None, place_id(feature))))
+    # A rating-only or empty metadata answer retains its previous facts/cache
+    # shape. The histogram capture is only relevant when the provider supplied
+    # that field, including partial or invalid vectors. The card integration
+    # already diagnoses a missing native histogram without altering this DTO.
+    if _at(record, 175, 3) is not None:
+        out.update(_native_rating(_at(record, 175, 3), total,
+                                  verified=returned == feature and _at(record, 78) in (None, place_id(feature))))
     if topics:
         out["topics"] = topics
     if spend := _place_price_range(record):
