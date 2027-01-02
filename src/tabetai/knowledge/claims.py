@@ -65,7 +65,7 @@ def _region(value):
 def _record(kind, row):
     # Reuse the existing authored record schema and semantic checks. The
     # dependency is lazy: v2 guide/resolve does not need the old corpus loader.
-    from tabetai.storage.food_knowledge import validate_record
+    from tabetai.knowledge.record_schema import validate_record
     require(type(row) is dict and type(row.get("schema_version")) is int and row["schema_version"] == 2
             and not validate_record(kind, row), f"invalid reviewed {kind} record")
     _json(row)

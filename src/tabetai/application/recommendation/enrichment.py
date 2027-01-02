@@ -227,7 +227,7 @@ class _Enrichment:
         info["honours"] = with_text_honours(held(r, info), _texts)
         _champion = any(h["kind"] in ("champion", "best_bars") for h in info["honours"] or ())
         info["champion_counted"] = _champion
-        context_ranker = self.run.context_ranker
+        context_ranker = getattr(getattr(self, "run", None), "context_ranker", None)
         fit = context_ranker.assess(r, info, course) if context_ranker else None
         if fit:
             info["context_fit"] = fit

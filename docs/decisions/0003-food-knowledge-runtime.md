@@ -58,7 +58,9 @@ an exclusive property of an entity.
 | `trend_snapshot` | Market/region, food, metric/basis/window, as-of, expiry, coverage and source; separately identify popularity searches versus observed sales. |
 
 P2 implements an optional v3 extension of the same database. The existing
-v2 claim/source record schema remains authoritative. Explicit reviewed
+v2 claim/source record schema remains authoritative and its pure validator
+lives in the neutral knowledge record_schema module. The legacy corpus
+loader delegates to the same validation implementation, not a second schema. Explicit reviewed
 ledgers declare a market and retain original typed IDs in payloads; SQL
 subject/object keys resolve through the approved catalog crosswalk. A
 single claim owns an AND scope group, with OR among region IDs/months;
