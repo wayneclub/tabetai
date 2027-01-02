@@ -201,6 +201,9 @@ class ContextBridgeTest(TestCase):
         for label in ("Tainan", "台南", "臺南", "台南市", "臺南市"):
             self.assertEqual(verified_context_scope(label, "TW"), "place:tw:_:tainan", label)
         self.assertEqual(verified_context_scope("台北", "TW"), "place:tw:_:taipei")
+        self.assertEqual(verified_context_scope("Los Angeles", "US"), "place:us:ca:los-angeles")
+        self.assertEqual(verified_context_scope("洛杉磯", "US"), "place:us:ca:los-angeles")
+
         self.assertIsNone(verified_context_scope("台南美食", "TW"))
 
         self.assertEqual(verified_context_scope("Paris, Texas", "US"), "place:us:tx:paris")

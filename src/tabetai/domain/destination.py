@@ -654,9 +654,11 @@ def context_scope_id(resolved):
     # Reuse the existing market-scoped exact alias key. A native-script
     # label may resolve to a city without an ASCII display spelling (台南).
     # No new geographic parents or ambiguous transliterations are inferred.
-    alias = _ROUTING.get(market, {}).get(unicodedata.normalize("NFKC", city).casefold())
-    canonical = alias.replace("_", " ") if alias else city
-    slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", canonical).encode("ascii", "ignore").decode().lower()).strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", city).encode("ascii", "ignore").decode().lower()).strip("-")
+    if not slug:
+        alias = _ROUTING.get(market, {}).get(unicodedata.normalize("NFKC", city).casefold())
+        if alias:
+            slug = alias.replace("_", "-")
     sub = (subdivision or "_").lower()
     if not slug or not re.fullmatch(r"[a-z0-9_-]+", sub):
         return None
