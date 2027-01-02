@@ -1,0 +1,18 @@
+.graph-atlas {min-width:0; overflow-wrap:anywhere}
+.graph-atlas section {margin:1.6rem 0;padding:1.1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.graph-atlas .graph-eyebrow {color:var(--accent);font-weight:700;letter-spacing:.045em}
+.graph-atlas h1,.graph-atlas h2,.graph-atlas h3 {line-height:1.25}
+.graph-atlas dl>div {border-bottom:1px solid var(--line-soft);padding:.55rem 0}
+.graph-atlas dt,.graph-atlas small {color:var(--sub)}
+.graph-atlas dd {margin:.2rem 0;font-variant-numeric:tabular-nums}
+.graph-atlas li {margin:.55rem 0}
+.graph-atlas select,.graph-atlas button,.graph-atlas summary {max-width:100%;min-height:44px;color:var(--ink);background:var(--surface);font:inherit}
+.graph-atlas select,.graph-atlas button {padding:.4rem .65rem;border:1px solid var(--line);border-radius:.55rem;margin:.4rem .3rem .4rem 0}
+.graph-atlas :is(select,button,summary):focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+#graph-map {width:100%;height:auto;background:var(--surface-muted);border-radius:.7rem}
+#graph-map line {stroke:var(--sub);stroke-width:1.6}
+#graph-map circle {fill:var(--surface);stroke:var(--accent);stroke-width:2}
+#graph-map text {fill:var(--ink);font:600 13px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+#graph-map [data-node] {cursor:pointer}
+#graph-map path {fill:var(--sub)}
+@media(prefers-reduced-motion:reduce){.graph-atlas * {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
