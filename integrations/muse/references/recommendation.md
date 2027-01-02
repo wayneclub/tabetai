@@ -77,30 +77,11 @@ Draft lookup: `food resolve --allow-draft --term NAME`. `example_only`: unverifi
 | In summary | `allergy_warnings` | `avoid_foods` | `raw_food` |
 | Booking note | `allergy_booking_note_ja` | `avoid_booking_note_ja` | `no_raw_booking_note_ja` |
 
-- In the two-command flow you decide. The decision carries `needs`, and each read candidate
-  has `diet` (words found) and `dishes` from its menu and reviews, split by conflict. Other dishes at a place serving shrimp do not establish allergy safety; shared broth,
-  sauces and equipment still require confirmation. The program removes only a place whose every label is refused food.
-- Unread places are never left out by name. Their dishes are checked in the same reply that
-  writes their text, and spares fill the gaps. Fewer than five means nothing else fitted.
-- Always map an explicitly stated allergy to `--allergy`, including an unfamiliar ingredient or
-  a companion's allergy for this meal. Do not put it only in `--wish` or `--avoid`; never infer
-  an allergy from unrelated free text, review mentions or a soft preference.
-- Read the request-level `dietary_confirmation` on summary, delivery, candidate/decision/text,
-  and search-error payloads, even with zero restaurants. It contains only
-  `dietary_status: "unverified"`, `requires_restaurant_confirmation: true`, and
-  `kind: "allergy" | "restriction"`. `allergy_confirmation: true` is a presence alias for
-  allergy only; its absence does not mean safe. The same fields occur on restaurant rows.
-  Say the localized caution in chat **before** choices or booking, including zero results,
-  and never let a ranking, missing menu, or absence of detections substitute for venue confirmation.
-  For an unreadable memory use the general restriction cue, not an invented allergy.
-- Warnings are not safety proof; zero hits still require venue confirmation. Tell the user about
-  every `direct` warning before the options. If `pick` has one, pick the next
-  place without one. Book it only if the user insists after the warning.
-- The recommended plan never names refused food.
-- `category` means a likely risk, such as a seafood place and a shrimp allergy.
-- "Not detected" never means safe. Stocks, sauces and shared kitchens are invisible.
-- The options combine. If the user insists on a place, respect it and point out alternatives.
-- Vegetarian: `--prefer-vegetarian`. Halal: `--prefer halal --avoid pork`. Neither is proof.
+- Map every stated allergy (own or companion, known or unfamiliar ingredient) to `--allergy`, never only wish/avoid. Do not infer allergies from reviews or soft preferences.
+- The decision carries `needs`, `diet` (detected words) and menu/review `dishes` split by conflict. Only remove places whose every label names refused food. Check unread places with text and replace unsuitable ones from spares; never pad.
+- Request and row `dietary_confirmation` means unverified, requiring restaurant confirmation; `kind` is allergy or restriction. `allergy_confirmation: true` is an allergy-only alias. Read on decision/text/summary/delivery/error, even zero cards. Unreadable memory is generic, not an invented allergy.
+- Before choices/booking, explain the caution, name every `direct` hit and recommend an alternative without that hit. `category` means likely risk. No hits, missing menus or other dishes never mean safe: confirm ingredients, stocks, sauces and shared kitchens with the venue.
+- Vegetarian: `--prefer-vegetarian`. Halal: `--prefer halal --avoid pork`. Neither is proof. Honor the user's choice after warnings.
 
 ### Dietary memory
 
