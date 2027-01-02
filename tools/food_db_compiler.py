@@ -284,6 +284,14 @@ def compile_database(checkout=ROOT, *, channel=None, sequence=None, built_at=Non
     registry = generate_identity_registry(inputs.core, names, inputs.crosswalk, source_digest=inputs.source_digest)
     contexts = _contexts(checkout, inputs, names)
     contexts.update(project_reference_examples(checkout, registry, inputs=inputs))
+    if inputs.provisional_paths:
+        from tabetai.knowledge.provisional import project_ledgers
+        ledgers = [decode(_source_bytes(inputs, source).decode("utf-8")) for source in inputs.provisional_paths]
+        regional = {row["market"]: row for row in (
+            decode(_source_bytes(inputs, source).decode("utf-8")) for source in inputs.regional_paths)}
+        entities = {pk: id_ for pk, id_, _, _ in registry["entity_rows"]}
+        refs = {key: entities[canonical_pk] for _, key, canonical_pk, _, _, _ in registry["ref_rows"]}
+        contexts.update(project_ledgers(ledgers, regional, refs, release["built_at"]))
     with TemporaryDirectory(prefix="tabetai-food-db-") as folder:
         path = Path(folder) / "food.db"
         try:

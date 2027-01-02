@@ -673,3 +673,68 @@ Examples of reference material for further review include
 and [FDA allergen guidance](https://www.fda.gov/consumers/consumer-updates/have-food-allergies-read-label).
 Coverage tests check the shape of every record. Individual recipes still
 require source-by-source editorial review before promotion.
+
+### Explicit provisional context admission (not review)
+
+A small set of independently source-checked cultural observations can be
+made available as **provisional, qualitative context**. This is a separate
+read lane; it does not change editorial review status, create a receipt,
+authorize a dietary assertion, enter a reviewed claim/trend table, or
+modify a numerical ranking. No absence or missing data implies a penalty.
+An official site alone is not proof of redistribution rights.
+
+The optional authoring manifest key `provisional_claims` names an ordered,
+explicit list of `provisional-claims/<market>.json` files. Each ledger is
+an object with `schema_version: 1`, `status: "provisional"`, an exact market,
+and `claims` (an array of admissions). Each admission binds:
+
+- `claim_id` and `claim_sha256` (canonical authored claim row);
+- `source_sha256` (exact canonical authored source rows, keyed by source ID;
+  these are **row** hashes, not website document hashes);
+- `checked_at` and `valid_until`, timezone-qualified timestamps, maximum
+  admission lifetime 366 days and no extension beyond authored freshness;
+- `rights`, one entry per source with `source_id`, `basis`
+  (`open_license`, `public_domain` or `independent_factual_observation`),
+  `terms_url` identical to the checked source policy, and a concise
+  independently verified `evidence` explanation.
+
+An admission is a developer/editor declaration of evidence and rights;
+the compiler validates exact declared bytes and provenance, not the truth
+of a website or legal permission itself. Review the source's actual
+terms and locator independently before creating it. Do not copy protected
+prose, source images, recipe/menu text, datasets or snapshots without
+an applicable license, and do not treat a source marked reference-only as
+a license. A source record may remain reference-only where the admitted
+output is only an independently authored factual observation. Do not
+invent a content hash or rewrite a draft as reviewed.
+
+Only a source-statement, non-disputed draft with a bounded exact region
+and an existing approved food subject is eligible. Supported predicates
+are `contextual_affinity`, `seasonal_window` and
+`associated_with_place`. Context/occasion/place object IDs are scoped
+context keys only, never added to the lexical identity registry. Weather
+and seasonal contexts need explicit authored conditions/months, and an
+occasion requires exact user intent or independently dated calendar
+evidence. A regional association is not an origin or availability
+guarantee for any particular restaurant.
+
+`food.db` remains a single immutable artifact with an optional
+`provisional_context:<market>` context row, up to 64 admitted observations
+per market and the existing payload/DB size bounds. Both physical schema
+2 and 3 support this optional partition. A schema-2 release does **not**
+contain reviewed claim evidence; schema-3 still requires real reviewed
+records and exact receipts. The compiler re-derives each projected row
+and validates its exact provenance. The preview reader independently
+validates the partition but exposes no provisional or reviewed facts
+from external snapshots; the installed pinned artifact alone enables
+`FoodRepository.provisional_context_claims(...)`. Existing generic context,
+reviewed claim, and trend reads do not expose these rows.
+
+To revoke or correct an observation, remove its explicit admission (or
+author a corrected row and new exact admission), increment the authored
+artifact sequence and rebuild/check all generated assets with
+`python tools/food_knowledge.py`. An expired admission never reaches a
+context response. Keep the ordinary recommendation rollback path available,
+and test both schemas, provenance mismatch, scope mismatch, expired
+admission, untrusted preview and source withdrawal. Do not promise
+reviewed status, availability, safety, or superiority over a search engine.

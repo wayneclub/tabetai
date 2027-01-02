@@ -21,7 +21,7 @@ from tabetai.knowledge.db_schema import (
     MAX_MANIFEST_BYTES, META_KEYS, SCHEMA_VERSION, CatalogError,
     canonical_bytes, decode_json, fold, hash_ok, normalize, parse_manifest,
     positive, require, semantic_hash, REFERENCE_CONTEXT_PREFIX,
-    MAX_REFERENCE_CONTEXTS, schema_sql, tables_for_schema, counts_for_schema,
+    MAX_REFERENCE_CONTEXTS, PROVISIONAL_CONTEXT_PREFIX, schema_sql, tables_for_schema, counts_for_schema,
 )
 
 from tabetai.knowledge.reference_examples import MAX_EXAMPLES_PER_ID, nfc, validate_row
@@ -408,6 +408,10 @@ def _validate_preview(db, meta):
                     require(canonical_by_form.get(form) == {ref[1]},
                             "reference example ambiguous identity")
             require(len({r["row_sha256"] for r in value}) == len(value), "duplicate reference examples")
+        elif name.startswith(PROVISIONAL_CONTEXT_PREFIX):
+            from tabetai.knowledge.provisional import validate_payload
+            canonical = {c[0]: entities[c[1]][0] for c in refs.values()}
+            validate_payload(value, canonical, name.removeprefix(PROVISIONAL_CONTEXT_PREFIX), meta["built_at"])
         elif name in ("japan_knowledge_md", "japan_topology_md"):
             require(type(value) is str and bool(value), "Japan prose payload")
         elif name == "place_evidence":
@@ -422,8 +426,10 @@ def _validate_preview(db, meta):
             require(type(value) is dict, "context payload")
         contexts[name] = value
     extra = set(contexts) - CONTEXT_NAMES
-    require(CONTEXT_NAMES <= set(contexts) and len(extra) <= MAX_REFERENCE_CONTEXTS
-            and all(k.startswith(REFERENCE_CONTEXT_PREFIX) for k in extra), "context inventory mismatch")
+    references = {k for k in extra if k.startswith(REFERENCE_CONTEXT_PREFIX)}
+    provisional = {k for k in extra if k.startswith(PROVISIONAL_CONTEXT_PREFIX)}
+    require(CONTEXT_NAMES <= set(contexts) and len(references) <= MAX_REFERENCE_CONTEXTS
+            and len(provisional) <= len(MARKETS) and references | provisional == extra, "context inventory mismatch")
     if meta["schema_version"] == 3:
         from tabetai.knowledge.claims import validate_projection
         validate_projection(db, meta["built_at"])
@@ -621,6 +627,10 @@ class KnowledgeCatalog:
         return self.schema_version == 3 and self._trusted_installed
 
     @property
+    def trusted_provisional_claims(self):
+        return self._trusted_installed
+
+    @property
     def trusted_menu_labels(self):
         return self._trusted_installed
 
@@ -664,8 +674,8 @@ class KnowledgeCatalog:
     def context(self, name=None):
         if name is None:
             return {key: decode_json(raw) for key, raw in self._rows(
-                "SELECT name,payload FROM context WHERE name NOT LIKE ? ORDER BY name",
-                (REFERENCE_CONTEXT_PREFIX + "%",))}
+                "SELECT name,payload FROM context WHERE name NOT LIKE ? AND name NOT LIKE ? ORDER BY name",
+                (REFERENCE_CONTEXT_PREFIX + "%", PROVISIONAL_CONTEXT_PREFIX + "%"))}
         require(name in CONTEXT_NAMES, "unknown context")
         row = self._one("SELECT payload FROM context WHERE name=?", (name,))
         require(row is not None, "missing context")
@@ -689,6 +699,12 @@ class KnowledgeCatalog:
     def context_claims(self, market, as_of, *, predicates=("contextual_affinity", "seasonal_window"),
                        month=None, region_ids=(), year=None, limit=24):
         from tabetai.knowledge.claims import read_context_claims
+        return read_context_claims(self, market, as_of, predicates=predicates, month=month,
+                                   region_ids=region_ids, year=year, limit=limit)
+
+    def provisional_context_claims(self, market, as_of, *, predicates=("contextual_affinity", "seasonal_window", "associated_with_place"),
+                                   month=None, region_ids=(), year=None, limit=24):
+        from tabetai.knowledge.provisional import read_context_claims
         return read_context_claims(self, market, as_of, predicates=predicates, month=month,
                                    region_ids=region_ids, year=year, limit=limit)
 

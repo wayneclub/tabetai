@@ -192,6 +192,12 @@ class FoodRepository:
         return self.catalog.context_claims(market, as_of, predicates=predicates, month=month,
                                    region_ids=region_ids, year=year, limit=limit)
 
+    def provisional_context_claims(self, market, as_of, *, predicates=("contextual_affinity", "seasonal_window", "associated_with_place"),
+                                   month=None, region_ids=(), year=None, limit=24):
+        """Separate bounded, non-authoritative context; never a reviewed claim."""
+        return self.catalog.provisional_context_claims(market, as_of, predicates=predicates, month=month,
+                                   region_ids=region_ids, year=year, limit=limit)
+
     def trends(self, market, as_of, *, region_id=None, limit=12):
         """Dated observations, never a claim of actual restaurant popularity."""
         return self.catalog.trends(market, as_of, region_id=region_id, limit=limit)
